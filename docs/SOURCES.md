@@ -59,13 +59,11 @@
 
 ## FreestyleParser: частичная доступность
 
-F01 — [публичная страница и README](https://github.com/aershov/freestyleparser) доступны. Прочитано описание ROI (прямоугольник/многоугольник), анализа с YOLO, нарезки через ffmpeg и YAML-метаданных. В дереве страницы видны `attempts_v2.py`, `splitter.py`, `requirements.txt`, `app.py`, `models/`. Это сведения README/списка файлов, не результаты ревью реализации.
+Первоначальная web-проверка получила только README/дерево; raw/blob и connector не работали. **Повторная проверка сняла это ограничение:** прямой Git-доступ вне сетевой песочницы позволил получить commit `aaf72341eea41e49082a78b4ee68f0e3af7bd3e0`, все 30 файлов и три полных файла весов. Исходники/зависимости теперь доступны для исследования; отдельный архив владельцем не нужен.
 
-F02 — содержимое [attempts_v2.py](https://github.com/aershov/freestyleparser/blob/main/attempts_v2.py), [splitter.py](https://github.com/aershov/freestyleparser/blob/main/splitter.py), [requirements.txt](https://github.com/aershov/freestyleparser/blob/main/requirements.txt) не получено: web сообщил `Cache miss` и для blob, и для raw URL, и при переходе по ссылкам README. [LICENSE](https://github.com/aershov/freestyleparser/blob/main/LICENSE) также не получен (`Cache miss`). Это не доказывает отсутствия лицензии: файл может называться иначе или находиться в другом месте.
+Ссылки на закреплённый snapshot, SHA-256 весов, прочитанные участки кода и точные ограничения — в [отчёте](FREESTYLEPARSER_REVIEW.md). В проверенном дереве нет LICENSE/COPYING и указаний лицензии в исходниках/документации. Владелец сообщил «та же, что у YOLO»; это зафиксировано как заявленная лицензия, у Ultralytics опубликована AGPLv3. Для оформления остаётся файл лицензии с объявлением автором FreestyleParser.
 
-GitHub-коннектор вернул `Unknown tool`; [публичный API репозитория](https://api.github.com/repos/aershov/freestyleparser) через web недоступен. Попытка чтения этого API стандартной библиотекой Python в Linux завершилась ошибкой DNS. Commit SHA не установлен. Код, версии зависимостей, веса и лицензия FreestyleParser **не проверены**. Повторить исследование по закреплённому commit на M0; до этого заимствование и поставка исключены (ADR-006).
-
-Уточнение Q04 от владельца: snapshot будет загружен позже. Повторный полный аудит upstream в этой итерации не выполнялся; после получения проверить snapshot/commit, LICENSE, зависимости и конкретные веса. Плеер, голос и независимый DetectorPort не ждут этого файла.
+Полный аудит алгоритма, inference, качество на семплах, происхождение каждого checkpoint и runtime/Windows-производительность ещё не проверены. Доступность исходников не выдаётся за прохождение S05.
 
 ## ICF: начальный словарь трюков
 
