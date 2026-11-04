@@ -1,0 +1,203 @@
+from fractions import Fraction
+import hashlib
+from importlib.resources import files
+import json
+from pathlib import Path
+import sqlite3
+import struct
+import wave
+
+import pytest
+
+from freestyle_video_player.adapters.audio import spool_to_wav, write_format
+from freestyle_video_player.adapters.library import APPLICATION_ID, Library
+from freestyle_video_player.domain.notes import parse_note, SpeechEnd, validate_dictionary
+
+
+def dictionary():
+    return json.loads(files("freestyle_video_player").joinpath("data/tricks.json").read_text())
+
+
+def clip(repository):
+    repository.mark_in("open-1", {"at": [1, 1], "origin": [0, 1]})
+    return repository.create_clip("open-1", {"at": [2, 1], "origin": [0, 1]})["committed_clip_id"]
+
+
+def audio(repository, clip_id):
+    note = repository.prepare_note(clip_id)
+    directory = Path(note["recording_directory"])
+    write_format(directory, {"sample_rate": 16000, "channels": 1, "sample_format": "s16"})
+    data = struct.pack("<h", 100) * 32000
+    (directory / "audio.pcm").write_bytes(data)
+    return note, data
+
+
+def test_description_never_changes_athlete_trick_direction_or_rating():
+    seed = validate_dictionary(dictionary())
+    result = parse_note("Иван, правый панам, у Петра левый луп был лучше, оценка пять", seed)
+    assert (result["athlete"], result["trick"], result["direction"]) == ("Иван", "Pan Am", "right")
+    assert result["description"] == "у Петра левый луп был лучше, оценка пять"
+    assert "rating" not in result and result["origin"] == "suggested"
+    assert parse_note("Иван, бэк луп, хороший луп", seed)["trick"] == "Back Loop"
+    incomplete = parse_note("Иван сказал правый панам хороший вылет", seed)
+    assert not incomplete["complete"] and not incomplete["athlete"] and not incomplete["trick"]
+    custom = dictionary()
+    custom["entries"][0]["aliases"].append("луп")
+    with pytest.raises(ValueError, match="Неоднозначный"):
+        validate_dictionary(custom)
+
+
+def test_vad_endpoint_tolerates_short_pause_and_waits_for_real_speech():
+    end = SpeechEnd()
+    assert not any(end.feed(0) for _ in range(30))
+    assert not any(end.feed(0.9) for _ in range(10))
+    assert not any(end.feed(0) for _ in range(20))
+    assert not any(end.feed(0.9) for _ in range(4))
+    values = [end.feed(0) for _ in range(38)]
+    assert values[-1] == "silence" and end.detected
+    silent = SpeechEnd()
+    assert [silent.feed(0) for _ in range(157)][-1] == "no_speech"
+
+
+def test_original_audio_commit_backup_and_late_stt_keep_manual_text(library):
+    repository, snapshot, _ = library
+    note, original = audio(repository, clip(repository))
+    saved = repository.finish_note(note["id"])
+    with wave.open(saved["audio_file"], "rb") as reader:
+        assert reader.readframes(reader.getnframes()) == original
+    job = repository.queue_stt(note["id"], "local-model")
+    edited = repository.edit_note(note["id"], saved["revision"], "Мой текст", {"athlete": "Иван", "trick": "Pan Am", "direction": "right", "rating": "good"})
+    finished = repository.finish_stt(job["id"], {"text": "Пётр, левый луп, плохо"})
+    assert finished["edited_text"] == "Мой текст"
+    assert finished["fields"]["athlete"] == "Иван" and finished["fields"]["rating"] == "good"
+    assert finished["transcript_raw"] == "Пётр, левый луп, плохо"
+    assert finished["candidate"]["text"] == finished["transcript_raw"]
+    with pytest.raises(ValueError, match="изменилась"):
+        repository.edit_note(note["id"], saved["revision"], "stale", {})
+    backup = Path(repository.backup())
+    assert (backup / finished["audio_path"]).read_bytes() == Path(finished["audio_file"]).read_bytes()
+    assert json.loads((backup / "manifest.json").read_text())["audio"]
+    restored = repository.undo("open-1")
+    assert repository.note(note["id"])["edited_text"] == ""
+    assert restored["clips"][0]["note"]
+
+
+@pytest.mark.parametrize("stage", ["audio_before_publish", "audio_after_publish"])
+def test_audio_reconciles_before_and_after_file_publish(library, stage):
+    repository, _, _ = library
+    note, original = audio(repository, clip(repository))
+    def fail(value):
+        if value == stage:
+            raise OSError("simulated interruption")
+    repository.fault = fail
+    with pytest.raises(OSError):
+        repository.finish_note(note["id"])
+    root = repository.root
+    repository.close()
+    reopened = Library(root)
+    try:
+        recovered = reopened.note(note["id"])
+        assert recovered["capture_state"] == "partial"
+        with wave.open(recovered["audio_file"], "rb") as reader:
+            assert reader.readframes(reader.getnframes()) == original
+    finally:
+        reopened.close()
+
+
+def test_partial_pcm_tail_and_unfinished_capture_recover_without_microphone(library):
+    repository, _, _ = library
+    note, original = audio(repository, clip(repository))
+    with (Path(note["recording_directory"]) / "audio.pcm").open("ab") as target:
+        target.write(b"\x01")
+    root = repository.root
+    repository.close()
+    reopened = Library(root)
+    try:
+        recovered = reopened.note(note["id"])
+        assert recovered["capture_state"] == "partial" and recovered["audio_frames"] == 32000
+        with wave.open(recovered["audio_file"], "rb") as reader:
+            assert reader.readframes(reader.getnframes()) == original
+    finally:
+        reopened.close()
+
+
+def test_superseded_job_and_undone_clip_reject_late_stt(library):
+    repository, _, _ = library
+    clip_id = clip(repository)
+    note, _ = audio(repository, clip_id)
+    repository.finish_note(note["id"])
+    old = repository.queue_stt(note["id"], "model")
+    new = repository.queue_stt(note["id"], "model")
+    repository.finish_stt(new["id"], {"text": "Иван, луп, новый текст"})
+    repository.finish_stt(old["id"], {"text": "Пётр, панам, старый текст"})
+    assert repository.note(note["id"])["edited_text"] == "Иван, луп, новый текст"
+    pending = repository.queue_stt(note["id"], "model")
+    repository.undo("open-1")
+    repository.finish_stt(pending["id"], {"text": "не применять"})
+    assert repository.note(note["id"])["edited_text"] == "Иван, луп, новый текст"
+
+
+def test_real_v1_upgrade_backs_up_before_ddl_and_rolls_back_failed_v2(tmp_path):
+    root = tmp_path / "Library"
+    root.mkdir()
+    script = files("freestyle_video_player.adapters").joinpath("migrations/0001_core.sql").read_text()
+    connection = sqlite3.connect(root / "library.sqlite")
+    connection.executescript(script)
+    connection.execute("INSERT INTO schema_migrations VALUES(1,?,?,?,?)", ("0001_core", hashlib.sha256(script.encode()).hexdigest(), "0.4.0", "fixture"))
+    connection.execute("INSERT INTO settings VALUES('marker','42','fixture')")
+    connection.execute(f"PRAGMA application_id={APPLICATION_ID}")
+    connection.execute("PRAGMA user_version=1")
+    connection.commit()
+    connection.close()
+    def fail(stage):
+        if stage == "migration_before_commit":
+            raise OSError("migration interrupted")
+    with pytest.raises(OSError):
+        Library(root, fault=fail)
+    connection = sqlite3.connect(root / "library.sqlite")
+    assert connection.execute("PRAGMA user_version").fetchone()[0] == 1
+    assert connection.execute("SELECT value_json FROM settings WHERE key='marker'").fetchone()[0] == "42"
+    assert not connection.execute("SELECT 1 FROM sqlite_master WHERE name='notes'").fetchall()
+    connection.close()
+    assert list((root / "backups").glob("*/library.sqlite"))
+    upgraded = Library(root)
+    try:
+        assert upgraded.connection.execute("PRAGMA user_version").fetchone()[0] == 2
+        assert upgraded._setting("marker") == 42
+    finally:
+        upgraded.close()
+
+
+def test_float_stereo_original_and_vad_resampling_keep_all_chunk_boundaries(tmp_path):
+    import av
+    import numpy as np
+    from freestyle_video_player.adapters.speech import Mono16k
+
+    format = {"sample_rate": 44100, "channels": 2, "sample_format": "f32"}
+    values = np.column_stack([np.linspace(-0.5, 0.5, 4410, dtype=np.float32), np.zeros(4410, dtype=np.float32)])
+    data = values.astype("<f4").tobytes()
+    directory = tmp_path / "spool"
+    write_format(directory, format)
+    (directory / "audio.pcm").write_bytes(data)
+    output = tmp_path / "original.wav"
+    info = spool_to_wav(directory, output)
+    assert info["frames"] == 4410
+    with av.open(str(output)) as container:
+        decoded = np.concatenate([frame.to_ndarray().ravel() for frame in container.decode(audio=0)])
+    assert np.array_equal(decoded, values.ravel())
+    resampler = Mono16k(format)
+    pieces = [resampler.feed(data[start:start + 481]) for start in range(0, len(data), 481)]
+    result = np.concatenate(pieces)
+    expected = np.interp(np.arange(1600) * 44100 / 16000, np.arange(4410), values.mean(axis=1))
+    assert len(result) == 1600 and np.allclose(result, expected, atol=1e-7)
+
+
+def test_rerecord_preserves_previous_manual_text_and_labels(library):
+    repository, _, _ = library
+    clip_id = clip(repository)
+    first = repository.note_for_clip(clip_id)
+    repository.edit_note(first["id"], first["revision"], "Ручная заметка", {"athlete": "Иван", "trick": "Loop", "rating": "good"})
+    replacement, _ = audio(repository, clip_id)
+    assert replacement["id"] != first["id"] and replacement["user_edited"]
+    assert replacement["edited_text"] == "Ручная заметка"
+    assert replacement["fields"]["athlete"] == "Иван"

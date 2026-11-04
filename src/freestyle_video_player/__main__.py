@@ -45,8 +45,6 @@ def main(argv=None):
         return 0
     if args.probe and (not args.media or not args.diagnostics):
         parser.error("Для --probe нужны видеофайлы и --diagnostics REPORT.json")
-    if not args.probe and len(args.media) > 1:
-        parser.error("Для нескольких видео используйте --probe или открывайте их по одному в окне")
     if args.quit_after is not None and (not math.isfinite(args.quit_after) or args.quit_after <= 0):
         parser.error("--quit-after должен быть положительным")
     inputs = []
@@ -85,7 +83,7 @@ def main(argv=None):
 
         window.probe = PlayerProbe(window, args.media, finish)
     elif args.media:
-        QTimer.singleShot(0, lambda: window.open_media(args.media[0]))
+        QTimer.singleShot(0, lambda: window.open_files(args.media) if len(args.media) > 1 else window.open_media(args.media[0]))
     if args.quit_after:
         QTimer.singleShot(round(args.quit_after * 1000), window.close)
     app.exec()

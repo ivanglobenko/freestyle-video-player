@@ -53,7 +53,8 @@ class RepositoryService:
         if self._closing or self.closed:
             return
         self._closing = True
-        critical = {"mark_in", "cancel_draft", "create_clip", "trim_clip", "undo", "save_shortcuts", "checkpoint"}
+        critical = {"mark_in", "cancel_draft", "create_clip", "trim_clip", "undo", "save_shortcuts", "checkpoint",
+                    "prepare_note", "finish_note", "fail_note", "edit_note", "save_voice_settings", "save_playlist", "import_dictionary", "save_dictionary"}
         before_close = [self.futures[key] for key, value in self.pending.items() if value[0] in critical]
 
         def finish():

@@ -17,3 +17,5 @@ UI/transport-тесты используют явно заданный test doub
 Для domain-проверок использовать временные данные без GUI/моделей; для кадров независимый oracle с видимым ordinal и эталонным source decode. Не подменять Windows-тесты результатами Linux. Удаление и crash injection проверять только на временных копиях.
 
 Медиа хранить вне git; в `fixtures/` уже есть инструкции и манифест обязательных U01/U02, позже добавляются generators и маленькие разрешённые fixtures. Не добавлять фиктивные passed tests для пустых каталогов.
+
+В 0.5 `test_notes.py` проверяет schema v2/backup/rollback, audio intents/recovery, исходный float/stereo PCM, resampler, dictionary/parser и late STT. `test_playlist_voice.py` проходит через реальные playlist/voice children и Qt с явным WAV capture fixture: play intent/EOF/restore, audio-COMMIT-before-resume, ручная пауза, timeout, закрытие, отказ записи с повтором и crash child. `tools/verify_speech.py` отдельно проверяет настоящий offline CPU STT spawn и Silero на предоставленном аудио; русский шумовой корпус/живой микрофон этим не подменяются.

@@ -26,12 +26,16 @@ def media_main(connection, cancel_event):
 
     active_token, iterator = None, None
     running = True
+    suspended = False
 
     def handle(message):
-        nonlocal active_token, iterator, running
+        nonlocal active_token, iterator, running, suspended
         token, operation = message.get("token"), message.get("op")
         if operation == "stop":
             running = False
+            return
+        if operation == "suspend":
+            suspended = message["value"]
             return
         if operation == "index":
             if iterator is not None:
@@ -81,6 +85,9 @@ def media_main(connection, cancel_event):
                     if not running:
                         break
                 if not running or iterator is None:
+                    continue
+                if suspended:
+                    connection.poll(0.05)
                     continue
                 try:
                     event = next(iterator)

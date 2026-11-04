@@ -11,6 +11,8 @@ DEFAULT_SHORTCUTS = {
     "step_back": ",", "step_forward": ".", "fullscreen": "F11", "leave_fullscreen": "Esc",
     "mark_toggle": "K", "mark_in": "I", "mark_out": "O", "retro": "R", "undo": "Ctrl+Z",
     "retro_10": "Ctrl+1", "retro_20": "Ctrl+2", "retro_30": "Ctrl+3", "cancel_mark": "Shift+K",
+    "voice_record": "V", "voice_stop": "F8", "voice_cancel": "Shift+F8",
+    "next_file": "Ctrl+PgDown", "previous_file": "Ctrl+PgUp",
 }
 
 

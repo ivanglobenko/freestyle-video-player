@@ -20,10 +20,11 @@ from freestyle_video_player import __version__
 from freestyle_video_player.adapters.files import assert_identity, identify, signature, SourceChanged
 from freestyle_video_player.adapters.frame_index import BinaryIndex
 from freestyle_video_player.domain.clips import rational, validate_bounds
+from freestyle_video_player.adapters.note_repository import NoteRepository
 
 
 APPLICATION_ID = 0x46565031
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 
 def now():
@@ -73,7 +74,7 @@ class LibraryLock:
         self.file.close()
 
 
-class Library:
+class Library(NoteRepository):
     def __init__(self, root, fault=None):
         self.root = Path(root).absolute()
         self.root.mkdir(parents=True, exist_ok=True)
@@ -96,9 +97,21 @@ class Library:
             self.connection.execute("PRAGMA journal_mode=DELETE")
             self.connection.execute("PRAGMA synchronous=FULL")
             self.connection.execute("PRAGMA busy_timeout=3000")
-            script = files("freestyle_video_player.adapters").joinpath("migrations/0001_core.sql").read_text(encoding="utf-8")
-            checksum = hashlib.sha256(script.encode()).hexdigest()
-            if version == 0:
+            migrations = [(1, "0001_core"), (2, "0002_notes")]
+            for number, name in migrations:
+                script = files("freestyle_video_player.adapters").joinpath(f"migrations/{name}.sql").read_text(encoding="utf-8")
+                checksum = hashlib.sha256(script.encode()).hexdigest()
+                if number <= version:
+                    row = self.connection.execute("SELECT checksum FROM schema_migrations WHERE version=?", (number,)).fetchone()
+                    if row is None or row[0] != checksum:
+                        raise ValueError("Контрольная сумма миграции не совпала; исходная БД сохранена")
+            if 0 < version < SCHEMA_VERSION:
+                self.backup()
+            for number, name in migrations:
+                if number <= version:
+                    continue
+                script = files("freestyle_video_player.adapters").joinpath(f"migrations/{name}.sql").read_text(encoding="utf-8")
+                checksum = hashlib.sha256(script.encode()).hexdigest()
                 with self.transaction():
                     statement = ""
                     for line in script.splitlines(True):
@@ -109,17 +122,14 @@ class Library:
                     if statement.strip():
                         raise ValueError("Incomplete SQL migration")
                     self.connection.execute("INSERT INTO schema_migrations VALUES(?,?,?,?,?)",
-                                            (1, "0001_core", checksum, __version__, now()))
+                                            (number, name, checksum, __version__, now()))
                     self.connection.execute(f"PRAGMA application_id={APPLICATION_ID}")
-                    self.connection.execute("PRAGMA user_version=1")
+                    self.connection.execute(f"PRAGMA user_version={number}")
                     self.fault("migration_before_commit")
-            else:
-                row = self.connection.execute("SELECT checksum FROM schema_migrations WHERE version=1").fetchone()
-                if row is None or row[0] != checksum:
-                    raise ValueError("Контрольная сумма миграции не совпала; исходная БД сохранена")
             if self.connection.execute("PRAGMA quick_check").fetchone()[0] != "ok":
                 raise ValueError("Проверка библиотеки обнаружила повреждение. Нужна резервная копия")
             self.recover_artifacts()
+            self.recover_notes()
         except Exception:
             self.close()
             raise
@@ -153,6 +163,8 @@ class Library:
         session_id = self._setting("last_session")
         snapshot = self.view(session_id) if session_id else None
         return {"snapshot": snapshot, "shortcuts": self._setting("shortcuts"),
+                "voice_settings": self.voice_settings(), "playlist": self._setting("playlist"),
+                "dictionary": self.dictionary(),
                 "sqlite_version": sqlite3.sqlite_version, "journal_mode": "delete"}
 
     def save_shortcuts(self, shortcuts):
@@ -231,6 +243,8 @@ class Library:
             (clip_id, row["current_revision"])).fetchone()
         result["thumbnail_path"] = str(self._asset_path(thumbnail["final_path"], "assets/thumbnails")) if thumbnail else None
         result["thumbnail_id"] = thumbnail["id"] if thumbnail else None
+        note = self.connection.execute("SELECT id,revision,capture_state,stt_state,edited_text FROM notes WHERE clip_id=? ORDER BY created_at DESC LIMIT 1", (clip_id,)).fetchone()
+        result["note"] = dict(note) if note else None
         return result
 
     def _latest_index(self, source_id):
@@ -418,13 +432,15 @@ class Library:
         return self.view(session["id"])
 
     def _undo_candidate(self, session_id):
-        return self.connection.execute("SELECT * FROM command_log WHERE session_id=? AND kind IN ('set_in','cancel_in','create_clip','trim_clip') AND undone_by IS NULL ORDER BY sequence DESC LIMIT 1", (session_id,)).fetchone()
+        return self.connection.execute("SELECT * FROM command_log WHERE session_id=? AND kind IN ('set_in','cancel_in','create_clip','trim_clip','edit_note') AND undone_by IS NULL ORDER BY sequence DESC LIMIT 1", (session_id,)).fetchone()
 
     def undo(self, token):
         session = self._session(token)
         command = self._undo_candidate(session["id"])
         if command is None:
             raise ValueError("Нечего отменять в этой записи")
+        if command["kind"] == "edit_note":
+            return self.undo_note(session, command)
         clip = self._clip(command["clip_id"]) if command["clip_id"] else None
         if clip and clip["deleted_at"]:
             raise RevisionConflict("Клип уже отменён")
@@ -507,6 +523,9 @@ class Library:
         return path
 
     def backup(self):
+        version = self.connection.execute("PRAGMA user_version").fetchone()[0]
+        if version >= 2 and self.connection.execute("SELECT 1 FROM notes WHERE capture_state='recording' LIMIT 1").fetchone():
+            raise ValueError("Сначала завершите запись заметки")
         folder = self.root / "backups" / uuid4().hex
         folder.mkdir(parents=True)
         target = sqlite3.connect(folder / "library.sqlite")
@@ -524,7 +543,8 @@ class Library:
                 raise ValueError("Миниатюра изменилась; резервная копия неполна")
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, destination)
-        (folder / "manifest.json").write_text(pack({"schema_version": 1, "assets": [dict(row) for row in assets], "source_videos_included": False}) + "\n", encoding="utf-8")
+        audio = self.backup_notes(folder) if version >= 2 else []
+        (folder / "manifest.json").write_text(pack({"schema_version": version, "assets": [dict(row) for row in assets], "audio": audio, "source_videos_included": False}) + "\n", encoding="utf-8")
         return str(folder)
 
     def prepare_relink(self, source_id, path):

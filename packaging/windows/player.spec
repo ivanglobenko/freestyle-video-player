@@ -1,11 +1,13 @@
-# Internal M2 clip prototype. Public distribution still requires ADR-009.
+# Internal M3 prototype. Public distribution still requires ADR-009.
 import os
 from pathlib import Path
+from PyInstaller.utils.hooks import collect_data_files, collect_dynamic_libs, copy_metadata
 
 root = Path(SPECPATH).parents[1]
 native = Path(os.environ["FVP_NATIVE_DIR"])
 inventory = Path(os.environ["FVP_NATIVE_INVENTORY"])
 binaries = [(str(path), "native") for path in native.iterdir() if path.suffix.lower() == ".dll"]
+binaries += collect_dynamic_libs("ctranslate2")
 notices = [(str(path), "native/notices") for path in native.iterdir()
            if path.is_file() and path.suffix.lower() in (".txt", ".md", ".license")]
 
@@ -14,7 +16,11 @@ a = Analysis(
     pathex=[str(root / "src")],
     binaries=binaries,
     datas=[(str(inventory), "."), *notices,
-           (str(root / "src/freestyle_video_player/adapters/migrations/0001_core.sql"), "freestyle_video_player/adapters/migrations")],
+           *[(str(path), "freestyle_video_player/adapters/migrations") for path in (root / "src/freestyle_video_player/adapters/migrations").glob("*.sql")],
+           (str(root / "src/freestyle_video_player/data/tricks.json"), "freestyle_video_player/data"),
+           *collect_data_files("faster_whisper", includes=["assets/*.onnx"]),
+           *copy_metadata("faster-whisper"), *copy_metadata("ctranslate2"),
+           *([(os.environ["FVP_SPEECH_MODEL"], "models/whisper-small")] if os.environ.get("FVP_SPEECH_MODEL") else [])],
     hiddenimports=[],
     hookspath=[],
     excludes=["PySide6.QtQml", "PySide6.QtQuick", "PySide6.QtWebEngineCore", "pytest"],

@@ -52,6 +52,9 @@ class MediaService:
         self._enqueue({"op": operation, "token": token, "request_id": request_id, **payload}, priority)
         return request_id
 
+    def suspend(self, value):
+        self._enqueue({"op": "suspend", "value": bool(value)}, priority=0)
+
     def _send_loop(self):
         while not self._closed:
             try:

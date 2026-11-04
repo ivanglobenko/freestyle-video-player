@@ -123,6 +123,12 @@ class PlayerController:
         if self._seek_target is None:
             self.state.phase = Phase.PAUSED
 
+    def play(self):
+        if self.can_control:
+            self.state.desired_playing = True
+            self.port.set_property("pause", False, self.state.generation)
+            self.state.phase = Phase.PLAYING
+
     def seek(self, target: float):
         if not self.can_control or not math.isfinite(target):
             return
@@ -202,6 +208,7 @@ class PlayerController:
             elif name == "duration" and isinstance(value, (int, float)) and math.isfinite(value):
                 self.state.duration = max(0, value)
             elif name == "eof-reached" and value and self.can_control:
+                self.state.properties["_ended_playing"] = self.state.desired_playing
                 self.state.phase = Phase.ENDED
                 self.state.desired_playing = False
 

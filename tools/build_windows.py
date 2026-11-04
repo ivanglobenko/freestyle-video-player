@@ -43,7 +43,7 @@ def inventory(native):
                 digest.update(chunk)
         files.append({"file_name": path.name, "size_bytes": path.stat().st_size, "sha256": digest.hexdigest()})
     return {"schema_version": 1, "approved_for_public_distribution": False,
-            "scope": "internal M2 player/clip prototype; not full offline MVP", "files": files}, candidates[0]
+            "scope": "internal M3 clips/voice/playlist prototype; not full offline MVP", "files": files}, candidates[0]
 
 
 def main():
@@ -51,6 +51,7 @@ def main():
     parser.add_argument("--native-dir", type=Path, required=True, help="libmpv x64 и DLL-зависимости в одном каталоге")
     parser.add_argument("--output-dir", type=Path, default=Path("dist"))
     parser.add_argument("--work-dir", type=Path, default=Path("artifacts/windows-build"))
+    parser.add_argument("--speech-model", type=Path, help="Подготовленная локальная Whisper small с manifest.json")
     args = parser.parse_args()
     if sys.platform != "win32" or ctypes.sizeof(ctypes.c_void_p) != 8:
         parser.error("Этот Windows bundle собирается Python x64 на Windows; Linux не заменяет Windows-сборку")
@@ -64,13 +65,20 @@ def main():
     metadata["python"] = platform.python_version()
     metadata["platform"] = platform.platform()
     metadata["packages"] = {name: importlib.metadata.version(name)
-                            for name in ("PySide6-Essentials", "shiboken6", "psutil", "pyinstaller", "av", "Pillow")}
+                            for name in ("PySide6-Essentials", "PySide6-Addons", "shiboken6", "psutil", "pyinstaller", "av", "Pillow", "faster-whisper", "ctranslate2", "onnxruntime", "numpy")}
+    metadata["sqlite"] = __import__("sqlite3").sqlite_version
+    if args.speech_model:
+        from freestyle_video_player.adapters.speech import validate_model
+        metadata["speech_model_digest"] = validate_model(args.speech_model)
     root = Path(__file__).resolve().parents[1]
     work = args.work_dir.resolve()
     work.mkdir(parents=True, exist_ok=True)
     report = work / "native-inventory.json"
     report.write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     env = {**os.environ, "FVP_NATIVE_DIR": str(native), "FVP_NATIVE_INVENTORY": str(report)}
+    env.pop("FVP_SPEECH_MODEL", None)
+    if args.speech_model:
+        env["FVP_SPEECH_MODEL"] = str(args.speech_model.resolve())
     subprocess.run([sys.executable, "-m", "PyInstaller", "--clean", "--noconfirm",
                     "--workpath", str(work / "pyinstaller"), "--distpath", str(args.output_dir.resolve()),
                     str(root / "packaging/windows/player.spec")], cwd=root, env=env, check=True)

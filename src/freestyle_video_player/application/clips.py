@@ -70,11 +70,19 @@ class ClipCoordinator:
         self._submit("mark_in", self.token, point, draft=True, user=True)
 
     def finish(self, point):
-        self._submit("create_clip", self.token, point, draft=True, user=True)
+        request = self._submit("create_clip", self.token, point, draft=True, user=True)
         self.draft_intent = None
+        return request
 
     def retro(self, point, duration):
-        self._submit("create_clip", self.token, point, duration, user=True)
+        return self._submit("create_clip", self.token, point, duration, user=True)
+
+    def external(self, operation, *args, **kwargs):
+        return self._submit(operation, *args, purpose="external", **kwargs)
+
+    def refresh(self):
+        if self.token and not self.closing:
+            self._submit("view_token", self.token)
 
     def cancel_draft(self):
         self._submit("cancel_draft", self.token, draft=True, user=True)
@@ -164,6 +172,9 @@ class ClipCoordinator:
             if context.get("user"):
                 self.pending_user -= 1
             operation, purpose = message["operation"], context.get("purpose")
+            if purpose == "external":
+                events.append({"kind": "repository", **message})
+                continue
             if operation == "close":
                 self.repository.finish_close("error" not in message)
                 self.closed = "error" not in message
@@ -225,7 +236,7 @@ class ClipCoordinator:
                     self._thumb_busy.discard(context["clip"])
                 events.append({"kind": "snapshot", "snapshot": value})
                 if operation == "create_clip":
-                    events.append({"kind": "clip_saved", "clip_id": value["committed_clip_id"]})
+                    events.append({"kind": "clip_saved", "clip_id": value["committed_clip_id"], "request_id": message["id"]})
                 elif operation in ("mark_in", "cancel_draft", "undo", "trim_clip"):
                     events.append({"kind": "saved", "operation": operation, "request_id": message["id"]})
             if purpose == "index" and self._next_index is not None and not self.closing:

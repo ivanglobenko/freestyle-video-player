@@ -16,6 +16,8 @@ from freestyle_video_player.application.diagnostics import Diagnostics
 from freestyle_video_player.application.player import Phase, PlayerController, PlayerEvent
 from freestyle_video_player.application.settings import DEFAULT_SHORTCUTS, SettingsStore
 from freestyle_video_player.ui.clip_window import CLIP_ACTION_NAMES, ClipWindowMixin
+from freestyle_video_player.ui.playlist_window import PlaylistWindowMixin
+from freestyle_video_player.ui.voice_window import VOICE_ACTION_NAMES, VoiceWindowMixin
 
 
 ACTION_NAMES = {
@@ -25,6 +27,8 @@ ACTION_NAMES = {
     "fullscreen": "Полный экран", "leave_fullscreen": "Выйти из полного экрана",
 }
 ACTION_NAMES.update(CLIP_ACTION_NAMES)
+ACTION_NAMES.update(VOICE_ACTION_NAMES)
+ACTION_NAMES.update({"next_file": "Следующая запись", "previous_file": "Предыдущая запись"})
 
 INPUT_WIDGETS = (QLineEdit, QTextEdit, QPlainTextEdit, QAbstractSpinBox, QComboBox)
 
@@ -121,6 +125,10 @@ QSlider::sub-page:horizontal { background: #59c9ad; border-radius: 2px; }
 QSlider::handle:horizontal { background: #d9f8ee; border: none; width: 13px; margin: -4px 0; border-radius: 6px; }
 QComboBox, QKeySequenceEdit, QDoubleSpinBox { background: #253140; color: #edf2f7; border: 1px solid #344456; padding: 8px; border-radius: 5px; }
 QComboBox QAbstractItemView { background: #253140; color: #edf2f7; }
+QLineEdit, QPlainTextEdit, QTableWidget { background: #1b2531; color: #edf2f7; border: 1px solid #344456; border-radius: 5px; padding: 6px; selection-background-color: #35665b; }
+QHeaderView::section { background: #253140; color: #edf2f7; padding: 6px; border: none; }
+QProgressBar { background: #253140; border: 1px solid #344456; border-radius: 3px; max-height: 12px; }
+QProgressBar::chunk { background: #59c9ad; border-radius: 2px; }
 QMenuBar { background: #141a22; color: #a9b6c6; }
 QMenu { background: #253140; color: #edf2f7; padding: 6px; }
 QMenu::item:selected { background: #334458; }
@@ -128,9 +136,9 @@ QStatusBar { background: #10161e; color: #9cabbc; }
 """
 
 
-class PlayerWindow(ClipWindowMixin, QMainWindow):
+class PlayerWindow(VoiceWindowMixin, PlaylistWindowMixin, ClipWindowMixin, QMainWindow):
     def __init__(self, settings_dir: Path, library=None, hwdec="auto", backend_factory=MpvPlayer,
-                 enable_clips=True, restore_session=True):
+                 enable_clips=True, restore_session=True, capture_factory=None):
         super().__init__()
         self.setWindowTitle("Freestyle Video Player · Прототип")
         self.resize(1180, 820)
@@ -147,6 +155,8 @@ class PlayerWindow(ClipWindowMixin, QMainWindow):
         self.opened_sources = set()
         self._build()
         self.setup_clips(settings_dir, enable_clips, restore_session)
+        self.setup_playlist(enable_clips)
+        self.setup_voice(enable_clips, capture_factory)
         QApplication.instance().installEventFilter(self)
         try:
             self.bindings = normalize_shortcuts(self.store.load())
@@ -289,24 +299,31 @@ class PlayerWindow(ClipWindowMixin, QMainWindow):
         self._render()
 
     def choose_file(self):
+        if self.voice and self.voice.busy:
+            self.voice.stop("file_changed")
         if self.controller is None:
             self.choose_library()
             if self.controller is None:
                 return
-        path, _ = QFileDialog.getOpenFileName(self, "Открыть запись тренировки", "",
+        paths, _ = QFileDialog.getOpenFileNames(self, "Открыть записи тренировки", "",
             "Видео (*.mp4 *.mov *.mts *.m2ts *.ts *.mkv *.avi *.webm *.m4v);;Все файлы (*)")
-        if path:
-            self.open_media(path)
+        if paths:
+            self.open_files(paths)
 
-    def open_media(self, path, clip_bound=False):
+    def open_media(self, path, clip_bound=False, queued=False):
         if self.controller is None:
             return
         try:
+            self.user_transport_changed()
+            if self.voice and self.voice.busy and not clip_bound:
+                self.voice.stop("file_changed")
             if self.clip_feature and not clip_bound:
                 payload = self.checkpoint_payload()
                 if payload:
                     self.clip_feature.checkpoint(payload["position"], payload["speed"], payload["retro"])
             self.controller.open(path)
+            if not queued and not clip_bound:
+                self.single_file_queue(path)
             if not clip_bound:
                 self.clip_open(path)
             self.opened_sources.add(self.controller.state.path)
@@ -319,7 +336,14 @@ class PlayerWindow(ClipWindowMixin, QMainWindow):
         self._render()
 
     def run_action(self, action, from_shortcut=False):
-        if from_shortcut and isinstance(QApplication.focusWidget(), INPUT_WIDGETS):
+        if from_shortcut and isinstance(QApplication.focusWidget(), INPUT_WIDGETS) and action not in ("voice_stop", "voice_cancel"):
+            return
+        if action in VOICE_ACTION_NAMES:
+            self.voice_action(action)
+            return
+        if action in ("next_file", "previous_file"):
+            if self.clip_feature:
+                self.advance_file(1 if action == "next_file" else -1)
             return
         if action in CLIP_ACTION_NAMES:
             self.clip_action(action)
@@ -334,6 +358,7 @@ class PlayerWindow(ClipWindowMixin, QMainWindow):
                 self.toggle_fullscreen()
         elif self.controller:
             try:
+                self.user_transport_changed()
                 self._clip_interacted = True
                 if action == "play_pause":
                     self.controller.toggle_pause()
@@ -348,6 +373,7 @@ class PlayerWindow(ClipWindowMixin, QMainWindow):
     def _speed_changed(self):
         if self.controller:
             try:
+                self.user_transport_changed()
                 self._clip_interacted = True
                 self.controller.set_speed(self.speed.currentData())
             except RuntimeError as error:
@@ -356,6 +382,7 @@ class PlayerWindow(ClipWindowMixin, QMainWindow):
     def _scrub_released(self):
         if self.controller and self.controller.state.duration:
             try:
+                self.user_transport_changed()
                 self._clip_interacted = True
                 self.controller.seek(self.slider.value() / 10000 * self.controller.state.duration)
             except RuntimeError as error:
@@ -389,6 +416,9 @@ class PlayerWindow(ClipWindowMixin, QMainWindow):
             button.setToolTip(text)
 
     def edit_shortcuts(self):
+        if self.voice and self.voice.busy:
+            self.statusBar().showMessage("Сначала завершите голосовую запись")
+            return
         dialog = ShortcutDialog(self.bindings, self)
         if dialog.exec() == QDialog.DialogCode.Accepted:
             values = dialog.values()
@@ -416,12 +446,23 @@ class PlayerWindow(ClipWindowMixin, QMainWindow):
                 self.controller.handle(PlayerEvent("error", self.controller.state.generation, str(error)))
         self._render()
         self.poll_clips()
+        self.poll_voice()
+        self.poll_playlist()
+        if self._clip_closing and self.clip_feature and not self.clip_feature.closing and not self.clip_feature.closed and self.voice_before_close():
+            self.clip_feature.close(self.checkpoint_payload())
 
     def eventFilter(self, watched, event):
         # Accept the override so the editor receives the actual key, including spaces.
         # Merely ignoring a QShortcut callback would consume the user's typed text.
         if event.type() == QEvent.Type.ShortcutOverride and isinstance(watched, INPUT_WIDGETS):
             if watched.window() is self:
+                if self.voice and self.voice.busy:
+                    key = QKeySequence(event.keyCombination()).toString(QKeySequence.SequenceFormat.PortableText)
+                    for action in ("voice_stop", "voice_cancel"):
+                        if key and key == self.bindings[action]:
+                            self.voice_action(action)
+                            event.accept()
+                            return True
                 event.accept()
                 return True
         return super().eventFilter(watched, event)

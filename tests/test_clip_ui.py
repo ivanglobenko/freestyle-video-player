@@ -31,30 +31,26 @@ def test_real_clip_store_and_previews_through_offscreen_ui(qapp, fake_player, au
         fake_player.ready()
         pump(qapp, window, lambda: window.clip_feature.snapshot and window.clip_feature.metadata and
              window.clip_feature.metadata.get("sha256"))
+        window.auto_voice.setChecked(False)
         window.controller.state.position = 0.6
         window.clip_action("mark_toggle")
         window.controller.state.position = 2
         window.clip_action("mark_toggle")
         pump(qapp, window, lambda: window.clip_panel.list.count() == 1 and
              window.clip_feature.snapshot["clips"][0]["thumbnail_path"])
-        clip = window.clip_feature.snapshot["clips"][0]
-        original = clip["bounds"]
-        window.edit_clip(clip)
-        editor = window._clip_editor
-        pump(qapp, window, lambda: editor.images_ready)
-        assert editor.views[0].image is not None and editor.views[1].image is not None
-        assert editor.save_button.isEnabled()
-        editor.step(0, 1)
-        assert not editor.save_button.isEnabled()
-        pump(qapp, window, lambda: editor.images_ready)
-        editor.save()
-        assert editor.saving
-        editor.reject()
-        assert editor.isVisible()
-        pump(qapp, window, lambda: window._clip_editor is None)
-        assert window.clip_feature.snapshot["clips"][0]["bounds"]["start"]["display_ordinal"] == 5
+        assert window.clip_panel.edit_button.text() == "Заметка…"
+        window.open_note(window.clip_feature.snapshot["clips"][0])
+        pump(qapp, window, lambda: window._note_dialog is not None)
+        dialog = window._note_dialog
+        dialog.text.setPlainText("Иван, правый панам, у Петра левый луп был лучше")
+        dialog.parse()
+        assert dialog.athlete.text() == "Иван"
+        assert dialog.trick.text() == "Pan Am"
+        assert dialog.direction.currentData() == "right"
+        dialog.save()
+        pump(qapp, window, lambda: window._note_dialog is None)
         window.clip_action("undo")
-        pump(qapp, window, lambda: window.clip_feature.snapshot["clips"][0]["bounds"] == original)
+        pump(qapp, window, lambda: not window.clip_feature.snapshot["clips"][0]["note"]["edited_text"])
         assert window.clip_panel.list.count() == 1
     finally:
         finish(qapp, window)

@@ -1,0 +1,249 @@
+"""Editable text and suggested labels. Description never supplies structured fields."""
+
+import copy
+from uuid import uuid4
+
+from PySide6.QtCore import Qt, QUrl, Signal
+from PySide6.QtGui import QKeySequence, QShortcut
+from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QFormLayout,
+    QHBoxLayout, QLabel, QLineEdit, QPlainTextEdit, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout)
+
+from freestyle_video_player.domain.notes import parse_note
+
+
+class NoteDialog(QDialog):
+    def __init__(self, note, voice, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Заметка к фрагменту")
+        self.resize(720, 680)
+        self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        self.voice = voice
+        self.note = note
+        self.dirty = self.saving = False
+        self.request = None
+        self.player = None
+        layout = QVBoxLayout(self)
+        layout.addWidget(QLabel("Диктовка: имя каякера, трюк, описание"))
+        self.status = QLabel()
+        self.status.setWordWrap(True)
+        layout.addWidget(self.status)
+        capture_row = QHBoxLayout()
+        bindings = getattr(parent, "bindings", {})
+        stop_key, cancel_key = bindings.get("voice_stop", "F8"), bindings.get("voice_cancel", "Shift+F8")
+        self.stop_capture = QPushButton("Завершить запись" + (f" · {stop_key}" if stop_key else ""))
+        self.cancel_capture = QPushButton("Отменить запись" + (f" · {cancel_key}" if cancel_key else ""))
+        self.stop_capture.clicked.connect(lambda: voice.stop())
+        self.cancel_capture.clicked.connect(lambda: voice.stop("cancel"))
+        capture_row.addWidget(self.stop_capture)
+        capture_row.addWidget(self.cancel_capture)
+        layout.addLayout(capture_row)
+        for sequence, button in ((stop_key, self.stop_capture), (cancel_key, self.cancel_capture)):
+            if not sequence:
+                continue
+            shortcut = QShortcut(QKeySequence(sequence), self)
+            shortcut.setAutoRepeat(False)
+            shortcut.activated.connect(lambda b=button: b.click() if b.isEnabled() else None)
+        self.text = QPlainTextEdit()
+        self.text.setMinimumHeight(80)
+        self.text.setMaximumHeight(145)
+        self.text.setPlaceholderText("Голосовая расшифровка или текстовая заметка")
+        layout.addWidget(self.text, 2)
+        row = QHBoxLayout()
+        self.play_audio = QPushButton("Прослушать оригинал")
+        self.play_audio.clicked.connect(self.play)
+        self.retry_button = QPushButton("Распознать снова")
+        self.retry_button.clicked.connect(lambda: voice.retry(self.note["id"]))
+        use_raw = QPushButton("Взять распознанный текст")
+        self.use_raw = use_raw
+        use_raw.clicked.connect(lambda: self.text.setPlainText(self.note["transcript_raw"]))
+        row.addWidget(self.play_audio)
+        row.addWidget(self.retry_button)
+        row.addWidget(use_raw)
+        layout.addLayout(row)
+        parse = QPushButton("Заполнить поля из первых двух частей")
+        parse.clicked.connect(self.parse)
+        layout.addWidget(parse)
+        form = QFormLayout()
+        self.athlete, self.trick = QLineEdit(), QLineEdit()
+        self.direction, self.rating = QComboBox(), QComboBox()
+        for title, value in (("Не указано", ""), ("Левый", "left"), ("Правый", "right")):
+            self.direction.addItem(title, value)
+        for title, value in (("Без оценки", ""), ("Удачно", "good"), ("Неудачно", "bad")):
+            self.rating.addItem(title, value)
+        self.description = QPlainTextEdit()
+        self.description.setMinimumHeight(50)
+        self.description.setMaximumHeight(80)
+        for title, field in (("Каякер", self.athlete), ("Трюк", self.trick), ("Направление", self.direction),
+                             ("Ручная оценка", self.rating), ("Описание", self.description)):
+            form.addRow(title, field)
+        layout.addLayout(form)
+        self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
+        self.buttons.button(QDialogButtonBox.StandardButton.Save).setText("Сохранить заметку")
+        self.buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Отмена")
+        self.buttons.accepted.connect(self.save)
+        self.buttons.rejected.connect(self.reject)
+        layout.addWidget(self.buttons)
+        self.apply(note)
+        for widget in (self.text, self.athlete, self.trick, self.description):
+            widget.textChanged.connect(self.changed)
+        for widget in (self.direction, self.rating):
+            widget.currentIndexChanged.connect(self.changed)
+
+    def changed(self, *args):
+        self.dirty = True
+
+    def apply_fields(self, fields):
+        self.athlete.setText(fields.get("athlete", ""))
+        self.trick.setText(fields.get("trick", ""))
+        self.direction.setCurrentIndex(max(0, self.direction.findData(fields.get("direction", ""))))
+        self.rating.setCurrentIndex(max(0, self.rating.findData(fields.get("rating", ""))))
+        self.description.setPlainText(fields.get("description", ""))
+
+    def apply(self, note):
+        self.note = note
+        if not self.dirty:
+            self.text.setPlainText(note["edited_text"])
+            self.apply_fields(note["fields"])
+            self.dirty = False
+        has_audio = bool(note["audio_file"])
+        self.play_audio.setEnabled(has_audio and not self.voice.busy)
+        self.retry_button.setEnabled(has_audio and note["stt_state"] != "running")
+        self.use_raw.setEnabled(bool(note["transcript_raw"]))
+        capturing = self.voice.busy
+        self.stop_capture.setEnabled(capturing)
+        self.cancel_capture.setEnabled(capturing)
+        self.stop_capture.setVisible(capturing)
+        self.cancel_capture.setVisible(capturing)
+        message = {"running": "Распознавание выполняется; можно редактировать текст сейчас",
+                   "pending": "Аудио сохранено; для распознавания нужна локальная модель",
+                   "error": "Распознавание не завершено. Оригинал сохранён; можно повторить",
+                   "interrupted": "Распознавание прервано; можно повторить", "ready": "Расшифровка готова. Проверьте предложенные поля"}.get(note["stt_state"], "Текстовая заметка")
+        if note["capture_state"] == "text":
+            message = "Текстовая заметка"
+        elif note["capture_state"] == "recording":
+            message = "Голос записывается; текст можно редактировать сейчас"
+        if note["capture_state"] == "partial":
+            message += " · запись восстановлена или завершена досрочно"
+        if note["capture_state"] == "error":
+            message = note.get("capture_reason") or "Микрофон недоступен; заметка доступна для ввода текста"
+        if note["user_edited"]:
+            message += " · ручная редакция сохранена"
+        self.status.setText(message)
+
+    def parse(self):
+        fields = parse_note(self.text.toPlainText(), self.voice.dictionary)
+        if not fields["complete"]:
+            self.status.setText("Нужны три части через запятую: имя, трюк, описание. Поля можно заполнить вручную")
+            return
+        fields["rating"] = self.rating.currentData()
+        self.apply_fields(fields)
+        self.dirty = True
+
+    def save(self):
+        if self.saving:
+            return
+        fields = {"athlete": self.athlete.text().strip(), "trick": self.trick.text().strip(),
+                  "direction": self.direction.currentData(), "rating": self.rating.currentData(),
+                  "description": self.description.toPlainText()}
+        try:
+            self.request = self.voice.save_note(self.note["id"], self.note["revision"], self.text.toPlainText(), fields)
+            self.saving = True
+            self.buttons.setEnabled(False)
+            self.status.setText("Сохраняем заметку…")
+        except (RuntimeError, ValueError) as error:
+            self.status.setText(str(error))
+
+    def consume(self, event):
+        if event["kind"] == "stt_started" and event["note_id"] == self.note["id"]:
+            self.retry_button.setEnabled(False)
+            self.status.setText("Распознавание выполняется; можно редактировать текст сейчас")
+        if event["kind"] in ("note", "note_saved") and event["note"]["id"] == self.note["id"]:
+            if event["kind"] == "note_saved" and event.get("request_id") == self.request:
+                self.saving = False
+                self.accept()
+            else:
+                self.apply(event["note"])
+        elif event["kind"] == "voice_error" and event.get("request_id") == self.request:
+            self.saving = False
+            self.buttons.setEnabled(True)
+            self.status.setText(event["message"])
+
+    def play(self):
+        from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer
+        if self.player is None:
+            self.player = QMediaPlayer(self)
+            self.audio = QAudioOutput(self)
+            self.player.setAudioOutput(self.audio)
+        if self.player.playbackState() == QMediaPlayer.PlaybackState.PlayingState:
+            self.player.stop()
+        else:
+            self.player.setSource(QUrl.fromLocalFile(self.note["audio_file"]))
+            self.player.play()
+
+    def done(self, result):
+        if self.saving:
+            return
+        if self.player:
+            self.player.stop()
+        super().done(result)
+
+    def closeEvent(self, event):
+        if self.saving:
+            event.ignore()
+        else:
+            super().closeEvent(event)
+
+
+class DictionaryDialog(QDialog):
+    save_requested = Signal(object)
+
+    def __init__(self, value, parent=None):
+        super().__init__(parent)
+        self.value = copy.deepcopy(value)
+        self.request = None
+        self.saving = False
+        self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        self.setWindowTitle("Словарь трюков")
+        self.resize(750, 600)
+        layout = QVBoxLayout(self)
+        layout.addWidget(QLabel("Названия и варианты произношения. Описание заметки не участвует в поиске трюка"))
+        self.status = QLabel()
+        self.status.setWordWrap(True)
+        layout.addWidget(self.status)
+        self.table = QTableWidget(len(value["entries"]), 2)
+        self.table.setHorizontalHeaderLabels(["Трюк", "Варианты через запятую"])
+        for index, entry in enumerate(value["entries"]):
+            self.table.setItem(index, 0, QTableWidgetItem(entry["name"]))
+            self.table.setItem(index, 1, QTableWidgetItem(", ".join(entry["aliases"])))
+        self.table.setColumnWidth(0, 240)
+        self.table.horizontalHeader().setStretchLastSection(True)
+        layout.addWidget(self.table)
+        add = QPushButton("Добавить трюк")
+        add.clicked.connect(lambda: self.table.insertRow(self.table.rowCount()))
+        layout.addWidget(add)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
+        self.buttons = buttons
+        buttons.button(QDialogButtonBox.StandardButton.Save).setText("Сохранить словарь")
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Отмена")
+        buttons.accepted.connect(self.save)
+        buttons.rejected.connect(self.reject)
+        layout.addWidget(buttons)
+
+    def save(self):
+        entries = []
+        for index in range(self.table.rowCount()):
+            name = self.table.item(index, 0)
+            aliases = self.table.item(index, 1)
+            if not name or not name.text().strip():
+                continue
+            entry = dict(self.value["entries"][index]) if index < len(self.value["entries"]) else {"id": "custom-" + uuid4().hex}
+            entry.update(name=name.text().strip(), aliases=[x.strip() for x in (aliases.text() if aliases else "").split(",") if x.strip()])
+            entries.append(entry)
+        self.value["entries"] = entries
+        self.saving = True
+        self.buttons.setEnabled(False)
+        self.save_requested.emit(self.value)
+
+    def done(self, result):
+        if not self.saving:
+            super().done(result)
