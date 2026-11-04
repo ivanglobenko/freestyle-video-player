@@ -1,0 +1,337 @@
+{
+  "schema_version": 1,
+  "recorded_date": "2026-11-04",
+  "purpose": "Обязательные семплы Q02/Q05; наблюдения не являются oracle или Windows pass.",
+  "minimum_hardware": {
+    "cpu": "Intel Core i5-8250U",
+    "ram_gb": 8,
+    "storage": "SSD"
+  },
+  "inspection": {
+    "tool": "tools/inspect_samples.py",
+    "tool_sha256": "6eb93ace4d36b829bd0cc9b862c0f0142add45f205726a3ea315de71f0c9a674",
+    "platform": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "pyav": "19.0.2",
+    "libraries": {
+      "libavutil": [
+        61,
+        1,
+        102
+      ],
+      "libavcodec": [
+        63,
+        1,
+        102
+      ],
+      "libavformat": [
+        63,
+        1,
+        102
+      ],
+      "libavdevice": [
+        63,
+        1,
+        102
+      ],
+      "libavfilter": [
+        12,
+        1,
+        102
+      ],
+      "libswscale": [
+        10,
+        1,
+        102
+      ],
+      "libswresample": [
+        7,
+        1,
+        102
+      ]
+    },
+    "scope": "Linux probe and full sequential A/V decode; no Windows/playback claims",
+    "decode_policy": "default decoder recovery; inspect diagnostic messages even without exceptions",
+    "raw_report": "artifacts/sample-inspection/sample-inspection.json",
+    "report": "docs/SAMPLE_INSPECTION.md"
+  },
+  "fixtures": [
+    {
+      "fixture_id": "U01",
+      "revision": 1,
+      "kind": "real",
+      "required": true,
+      "local_path": "sempl/vlc-record-2026-11-03-21h01m29s-video_20261103_152449.mp4-.mp4",
+      "sha256": "0433a11cd716681a4955e7eba4bfeb104877fce3183d9f6e4a66c9789ca8cf77",
+      "size_bytes": 128493014,
+      "source": "owner_provided",
+      "camera": null,
+      "camera_original_status": "not_established",
+      "publication": "local_media_only_no_publication_permission_recorded",
+      "annotations": {
+        "attempts": "pending",
+        "roi": "pending",
+        "speech": "not_provided"
+      },
+      "evaluation_split": "unassigned",
+      "required_scenarios": [
+        "open_play_pause_speed_fullscreen",
+        "seek_plus_minus_3s",
+        "frame_step_in_out_retroclip_on_recoverable_frames",
+        "export_verify_at_least_10_ranges",
+        "preserve_source_av_offset",
+        "export_only_playback_and_notes"
+      ],
+      "acceptance_status": "pending_windows_and_independent_frame_oracle",
+      "linux_observation": {
+        "streams": [
+          {
+            "index": 0,
+            "type": "audio",
+            "codec": "aac",
+            "profile": "LC",
+            "time_base": "1/48000",
+            "start_pts": 517,
+            "duration_ticks": 705536,
+            "declared_frames": 689,
+            "sample_rate": 48000,
+            "channels": 2,
+            "decode": {
+              "decoded_frames": 689,
+              "first_pts": 517,
+              "last_pts": 705029,
+              "missing_pts": 0,
+              "pts_deltas": {
+                "1024": 688
+              },
+              "frame_durations": {
+                "1024": 688,
+                "507": 1
+              },
+              "interlaced_frames": 0,
+              "key_frame_ordinals": [],
+              "samples": 705019
+            }
+          },
+          {
+            "index": 1,
+            "type": "video",
+            "codec": "hevc",
+            "profile": "Main",
+            "time_base": "1/1000000",
+            "start_pts": 0,
+            "duration_ticks": 14715022,
+            "declared_frames": 855,
+            "width": 3840,
+            "height": 1600,
+            "pixel_format": "yuv420p",
+            "average_rate": "855000000/14715023",
+            "base_rate": "60/1",
+            "sample_aspect_ratio": "0/1",
+            "decode": {
+              "decoded_frames": 855,
+              "first_pts": 0,
+              "last_pts": 14698378,
+              "missing_pts": 0,
+              "pts_deltas": {
+                "499334": 1,
+                "16644": 468,
+                "16645": 373,
+                "16756": 7,
+                "16755": 5
+              },
+              "frame_durations": {
+                "499334": 1,
+                "16644": 468,
+                "16645": 374,
+                "16756": 7,
+                "16755": 5
+              },
+              "interlaced_frames": 0,
+              "key_frame_ordinals": [
+                0,
+                60,
+                120,
+                180,
+                240,
+                300,
+                360,
+                420,
+                480,
+                540,
+                600,
+                660,
+                720,
+                780,
+                840
+              ],
+              "samples": 0,
+              "first_frame_color": {
+                "primaries": 1,
+                "transfer": 1,
+                "colorspace": 1,
+                "range": 1,
+                "rotation": 0
+              }
+            }
+          }
+        ],
+        "decode_error": null,
+        "format": "mov,mp4,m4a,3gp,3g2,mj2",
+        "container_duration_us": 14715022,
+        "container_start_us": 0,
+        "decoder_log_count": 0,
+        "decoder_messages": []
+      }
+    },
+    {
+      "fixture_id": "U02",
+      "revision": 1,
+      "kind": "real",
+      "required": true,
+      "local_path": "sempl/vlc-record-2026-11-03-21h51m18s-00290.MTS-.ts",
+      "sha256": "d701b32c918c4a75badb92b51d4d71575853dbdccb3fcecab8cc9de5f2f13939",
+      "size_bytes": 40213440,
+      "source": "owner_provided",
+      "camera": null,
+      "camera_original_status": "not_established",
+      "publication": "local_media_only_no_publication_permission_recorded",
+      "annotations": {
+        "attempts": "pending",
+        "roi": "pending",
+        "speech": "not_provided"
+      },
+      "evaluation_split": "unassigned",
+      "required_scenarios": [
+        "open_play_pause_speed_fullscreen",
+        "seek_plus_minus_3s",
+        "frame_step_in_out_retroclip_on_recoverable_frames",
+        "export_verify_at_least_10_ranges",
+        "preserve_source_av_offset",
+        "export_only_playback_and_notes"
+      ],
+      "acceptance_status": "pending_windows_and_independent_frame_oracle",
+      "linux_observation": {
+        "streams": [
+          {
+            "index": 0,
+            "type": "video",
+            "codec": "h264",
+            "profile": "High",
+            "time_base": "1/90000",
+            "start_pts": 458536400,
+            "duration_ticks": 1166400,
+            "declared_frames": 0,
+            "width": 1920,
+            "height": 1080,
+            "pixel_format": "yuv420p",
+            "average_rate": "50/1",
+            "base_rate": "50/1",
+            "sample_aspect_ratio": "1/1",
+            "decode": {
+              "decoded_frames": 631,
+              "first_pts": 458567000,
+              "last_pts": 459701000,
+              "missing_pts": 0,
+              "pts_deltas": {
+                "1800": 630
+              },
+              "frame_durations": {
+                "1800": 631
+              },
+              "interlaced_frames": 0,
+              "key_frame_ordinals": [
+                0,
+                24,
+                48,
+                72,
+                96,
+                120,
+                144,
+                168,
+                192,
+                216,
+                240,
+                264,
+                288,
+                312,
+                336,
+                360,
+                384,
+                408,
+                432,
+                456,
+                480,
+                504,
+                528,
+                552,
+                576,
+                600,
+                624
+              ],
+              "samples": 0,
+              "first_frame_color": {
+                "primaries": 2,
+                "transfer": 2,
+                "colorspace": 2,
+                "range": 0,
+                "rotation": 0
+              }
+            }
+          },
+          {
+            "index": 1,
+            "type": "audio",
+            "codec": "ac3",
+            "profile": null,
+            "time_base": "1/90000",
+            "start_pts": 458504000,
+            "duration_ticks": 1163520,
+            "declared_frames": 0,
+            "sample_rate": 48000,
+            "channels": 2,
+            "decode": {
+              "decoded_frames": 404,
+              "first_pts": 458504000,
+              "last_pts": 459664640,
+              "missing_pts": 0,
+              "pts_deltas": {
+                "2880": 403
+              },
+              "frame_durations": {
+                "2880": 404
+              },
+              "interlaced_frames": 0,
+              "key_frame_ordinals": [],
+              "samples": 620544
+            }
+          },
+          {
+            "index": 2,
+            "type": "subtitle",
+            "codec": "pgssub",
+            "profile": null,
+            "time_base": "1/90000",
+            "start_pts": 458567000,
+            "duration_ticks": null,
+            "declared_frames": 0
+          }
+        ],
+        "decode_error": null,
+        "format": "mpegts",
+        "container_duration_us": 13320000,
+        "container_start_us": 5094488889,
+        "decoder_log_count": 87,
+        "decoder_messages": [
+          "sps_id 0 out of range",
+          "non-existing PPS 0 referenced",
+          "non-existing PPS 0 referenced\n (repeated 3 more times)",
+          "no frame!",
+          "co located POCs unavailable",
+          "co located POCs unavailable\n (repeated 7 more times)",
+          "error while decoding MB 51 20, bytestream -5"
+        ]
+      }
+    }
+  ]
+}

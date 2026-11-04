@@ -4,3 +4,19 @@ __pycache__/
 .venv/
 .env
 *.log
+
+# Локальные данные, корпус, модели и результаты сборок
+/data/
+/sempl/
+/library/
+/build/
+/dist/
+/artifacts/
+/tests/fixtures/media/
+/tests/fixtures/generated/
+/benchmarks/results/
+/models/weights/
+/models/cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
