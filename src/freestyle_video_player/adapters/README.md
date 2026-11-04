@@ -1,3 +1,3 @@
 # Адаптеры
 
-Будущие реализации портов: `mpv`, `ffmpeg`, `sqlite`, `qt_audio`, `silero`, `faster_whisper`, резерв `whisper_cpp`, выбранный детектор и `windows_files`. Адаптеры переводят внешние форматы в доменные DTO, не принимают продуктовые решения. Версии DLL, models и лицензии закрепляются до их включения.
+Добавлен начальный `mpv.py`: cdecl ctypes, явная x64 библиотека, async команды/свойства и копирование event payload, polling с timeout=0. Настоящая DLL пока не испытывалась. `ffmpeg`, `sqlite`, `qt_audio`, `silero`, `faster_whisper`/`whisper_cpp`, детектор и `windows_files` относятся к следующим этапам. Адаптеры переводят внешние форматы, продуктовые правила остаются в application/domain; версии DLL/моделей и лицензии закрепляются до поставки.

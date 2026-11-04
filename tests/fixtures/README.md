@@ -16,4 +16,6 @@
 
 U01/U02 не заменяют расширенный корпус. При изменении bytes создавать новую fixture revision/hash, не обновлять ожидаемые значения молча. Метаданные, PTS-гистограммы и decoded counts манифеста — наблюдения конкретного PyAV/FFmpeg на Linux, не независимый oracle точности и не Windows pass. Набор аннотаций ROI/попыток ещё нужно создать. Открытая публичная модель приложения не означает разрешения на публикацию этих видео.
 
+Кадровый эталон теперь генерирует [frame_oracle.py](../../tools/frame_oracle.py): CFR25/FFV1, VFR/FFV1, nonzero start/FFV1 и CFR60/H.264 B-frames — 300 кадров с authored PTS/duration, видимым ordinal и barcode/CRC. [Независимый reader](../../tools/verify_frame_oracle.py) сверяет IDs, рациональное время и lossless RGB hashes без импорта production timeline. Ожидания задаются до кодирования; encoder/reader используют один PyAV/FFmpeg runtime, поэтому внешняя проверка показанного player frame ещё требуется. Запуск/границы — в [инструкции](../../docs/PLAYER_PROTOTYPE.md).
+
 Не публиковать пользовательские записи автоматически. Протокол без доступного fixture/hash не считается воспроизводимым; synthetic-only прогон не закрывает требование реальных 4K60.

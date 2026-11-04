@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "freestyle-video-player"
+version = "0.3.0"
+description = "Локальный плеер для разбора тренировок по фристайл-каякингу"
+readme = "README.md"
+requires-python = ">=3.12,<3.15"
+dependencies = ["PySide6-Essentials==6.10.3", "psutil==7.2.2"]
+
+[project.optional-dependencies]
+media = ["av==19.0.2", "Pillow==13.0.0"]
+dev = ["pytest==9.2.0", "build==1.6.1", "pyinstaller==6.22.3"]
+
+[project.gui-scripts]
+freestyle-video-player = "freestyle_video_player.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tools"]
+markers = ["media: локальное декодирование с PyAV", "qt: Qt offscreen без проверки native video"]

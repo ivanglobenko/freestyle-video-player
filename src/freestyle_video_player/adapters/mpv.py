@@ -1,0 +1,280 @@
+"""Small cdecl ctypes adapter to the documented libmpv client API.
+
+ABI reference: mpv v0.41.0/include/mpv/client.h. All event payloads are copied
+before the next mpv_wait_event call. Runtime commands and properties are async.
+No DLL download, subprocess shell or third-party Python wrapper is involved.
+"""
+
+from collections import OrderedDict
+import ctypes as C
+import ctypes.util
+import locale
+import math
+import os
+from pathlib import Path
+import sys
+
+from freestyle_video_player.application.player import PlayerEvent
+
+
+class BackendUnavailable(RuntimeError):
+    pass
+
+
+class MpvError(RuntimeError):
+    pass
+
+
+class _Event(C.Structure):
+    _fields_ = [("event_id", C.c_int), ("error", C.c_int),
+                ("reply_userdata", C.c_uint64), ("data", C.c_void_p)]
+
+
+class _Property(C.Structure):
+    _fields_ = [("name", C.c_char_p), ("format", C.c_int), ("data", C.c_void_p)]
+
+
+class _Log(C.Structure):
+    _fields_ = [("prefix", C.c_char_p), ("level", C.c_char_p),
+                ("text", C.c_char_p), ("log_level", C.c_int)]
+
+
+class _Start(C.Structure):
+    _fields_ = [("playlist_entry_id", C.c_int64)]
+
+
+class _End(C.Structure):
+    _fields_ = [("reason", C.c_int), ("error", C.c_int), ("playlist_entry_id", C.c_int64)]
+
+
+def _text(value):
+    return value.decode("utf-8", errors="replace") if value else ""
+
+
+def resolve_library(explicit: str | Path | None = None) -> str:
+    supplied = explicit or os.environ.get("FVP_MPV_LIBRARY")
+    if supplied:
+        path = Path(supplied).expanduser().resolve(strict=True)
+        if not path.is_file():
+            raise BackendUnavailable("Путь libmpv должен указывать на файл библиотеки")
+        return str(path)
+    roots = [Path(sys.executable).parent]
+    if getattr(sys, "frozen", False):
+        roots.insert(0, Path(sys._MEIPASS))
+    names = ("mpv-2.dll", "libmpv-2.dll") if os.name == "nt" else ("libmpv.so.2",)
+    for root in roots:
+        for name in names:
+            candidate = root / "native" / name
+            if candidate.is_file():
+                return str(candidate)
+    if os.name != "nt":
+        found = ctypes.util.find_library("mpv")
+        if found:
+            return found
+    raise BackendUnavailable(
+        "Не найден видеодвижок libmpv. Укажите библиотеку через --mpv-library "
+        "или поместите её в папку native портативной сборки."
+    )
+
+
+def _bind(lib):
+    signatures = {
+        "mpv_client_api_version": (C.c_ulong, []),
+        "mpv_create": (C.c_void_p, []),
+        "mpv_initialize": (C.c_int, [C.c_void_p]),
+        "mpv_set_option_string": (C.c_int, [C.c_void_p, C.c_char_p, C.c_char_p]),
+        "mpv_request_log_messages": (C.c_int, [C.c_void_p, C.c_char_p]),
+        "mpv_observe_property": (C.c_int, [C.c_void_p, C.c_uint64, C.c_char_p, C.c_int]),
+        "mpv_command_async": (C.c_int, [C.c_void_p, C.c_uint64, C.POINTER(C.c_char_p)]),
+        "mpv_set_property_async": (C.c_int, [C.c_void_p, C.c_uint64, C.c_char_p, C.c_int, C.c_void_p]),
+        "mpv_wait_event": (C.POINTER(_Event), [C.c_void_p, C.c_double]),
+        "mpv_error_string": (C.c_char_p, [C.c_int]),
+        "mpv_terminate_destroy": (None, [C.c_void_p]),
+    }
+    for name, (result, arguments) in signatures.items():
+        function = getattr(lib, name)
+        function.restype, function.argtypes = result, arguments
+
+
+class MpvPlayer:
+    PROPERTIES = {
+        "time-pos": 5, "duration": 5, "pause": 3, "speed": 5,
+        "eof-reached": 3, "seeking": 3,
+        "video-params/w": 4, "video-params/h": 4,
+        "frame-drop-count": 4, "decoder-frame-drop-count": 4,
+        "hwdec-current": 1, "video-codec": 1, "mpv-version": 1,
+    }
+
+    def __init__(self, window_id: int | None, library=None, hwdec="auto", headless=False):
+        if C.sizeof(C.c_void_p) != 8:
+            raise BackendUnavailable("Для прототипа нужен Python x64")
+        self.library_path = resolve_library(library)
+        self._dll_directory = None
+        self._handle = None
+        if os.name == "nt":
+            self._dll_directory = os.add_dll_directory(str(Path(self.library_path).parent))
+        try:
+            self._lib = C.CDLL(self.library_path)
+            _bind(self._lib)
+            # QApplication/native libraries can change the process numeric locale.
+            locale.setlocale(locale.LC_NUMERIC, "C")
+            api = self._lib.mpv_client_api_version()
+            if api >> 16 != 2:
+                raise BackendUnavailable(f"Неподдерживаемый libmpv client API: {api >> 16}")
+            self.api_version = f"{api >> 16}.{api & 0xffff}"
+            self._handle = self._lib.mpv_create()
+            if not self._handle:
+                raise BackendUnavailable("Не удалось создать видеодвижок")
+            options = {
+                "config": "no", "load-scripts": "no", "terminal": "no",
+                "input-default-bindings": "no", "input-vo-keyboard": "no",
+                "osc": "no", "osd-level": "0", "idle": "yes", "keep-open": "yes",
+                "pause": "yes", "hwdec": hwdec, "audio-display": "no",
+                "sub-auto": "no", "audio-file-auto": "no", "access-references": "no", "autoload-files": "no",
+            }
+            if headless:
+                options.update(vo="null", ao="null")
+            elif window_id is not None:
+                options["wid"] = str(window_id)
+            for key, value in options.items():
+                code = self._lib.mpv_set_option_string(self._handle, key.encode(), value.encode())
+                if code < 0:
+                    raise BackendUnavailable(
+                        f"libmpv: не удалось задать {key}: {_text(self._lib.mpv_error_string(code))}. "
+                        "Прототип подготовлен по API/настройкам mpv 0.41.0."
+                    )
+            self._check(self._lib.mpv_initialize(self._handle))
+            self._check(self._lib.mpv_request_log_messages(self._handle, b"warn"))
+            for token, (name, fmt) in enumerate(self.PROPERTIES.items(), 1):
+                self._check(self._lib.mpv_observe_property(self._handle, token, name.encode(), fmt))
+        except (OSError, AttributeError) as error:
+            self.close()
+            raise BackendUnavailable(f"Не удалось загрузить libmpv: {error}") from error
+        except Exception:
+            self.close()
+            raise
+        self._next_request = 100
+        self._requests = {}
+        self._generation = 0
+        self._next_generation = 0
+        self._entries = OrderedDict()
+        self.runtime_version = ""
+
+    def _check(self, code):
+        if code < 0:
+            raise MpvError(_text(self._lib.mpv_error_string(code)))
+
+    def _request(self, generation, kind):
+        if not self._handle:
+            raise MpvError("Видеодвижок уже закрыт")
+        if len(self._requests) >= 256:
+            raise MpvError("Очередь команд видеодвижка заполнена")
+        self._next_request += 1
+        self._requests[self._next_request] = (generation, kind)
+        return self._next_request
+
+    def command(self, args, generation):
+        kind = "load" if args[0] == "loadfile" else "step" if args[0].startswith("frame-") else "command"
+        token = self._request(generation, kind)
+        encoded = [str(value).encode("utf-8") for value in args]
+        arguments = (C.c_char_p * (len(encoded) + 1))(*encoded, None)
+        try:
+            self._check(self._lib.mpv_command_async(self._handle, token, arguments))
+        except Exception:
+            self._requests.pop(token, None)
+            raise
+
+    def load(self, path, generation):
+        self._next_generation = generation
+        self.set_property("pause", True, generation)
+        self.command(("loadfile", str(path), "replace"), generation)
+
+    def set_property(self, name, value, generation):
+        token = self._request(generation, "property")
+        if isinstance(value, bool):
+            fmt, data = 3, C.c_int(value)
+        elif isinstance(value, (int, float)):
+            fmt, data = 5, C.c_double(value)
+        else:
+            self._requests.pop(token, None)
+            raise TypeError("Unsupported property type")
+        try:
+            self._check(self._lib.mpv_set_property_async(
+                self._handle, token, name.encode(), fmt, C.byref(data)))
+        except Exception:
+            self._requests.pop(token, None)
+            raise
+
+    def poll(self):
+        if not self._handle:
+            return []
+        result = []
+        for _ in range(200):
+            event = self._lib.mpv_wait_event(self._handle, 0).contents
+            if event.event_id == 0:
+                break
+            generation = self._generation
+            if event.event_id == 6:
+                self._generation = self._next_generation
+                if event.data:
+                    entry = C.cast(event.data, C.POINTER(_Start)).contents.playlist_entry_id
+                    self._entries[entry] = self._generation
+                    while len(self._entries) > 8:
+                        self._entries.popitem(last=False)
+                result.append(PlayerEvent("started", self._generation))
+            elif event.event_id == 7 and event.data:
+                data = C.cast(event.data, C.POINTER(_End)).contents
+                generation = self._entries.get(data.playlist_entry_id, generation)
+                if data.reason == 4:
+                    result.append(PlayerEvent("error", generation, _text(self._lib.mpv_error_string(data.error))))
+            elif event.event_id in (4, 5):
+                request = self._requests.pop(event.reply_userdata, None)
+                if request is None:
+                    continue
+                generation, kind = request
+                if kind == "step":
+                    result.append(PlayerEvent("step_ack", generation))
+                if event.error < 0:
+                    message = _text(self._lib.mpv_error_string(event.error))
+                    value = message if kind == "load" else {"kind": kind, "message": message}
+                    result.append(PlayerEvent("error" if kind == "load" else "command_error", generation, value))
+                else:
+                    result.append(PlayerEvent("command_ack", generation, kind))
+            elif event.event_id == 8:
+                result.append(PlayerEvent("loaded", generation))
+            elif event.event_id == 21:
+                result.append(PlayerEvent("restarted", generation))
+            elif event.event_id == 22 and event.data:
+                data = C.cast(event.data, C.POINTER(_Property)).contents
+                value = None
+                if data.data:
+                    if data.format == 1:
+                        value = _text(C.cast(data.data, C.POINTER(C.c_char_p)).contents.value)
+                    elif data.format == 3:
+                        value = bool(C.cast(data.data, C.POINTER(C.c_int)).contents.value)
+                    elif data.format == 4:
+                        value = C.cast(data.data, C.POINTER(C.c_int64)).contents.value
+                    elif data.format == 5:
+                        value = C.cast(data.data, C.POINTER(C.c_double)).contents.value
+                        if not math.isfinite(value):
+                            value = None
+                name = _text(data.name)
+                if name == "mpv-version" and isinstance(value, str):
+                    self.runtime_version = value
+                result.append(PlayerEvent("property", generation, (name, value)))
+            elif event.event_id == 2 and event.data:
+                data = C.cast(event.data, C.POINTER(_Log)).contents
+                result.append(PlayerEvent("log", generation, {
+                    "prefix": _text(data.prefix), "level": _text(data.level), "text": _text(data.text)}))
+            elif event.event_id in (1, 24):
+                message = "Видеодвижок завершил работу" if event.event_id == 1 else "Переполнение очереди видеодвижка"
+                result.append(PlayerEvent("error", generation, message))
+        return result
+
+    def close(self):
+        if self._handle:
+            self._lib.mpv_terminate_destroy(self._handle)
+            self._handle = None
+        if self._dll_directory is not None:
+            self._dll_directory.close()
+            self._dll_directory = None

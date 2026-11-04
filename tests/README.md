@@ -1,6 +1,8 @@
 # Испытания
 
-Кода приложения и исполняемых тестов пока нет. Здесь зафиксирована организация будущих проверок; полный [план и критерии](../docs/IMPLEMENTATION_PLAN.md) — источник приёмки.
+Добавлены исполняемые тесты рационального времени/VFR/EOF, управления/очередей/stale событий, настроек, native event payload на тестовом источнике, Qt offscreen/текстового ввода, spawn/JSON, кадрового эталона и inventory DLL. Команда: `QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest -q` (на Windows параметр окружения задаётся средствами PowerShell). Полный [план](../docs/IMPLEMENTATION_PLAN.md) остаётся источником приёмки; эти тесты не закрывают Windows playback, S01/S02/S03 или весь MVP.
+
+UI/transport-тесты используют явно заданный test double. `test_frame_oracle.py` создаёт реальные lossless/H.264 файлы во временной папке, независимо читает IDs/PTS/duration и проверяет PresentationIndex. `test_runtime.py` действительно запускает отдельный spawn-процесс и проверяет, что отсутствие DLL даёт неуспешный probe JSON/exit 2. Полный настоящий libmpv здесь отсутствует; native decoder/display не тестировался.
 
 | Будущая группа | Что доказывает |
 |---|---|

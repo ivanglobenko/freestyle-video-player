@@ -79,6 +79,14 @@ Q02/Q05: два файла из `sempl/` прочитаны без измене�
 
 У U01 переменные интервалы PTS, у U02 сообщения декодера и восстановленная последовательность. Это наблюдения конкретного runtime, не независимый oracle, Windows pass, benchmark 4K60, оценка модели или доказательство исходных параметров камеры. Публикация приложения по Q03 не означает разрешения публиковать семплы.
 
+## Первоисточники прототипа 0.3
+
+Для реализации 2026-11-04 повторно прочитаны [client.h закреплённого mpv v0.41.0](https://raw.githubusercontent.com/mpv-player/mpv/v0.41.0/include/mpv/client.h) и [stable manual](https://mpv.io/manual/stable/): C ABI, форматы/время жизни event payload, async request/reply, `PLAYBACK_RESTART`, нулевая блокировка `mpv_wait_event`, необходимость C numeric locale и настройки native встраивания. Проверка исходника API не является запуском DLL; новый адаптер испытывался только на тестовых payload/transport sources.
+
+[Qt 6.10 supported platforms](https://doc.qt.io/qt-6.10/supported-platforms.html) перечисляет Windows 10 1809+ и Windows 11 x64. [PySide6-Essentials 6.10.3](https://pypi.org/project/PySide6-Essentials/6.10.3/) — начальный закреплённый runtime со Widgets/QtTest; это не итоговый выбор поставки. [QWidget](https://doc.qt.io/qtforpython-6/PySide6/QtWidgets/QWidget.html) описывает `winId()` и возможность его изменения: fullscreen/DPI/native handle ещё нужно проверять на Windows.
+
+PyAV 19.0.2, Pillow 13.0.0 и встроенные FFmpeg-библиотеки использованы локально для 300-frame oracle. Ожидания заданы до кодирования, reader сверяет ID/PTS/duration/RGB без production timeline; encoder и reader используют тот же codec runtime. Прочитанная [публичная PyAV frames API](https://pyav.org/docs/develop/api/frame.html) помечена старой версией документации; фактическое наличие/поведение нужных полей проверено на установленном 19.0.2, старые docs не выдаются за версионную гарантию. Результат и ограничения — в [PLAYER_PROTOTYPE.md](PLAYER_PROTOTYPE.md).
+
 ## Как добавлять доказательства
 
 Для нового утверждения сохранять URL первоисточника, дату доступа, релиз/commit и конкретное подтверждение. Для измерения дополнительно нужен протокол из [benchmarks/README.md](../benchmarks/README.md). В проектных документах слова «решено», «предлагается», значения таймаутов и пороги приёмки обозначают наши проектные решения, а не обещания библиотек.

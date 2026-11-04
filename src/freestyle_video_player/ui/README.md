@@ -1,3 +1,3 @@
 # Интерфейс
 
-Будущие Qt Widgets: player shell, транспорт, точное превью/границы, запись/заметки, ROI editor, библиотека и очередь экспорта. Виджеты получают view models, отправляют application commands, не обращаются к SQL и FFmpeg напрямую. Первый инкремент — плеер и горячие клавиши.
+Добавлен `window.py`: transport shell, native surface, таймлайн/скорость, настраиваемые клавиши и обработка ошибок; `probe.py` выполняет видимый smoke-сценарий. Qt offscreen и controller проверяются на явном test double; это не native playback. Точное превью/границы, запись/заметки, ROI, библиотека и экспорт ещё не реализованы. Виджеты отправляют application commands, не обращаются к SQL/FFmpeg напрямую.

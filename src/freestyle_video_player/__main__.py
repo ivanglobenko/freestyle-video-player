@@ -1,0 +1,110 @@
+"""CLI and frozen entry point; freeze_support precedes every GUI import."""
+
+import argparse
+from datetime import datetime, timezone
+import hashlib
+import json
+import math
+import multiprocessing
+import os
+from pathlib import Path
+import sys
+
+from freestyle_video_player import __version__
+
+
+def default_data_dir():
+    if os.name == "nt":
+        base = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local"))
+    else:
+        base = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
+    return base / "FreestyleVideoPlayer"
+
+
+def main(argv=None):
+    multiprocessing.freeze_support()
+    parser = argparse.ArgumentParser(description="Freestyle Video Player — прототип плеера Windows")
+    parser.add_argument("media", nargs="*", help="Локальные видеофайлы (несколько — для --probe)")
+    parser.add_argument("--version", action="version", version=__version__)
+    parser.add_argument("--mpv-library", type=Path, help="Путь к x64 libmpv/mpv-2.dll")
+    parser.add_argument("--hwdec", choices=("auto", "no"), default="auto")
+    parser.add_argument("--data-dir", type=Path, default=default_data_dir())
+    parser.add_argument("--diagnostics", type=Path, help="Локальный JSON-отчёт после закрытия окна")
+    parser.add_argument("--worker-smoke", action="store_true", help="Spawn/JSON roundtrip без запуска GUI")
+    parser.add_argument("--probe", action="store_true", help="Автоматическая проверка транспорта в видимом окне")
+    parser.add_argument("--quit-after", type=float, help="Закрыть окно через N секунд (инструмент разработки)")
+    args = parser.parse_args(argv)
+    if args.worker_smoke:
+        from freestyle_video_player.workers.probe import run_worker_probe
+        try:
+            result = run_worker_probe()
+        except (OSError, RuntimeError, ValueError, TimeoutError, EOFError) as error:
+            print(json.dumps({"passed": False, "error": str(error)}, ensure_ascii=False))
+            return 2
+        print(json.dumps({"passed": True, **result}, ensure_ascii=False))
+        return 0
+    if args.probe and (not args.media or not args.diagnostics):
+        parser.error("Для --probe нужны видеофайлы и --diagnostics REPORT.json")
+    if not args.probe and len(args.media) > 1:
+        parser.error("Для нескольких видео используйте --probe или открывайте их по одному в окне")
+    if args.quit_after is not None and (not math.isfinite(args.quit_after) or args.quit_after <= 0):
+        parser.error("--quit-after должен быть положительным")
+    inputs = []
+    if args.probe:
+        # Hash before entering the event loop; opening a video in normal UI never waits on this.
+        for value in args.media:
+            path = Path(value)
+            item = {"file_name": path.name}
+            try:
+                item["size_bytes"] = path.stat().st_size
+                digest = hashlib.sha256()
+                with path.open("rb") as source:
+                    for chunk in iter(lambda: source.read(1024 * 1024), b""):
+                        digest.update(chunk)
+                item["sha256"] = digest.hexdigest()
+            except OSError as error:
+                item["input_error"] = str(error)
+            inputs.append(item)
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QApplication
+    from freestyle_video_player.ui.window import PlayerWindow
+
+    app = QApplication([sys.argv[0]])
+    app.setApplicationName("FreestyleVideoPlayer")
+    app.setApplicationVersion(__version__)
+    window = PlayerWindow(args.data_dir, library=args.mpv_library, hwdec=args.hwdec)
+    window.show()
+    probe_outcome = {}
+    if args.probe:
+        from freestyle_video_player.ui.probe import PlayerProbe
+
+        def finish(passed, results):
+            probe_outcome.update(passed=passed, results=results)
+            window.close()
+
+        window.probe = PlayerProbe(window, args.media, finish)
+    elif args.media:
+        QTimer.singleShot(0, lambda: window.open_media(args.media[0]))
+    if args.quit_after:
+        QTimer.singleShot(round(args.quit_after * 1000), window.close)
+    app.exec()
+    if args.probe and "passed" not in probe_outcome:
+        probe_outcome.update(passed=False, error="Проверка прервана до завершения")
+    if args.diagnostics:
+        report = window.diagnostics.report()
+        report.update(app_version=__version__, created_at=datetime.now(timezone.utc).isoformat(),
+                      hwdec_requested=args.hwdec, probe=probe_outcome or None, inputs=inputs)
+        if window.backend:
+            report["mpv_client_api"] = getattr(window.backend, "api_version", "unknown")
+            report["mpv_runtime"] = getattr(window.backend, "runtime_version", "unknown")
+        try:
+            from freestyle_video_player.application.diagnostics import write_report
+            write_report(args.diagnostics, report, [*args.media, *window.opened_sources])
+        except (OSError, ValueError) as error:
+            print(f"Не удалось записать диагностику: {error}", file=sys.stderr)
+            return 2
+    return 0 if not args.probe or probe_outcome.get("passed") else 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

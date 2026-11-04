@@ -30,6 +30,8 @@
 
 **Пересмотр.** При нестабильном HWND сначала сравнить render API и process host на тех же видео. Обратный шаг и VFR оцениваются по S03; наличие команды frame-back-step не является основанием закрыть тест точности.
 
+**Прототип 0.3.** Собственный ctypes-адаптер подготовлен по `client.h` v0.41.0, без копирования сторонней Python-обёртки. Используется polling Qt-таймером с timeout=0, ограничением событий и немедленным копированием payload, команды/properties асинхронны. Нужна C numeric locale; native x64 библиотека передаётся явно. Настоящий libmpv/Windows пока не запускались, тесты ctypes payload и controller используют явные тестовые источники. Полный статус — в [прототипе](PLAYER_PROTOTYPE.md).
+
 ## ADR-003. Идентичность кадров и рациональное время
 
 **Статус:** принято как контракт; реализация и производительность не проверены.
@@ -113,6 +115,8 @@
 **Альтернативы.** Onefile требует дополнительных проверок распаковки/старта и размещения больших моделей; не выбран для MVP. Nuitka требует compiler toolchain ([manual](https://nuitka.net/user-documentation/user-manual.html)); не доказано, что компиляция Python устранит decoder/ML bottleneck. Прочитанный [LICENSE.txt ветки develop](https://github.com/Nuitka/Nuitka/blob/develop/LICENSE.txt) содержит AGPLv3: условия конкретного релиза и возможных исключений отдельно не исследованы. Поэтому прежние сведения «Nuitka = Apache» не используются. MSIX/installer отложены: portable — прямое требование SPEC.
 
 **Последствия.** Нужны manifest точных версий/архитектуры/hashes, проверка DLL loading по приватным путям, Qt plugin discovery, frozen worker entrypoints, кодеков, аудио backend и зависимостей MSVC runtime. Нельзя предполагать, что PyInstaller автоматически соберёт все native DLL/модели. Тест: чистые Windows 10/11, без Python/CUDA/FFmpeg в PATH, сеть выключена, обычный пользователь. Подпись кода планируется для распространения при наличии инфраструктуры; её отсутствие не скрывается. Обновление не трогает пользовательскую Library и имеет проверенный rollback приложения/backup схемы.
+
+**Прототип 0.3.** Добавлены Windows-only builder и onedir spec только для transport/worker probe. Проверяются PE x64 и hashes явного native каталога; builder на Windows предварительно загружает реальный libmpv в null output. PySide6-Essentials 6.10.3 и psutil 7.2.2 закреплены как начальные зависимости, PyInstaller 6.22.3 — инструмент спайка. На Linux собран Python wheel и выполнен source spawn, но Windows/frozen проверка и полный S02 ещё не выполнены. Модели/FFmpeg CLI/voice не включены, публикация не разрешается отметкой successful build.
 
 ## ADR-009. Лицензионный состав и право распространения — отдельный gate
 

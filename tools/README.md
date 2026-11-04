@@ -13,6 +13,8 @@ python tools/inspect_samples.py \
 
 В текущей Linux-сессии PyAV лежит только в `/tmp/fvp-media-deps`; использован интерпретатор с уже доступным Pillow, без изменения его окружения. Версии libav сохраняются в JSON-отчёте; `decode_error=null` означает отсутствие исключения, сообщения об ошибках нужно проверять отдельно. Subtitles перечисляются в probe, но не декодируются.
 
-На следующих этапах добавляются генератор независимого frame/PTS oracle, voice/detector evaluation, latency collector, crash-injection harness и Windows packaging validation.
+Добавлены [frame_oracle.py](frame_oracle.py) и [verify_frame_oracle.py](verify_frame_oracle.py): authored IDs/PTS/duration до кодирования и отдельная проверка 300 кадров в CFR/VFR/offset/B-frame fixtures. Вывод — в пустой каталог, исходные файлы не перезаписываются. [build_windows.py](build_windows.py) создаёт внутренний transport onedir на Windows x64 из явно предоставленных DLL; автоматических загрузок бинарников нет. Команды и результат — в [описании прототипа](../docs/PLAYER_PROTOTYPE.md).
+
+Runtime smoke доступен через `python -m freestyle_video_player --worker-smoke`; видимый player probe — через `--probe ... --diagnostics REPORT.json`. Отсутствие libmpv и прерывание возвращают неуспех. Дальше нужны voice/detector evaluation, полный latency/crash harness и приёмка Windows packaging.
 
 Каждый инструмент должен работать с явными входами/выходами в каталоге задания, фиксировать версии и hashes, поддерживать отмену. Не устанавливать системные пакеты/службы, не менять глобальные настройки и не использовать облачные сервисы как обязательную зависимость. Опасные filesystem-сценарии работают только с временными копиями.
