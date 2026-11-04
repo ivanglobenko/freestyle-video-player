@@ -8,13 +8,14 @@ from PySide6.QtWidgets import (
     QApplication, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout,
     QAbstractSpinBox, QFrame, QHBoxLayout, QKeySequenceEdit, QLabel, QLineEdit, QMainWindow,
     QMessageBox, QPushButton, QSlider, QStackedWidget, QVBoxLayout, QWidget,
-    QPlainTextEdit, QTextEdit,
+    QPlainTextEdit, QTextEdit, QScrollArea,
 )
 
 from freestyle_video_player.adapters.mpv import MpvPlayer
 from freestyle_video_player.application.diagnostics import Diagnostics
 from freestyle_video_player.application.player import Phase, PlayerController, PlayerEvent
 from freestyle_video_player.application.settings import DEFAULT_SHORTCUTS, SettingsStore
+from freestyle_video_player.ui.clip_window import CLIP_ACTION_NAMES, ClipWindowMixin
 
 
 ACTION_NAMES = {
@@ -23,6 +24,7 @@ ACTION_NAMES = {
     "step_back": "Предыдущий кадр", "step_forward": "Следующий кадр",
     "fullscreen": "Полный экран", "leave_fullscreen": "Выйти из полного экрана",
 }
+ACTION_NAMES.update(CLIP_ACTION_NAMES)
 
 INPUT_WIDGETS = (QLineEdit, QTextEdit, QPlainTextEdit, QAbstractSpinBox, QComboBox)
 
@@ -59,14 +61,19 @@ class ShortcutDialog(QDialog):
         self.setWindowTitle("Горячие клавиши")
         self.setMinimumWidth(490)
         layout = QVBoxLayout(self)
-        form = QFormLayout()
+        contents = QWidget()
+        form = QFormLayout(contents)
         self.fields = {}
         for action, label in ACTION_NAMES.items():
             field = QKeySequenceEdit(QKeySequence(values[action]))
             field.setMaximumSequenceLength(1)
             form.addRow(label, field)
             self.fields[action] = field
-        layout.addLayout(form)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setWidget(contents)
+        layout.addWidget(scroll, 1)
+        self.resize(560, 640)
         reset = QPushButton("Вернуть стандартные")
         reset.clicked.connect(self.reset)
         layout.addWidget(reset)
@@ -112,7 +119,7 @@ QPushButton#play:disabled { background: #253140; color: #637184; }
 QSlider::groove:horizontal { height: 5px; background: #344456; border-radius: 2px; }
 QSlider::sub-page:horizontal { background: #59c9ad; border-radius: 2px; }
 QSlider::handle:horizontal { background: #d9f8ee; border: none; width: 13px; margin: -4px 0; border-radius: 6px; }
-QComboBox, QKeySequenceEdit { background: #253140; border: 1px solid #344456; padding: 8px; border-radius: 5px; }
+QComboBox, QKeySequenceEdit, QDoubleSpinBox { background: #253140; color: #edf2f7; border: 1px solid #344456; padding: 8px; border-radius: 5px; }
 QComboBox QAbstractItemView { background: #253140; color: #edf2f7; }
 QMenuBar { background: #141a22; color: #a9b6c6; }
 QMenu { background: #253140; color: #edf2f7; padding: 6px; }
@@ -121,8 +128,9 @@ QStatusBar { background: #10161e; color: #9cabbc; }
 """
 
 
-class PlayerWindow(QMainWindow):
-    def __init__(self, settings_dir: Path, library=None, hwdec="auto", backend_factory=MpvPlayer):
+class PlayerWindow(ClipWindowMixin, QMainWindow):
+    def __init__(self, settings_dir: Path, library=None, hwdec="auto", backend_factory=MpvPlayer,
+                 enable_clips=True, restore_session=True):
         super().__init__()
         self.setWindowTitle("Freestyle Video Player · Прототип")
         self.resize(1180, 820)
@@ -138,6 +146,7 @@ class PlayerWindow(QMainWindow):
         self._shortcuts = []
         self.opened_sources = set()
         self._build()
+        self.setup_clips(settings_dir, enable_clips, restore_session)
         QApplication.instance().installEventFilter(self)
         try:
             self.bindings = normalize_shortcuts(self.store.load())
@@ -289,11 +298,17 @@ class PlayerWindow(QMainWindow):
         if path:
             self.open_media(path)
 
-    def open_media(self, path):
+    def open_media(self, path, clip_bound=False):
         if self.controller is None:
             return
         try:
+            if self.clip_feature and not clip_bound:
+                payload = self.checkpoint_payload()
+                if payload:
+                    self.clip_feature.checkpoint(payload["position"], payload["speed"], payload["retro"])
             self.controller.open(path)
+            if not clip_bound:
+                self.clip_open(path)
             self.opened_sources.add(self.controller.state.path)
             self.file_label.setText(Path(path).name)
             self.file_label.setToolTip(str(path))
@@ -306,6 +321,10 @@ class PlayerWindow(QMainWindow):
     def run_action(self, action, from_shortcut=False):
         if from_shortcut and isinstance(QApplication.focusWidget(), INPUT_WIDGETS):
             return
+        if action in CLIP_ACTION_NAMES:
+            self.clip_action(action)
+            self._render()
+            return
         if action == "open":
             self.choose_file()
         elif action == "fullscreen":
@@ -315,6 +334,7 @@ class PlayerWindow(QMainWindow):
                 self.toggle_fullscreen()
         elif self.controller:
             try:
+                self._clip_interacted = True
                 if action == "play_pause":
                     self.controller.toggle_pause()
                 elif action in ("back", "forward"):
@@ -328,6 +348,7 @@ class PlayerWindow(QMainWindow):
     def _speed_changed(self):
         if self.controller:
             try:
+                self._clip_interacted = True
                 self.controller.set_speed(self.speed.currentData())
             except RuntimeError as error:
                 self.statusBar().showMessage(str(error))
@@ -335,6 +356,7 @@ class PlayerWindow(QMainWindow):
     def _scrub_released(self):
         if self.controller and self.controller.state.duration:
             try:
+                self._clip_interacted = True
                 self.controller.seek(self.slider.value() / 10000 * self.controller.state.duration)
             except RuntimeError as error:
                 self.statusBar().showMessage(str(error))
@@ -371,8 +393,12 @@ class PlayerWindow(QMainWindow):
         if dialog.exec() == QDialog.DialogCode.Accepted:
             values = dialog.values()
             try:
+                if self.clip_feature:
+                    self.clip_feature.save_shortcuts(values)
+                    self.statusBar().showMessage("Сохраняем горячие клавиши…")
+                    return
                 self.store.save(values)
-            except OSError as error:
+            except (OSError, RuntimeError) as error:
                 QMessageBox.warning(self, "Настройки не сохранены", str(error))
                 return
             self.bindings = values
@@ -389,6 +415,7 @@ class PlayerWindow(QMainWindow):
             except (RuntimeError, OSError) as error:
                 self.controller.handle(PlayerEvent("error", self.controller.state.generation, str(error)))
         self._render()
+        self.poll_clips()
 
     def eventFilter(self, watched, event):
         # Accept the override so the editor receives the actual key, including spaces.
@@ -400,6 +427,7 @@ class PlayerWindow(QMainWindow):
         return super().eventFilter(watched, event)
 
     def _render(self):
+        self.refresh_clip_controls()
         if not self.controller:
             for button in self.buttons.values():
                 button.setEnabled(False)
@@ -436,6 +464,8 @@ class PlayerWindow(QMainWindow):
         self.media_info.setText("  ·  ".join(details) or "Обычный просмотр")
 
     def closeEvent(self, event):
+        if self.close_clips(event):
+            return
         self.timer.stop()
         QApplication.instance().removeEventFilter(self)
         if self.backend:

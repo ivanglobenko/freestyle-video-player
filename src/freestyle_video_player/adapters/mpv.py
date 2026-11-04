@@ -102,7 +102,7 @@ class MpvPlayer:
         "eof-reached": 3, "seeking": 3,
         "video-params/w": 4, "video-params/h": 4,
         "frame-drop-count": 4, "decoder-frame-drop-count": 4,
-        "hwdec-current": 1, "video-codec": 1, "mpv-version": 1,
+        "hwdec-current": 1, "video-codec": 1, "mpv-version": 1, "demuxer-start-time": 5,
     }
 
     def __init__(self, window_id: int | None, library=None, hwdec="auto", headless=False):
@@ -129,7 +129,7 @@ class MpvPlayer:
                 "config": "no", "load-scripts": "no", "terminal": "no",
                 "input-default-bindings": "no", "input-vo-keyboard": "no",
                 "osc": "no", "osd-level": "0", "idle": "yes", "keep-open": "yes",
-                "pause": "yes", "hwdec": hwdec, "audio-display": "no",
+                "pause": "yes", "hwdec": hwdec, "audio-display": "no", "rebase-start-time": "yes",
                 "sub-auto": "no", "audio-file-auto": "no", "access-references": "no", "autoload-files": "no",
             }
             if headless:

@@ -1,0 +1,79 @@
+"""One repository thread/connection; UI requests are bounded and asynchronous."""
+
+from concurrent.futures import ThreadPoolExecutor
+from queue import SimpleQueue
+from uuid import uuid4
+
+
+class RepositoryService:
+    def __init__(self, root):
+        self.root = root
+        self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="fvp-repository")
+        self.results = SimpleQueue()
+        self.pending = {}
+        self.futures = {}
+        self.library = None
+        self._closing = False
+        self.closed = False
+        self.submit("startup")
+
+    def _call(self, operation, args, kwargs):
+        if self.library is None:
+            from freestyle_video_player.adapters.library import Library
+            self.library = Library(self.root)
+        return getattr(self.library, operation)(*args, **kwargs)
+
+    def submit(self, operation, *args, context=None, **kwargs):
+        if self._closing or self.closed:
+            raise RuntimeError("Библиотека закрывается")
+        if len(self.pending) >= 128:
+            raise RuntimeError("Очередь сохранения заполнена. Дождитесь подтверждения")
+        request_id = uuid4().hex
+        self.pending[request_id] = (operation, context)
+        future = self.executor.submit(self._call, operation, args, kwargs)
+        self.futures[request_id] = future
+        future.add_done_callback(lambda done, token=request_id: self.results.put((token, done)))
+        return request_id
+
+    def poll(self):
+        result = []
+        while not self.results.empty():
+            request_id, future = self.results.get()
+            operation, context = self.pending.pop(request_id)
+            self.futures.pop(request_id, None)
+            try:
+                value = future.result()
+                result.append({"id": request_id, "operation": operation, "context": context, "result": value})
+            except Exception as error:
+                result.append({"id": request_id, "operation": operation, "context": context,
+                               "error": str(error), "error_type": type(error).__name__})
+        return result
+
+    def close_async(self, checkpoint=None):
+        if self._closing or self.closed:
+            return
+        self._closing = True
+        critical = {"mark_in", "cancel_draft", "create_clip", "trim_clip", "undo", "save_shortcuts", "checkpoint"}
+        before_close = [self.futures[key] for key, value in self.pending.items() if value[0] in critical]
+
+        def finish():
+            for pending in before_close:
+                if pending.exception() is not None:
+                    raise RuntimeError("Не все изменения сохранены. Проверьте ошибку и повторите действие перед закрытием.")
+            if self.library:
+                if checkpoint:
+                    self.library.checkpoint(**checkpoint, clean=True)
+                self.library.close()
+            return True
+
+        request_id = uuid4().hex
+        self.pending[request_id] = ("close", None)
+        future = self.executor.submit(finish)
+        future.add_done_callback(lambda done: self.results.put((request_id, done)))
+
+    def finish_close(self, succeeded):
+        if succeeded:
+            self.closed = True
+            self.executor.shutdown(wait=False)
+        else:
+            self._closing = False

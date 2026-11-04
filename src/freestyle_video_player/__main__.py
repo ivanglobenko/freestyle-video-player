@@ -72,7 +72,8 @@ def main(argv=None):
     app = QApplication([sys.argv[0]])
     app.setApplicationName("FreestyleVideoPlayer")
     app.setApplicationVersion(__version__)
-    window = PlayerWindow(args.data_dir, library=args.mpv_library, hwdec=args.hwdec)
+    window = PlayerWindow(args.data_dir, library=args.mpv_library, hwdec=args.hwdec,
+                          enable_clips=not args.probe, restore_session=not args.media and not args.probe)
     window.show()
     probe_outcome = {}
     if args.probe:

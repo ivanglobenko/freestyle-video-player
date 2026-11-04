@@ -48,3 +48,26 @@ def qapp():
     from PySide6.QtWidgets import QApplication
     app = QApplication.instance() or QApplication([])
     yield app
+
+
+@pytest.fixture(scope="session")
+def authored_media(tmp_path_factory):
+    from frame_oracle import generate
+    path = generate(tmp_path_factory.mktemp("m2-authored") / "media")
+    return path.parent
+
+
+@pytest.fixture
+def library(tmp_path, authored_media):
+    from freestyle_video_player.adapters.files import identify
+    from freestyle_video_player.adapters.library import Library
+    from freestyle_video_player.adapters.media import index_source
+
+    root = tmp_path / "Library"
+    repository = Library(root)
+    path = authored_media / "vfr_lossless.mkv"
+    snapshot = repository.bind_source(path, "open-1")
+    metadata = list(index_source(path, identify(path), root / "cache/frame-index"))[-1]["metadata"]
+    repository.accept_index("open-1", metadata)
+    yield repository, snapshot, metadata
+    repository.close()

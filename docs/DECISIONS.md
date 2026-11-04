@@ -32,6 +32,8 @@
 
 **Прототип 0.3.** Собственный ctypes-адаптер подготовлен по `client.h` v0.41.0, без копирования сторонней Python-обёртки. Используется polling Qt-таймером с timeout=0, ограничением событий и немедленным копированием payload, команды/properties асинхронны. Нужна C numeric locale; native x64 библиотека передаётся явно. Настоящий libmpv/Windows пока не запускались, тесты ctypes payload и controller используют явные тестовые источники. Полный статус — в [прототипе](PLAYER_PROTOTYPE.md).
 
+**После проверки владельцем.** Владелец сообщил, что Windows-проверка прошла. Это основание продолжать M2; автоматического закрытия всех S01/S02/S03 без измерений нет. Новые clip-функции 0.4 требуют повторной проверки на Windows.
+
 ## ADR-003. Идентичность кадров и рациональное время
 
 **Статус:** принято как контракт; реализация и производительность не проверены.
@@ -56,7 +58,9 @@
 
 **Основание.** [SQLite WAL](https://www.sqlite.org/wal.html), [PRAGMA](https://www.sqlite.org/pragma.html), [backup API](https://www.sqlite.org/backup.html). В актуальной документации опубликован WAL-reset bug с исправлением 3.51.3 и backports 3.50.7/3.44.6; перед выпуском проверяется именно `sqlite3.sqlite_version` в bundle. Это конкретный известный gate, а не предположение о дефекте любой версии Python.
 
-**Последствия.** Между файловой системой и SQLite нет общей транзакции: нужен intent/staging/publish/reconcile. COMMIT и подтверждение в UI связаны. Миграция сохраняет исходную копию и проверяется crash injection; автоматического downgrade нет. Schema из архитектуры пока не применялась.
+**Последствия.** Между файловой системой и SQLite нет общей транзакции: нужен intent/staging/publish/reconcile. COMMIT и подтверждение в UI связаны. Миграция сохраняет исходную копию и проверяется crash injection; автоматического downgrade нет.
+
+**Реализация 0.4.** Введена schema v1, упакованная SQL-миграция с checksum, single writer lock, один repository thread, immutable clip revisions, persisted undo, backup API и thumbnail reconciliation. Сейчас на всех runtime используется **DELETE/FULL**; локальный SQLite 3.45.1 не входит в перечисленные исправленные WAL-версии. Это реализация условия «WAL после проверки runtime», а не отказ от persistence. Миграция v1 создаёт только пустую БД; апгрейды существующих схем потребуют backup перед первым DDL. Проверены rollback/новая schema/второй writer и реальный exit процесса внутри транзакции; отключение питания не имитировалось. Детали — [CLIPS.md](CLIPS.md).
 
 ## ADR-005. Локальная речь: faster-whisper и Silero ONNX, CPU по умолчанию
 
@@ -117,6 +121,8 @@
 **Последствия.** Нужны manifest точных версий/архитектуры/hashes, проверка DLL loading по приватным путям, Qt plugin discovery, frozen worker entrypoints, кодеков, аудио backend и зависимостей MSVC runtime. Нельзя предполагать, что PyInstaller автоматически соберёт все native DLL/модели. Тест: чистые Windows 10/11, без Python/CUDA/FFmpeg в PATH, сеть выключена, обычный пользователь. Подпись кода планируется для распространения при наличии инфраструктуры; её отсутствие не скрывается. Обновление не трогает пользовательскую Library и имеет проверенный rollback приложения/backup схемы.
 
 **Прототип 0.3.** Добавлены Windows-only builder и onedir spec только для transport/worker probe. Проверяются PE x64 и hashes явного native каталога; builder на Windows предварительно загружает реальный libmpv в null output. PySide6-Essentials 6.10.3 и psutil 7.2.2 закреплены как начальные зависимости, PyInstaller 6.22.3 — инструмент спайка. На Linux собран Python wheel и выполнен source spawn, но Windows/frozen проверка и полный S02 ещё не выполнены. Модели/FFmpeg CLI/voice не включены, публикация не разрешается отметкой successful build.
+
+**Прототип 0.4.** PyAV 19.0.2/Pillow 13.0.0 включены как runtime для кадрового worker; SQL-миграция поставляется ресурсом Python-пакета и данными spec. Проверен media spawn и чтение SQL из wheel. Владелец подтвердил Windows-проверку 0.3, а frozen M2 ещё проверяется отдельно; [инструкция](CLIPS.md).
 
 ## ADR-009. Лицензионный состав и право распространения — отдельный gate
 

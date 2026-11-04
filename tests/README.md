@@ -4,6 +4,8 @@
 
 UI/transport-тесты используют явно заданный test double. `test_frame_oracle.py` создаёт реальные lossless/H.264 файлы во временной папке, независимо читает IDs/PTS/duration и проверяет PresentationIndex. `test_runtime.py` действительно запускает отдельный spawn-процесс и проверяет, что отсутствие DLL даёт неуспешный probe JSON/exit 2. Полный настоящий libmpv здесь отсутствует; native decoder/display не тестировался.
 
+В 0.4 `test_library.py` проверяет настоящие SQLite/backup/revisions/undo и аварийный subprocess exit. `test_media.py` сравнивает production PNG/PTS с независимым расписанием всех 300 авторских кадров. `test_clip_services.py` запускает реальный media worker, отмену/переключение файлов и SHA relink; `test_clip_ui.py` проходит через Qt, SQLite и PyAV с заменой только native transport. Обязательные локальные семплы проверяются отдельно `tools/verify_clip_media.py`; тесты не требуют наличия пользовательского видео.
+
 | Будущая группа | Что доказывает |
 |---|---|
 | `unit/` | Рациональное время/FrameRef, диапазоны, интервалы, состояния/lease, undo |

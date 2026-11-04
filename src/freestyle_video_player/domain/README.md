@@ -1,3 +1,3 @@
 # Доменная модель
 
-В `time.py` есть рациональный MediaTime и PresentationIndex одной непрерывной эпохи: VFR, occurrence повторного PTS, step/range/retro и явный EOF, с контрактными тестами. Нет Qt, SQL, subprocess и ML imports. Полный FrameRef с source revision и модули `frames`, `clips`, `notes`, `activity` ещё впереди; это не подключённый к плееру authoritative frame map.
+В `time.py` есть рациональный MediaTime и PresentationIndex одной непрерывной эпохи: VFR, occurrence повторного PTS, step/range/retro и явный EOF. `clips.py` задаёт полный сериализуемый FrameRef с source revision/index/stream/ordinal/PTS/occurrence и проверку полуоткрытых границ. Нет Qt, SQL, subprocess и ML imports. Кадровый редактор 0.4 использует эти refs; привязка native mpv picture ID ещё проверяется отдельно. Заметки/активность относятся к следующим этапам.

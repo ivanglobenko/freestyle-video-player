@@ -43,7 +43,7 @@ def inventory(native):
                 digest.update(chunk)
         files.append({"file_name": path.name, "size_bytes": path.stat().st_size, "sha256": digest.hexdigest()})
     return {"schema_version": 1, "approved_for_public_distribution": False,
-            "scope": "internal player spike only; not full offline MVP", "files": files}, candidates[0]
+            "scope": "internal M2 player/clip prototype; not full offline MVP", "files": files}, candidates[0]
 
 
 def main():
@@ -64,7 +64,7 @@ def main():
     metadata["python"] = platform.python_version()
     metadata["platform"] = platform.platform()
     metadata["packages"] = {name: importlib.metadata.version(name)
-                            for name in ("PySide6-Essentials", "shiboken6", "psutil", "pyinstaller")}
+                            for name in ("PySide6-Essentials", "shiboken6", "psutil", "pyinstaller", "av", "Pillow")}
     root = Path(__file__).resolve().parents[1]
     work = args.work_dir.resolve()
     work.mkdir(parents=True, exist_ok=True)

@@ -115,6 +115,14 @@ class PlayerController:
         if self.can_control:
             self.port.set_property("speed", speed, self.state.generation)
 
+    def pause(self):
+        if not self.can_control:
+            return
+        self.port.set_property("pause", True, self.state.generation)
+        self.state.desired_playing = False
+        if self._seek_target is None:
+            self.state.phase = Phase.PAUSED
+
     def seek(self, target: float):
         if not self.can_control or not math.isfinite(target):
             return
