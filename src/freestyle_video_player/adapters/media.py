@@ -47,7 +47,8 @@ def _hash_source(path, expected, metadata, cancel):
     return digest.hexdigest()
 
 
-def index_source(path, expected, cache_dir, cancel=lambda: False, expected_sha=None, source_revision_id=None):
+def index_source(path, expected, cache_dir, cancel=lambda: False, expected_sha=None, source_revision_id=None,
+                 prepare_index=True):
     """Yield immutable prefix descriptions; the GUI never reads a whole frame list."""
     assert_identity(path, expected)
     cache_dir = Path(cache_dir)
@@ -72,7 +73,7 @@ def index_source(path, expected, cache_dir, cancel=lambda: False, expected_sha=N
                     "pixel_format": stream.codec_context.format.name if stream.codec_context.format else None,
                     "decoder": {"pyav": av.__version__, "libraries": av.library_versions},
                     "metadata_path": str(metadata_path), "frame_count": 0, "complete": False,
-                    "end_pts": None, "sha256": None}
+                    "end_pts": None, "sha256": None, "prepare_index": prepare_index}
         cached = None
         if metadata_path.exists():
             try:
@@ -96,7 +97,16 @@ def index_source(path, expected, cache_dir, cancel=lambda: False, expected_sha=N
             key = hashlib.sha256((key + actual_sha).encode()).hexdigest()
             metadata_path = cache_dir / (key + ".json")
             metadata.update(index_key=key, metadata_path=str(metadata_path), sha256=actual_sha)
-        elif expected_sha:
+        if not prepare_index:
+            # Normal viewing needs timestamps and short seeks, not a full decode.
+            # Content verification remains separate and yields between read chunks.
+            if metadata["sha256"] is None:
+                metadata["sha256"] = yield from _hash_source(path, expected, metadata, cancel)
+            if expected_sha and metadata["sha256"] != expected_sha:
+                raise SourceChanged("Содержимое исходника изменилось. Старая разметка сохранена отдельно.")
+            yield {"kind": "ready", "metadata": dict(metadata), "cache_hit": False}
+            return
+        if expected_sha and not cached:
             actual_sha = yield from _hash_source(path, expected, metadata, cancel)
             if actual_sha != expected_sha:
                 raise SourceChanged("Содержимое исходника изменилось. Старая разметка сохранена отдельно.")
@@ -208,25 +218,98 @@ def preview(path, metadata, ordinal, cache_dir, cancel=lambda: False):
     output = cache_dir / f"{metadata['index_key']}-{ordinal}.png"
     if not output.exists():
         frame = _decode_ordinal(path, metadata, ordinal, cancel)
-        _check(cancel)
-        sar = Fraction(*metadata["sar"])
-        width = max(1, round(frame.width * sar))
-        height = frame.height
-        scale = min(1, 960 / width, 540 / height)
-        width, height = max(1, round(width * scale)), max(1, round(height * scale))
-        image = frame.reformat(width=width, height=height, format="rgb24").to_image()
-        if frame.rotation:
-            image = image.rotate(frame.rotation, expand=True)
-        staging = output.with_name(output.name + "." + uuid4().hex + ".tmp")
-        try:
-            image.save(staging, format="PNG")
-            assert_identity(path, metadata["identity"])
-            os.replace(staging, output)
-        finally:
-            staging.unlink(missing_ok=True)
-        # Only our disposable previews are evicted. Durable thumbnails live elsewhere.
-        files = sorted(cache_dir.glob("*.png"), key=lambda item: item.stat().st_mtime_ns)
-        for old in files[:-64]:
-            if old != output:
-                old.unlink(missing_ok=True)
+        _save_preview(path, metadata, frame, output, cancel)
     return str(output)
+
+
+def _save_preview(path, metadata, frame, output, cancel):
+    _check(cancel)
+    sar = Fraction(*metadata["sar"])
+    width = max(1, round(frame.width * sar))
+    height = frame.height
+    scale = min(1, 960 / width, 540 / height)
+    width, height = max(1, round(width * scale)), max(1, round(height * scale))
+    image = frame.reformat(width=width, height=height, format="rgb24").to_image()
+    if frame.rotation:
+        image = image.rotate(frame.rotation, expand=True)
+    staging = output.with_name(output.name + "." + uuid4().hex + ".tmp")
+    try:
+        image.save(staging, format="PNG")
+        assert_identity(path, metadata["identity"])
+        os.replace(staging, output)
+    finally:
+        staging.unlink(missing_ok=True)
+    # Only disposable previews are evicted; durable thumbnails live elsewhere.
+    files = sorted(output.parent.glob("*.png"), key=lambda item: item.stat().st_mtime_ns)
+    for old in files[:-64]:
+        if old != output:
+            old.unlink(missing_ok=True)
+
+
+def time_preview(path, metadata, at, cache_dir, cancel=lambda: False):
+    """An illustrative thumbnail near a timestamp, independent of frame ordinals.
+
+    Seek within the container index and decode only a bounded local GOP. Failure
+    never falls back to decoding the whole training video from its beginning.
+    This image does not establish a FrameRef or change saved clip boundaries.
+    """
+    assert_identity(path, metadata["identity"])
+    _check(cancel)
+    target = Fraction(*at)
+    cache_dir = Path(cache_dir)
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    output = cache_dir / f"{metadata['index_key']}-time-v1-{target.numerator}-{target.denominator}.png"
+    if output.exists():
+        return str(output)
+    started = time.monotonic()
+    decoded = 0
+    for lead_in in (0, 2):
+        _check(cancel)
+        with av.open(str(path)) as container:
+            stream = container.streams.video[0]
+            stream.codec_context.thread_count = 2
+            if stream.index != metadata["stream_index"]:
+                raise SourceChanged("Видеопоток исходника изменился")
+            beginning = (stream.start_time * stream.time_base if stream.start_time is not None
+                         else Fraction(*metadata["container_start"]))
+            seek_at = target - lead_in
+            if seek_at > beginning:
+                container.seek(int(seek_at / stream.time_base), stream=stream, backward=True, any_frame=False)
+            previous_level = av.logging.get_level()
+            av.logging.set_level(av.logging.ERROR)
+            try:
+                with av.logging.Capture(local=False) as logs:
+                    tainted = False
+                    nearby = None
+                    for count, frame in enumerate(container.decode(stream), 1):
+                        _check(cancel)
+                        decoded += 1
+                        if decoded > 2000 or time.monotonic() - started > 15:
+                            raise ValueError("Превышено время получения миниатюры; время клипа сохранено")
+                        damaged = bool(frame.is_corrupt or logs)
+                        logs.clear()
+                        at_frame = frame.pts * frame.time_base if frame.pts is not None else None
+                        if not lead_in and (damaged or (count == 1 and at_frame is not None and at_frame > target)):
+                            # Open GOP / TS seeking can omit references or land too late.
+                            # Retry with a short pre-roll, never the whole source.
+                            break
+                        if damaged:
+                            tainted = True
+                        elif frame.key_frame:
+                            tainted = False
+                        if not damaged and not tainted and at_frame is not None and 0 < target - at_frame <= 1:
+                            nearby = frame
+                        if at_frame is not None and at_frame >= target:
+                            if damaged or tainted:
+                                break
+                            _save_preview(path, metadata, frame, output, cancel)
+                            return str(output)
+                    if lead_in and nearby is not None:
+                        # A damaged final packet can prevent the requested image.
+                        # A nearby clean thumbnail still illustrates the clip;
+                        # it never changes the saved time or claims frame precision.
+                        _save_preview(path, metadata, nearby, output, cancel)
+                        return str(output)
+            finally:
+                av.logging.set_level(previous_level)
+    raise ValueError("Не удалось получить миниатюру быстрым переходом. Клип и его время сохранены.")

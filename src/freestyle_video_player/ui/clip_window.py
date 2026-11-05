@@ -80,7 +80,7 @@ class ClipWindowMixin:
             return
         self._clip_interacted = False
         self._clip_resume = None
-        self.clip_panel.state.setText("Подготовка записи… Отметки будут сохранены до уточнения кадров.")
+        self.clip_panel.set_media_status("Открываем запись… Клипы можно сохранять сразу.", working=True)
         self.clip_feature.open(path)
 
     def current_point(self):
@@ -224,15 +224,18 @@ class ClipWindowMixin:
                 self.clip_panel.apply(event["snapshot"])
             elif kind == "index_progress":
                 metadata = event["metadata"]
-                text = ("Проверка файла…" if event["stage"] == "hash" else "Подготовка кадров…")
                 if event["stage"] == "ready":
-                    text = "Кадры подготовлены"
-                self.clip_panel.state.setText(f"{text} · {metadata['frame_count']} кадров")
+                    text = "Готово · миниатюры по времени фрагментов"
+                elif event["stage"] == "hash":
+                    text = "Проверка файла в фоне · просмотр доступен"
+                elif not metadata.get("prepare_index", True):
+                    text = "Запись открыта · миниатюры по времени фрагментов"
+                else:
+                    text = f"Фоновая обработка · {metadata['frame_count']} кадров"
+                self.clip_panel.set_media_status(text, working=event["stage"] != "ready")
             elif kind == "clip_saved":
                 self.voice_clip_committed(event)
-                clip = next((item for item in feature.snapshot["clips"] if item["id"] == event["clip_id"]), None)
-                text = "Клип сохранён" if clip and clip["bounds"] else "Клип сохранён; границы уточняются"
-                self.statusBar().showMessage(text)
+                self.statusBar().showMessage("Клип сохранён")
             elif kind == "saved":
                 self.statusBar().showMessage({"mark_in": "Начало сохранено", "undo": "Действие отменено",
                                               "trim_clip": "Границы сохранены", "cancel_draft": "Начало сброшено"}[event["operation"]])

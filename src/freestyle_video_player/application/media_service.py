@@ -39,13 +39,13 @@ class MediaService:
         except Full as error:
             raise RuntimeError("Подождите завершения подготовки кадров") from error
 
-    def begin(self, token, source, cache_dir):
+    def begin(self, token, source, cache_dir, prepare_index=False):
         self.cancel.set()
         with self._lock:
             self._token, self._progress = token, None
         self._enqueue({"op": "index", "token": token, "path": source["path"], "identity": source["identity"],
                        "sha256": source.get("sha256"), "source_revision_id": source.get("id"),
-                       "cache_dir": str(cache_dir)}, priority=0)
+                       "cache_dir": str(cache_dir), "prepare_index": prepare_index}, priority=0)
 
     def request(self, token, operation, payload, priority=1):
         request_id = uuid4().hex

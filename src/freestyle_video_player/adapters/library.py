@@ -365,6 +365,17 @@ class Library(NoteRepository):
         source = self._source(session["source_revision_id"], session["path"])
         if signature(metadata["identity"]) != signature(source["identity"]):
             raise SourceChanged("Индекс относится к другой версии исходника")
+        if source["sha256"] and metadata.get("sha256") and source["sha256"] != metadata["sha256"]:
+            raise SourceChanged("Хеш исходника изменился; прежняя разметка сохранена отдельно")
+        if metadata["frame_count"] < 1:
+            # Timestamp thumbnails do not require a decoded frame index, but
+            # background content verification still becomes durable.
+            if metadata.get("sha256"):
+                with self.transaction():
+                    self.connection.execute("UPDATE source_revisions SET sha256=? WHERE id=?", (metadata["sha256"], source["id"]))
+                    self.connection.execute("UPDATE source_locations SET identity_status='verified',last_seen_at=? WHERE source_revision_id=? AND path=?",
+                                            (now(), source["id"], os.path.normcase(session["path"])))
+            return self.view(session["id"])
         index_path = Path(metadata["index_path"]).resolve()
         if (self.root / "cache/frame-index").resolve() not in index_path.parents:
             raise ValueError("Индекс находится вне кэша библиотеки")
@@ -375,8 +386,6 @@ class Library(NoteRepository):
             old_meta = json.loads(old[0])
             if metadata["frame_count"] < old_meta["frame_count"] or (old_meta.get("sha256") and not metadata.get("sha256")):
                 return self.view(session["id"])
-        if source["sha256"] and metadata.get("sha256") and source["sha256"] != metadata["sha256"]:
-            raise SourceChanged("Хеш исходника изменился; прежняя разметка сохранена отдельно")
         with self.transaction():
             self.connection.execute("INSERT INTO frame_indexes VALUES(?,?,?,?,?,?) ON CONFLICT(index_key) DO UPDATE SET metadata_json=excluded.metadata_json,state=excluded.state,updated_at=excluded.updated_at",
                                     (metadata["index_key"], source["id"], metadata["stream_index"], pack(metadata), "complete" if metadata["complete"] else "partial", now()))

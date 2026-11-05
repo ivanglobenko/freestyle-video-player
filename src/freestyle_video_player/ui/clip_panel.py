@@ -1,4 +1,4 @@
-"""Clip cards, frame-boundary editing and asynchronous image loading."""
+"""Clip cards and asynchronous image loading."""
 
 from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction
@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout, QLabel, QListWidget, QListWidgetItem,
     QPushButton, QVBoxLayout, QWidget,
 )
+from freestyle_video_player.domain.clips import observed_range
 
 
 def timestamp(value):
@@ -33,9 +34,10 @@ def clip_text(clip, metadata):
         if clip["precision"] == "provisional":
             subtitle += " · Проверить кадры"
     else:
-        end = Fraction(*observed["out"])
-        begin = Fraction(*observed["in"]) if observed["kind"] == "manual" else max(0, end - Fraction(*observed["duration"]))
-        subtitle = "Границы уточняются"
+        begin, end = observed_range(observed)
+        subtitle = f"{float(end - begin):.2f} с"
+    if not clip["thumbnail_path"]:
+        subtitle += " · " + ("Миниатюра недоступна" if clip.get("thumbnail_error") else "Миниатюра готовится")
     return f"{timestamp(begin)} → {timestamp(end)}\n{subtitle}"
 
 
@@ -91,6 +93,9 @@ class ClipPanel(QWidget):
         self.loader = loader
         self.snapshot = None
         self._signature = None
+        self._media_message = None
+        self._media_pause = ""
+        self._media_rendered = None
         self.items = {}
         layout = QVBoxLayout(self)
         self.summary = QLabel("Сохранённые фрагменты")
@@ -131,10 +136,22 @@ class ClipPanel(QWidget):
         layout.addWidget(self.backup_button)
         self.loader.loaded.connect(self.image_loaded)
 
+    def set_media_status(self, text, working=False):
+        self._media_message = text if working else None
+        self._media_rendered = text + ("\nПауза: " + self._media_pause if working and self._media_pause else "")
+        self.state.setText(self._media_rendered)
+
+    def set_media_pause(self, reason):
+        if reason == self._media_pause:
+            return
+        self._media_pause = reason
+        if self._media_message and self.state.text() == self._media_rendered:
+            self.set_media_status(self._media_message, working=True)
+
     def apply(self, snapshot):
         self.snapshot = snapshot
         clips = snapshot["clips"]
-        signature = tuple((clip["id"], clip["current_revision"], clip["thumbnail_path"], (clip.get("note") or {}).get("revision"), (clip.get("note") or {}).get("stt_state"), (clip.get("note") or {}).get("capture_state")) for clip in clips)
+        signature = tuple((clip["id"], clip["current_revision"], clip["thumbnail_path"], clip.get("thumbnail_error"), (clip.get("note") or {}).get("revision"), (clip.get("note") or {}).get("stt_state"), (clip.get("note") or {}).get("capture_state")) for clip in clips)
         self.summary.setText(f"Фрагменты · {snapshot['total_clips']}")
         self.page_label.setText(f"{snapshot['page'] + 1} / {snapshot['pages']}")
         self.previous.setEnabled(snapshot["page"] > 0)
@@ -154,6 +171,7 @@ class ClipPanel(QWidget):
                 caption = {"recording": "Запись голоса…", "ready": "Аудиозаметка", "partial": "Неполная аудиозаметка", "error": "Микрофон недоступен · добавить текст"}.get(note["capture_state"], "Текстовая заметка")
                 text += "\n" + ((note["edited_text"] or caption)[:70])
             item = QListWidgetItem(text)
+            item.setToolTip(clip.get("thumbnail_error") or "Временные отметки фрагмента сохранены. Миниатюра берётся около его начала.")
             item.setData(Qt.ItemDataRole.UserRole, clip["id"])
             item.setSizeHint(QSize(280, 86))
             self.list.addItem(item)

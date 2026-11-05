@@ -21,7 +21,7 @@ def _receive(connection):
 
 
 def media_main(connection, cancel_event):
-    from freestyle_video_player.adapters.media import Cancelled, index_source, preview
+    from freestyle_video_player.adapters.media import Cancelled, index_source, preview, time_preview
     from freestyle_video_player.adapters.frame_index import BinaryIndex
 
     active_token, iterator = None, None
@@ -44,7 +44,8 @@ def media_main(connection, cancel_event):
             cancel_event.clear()
             iterator = index_source(message["path"], message["identity"], message["cache_dir"],
                                     cancel=cancel_event.is_set, expected_sha=message.get("sha256"),
-                                    source_revision_id=message.get("source_revision_id"))
+                                    source_revision_id=message.get("source_revision_id"),
+                                    prepare_index=message.get("prepare_index", False))
             return
         request_id = message.get("request_id")
         try:
@@ -54,7 +55,10 @@ def media_main(connection, cancel_event):
             if message.get("saved_refs"):
                 with BinaryIndex(metadata) as index:
                     index.assert_refs(message["saved_refs"])
-            if operation == "preview":
+            if operation == "time_preview":
+                result = {"paths": [time_preview(message["path"], metadata, message["at"],
+                                                 message["preview_dir"], cancel_event.is_set)]}
+            elif operation == "preview":
                 paths = [preview(message["path"], metadata, ordinal, message["preview_dir"], cancel_event.is_set)
                          for ordinal in message["ordinals"]]
                 result = {"paths": paths, "ordinals": message["ordinals"]}

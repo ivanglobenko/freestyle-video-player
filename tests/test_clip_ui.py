@@ -38,6 +38,8 @@ def test_real_clip_store_and_previews_through_offscreen_ui(qapp, fake_player, au
         window.clip_action("mark_toggle")
         pump(qapp, window, lambda: window.clip_panel.list.count() == 1 and
              window.clip_feature.snapshot["clips"][0]["thumbnail_path"])
+        assert "Границы уточняются" not in window.clip_panel.list.item(0).text()
+        assert window.clip_feature.metadata["frame_count"] == 0
         assert window.clip_panel.edit_button.text() == "Заметка…"
         window.open_note(window.clip_feature.snapshot["clips"][0])
         pump(qapp, window, lambda: window._note_dialog is not None)

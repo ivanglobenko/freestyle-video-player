@@ -1,15 +1,18 @@
 """Clip workflow coordinator. It polls bounded services and emits plain UI events."""
 
+from fractions import Fraction
 from pathlib import Path
 from uuid import uuid4
 
 from freestyle_video_player.application.media_service import MediaService
 from freestyle_video_player.application.repository_service import RepositoryService
+from freestyle_video_player.domain.clips import observed_range, rational
 
 
 class ClipCoordinator:
-    def __init__(self, root):
+    def __init__(self, root, prepare_index=False):
         self.root = Path(root).absolute()
+        self.prepare_index = prepare_index
         self.repository = RepositoryService(self.root)
         self.media = None
         self.ready = False
@@ -25,7 +28,7 @@ class ClipCoordinator:
         self._contexts = {}
         self._media_requests = {}
         self._thumb_busy = set()
-        self._thumb_failed = set()
+        self._thumb_failed = {}
         self._index_busy = False
         self._next_index = None
         self._checkpoint_busy = False
@@ -132,11 +135,13 @@ class ClipCoordinator:
 
     def _apply(self, snapshot):
         self.snapshot = snapshot
+        for clip in snapshot["clips"]:
+            clip["thumbnail_error"] = self._thumb_failed.get((clip["id"], clip["current_revision"]), "")
         if not self._draft_pending:
             self.draft_intent = snapshot["session"]["draft"]
 
     def _accept_index(self, metadata):
-        if metadata.get("frame_count", 0) < 1:
+        if metadata.get("frame_count", 0) < 1 and not metadata.get("sha256"):
             return
         if self._index_busy:
             self._next_index = metadata
@@ -151,17 +156,28 @@ class ClipCoordinator:
             key = (clip["id"], clip["current_revision"])
             if len(self._thumb_busy) >= 4:
                 break
-            if clip["bounds"] is None or clip["thumbnail_path"] or key in self._thumb_busy or key in self._thumb_failed:
+            if clip["thumbnail_path"] or key in self._thumb_busy or key in self._thumb_failed:
                 continue
-            ordinal = clip["bounds"]["start"]["display_ordinal"]
-            if ordinal >= self.metadata["frame_count"]:
-                continue
+            if clip["bounds"]:
+                start = clip["bounds"]["start"]
+                at = Fraction(start["pts"] * start["time_base_num"], start["time_base_den"])
+            else:
+                observed = clip["observed"]
+                begin, _ = observed_range(observed)
+                origin = observed.get("in_origin") if observed["kind"] == "manual" else None
+                at = begin + Fraction(*(origin or observed.get("origin") or self.metadata["container_start"]))
             payload = {"path": self.snapshot["source"]["path"], "metadata": self.metadata,
-                       "ordinals": [ordinal], "preview_dir": str(self.root / "cache/previews"),
-                       "saved_refs": [clip["bounds"]["start"]]}
-            request_id = self.media.request(self.token, "preview", payload, priority=2)
+                       "at": rational(at), "preview_dir": str(self.root / "cache/previews")}
+            request_id = self.media.request(self.token, "time_preview", payload, priority=2)
             self._media_requests[request_id] = {"purpose": "thumbnail", "clip": key}
             self._thumb_busy.add(key)
+
+    def _thumbnail_error(self, key, message, events):
+        self._thumb_busy.discard(key)
+        self._thumb_failed[key] = message
+        if self.snapshot:
+            self._apply(self.snapshot)
+            events.append({"kind": "snapshot", "snapshot": self.snapshot})
 
     def poll(self):
         events = []
@@ -202,10 +218,9 @@ class ClipCoordinator:
                     events.append({"kind": "error", "request_id": message["id"], "message": message["error"]})
                     if operation in ("mark_in", "cancel_draft", "create_clip", "trim_clip", "undo") and not self.closing:
                         self._submit("view_token", self.token)
-                if purpose == "thumbnail":
+                if active and purpose == "thumbnail":
                     key = context["clip"]
-                    self._thumb_busy.discard(key)
-                    self._thumb_failed.add(key)
+                    self._thumbnail_error(key, message["error"], events)
                 continue
             if not active:
                 continue
@@ -219,13 +234,13 @@ class ClipCoordinator:
                 self._start_media()
                 self.metadata = None
                 self.source_valid = True
-                self.media.begin(self.token, value, self.root / "cache/frame-index")
+                self.media.begin(self.token, value, self.root / "cache/frame-index", self.prepare_index)
                 events.append({"kind": "status", "message": "Проверяем выбранный исходник…"})
             elif isinstance(value, dict) and value.get("session"):
                 self._apply(value)
                 if purpose == "bind":
                     self._start_media()
-                    self.media.begin(self.token, value["source"], self.root / "cache/frame-index")
+                    self.media.begin(self.token, value["source"], self.root / "cache/frame-index", self.prepare_index)
                     events.append({"kind": "source_bound", "snapshot": value})
                 elif purpose == "relink_commit":
                     self._relink = None
@@ -263,14 +278,13 @@ class ClipCoordinator:
                             self._relink["committing"] = True
                             self._submit("commit_relink", self._relink["id"], self._relink["path"],
                                          self._relink["identity"], metadata["sha256"], self.token, purpose="relink_commit")
-                    elif self.snapshot and metadata["frame_count"]:
+                    elif self.snapshot and (metadata["frame_count"] or metadata.get("sha256")):
                         self._accept_index(metadata)
                     events.append({"kind": "index_progress", "metadata": self.metadata,
                                    "stage": message.get("stage", "ready" if kind == "ready" else "index")})
                 elif kind in ("index_error", "request_error"):
                     if request and request["purpose"] == "thumbnail":
-                        self._thumb_busy.discard(request["clip"])
-                        self._thumb_failed.add(request["clip"])
+                        self._thumbnail_error(request["clip"], message["message"], events)
                     if message.get("error_type") == "SourceChanged":
                         self.source_valid = False
                         if self._relink:

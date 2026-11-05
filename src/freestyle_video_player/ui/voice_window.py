@@ -144,6 +144,8 @@ class VoiceWindowMixin:
         self.voice_cancel_button.setEnabled(busy and not self._clip_closing)
         self.clip_panel.record_button.setEnabled(bool(self.clip_panel.selected()) and not busy and not self._clip_closing)
         self.clip_panel.backup_button.setEnabled(self.clip_feature.ready and not busy and not self._clip_closing)
+        self.clip_panel.set_media_pause("записываем голос" if busy else
+                                        "распознаём заметку" if self.voice.job else "")
 
     def save_voice_settings(self, *args):
         if not self.voice or not self.clip_feature.ready:

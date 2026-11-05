@@ -8,6 +8,13 @@ def rational(value: Fraction) -> list[int]:
     return [value.numerator, value.denominator]
 
 
+def observed_range(observed):
+    end = Fraction(*observed["out"])
+    begin = (Fraction(*observed["in"]) if observed["kind"] == "manual"
+             else max(Fraction(0), end - Fraction(*observed["duration"])))
+    return begin, end
+
+
 @dataclass(frozen=True)
 class FrameRef:
     source_revision_id: str
