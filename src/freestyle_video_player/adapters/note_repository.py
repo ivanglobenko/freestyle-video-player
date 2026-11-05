@@ -10,7 +10,7 @@ import shutil
 from uuid import uuid4
 
 from freestyle_video_player.adapters.audio import spool_to_wav
-from freestyle_video_player.domain.notes import parse_note, validate_dictionary
+from freestyle_video_player.domain.notes import PARSER_VERSION, parse_note, validate_dictionary, validate_required_fields
 
 
 def now():
@@ -189,6 +189,8 @@ class NoteRepository:
         if len(text) > 20000 or not isinstance(fields, dict):
             raise ValueError("Слишком длинная заметка")
         clean = {key: str(fields.get(key, ""))[:10000] for key in ("athlete", "trick", "direction", "description", "rating")}
+        clean["athlete"], clean["trick"] = clean["athlete"].strip(), clean["trick"].strip()
+        validate_required_fields(clean)
         if clean["direction"] not in ("", "left", "right") or clean["rating"] not in ("", "good", "bad"):
             raise ValueError("Неизвестная метка")
         clean["origin"] = "manual"
@@ -216,7 +218,7 @@ class NoteRepository:
         if clip["deleted_at"] or not note["audio_path"]:
             raise ValueError("Нет доступного аудио для распознавания")
         job = uuid4().hex
-        config = {"language": "ru", "dictionary": self.dictionary(), "parser_version": 1}
+        config = {"language": "ru", "dictionary": self.dictionary(), "parser_version": PARSER_VERSION}
         with self.transaction():
             self.connection.execute("INSERT INTO stt_jobs VALUES(?,?,?,?,?,?,?,?,?,?)",
                                     (job, note_id, note["revision"], "running", model_path, pack(config), None, None, now(), now()))

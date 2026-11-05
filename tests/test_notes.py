@@ -47,6 +47,45 @@ def test_description_never_changes_athlete_trick_direction_or_rating():
         validate_dictionary(custom)
 
 
+@pytest.mark.parametrize("text", ["Иван, правый панам", "Иван, правый панам,", "Иван; правый панам."])
+def test_note_accepts_two_required_parts_without_description(text):
+    result = parse_note(text, dictionary())
+    assert result["complete"] and result["parser_version"] == 2
+    assert (result["athlete"], result["trick"], result["direction"]) == ("Иван", "Pan Am", "right")
+    assert result["description"] == ""
+
+
+@pytest.mark.parametrize("text", ["Иван", ", панам", "Иван,", "Иван, правый", "Иван, , Пётр, луп"])
+def test_note_is_incomplete_when_either_required_part_is_missing(text):
+    assert not parse_note(text, dictionary())["complete"]
+
+
+@pytest.mark.parametrize("text,complete", [("Иван, панам", True), ("Иван", False)])
+def test_stt_keeps_audio_and_text_with_optional_description(library, text, complete):
+    repository, _, _ = library
+    note, _ = audio(repository, clip(repository))
+    repository.finish_note(note["id"])
+    job = repository.queue_stt(note["id"], "local-model")
+    config = repository.connection.execute("SELECT config_json FROM stt_jobs WHERE id=?", (job["id"],)).fetchone()[0]
+    assert json.loads(config)["parser_version"] == 2
+    result = repository.finish_stt(job["id"], {"text": text})
+    assert result["fields"]["complete"] == complete
+    assert result["fields"]["description"] == ""
+    assert result["edited_text"] == result["transcript_raw"] == text
+    assert Path(result["audio_file"]).is_file()
+
+
+def test_manual_save_requires_athlete_and_element_but_not_description(library):
+    repository, _, _ = library
+    note = repository.note_for_clip(clip(repository))
+    for fields in ({"athlete": "Иван"}, {"trick": "Pan Am"}, {"athlete": "Иван", "trick": "  "}):
+        with pytest.raises(ValueError, match="каякера и элемент"):
+            repository.edit_note(note["id"], note["revision"], "Сохранить текст", fields)
+        assert repository.note(note["id"])["revision"] == note["revision"]
+    saved = repository.edit_note(note["id"], note["revision"], "Иван, панам", {"athlete": "Иван", "trick": "Pan Am"})
+    assert saved["fields"]["description"] == "" and saved["user_edited"]
+
+
 def test_vad_endpoint_tolerates_short_pause_and_waits_for_real_speech():
     end = SpeechEnd()
     assert not any(end.feed(0) for _ in range(30))

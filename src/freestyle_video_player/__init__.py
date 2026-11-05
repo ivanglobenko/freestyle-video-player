@@ -1,3 +1,3 @@
 """Imports of this package never load Qt, DLLs, models or worker processes."""
 
-__version__ = "0.5.2"
+__version__ = "0.5.3"

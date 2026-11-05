@@ -8,7 +8,7 @@ from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QFormLayout,
     QHBoxLayout, QLabel, QLineEdit, QPlainTextEdit, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout)
 
-from freestyle_video_player.domain.notes import parse_note
+from freestyle_video_player.domain.notes import parse_note, validate_required_fields
 
 
 class NoteDialog(QDialog):
@@ -23,7 +23,9 @@ class NoteDialog(QDialog):
         self.request = None
         self.player = None
         layout = QVBoxLayout(self)
-        layout.addWidget(QLabel("Диктовка: имя каякера, трюк, описание"))
+        hint = QLabel("Диктовка: имя каякера, элемент[, описание]. Имя и элемент обязательны; описание можно пропустить.")
+        hint.setWordWrap(True)
+        layout.addWidget(hint)
         self.status = QLabel()
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
@@ -65,16 +67,19 @@ class NoteDialog(QDialog):
         layout.addWidget(parse)
         form = QFormLayout()
         self.athlete, self.trick = QLineEdit(), QLineEdit()
+        self.athlete.setPlaceholderText("Обязательно: имя каякера")
+        self.trick.setPlaceholderText("Обязательно: элемент")
         self.direction, self.rating = QComboBox(), QComboBox()
         for title, value in (("Не указано", ""), ("Левый", "left"), ("Правый", "right")):
             self.direction.addItem(title, value)
         for title, value in (("Без оценки", ""), ("Удачно", "good"), ("Неудачно", "bad")):
             self.rating.addItem(title, value)
         self.description = QPlainTextEdit()
+        self.description.setPlaceholderText("Необязательно")
         self.description.setMinimumHeight(50)
         self.description.setMaximumHeight(80)
-        for title, field in (("Каякер", self.athlete), ("Трюк", self.trick), ("Направление", self.direction),
-                             ("Ручная оценка", self.rating), ("Описание", self.description)):
+        for title, field in (("Каякер *", self.athlete), ("Элемент *", self.trick), ("Направление", self.direction),
+                             ("Ручная оценка", self.rating), ("Описание (необязательно)", self.description)):
             form.addRow(title, field)
         layout.addLayout(form)
         self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
@@ -128,12 +133,17 @@ class NoteDialog(QDialog):
             message = note.get("capture_reason") or "Микрофон недоступен; заметка доступна для ввода текста"
         if note["user_edited"]:
             message += " · ручная редакция сохранена"
+        if note["stt_state"] == "ready":
+            try:
+                validate_required_fields(note["fields"])
+            except ValueError:
+                message += " · укажите каякера и элемент"
         self.status.setText(message)
 
     def parse(self):
         fields = parse_note(self.text.toPlainText(), self.voice.dictionary)
         if not fields["complete"]:
-            self.status.setText("Нужны три части через запятую: имя, трюк, описание. Поля можно заполнить вручную")
+            self.status.setText("Нужны имя и элемент через запятую, например: Иван, панам. Описание необязательно. Поля можно заполнить вручную")
             return
         fields["rating"] = self.rating.currentData()
         self.apply_fields(fields)
@@ -146,6 +156,7 @@ class NoteDialog(QDialog):
                   "direction": self.direction.currentData(), "rating": self.rating.currentData(),
                   "description": self.description.toPlainText()}
         try:
+            validate_required_fields(fields)
             self.request = self.voice.save_note(self.note["id"], self.note["revision"], self.text.toPlainText(), fields)
             self.saving = True
             self.buttons.setEnabled(False)

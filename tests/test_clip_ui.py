@@ -21,7 +21,8 @@ def finish(qapp, window):
 
 
 @pytest.mark.qt
-def test_real_clip_store_and_previews_through_offscreen_ui(qapp, fake_player, authored_media, tmp_path):
+@pytest.mark.parametrize("description", ["у Петра левый луп был лучше", ""])
+def test_real_clip_store_and_previews_through_offscreen_ui(qapp, fake_player, authored_media, tmp_path, description):
     from freestyle_video_player.ui.window import PlayerWindow
 
     window = PlayerWindow(tmp_path, backend_factory=lambda *args, **kwargs: fake_player)
@@ -44,11 +45,16 @@ def test_real_clip_store_and_previews_through_offscreen_ui(qapp, fake_player, au
         window.open_note(window.clip_feature.snapshot["clips"][0])
         pump(qapp, window, lambda: window._note_dialog is not None)
         dialog = window._note_dialog
-        dialog.text.setPlainText("Иван, правый панам, у Петра левый луп был лучше")
+        dialog.text.setPlainText("Иван, правый панам" + (", " + description if description else ""))
         dialog.parse()
         assert dialog.athlete.text() == "Иван"
         assert dialog.trick.text() == "Pan Am"
         assert dialog.direction.currentData() == "right"
+        assert dialog.description.toPlainText() == description
+        dialog.trick.clear()
+        dialog.save()
+        assert not dialog.saving and "каякера и элемент" in dialog.status.text()
+        dialog.trick.setText("Pan Am")
         dialog.save()
         pump(qapp, window, lambda: window._note_dialog is None)
         window.clip_action("undo")

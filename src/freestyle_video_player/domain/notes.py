@@ -4,6 +4,11 @@ import re
 import unicodedata
 
 
+PARSER_VERSION = 2
+DIRECTIONS = {"левый": "left", "левая": "left", "левое": "left", "left": "left",
+              "правый": "right", "правая": "right", "правое": "right", "right": "right"}
+
+
 def normalized(value):
     value = unicodedata.normalize("NFKC", value).casefold().replace("ё", "е")
     return " ".join(re.findall(r"[^\W_]+", value, re.UNICODE))
@@ -37,21 +42,26 @@ def validate_dictionary(value):
     return value
 
 
+def validate_required_fields(fields):
+    trick_words = [word for word in normalized(fields.get("trick", "")).split() if word not in DIRECTIONS]
+    if not normalized(fields.get("athlete", "")) or not trick_words:
+        raise ValueError("Укажите каякера и элемент. Описание необязательно.")
+
+
 def parse_note(text, dictionary):
     result = {"athlete": "", "trick": "", "trick_id": None, "direction": "", "description": "",
               "complete": False, "origin": "suggested", "dictionary_id": dictionary["dictionary_id"],
-              "dictionary_revision": dictionary["revision"], "parser_version": 1}
+              "dictionary_revision": dictionary["revision"], "parser_version": PARSER_VERSION}
     pieces = re.split(r"[,;]", text, maxsplit=2)
-    if len(pieces) < 3:
+    if len(pieces) < 2:
         return result
-    athlete, trick, description = (piece.strip() for piece in pieces)
-    result.update(athlete=athlete, description=description, complete=bool(athlete and trick))
+    athlete, trick = (piece.strip() for piece in pieces[:2])
+    result.update(athlete=athlete, description=pieces[2].strip() if len(pieces) > 2 else "")
     words = normalized(trick).split()
-    directions = {"левый": "left", "левая": "left", "левое": "left", "left": "left",
-                  "правый": "right", "правая": "right", "правое": "right", "right": "right"}
-    found = {directions[word] for word in words if word in directions}
+    found = {DIRECTIONS[word] for word in words if word in DIRECTIONS}
     result["direction"] = next(iter(found)) if len(found) == 1 else ""
-    key = " ".join(word for word in words if word not in directions)
+    key = " ".join(word for word in words if word not in DIRECTIONS)
+    result["complete"] = bool(normalized(athlete) and key)
     for entry in dictionary["entries"]:
         if key in {normalized(alias) for alias in [entry["name"], *entry.get("aliases", [])]}:
             result.update(trick=entry["name"], trick_id=entry["id"])
