@@ -1,13 +1,47 @@
 """Recording controls, pause lease, note editor and speech model configuration."""
 
-from PySide6.QtWidgets import (QCheckBox, QComboBox, QFileDialog, QHBoxLayout, QLabel,
-                               QProgressBar, QPushButton, QWidget)
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout, QLabel,
+                               QPlainTextEdit, QProgressBar, QPushButton, QVBoxLayout, QWidget)
 
 from freestyle_video_player.application.voice import VoiceCoordinator
 from freestyle_video_player.ui.notes import DictionaryDialog, NoteDialog
 
 VOICE_ACTION_NAMES = {"voice_record": "Записать заметку к выбранному клипу", "voice_stop": "Завершить голосовую заметку",
                       "voice_cancel": "Отменить голосовую запись"}
+
+
+class SpeechModelHelpDialog(QDialog):
+    def __init__(self, model_path, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Подготовка модели речи")
+        self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        self.resize(650, 390)
+        layout = QVBoxLayout(self)
+        for text in (
+            "Распознавание реализовано. Для него отдельно нужна локальная модель Whisper (около 500 МБ). Записанные аудиозаметки уже сохранены.",
+            "Один раз выполните эту команду в PowerShell из папки исходников проекта. Для подготовки требуется интернет; распознавание затем работает без сети.",
+        ):
+            label = QLabel(text)
+            label.setWordWrap(True)
+            layout.addWidget(label)
+        command = QPlainTextEdit(r'.\.venv\Scripts\python.exe tools\prepare_speech_model.py --output ".\data\models\whisper-small"')
+        command.setReadOnly(True)
+        command.setMaximumHeight(85)
+        layout.addWidget(command)
+        for text in (
+            "Затем: «Заметки → Выбрать модель речи…» → папка data/models/whisper-small с manifest.json. В сохранённой заметке нажмите «Распознать снова». Перезаписывать звук не нужно.",
+            "Для portable exe можно подготовить модель на другом компьютере и перенести всю папку. При сборке включайте её параметром --speech-model.",
+            "Выбранная папка: " + (model_path or "не указана"),
+        ):
+            label = QLabel(text)
+            label.setWordWrap(True)
+            label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+            layout.addWidget(label)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        buttons.button(QDialogButtonBox.StandardButton.Close).setText("Закрыть")
+        buttons.rejected.connect(self.reject)
+        layout.addWidget(buttons)
 
 
 class VoiceWindowMixin:
@@ -46,6 +80,7 @@ class VoiceWindowMixin:
         self.clip_panel.layout().insertWidget(self.clip_panel.layout().count() - 3, self.clip_panel.record_button)
         menu = self.menuBar().addMenu("Заметки")
         menu.addAction("Выбрать модель речи…", self.choose_speech_model)
+        menu.addAction("Как подготовить модель речи…", self.speech_model_help)
         menu.addAction("Обновить список микрофонов", self.request_microphones)
         menu.addAction("Повторить сохранение аудио", lambda: self.voice.retry_audio())
         self.device_combo = QComboBox()
@@ -133,10 +168,16 @@ class VoiceWindowMixin:
         if self.voice.busy:
             self.voice_label.setText("Сначала завершите голосовую запись")
             return
-        path = QFileDialog.getExistingDirectory(self, "Папка подготовленной локальной модели", self.voice.config.get("model_path", ""))
+        path = QFileDialog.getExistingDirectory(self, "Папка Whisper с manifest.json", self.voice.config.get("model_path", ""))
         if path:
             values = dict(self.voice.config, model_path=path)
             self.voice.save_settings(values)
+
+    def speech_model_help(self):
+        if self.voice.busy:
+            self.voice_label.setText("Сначала завершите голосовую запись")
+            return
+        SpeechModelHelpDialog(self.voice.config.get("model_path", ""), self).open()
 
     def request_microphones(self):
         try:

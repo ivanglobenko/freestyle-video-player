@@ -63,25 +63,45 @@ class ShortcutDialog(QDialog):
     def __init__(self, values, parent):
         super().__init__(parent)
         self.setWindowTitle("Горячие клавиши")
+        self.setStyleSheet(STYLE)
         self.setMinimumWidth(490)
         layout = QVBoxLayout(self)
+        hint = QLabel("Слева — действие. Справа выберите поле и нажмите нужное сочетание.")
+        hint.setWordWrap(True)
+        layout.addWidget(hint)
         contents = QWidget()
+        contents.setObjectName("shortcutContents")
         form = QFormLayout(contents)
+        form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+        form.setLabelAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         self.fields = {}
+        self.labels = {}
         for action, label in ACTION_NAMES.items():
+            description = QLabel(label)
+            description.setWordWrap(True)
+            description.setMinimumWidth(200)
+            description.setMaximumWidth(300)
             field = QKeySequenceEdit(QKeySequence(values[action]))
+            field.setMinimumWidth(150)
             field.setMaximumSequenceLength(1)
-            form.addRow(label, field)
+            field.setAccessibleName(label)
+            description.setBuddy(field)
+            form.addRow(description, field)
+            self.labels[action] = description
             self.fields[action] = field
         scroll = QScrollArea()
+        scroll.setObjectName("shortcutScroll")
+        scroll.viewport().setObjectName("shortcutViewport")
         scroll.setWidgetResizable(True)
         scroll.setWidget(contents)
         layout.addWidget(scroll, 1)
-        self.resize(560, 640)
+        self.resize(640, 660)
         reset = QPushButton("Вернуть стандартные")
         reset.clicked.connect(self.reset)
         layout.addWidget(reset)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
+        buttons.button(QDialogButtonBox.StandardButton.Save).setText("Сохранить")
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Отмена")
         buttons.accepted.connect(self.validate)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
@@ -126,6 +146,8 @@ QSlider::handle:horizontal { background: #d9f8ee; border: none; width: 13px; mar
 QComboBox, QKeySequenceEdit, QDoubleSpinBox { background: #253140; color: #edf2f7; border: 1px solid #344456; padding: 8px; border-radius: 5px; }
 QComboBox QAbstractItemView { background: #253140; color: #edf2f7; }
 QLineEdit, QPlainTextEdit, QTableWidget { background: #1b2531; color: #edf2f7; border: 1px solid #344456; border-radius: 5px; padding: 6px; selection-background-color: #35665b; }
+QWidget#shortcutContents, QWidget#shortcutViewport { background: #141a22; }
+QScrollArea#shortcutScroll { background: #141a22; border: 1px solid #344456; }
 QHeaderView::section { background: #253140; color: #edf2f7; padding: 6px; border: none; }
 QProgressBar { background: #253140; border: 1px solid #344456; border-radius: 3px; max-height: 12px; }
 QProgressBar::chunk { background: #59c9ad; border-radius: 2px; }

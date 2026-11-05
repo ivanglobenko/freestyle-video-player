@@ -76,3 +76,39 @@ def test_probe_requires_progress_from_nonzero_initial_video_position(qapp, fake_
     assert completed()
     window.close()
     qapp.processEvents()
+
+
+@pytest.mark.qt
+@pytest.mark.parametrize("style", ["Fusion", "Windows"])
+def test_shortcut_descriptions_are_readable_in_scroll_area(qapp, style):
+    from PySide6.QtGui import QPalette
+    from PySide6.QtWidgets import QStyleFactory, QWidget
+    from freestyle_video_player.application.settings import DEFAULT_SHORTCUTS
+    from freestyle_video_player.ui.window import ACTION_NAMES, ShortcutDialog
+
+    if style not in QStyleFactory.keys():
+        pytest.skip("Qt style unavailable")
+    previous = qapp.style().objectName()
+    qapp.setStyle(style)
+    dialog = ShortcutDialog(DEFAULT_SHORTCUTS, None)
+    try:
+        dialog.show()
+        qapp.processEvents()
+        contents = dialog.findChild(QWidget, "shortcutContents")
+        background = contents.grab().toImage().pixelColor(1, 1)
+
+        def luminance(color):
+            channels = [v / 255 for v in (color.red(), color.green(), color.blue())]
+            linear = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in channels]
+            return sum(a * b for a, b in zip(linear, (0.2126, 0.7152, 0.0722)))
+
+        for action, label in dialog.labels.items():
+            assert label.text() == ACTION_NAMES[action]
+            assert dialog.fields[action].accessibleName() == label.text()
+            foreground = label.palette().color(QPalette.ColorRole.WindowText)
+            high, low = sorted((luminance(foreground), luminance(background)), reverse=True)
+            assert (high + 0.05) / (low + 0.05) >= 4.5
+        assert dialog.values() == DEFAULT_SHORTCUTS
+    finally:
+        dialog.close()
+        qapp.setStyle(previous)

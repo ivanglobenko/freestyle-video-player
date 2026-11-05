@@ -46,9 +46,13 @@ class VoiceCoordinator:
     def configure(self, values):
         self.config = dict(values)
         if not self.config.get("model_path"):
-            base = Path(getattr(sys, "_MEIPASS", self.clips.root.parent))
-            candidate = base / "models/whisper-small"
-            self.config["model_path"] = str(candidate) if (candidate / "manifest.json").is_file() else ""
+            bases = [self.clips.root.parent]
+            if getattr(sys, "_MEIPASS", None):
+                bases.append(Path(sys._MEIPASS))
+            if getattr(sys, "frozen", False):
+                bases.append(Path(sys.executable).parent)
+            self.config["model_path"] = next((str(base / "models/whisper-small") for base in bases
+                                             if (base / "models/whisper-small/manifest.json").is_file()), "")
 
     def _status(self, state, message):
         self.state = state
@@ -245,12 +249,14 @@ class VoiceCoordinator:
             self._submit("stt_result", "finish_stt", self.job["id"], None, "Превышено время распознавания; аудио сохранено")
             self.job["finishing"] = True
         if self.queue and not self.busy and self.job is None and not self.closing:
+            if not self.config.get("model_path"):
+                self.configure(self.config)
             note_id = self.queue.popleft()
             if self.config.get("model_path"):
                 self.job = {"note_id": note_id, "id": "preparing"}
                 self._submit("queue", "queue_stt", note_id, self.config["model_path"])
             else:
-                self.events.append({"kind": "voice_message", "message": "Аудио сохранено. Укажите локальную модель для распознавания"})
+                self.events.append({"kind": "voice_message", "message": "Аудио сохранено. Нужна модель: «Заметки → Выбрать модель речи…»"})
         media = self.clips.media
         suspended = bool(self.busy or self.job)
         state = (id(media), suspended)
