@@ -1,5 +1,7 @@
 """Clip workflow coordinator. It polls bounded services and emits plain UI events."""
 
+from freestyle_video_player.application.i18n import tr
+
 from fractions import Fraction
 from pathlib import Path
 from uuid import uuid4
@@ -112,13 +114,24 @@ class ClipCoordinator:
 
     def preview_range(self, first, last, saved_bounds=None):
         if not self.snapshot or not self.metadata or not self.source_valid:
-            raise ValueError("Дождитесь подготовки кадров исходника")
+            raise ValueError(tr("Дождитесь подготовки кадров исходника"))
         payload = {"path": self.snapshot["source"]["path"], "source_id": self.snapshot["source"]["id"],
                    "metadata": self.metadata, "first": first, "last": last,
                    "preview_dir": str(self.root / "cache/previews")}
         if saved_bounds:
             payload["saved_refs"] = [saved_bounds["start"], saved_bounds["last"]]
         request_id = self.media.request(self.token, "range_preview", payload)
+        self._media_requests[request_id] = {"purpose": "editor"}
+        return request_id
+
+    def preview_time(self, position):
+        if not self.snapshot or not self.metadata or not self.source_valid:
+            raise ValueError(tr("Дождитесь открытия записи"))
+        origin = Fraction(*self.metadata["container_start"])
+        payload = {"path": self.snapshot["source"]["path"], "metadata": self.metadata,
+                   "at": rational(origin + Fraction(str(position))),
+                   "preview_dir": str(self.root / "cache/previews")}
+        request_id = self.media.request(self.token, "time_preview", payload)
         self._media_requests[request_id] = {"purpose": "editor"}
         return request_id
 
@@ -130,7 +143,7 @@ class ClipCoordinator:
 
     def relink(self, path):
         if not self.snapshot:
-            raise ValueError("Нет сессии для восстановления исходника")
+            raise ValueError(tr("Нет сессии для восстановления исходника"))
         self._submit("prepare_relink", self.snapshot["source"]["id"], path, purpose="prepare_relink", user=True)
 
     def _apply(self, snapshot):
@@ -235,7 +248,7 @@ class ClipCoordinator:
                 self.metadata = None
                 self.source_valid = True
                 self.media.begin(self.token, value, self.root / "cache/frame-index", self.prepare_index)
-                events.append({"kind": "status", "message": "Проверяем выбранный исходник…"})
+                events.append({"kind": "status", "message": tr("Проверяем выбранный исходник…")})
             elif isinstance(value, dict) and value.get("session"):
                 self._apply(value)
                 if purpose == "bind":

@@ -1,5 +1,7 @@
 """Nonblocking UI-facing media supervisor, with one native decoding process."""
 
+from freestyle_video_player.application.i18n import language, tr
+
 import json
 import multiprocessing as mp
 from queue import Empty, Full, PriorityQueue, Queue
@@ -32,12 +34,12 @@ class MediaService:
 
     def _enqueue(self, message, priority=1):
         if self._closed:
-            raise RuntimeError("Обработчик видео уже закрыт")
+            raise RuntimeError(tr("Обработчик видео уже закрыт"))
         self._sequence += 1
         try:
-            self.outgoing.put_nowait((priority, self._sequence, {"protocol_version": 1, **message}))
+            self.outgoing.put_nowait((priority, self._sequence, {"protocol_version": 1, "ui_language": language(), **message}))
         except Full as error:
-            raise RuntimeError("Подождите завершения подготовки кадров") from error
+            raise RuntimeError(tr("Подождите завершения подготовки кадров")) from error
 
     def begin(self, token, source, cache_dir, prepare_index=False):
         self.cancel.set()
@@ -106,7 +108,7 @@ class MediaService:
                 self._progress = None
         if not self._closed and not self.process.is_alive() and not self._reported_dead:
             result.append({"kind": "index_error", "token": self._token,
-                           "message": "Обработчик видео завершился. Отметки сохранены; откройте запись заново.",
+                           "message": tr("Обработчик видео завершился. Отметки сохранены; откройте запись заново."),
                            "error_type": "WorkerExited"})
             self._reported_dead = True
         return result

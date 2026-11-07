@@ -1,0 +1,68 @@
+# Установка и сборки 0.7
+
+Версия 0.7 добавляет русский, английский и испанский интерфейс и сборки для Windows, macOS и Linux. **Linux `.deb` и архив собраны и проверены локально**, файлы находятся в `dist/linux-0.7/`. Windows/macOS пока представлены сборочными сценариями: workflow ещё не запускался, ожидается ссылка на GitHub-репозиторий.
+
+## Локальная Linux-сборка
+
+В `dist/linux-0.7/` доступны:
+
+- `freestyle-video-player_0.7.0_amd64.deb` — установка через `sudo apt install ./freestyle-video-player_0.7.0_amd64.deb`; после установки приложение доступно в меню и командой `freestyle-video-player`.
+- `FreestyleVideoPlayer-0.7.0-linux-x86_64.tar.gz` — распакуйте архив и запустите `FreestyleVideoPlayer/FreestyleVideoPlayer`.
+- `FreestyleVideoPlayer-0.7.0-source.tar.gz`, хеши и JSON-протоколы проверок.
+
+Проверены Ubuntu 24.04 x86_64 / glibc 2.39, встроенный libmpv 0.37.0 (API 2.2), Whisper small CPU int8, Silero, YOLO ONNX, spawn-процессы, H.264 encode/decode, AAC и переводы. Проверка запуска очищает пути к библиотекам/Python из окружения сборки. Native playback проходит 11 действий открытия, воспроизведения, паузы, скорости, перемотки, шага по кадрам и fullscreen на синтетическом видео через Xvfb с программным рендерингом. `.deb` распакован в отдельный каталог, повторный CPU self-test прошёл; все 1169 обычных файлов, права и symlinks совпали со сборкой, прошедшей native-проверку. Зависимости для сборки/виртуального экрана также извлечены в проект; системные пакеты на хост не устанавливались.
+
+Это локальная проверка Linux, без физического микрофона и аппаратного GPU/4K60. Windows/macOS имеют отдельные проверки в workflow и пока не собраны. Первичная общая приёмка на минимальном ПК по-прежнему открыта.
+
+## Языки и данные
+
+Меню **Настройки → Язык / Language / Idioma** меняет язык сразу, сохраняя выбор в `language.json` пользовательского каталога. Переводятся меню, окна, знакомство, горячие клавиши, подсказки, статусы, ошибки и экспорт. Уже открытая заметка, введённое имя, описание и имена файлов сохраняются. Незаданный стандартный каякер — «Без имени» / “Unnamed” / “Sin nombre”; собственное имя по умолчанию не переводится. Папка экспорта без трюка закрепляется в снимке задания, поэтому смена интерфейса не меняет назначения поставленной пачки.
+
+Whisper small многоязычный. Новые задания распознавания используют автоматическое определение языка независимо от языка интерфейса. Названия трюков в словаре сохраняют канонические имена; направления разбираются на RU/EN/ES.
+
+Пользовательские данные отделены от установки:
+
+| ОС | Каталог по умолчанию |
+|---|---|
+| Windows | `%LOCALAPPDATA%\FreestyleVideoPlayer` |
+| macOS | `~/Library/Application Support/FreestyleVideoPlayer` |
+| Linux | `$XDG_DATA_HOME/FreestyleVideoPlayer` либо `~/.local/share/FreestyleVideoPlayer` |
+
+Библиотека, оригинальные аудиозаметки, настройки и разметка не удаляются установщиком. Видеоисходники по-прежнему находятся там, где их открыл пользователь.
+
+## Состав установки
+
+Общий [сборщик](../tools/build_release.py) требует рабочий libmpv и **обе** подготовленные модели. В пакет включаются Python, Qt/Multimedia/OpenGL, необходимые native-библиотеки, ONNX Runtime, CTranslate2, Silero VAD, Whisper small с токенизатором и YOLO11 ONNX. После установки не требуется отдельно устанавливать Python, FFmpeg, Torch или скачивать модели. Модели ищутся в bundle автоматически; явно выбранные пользователем пути имеют приоритет.
+
+Перед упаковкой проверяются manifest и хеши моделей, API libmpv и содержимое native-входов. В собранном приложении `--self-test REPORT.json` проверяет **встроенный**, а не системный libmpv, spawn, настоящий CPU inference Whisper/Silero/YOLO, H.264 encode/decode, AAC и переводы. Ошибка прекращает сборку установщика.
+
+| Цель | Результат при успешном workflow | Минимальная цель текущего сценария |
+|---|---|---|
+| Windows x64 | `FreestyleVideoPlayer-0.7.0-windows-x64-setup.exe` | Windows 10 2004 / 11, x64 |
+| macOS Apple Silicon | `FreestyleVideoPlayer-0.7.0-macos-arm64.dmg` с `.app` | macOS 15+, ARM64 |
+| macOS Intel | `FreestyleVideoPlayer-0.7.0-macos-x86_64.dmg` с `.app` | macOS 15+, x86_64 |
+| Linux x64 | `.deb` и `FreestyleVideoPlayer-0.7.0-linux-x86_64.tar.gz` | Ubuntu 24.04+, glibc 2.39+, графическая сессия |
+
+Windows использует Inno Setup с установкой для текущего пользователя и ярлыками. macOS содержит описание доступа к микрофону на трёх языках, entitlements и Qt permission plugins; разрешение запрашивается из GUI при первой записи по [Qt Permissions API](https://doc.qt.io/qt-6/permissions.html). Для Cocoa и Wayland добавлен OpenGL render API libmpv; Win32/X11 сохраняют native embedding. Linux `.deb` устанавливает приложение в `/opt`, launcher и desktop entry; библиотеки клиента Wayland включены в bundle, системные графические библиотеки перечислены в зависимостях. Драйверы GPU и системные GL/EGL не входят в пакет.
+
+Windows Authenticode и Apple Developer ID/notarization не настроены. Сценарий macOS делает ad-hoc подпись и проверяет её целостность; это не доверенная подпись Apple. Применимые лицензии/источники native-компонентов и весов должны быть проверены перед публичным выпуском по ADR-009. Сборщик прикладывает notices, сведения о пакетах, хеши и архив исходников; автоматической публичной публикации нет.
+
+## GitHub Actions
+
+После размещения исходников в указанном репозитории откройте **Actions → Build offline installers → Run workflow**. [Workflow](../.github/workflows/build-installers.yml) также автоматически запускается при загрузке ветки `build/offline-*`, чтобы первая сборка не требовала ручного dispatch. На остальных ветках автоматического запуска нет. Workflow имеет только `contents: read` и не создаёт Release.
+
+1. Ubuntu запускает тесты. Отдельная задача готовит и кеширует модели: закреплённый Whisper commit и проверенный checkpoint YOLO; Torch/Ultralytics используются только в изолированной подготовке.
+2. Windows 2022, macOS 15 ARM64/Intel и Ubuntu 24.04 запускают собственные тесты, затем PyInstaller на своей ОС. Windows libmpv закреплён на upstream release `20261107`; SHA-256 проверяется по digest GitHub asset. Базовый x86_64 выбирается отдельно от x86_64-v3.
+3. Проверяется установленная/распакованная версия. Дополнительно настоящий видеодвижок проходит open/play/pause/speed/seek/frame-step/fullscreen на синтетическом видео; Linux использует Xvfb. Windows также проверяет сохранность контрольного файла библиотеки после удаления приложения.
+4. Только успешные задания публикуют приватные/репозиторные Actions artifacts с установщиками и JSON-отчётами. Срок хранения — семь дней; модели промежуточной задачи — один день. Результаты Windows/macOS не заменяются Linux-тестами.
+
+Для локальной сборки на соответствующей ОС:
+
+```sh
+python -m pip install '.[dev]'
+python tools/build_release.py --native PATH --speech-model models/weights/whisper-small --detector-model models/weights/yolo11s-seg --work artifacts/my-build --output dist/release
+```
+
+`PATH` — папка x64 DLL на Windows, файл `libmpv.2.dylib` на macOS или `libmpv.so.2` на Linux. Каталог `--work` должен быть новым; сборщик не очищает прежние сборки. Windows требует Inno Setup 6, macOS — `codesign`/`hdiutil`, Linux — `dpkg-deb`. `--codesign-identity` принимает уже установленный Developer ID; автоматической загрузки сертификатов или нотарификации нет.
+
+Исходные проверки кадров, качества детектора, 4K60 и живого микрофона остаются в [PROCESSING.md](PROCESSING.md), [VOICE_PLAYLIST.md](VOICE_PLAYLIST.md) и плане приёмки. Проверка ABI OpenGL на заглушке не является доказательством native playback на Mac.

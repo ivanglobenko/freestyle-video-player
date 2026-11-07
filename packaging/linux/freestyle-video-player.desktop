@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Freestyle Video Player
+Comment=Review kayaking training videos
+Comment[ru]=Разбор тренировок по фристайл-каякингу
+Comment[es]=Análisis de entrenamientos de kayak
+Exec=freestyle-video-player %F
+Icon=freestyle-video-player
+Terminal=false
+Categories=AudioVideo;Video;Sports;
+MimeType=video/mp4;video/x-matroska;video/quicktime;video/mp2t;video/webm;

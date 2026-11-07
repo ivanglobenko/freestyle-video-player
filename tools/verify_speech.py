@@ -69,7 +69,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("audio", type=Path)
     parser.add_argument("--model", type=Path, required=True)
-    parser.add_argument("--language", choices=("ru", "en"), default="ru")
+    parser.add_argument("--language", choices=("auto", "ru", "en", "es"), default="auto")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     verify(args.audio, args.model, args.language, args.output)

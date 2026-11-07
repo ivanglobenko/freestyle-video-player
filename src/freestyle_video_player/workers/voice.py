@@ -1,5 +1,7 @@
 """Microphone ownership, bounded PCM spool and streaming VAD in a separate process."""
 
+from freestyle_video_player.application.i18n import tr
+
 def voice_main(connection, cancel, initial):
     from pathlib import Path
     from queue import Empty, Full, Queue, SimpleQueue
@@ -106,7 +108,7 @@ def voice_main(connection, cancel, initial):
 
         def begin(self, message):
             if self.spool and not self.spool.done:
-                raise ValueError("Завершите текущую запись")
+                raise ValueError(tr("Завершите текущую запись"))
             note = message["note"]
             self.note_id = note["id"]
             # Explicit capture fixture for automated checks; never enabled by the app.
@@ -139,9 +141,9 @@ def voice_main(connection, cancel, initial):
             device_id = message.get("device_id", "")
             device = next((item for item in devices if bytes(item.id()).hex() == device_id), QMediaDevices.defaultAudioInput())
             if device_id and not any(bytes(item.id()).hex() == device_id for item in devices):
-                raise ValueError("Выбранный микрофон недоступен. Выберите другое устройство в меню заметок")
+                raise ValueError(tr("Выбранный микрофон недоступен. Выберите другое устройство в меню заметок"))
             if device.isNull():
-                raise ValueError("Микрофон не найден. Подключите устройство или добавьте текстовую заметку")
+                raise ValueError(tr("Микрофон не найден. Подключите устройство или добавьте текстовую заметку"))
             format = QAudioFormat()
             format.setSampleRate(16000)
             format.setChannelCount(1)
@@ -151,7 +153,7 @@ def voice_main(connection, cancel, initial):
             kind = {QAudioFormat.SampleFormat.UInt8: "u8", QAudioFormat.SampleFormat.Int16: "s16",
                     QAudioFormat.SampleFormat.Int32: "s32", QAudioFormat.SampleFormat.Float: "f32"}.get(format.sampleFormat())
             if kind is None:
-                raise ValueError("Микрофон использует неподдерживаемый формат")
+                raise ValueError(tr("Микрофон использует неподдерживаемый формат"))
             spec = {"sample_rate": format.sampleRate(), "channels": format.channelCount(), "sample_format": kind}
             self.spool = Spool(note["id"], note["recording_directory"], spec)
             self.source = QAudioSource(device, format, app)
@@ -160,7 +162,7 @@ def voice_main(connection, cancel, initial):
             self.stream = self.source.start()
             if self.stream is None:
                 self.stop("device_error")
-                raise ValueError("Не удалось открыть микрофон; проверьте разрешение Windows")
+                raise ValueError(tr("Не удалось открыть микрофон; проверьте разрешение Windows"))
             self.stream.readyRead.connect(self.read)
             self.started, self.received = time.monotonic(), False
 

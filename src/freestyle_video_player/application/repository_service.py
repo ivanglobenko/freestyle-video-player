@@ -1,5 +1,7 @@
 """One repository thread/connection; UI requests are bounded and asynchronous."""
 
+from freestyle_video_player.application.i18n import tr
+
 from concurrent.futures import ThreadPoolExecutor
 from queue import SimpleQueue
 from uuid import uuid4
@@ -25,9 +27,9 @@ class RepositoryService:
 
     def submit(self, operation, *args, context=None, **kwargs):
         if self._closing or self.closed:
-            raise RuntimeError("Библиотека закрывается")
+            raise RuntimeError(tr("Библиотека закрывается"))
         if len(self.pending) >= 128:
-            raise RuntimeError("Очередь сохранения заполнена. Дождитесь подтверждения")
+            raise RuntimeError(tr("Очередь сохранения заполнена. Дождитесь подтверждения"))
         request_id = uuid4().hex
         self.pending[request_id] = (operation, context)
         future = self.executor.submit(self._call, operation, args, kwargs)
@@ -54,13 +56,14 @@ class RepositoryService:
             return
         self._closing = True
         critical = {"mark_in", "cancel_draft", "create_clip", "trim_clip", "undo", "save_shortcuts", "checkpoint",
-                    "prepare_note", "finish_note", "fail_note", "edit_note", "save_voice_settings", "save_playlist", "import_dictionary", "save_dictionary"}
+                    "prepare_note", "finish_note", "fail_note", "edit_note", "save_voice_settings", "save_playlist", "import_dictionary", "save_dictionary",
+                    "save_note_settings", "save_onboarding", "save_processing_settings", "save_analysis_config", "prepare_export", "export_result", "analysis_chunk", "end_analysis"}
         before_close = [self.futures[key] for key, value in self.pending.items() if value[0] in critical]
 
         def finish():
             for pending in before_close:
                 if pending.exception() is not None:
-                    raise RuntimeError("Не все изменения сохранены. Проверьте ошибку и повторите действие перед закрытием.")
+                    raise RuntimeError(tr("Не все изменения сохранены. Проверьте ошибку и повторите действие перед закрытием."))
             if self.library:
                 if checkpoint:
                     self.library.checkpoint(**checkpoint, clean=True)

@@ -1,5 +1,7 @@
 """Read camera recording dates without decoding video or blocking the GUI."""
 
+from freestyle_video_player.application.i18n import tr
+
 from datetime import datetime, timezone
 from pathlib import Path
 import re
@@ -14,12 +16,12 @@ def recording(path):
 
     path = Path(path).absolute()
     if "://" in str(path):
-        raise ValueError("Выберите локальные файлы")
+        raise ValueError(tr("Выберите локальные файлы"))
     timestamp, basis = path.stat().st_mtime, "file_mtime"
     try:
         with av.open(str(path)) as container:
             if not container.streams.video:
-                raise ValueError("В файле нет видео")
+                raise ValueError(tr("В файле нет видео"))
             stream = container.streams.video[0]
             value = stream.metadata.get("creation_time") or container.metadata.get("creation_time")
             if value:
@@ -46,7 +48,7 @@ def playlist_main(connection, cancel, initial):
             try:
                 unique = dict.fromkeys(str(Path(path).absolute()) for path in message["paths"])
                 if len(unique) > 10000:
-                    raise ValueError("Выбрано больше 10 000 файлов")
+                    raise ValueError(tr("Выбрано больше 10 000 файлов"))
                 for path in unique:
                     if cancel.is_set():
                         return

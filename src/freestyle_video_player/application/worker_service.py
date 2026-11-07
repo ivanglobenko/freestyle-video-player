@@ -1,5 +1,7 @@
 """Bounded private JSON pipes. Blocking transport runs outside the GUI thread."""
 
+from freestyle_video_player.application.i18n import language, set_language, tr
+
 import json
 import multiprocessing as mp
 from queue import Empty, Full, Queue
@@ -19,6 +21,8 @@ def receive(connection):
     value = json.loads(connection.recv_bytes(MAX_MESSAGE))
     if value.get("protocol_version") != 1:
         raise ValueError("Worker protocol mismatch")
+    if value.get("ui_language") in ("ru", "en", "es"):
+        set_language(value["ui_language"])
     return value
 
 
@@ -48,14 +52,14 @@ class WorkerService:
 
     def request(self, value):
         if self.closed:
-            raise RuntimeError("Обработчик закрыт")
-        data = json.dumps({"protocol_version": 1, **value}, ensure_ascii=False, allow_nan=False).encode()
+            raise RuntimeError(tr("Обработчик закрыт"))
+        data = json.dumps({"protocol_version": 1, "ui_language": language(), **value}, ensure_ascii=False, allow_nan=False).encode()
         if len(data) > MAX_MESSAGE:
-            raise RuntimeError("Запрос превышает предел сообщения обработчика")
+            raise RuntimeError(tr("Запрос превышает предел сообщения обработчика"))
         try:
             self.outgoing.put_nowait(data)
         except Full as error:
-            raise RuntimeError("Очередь обработчика заполнена") from error
+            raise RuntimeError(tr("Очередь обработчика заполнена")) from error
 
     def _send(self):
         while not self.closed:
@@ -96,7 +100,7 @@ class WorkerService:
             except Empty:
                 break
         if not self.closed and not self.process.is_alive() and not self.reported_dead:
-            values.append({"kind": "worker_error", "message": "Обработчик завершился; данные сохранены для восстановления"})
+            values.append({"kind": "worker_error", "message": tr("Обработчик завершился; данные сохранены для восстановления")})
             self.reported_dead = True
         with self._lock:
             if self._level:

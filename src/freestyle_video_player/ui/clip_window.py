@@ -1,5 +1,7 @@
 """Window integration for M2; persistence and decoding stay behind async services."""
 
+from freestyle_video_player.application.i18n import tr
+
 from fractions import Fraction
 import math
 from pathlib import Path
@@ -12,13 +14,15 @@ from freestyle_video_player.application.clips import ClipCoordinator
 from freestyle_video_player.domain.clips import rational
 from freestyle_video_player.ui.clip_panel import ClipPanel, ImageLoader, timestamp
 
+from freestyle_video_player.ui.localized_widgets import QDockWidget, QDoubleSpinBox, QLabel, QPushButton, QWidget
+
 
 CLIP_ACTION_NAMES = {
-    "mark_toggle": "Начало / конец фрагмента", "mark_in": "Начало фрагмента",
-    "mark_out": "Конец фрагмента", "retro": "Сохранить последние N секунд",
-    "undo": "Отменить последнее действие", "retro_10": "Выбрать длительность: 10 секунд",
-    "retro_20": "Выбрать длительность: 20 секунд", "retro_30": "Выбрать длительность: 30 секунд",
-    "cancel_mark": "Сбросить начало фрагмента",
+    "mark_toggle": tr("Начало / конец фрагмента"), "mark_in": tr("Начало фрагмента"),
+    "mark_out": tr("Конец фрагмента"), "retro": tr("Сохранить последние N секунд"),
+    "undo": tr("Отменить последнее действие"), "retro_10": tr("Выбрать длительность: 10 секунд"),
+    "retro_20": tr("Выбрать длительность: 20 секунд"), "retro_30": tr("Выбрать длительность: 30 секунд"),
+    "cancel_mark": tr("Сбросить начало фрагмента"),
 }
 
 
@@ -37,7 +41,7 @@ class ClipWindowMixin:
         self.clip_feature = ClipCoordinator(Path(data_dir) / "Library")
         self.image_loader = ImageLoader(self)
         self.clip_panel = ClipPanel(self.image_loader)
-        self.clip_dock = QDockWidget("Фрагменты", self)
+        self.clip_dock = QDockWidget(tr("Фрагменты"), self)
         self.clip_dock.setObjectName("clipDock")
         self.clip_dock.setWidget(self.clip_panel)
         self.clip_dock.setMinimumWidth(310)
@@ -50,11 +54,11 @@ class ClipWindowMixin:
         toolbar = QWidget()
         row = QHBoxLayout(toolbar)
         row.setContentsMargins(0, 0, 0, 0)
-        self.mark_in_button = QPushButton("Начало")
-        self.mark_out_button = QPushButton("Конец")
+        self.mark_in_button = QPushButton(tr("Начало"))
+        self.mark_out_button = QPushButton(tr("Конец"))
         self.mark_in_button.clicked.connect(lambda: self.clip_action("mark_in"))
         self.mark_out_button.clicked.connect(lambda: self.clip_action("mark_out"))
-        self.mark_in_label = QLabel("IN не задан")
+        self.mark_in_label = QLabel(tr("IN не задан"))
         self.mark_in_label.setObjectName("muted")
         self.mark_in_button.setEnabled(False)
         self.mark_out_button.setEnabled(False)
@@ -65,9 +69,9 @@ class ClipWindowMixin:
         self.retro_seconds.setRange(0.1, 86400)
         self.retro_seconds.setDecimals(1)
         self.retro_seconds.setValue(20)
-        self.retro_seconds.setSuffix(" с")
+        self.retro_seconds.setSuffix(tr(" с"))
         self.retro_seconds.setMaximumWidth(110)
-        self.retro_button = QPushButton("Сохранить последние")
+        self.retro_button = QPushButton(tr("Сохранить последние"))
         self.retro_button.setEnabled(False)
         self.retro_button.clicked.connect(lambda: self.clip_action("retro"))
         row.addWidget(self.retro_button)
@@ -78,9 +82,10 @@ class ClipWindowMixin:
     def clip_open(self, path):
         if not self.clip_feature:
             return
+        self.processing_open()
         self._clip_interacted = False
         self._clip_resume = None
-        self.clip_panel.set_media_status("Открываем запись… Клипы можно сохранять сразу.", working=True)
+        self.clip_panel.set_media_status(tr("Открываем запись… Клипы можно сохранять сразу."), working=True)
         self.clip_feature.open(path)
 
     def current_point(self):
@@ -98,11 +103,11 @@ class ClipWindowMixin:
                 self.retro_seconds.setValue(int(action.rsplit("_", 1)[1]))
                 return
             if not feature.ready or not feature.token:
-                self.statusBar().showMessage("Дождитесь открытия библиотеки")
+                self.statusBar().showMessage(tr("Дождитесь открытия библиотеки"))
                 return
             self._clip_interacted = True
             if self.voice and (self.voice.busy or self._voice_pending) and action not in ("undo", "cancel_mark"):
-                raise ValueError("Завершите голосовую заметку перед следующим клипом")
+                raise ValueError(tr("Завершите голосовую заметку перед следующим клипом"))
             self.user_transport_changed()
             if action == "undo":
                 if self.voice and self.voice.busy:
@@ -112,14 +117,14 @@ class ClipWindowMixin:
                 feature.cancel_draft()
             else:
                 if not self.controller or not self.controller.can_control or not feature.source_valid:
-                    self.statusBar().showMessage("Откройте доступный исходник для разметки")
+                    self.statusBar().showMessage(tr("Откройте доступный исходник для разметки"))
                     return
                 point = self.current_point()
                 if action == "mark_in" or (action == "mark_toggle" and feature.draft_intent is None):
                     feature.mark_in(point)
                 elif action in ("mark_out", "mark_toggle"):
                     if feature.draft_intent is None:
-                        self.statusBar().showMessage("Сначала задайте начало фрагмента")
+                        self.statusBar().showMessage(tr("Сначала задайте начало фрагмента"))
                         return
                     lease = self.voice_lease()
                     self.controller.pause()
@@ -128,9 +133,9 @@ class ClipWindowMixin:
                     lease = self.voice_lease()
                     self.controller.pause()
                     self.remember_voice(feature.retro(point, rational(Fraction(str(self.retro_seconds.value())))), lease)
-            self.statusBar().showMessage("Сохраняем…")
+            self.statusBar().showMessage(tr("Сохраняем…"))
         except (RuntimeError, ValueError, OSError) as error:
-            self.statusBar().showMessage(f"Не сохранено: {error}")
+            self.statusBar().showMessage(tr('Не сохранено: {v0}').format(v0=error))
         self.refresh_clip_controls()
 
     def refresh_clip_controls(self):
@@ -143,7 +148,7 @@ class ClipWindowMixin:
         self.mark_out_button.setEnabled(can_mark and feature.draft_intent is not None)
         self.retro_button.setEnabled(can_mark)
         draft = feature.draft_intent
-        self.mark_in_label.setText(f"Начало: {timestamp(Fraction(*draft['at']))}" if draft else "IN не задан")
+        self.mark_in_label.setText(tr('Начало: {v0}').format(v0=timestamp(Fraction(*draft['at']))) if draft else tr("IN не задан"))
         self.clip_panel.backup_button.setEnabled(feature.ready and not self._clip_closing)
         self.clip_panel.relink_button.setEnabled(bool(feature.snapshot) and not self._clip_closing)
 
@@ -167,10 +172,14 @@ class ClipWindowMixin:
         try:
             events = feature.poll()
         except (RuntimeError, ValueError, OSError) as error:
-            self.statusBar().showMessage(f"Ошибка библиотеки: {error}")
+            self.statusBar().showMessage(tr('Ошибка библиотеки: {v0}').format(v0=error))
             return
         for event in events:
             kind = event["kind"]
+            if self.onboarding_consume(event):
+                continue
+            if self.processing_consume(event):
+                continue
             if self.voice and self.voice.consume(event):
                 continue
             if kind == "startup":
@@ -178,6 +187,8 @@ class ClipWindowMixin:
                 if self.voice:
                     self.voice.configure(event["voice_settings"])
                     self.voice.dictionary = event["dictionary"]
+                    self.voice.note_settings = event["note_settings"]
+                    self.voice.note_settings_customized = event.get("note_settings_customized", False)
                     self.apply_voice_config()
                 if should_restore:
                     self.restore_playlist(event.get("playlist"))
@@ -190,11 +201,13 @@ class ClipWindowMixin:
                     feature.token = snapshot["session"]["open_token"]
                     feature._apply(snapshot)
                     self.clip_panel.apply(snapshot)
+                    if not self.playlist_items:
+                        self.single_file_queue(snapshot["source"]["path"])
                     if snapshot["source_exists"]:
                         self._clip_reopen = snapshot["source"]["path"]
                     else:
                         self.file_label.setText(Path(snapshot["source"]["path"]).name)
-                        self.clip_panel.state.setText("Исходник недоступен. Клипы и миниатюры сохранены; укажите файл через «Найти исходник».")
+                        self.clip_panel.state.setText(tr("Исходник недоступен. Клипы и миниатюры сохранены; укажите файл через «Найти исходник»."))
                 if should_restore and self.playlist_items:
                     candidate = self.playlist_items[self.playlist_index]["path"]
                     if Path(candidate).is_file():
@@ -219,36 +232,37 @@ class ClipWindowMixin:
                 if kind == "relinked":
                     self.open_media(snapshot["source"]["path"], clip_bound=True)
                 if snapshot.get("source_changed"):
-                    self.statusBar().showMessage("Файл изменился. Новая разметка хранится отдельно от предыдущей версии.")
+                    self.statusBar().showMessage(tr("Файл изменился. Новая разметка хранится отдельно от предыдущей версии."))
             elif kind == "snapshot":
                 self.clip_panel.apply(event["snapshot"])
             elif kind == "index_progress":
                 metadata = event["metadata"]
                 if event["stage"] == "ready":
-                    text = "Готово · миниатюры по времени фрагментов"
+                    text = tr("Готово · миниатюры по времени фрагментов")
                 elif event["stage"] == "hash":
-                    text = "Проверка файла в фоне · просмотр доступен"
+                    text = tr("Проверка файла в фоне · просмотр доступен")
                 elif not metadata.get("prepare_index", True):
-                    text = "Запись открыта · миниатюры по времени фрагментов"
+                    text = tr("Запись открыта · миниатюры по времени фрагментов")
                 else:
-                    text = f"Фоновая обработка · {metadata['frame_count']} кадров"
+                    text = tr('Фоновая обработка · {v0} кадров').format(v0=metadata['frame_count'])
                 self.clip_panel.set_media_status(text, working=event["stage"] != "ready")
             elif kind == "clip_saved":
                 self.voice_clip_committed(event)
-                self.statusBar().showMessage("Клип сохранён")
+                self.statusBar().showMessage(tr("Клип сохранён"))
             elif kind == "saved":
-                self.statusBar().showMessage({"mark_in": "Начало сохранено", "undo": "Действие отменено",
-                                              "trim_clip": "Границы сохранены", "cancel_draft": "Начало сброшено"}[event["operation"]])
+                self.statusBar().showMessage({"mark_in": tr("Начало сохранено"), "undo": tr("Действие отменено"),
+                                              "trim_clip": tr("Границы сохранены"), "cancel_draft": tr("Начало сброшено")}[event["operation"]])
             elif kind == "shortcuts_saved":
                 self.apply_clip_shortcuts(event["values"])
             elif kind == "backup_saved":
-                self.clip_panel.state.setText(f"Копия библиотеки: {event['path']}\nВидеоисходники в копию не входят.")
+                self.clip_panel.state.setText(tr('Копия библиотеки: {v0}\nВидеоисходники в копию не входят.').format(v0=event['path']))
             elif kind in ("error", "library_error"):
                 self._voice_pending.pop(event.get("request_id"), None)
-                self.statusBar().showMessage(f"Не сохранено: {event['message']}")
+                self.statusBar().showMessage(tr('Не сохранено: {v0}').format(v0=event['message']))
                 self.clip_panel.state.setText(event["message"])
                 if self._clip_closing and not feature.closing:
                     self._clip_closing = False
+                    self.processing.closing = False
                     if self.voice:
                         self.voice.closing = False
                         self._voice_shutdown_started = False
@@ -264,12 +278,14 @@ class ClipWindowMixin:
                 self.image_loader.close()
                 if self.voice:
                     self.voice.close()
+                if self.processing:
+                    self.processing.close()
                 self.close_playlist()
                 feature.stop_media()
                 QTimer.singleShot(0, self.close)
                 return
             elif kind == "repository" and "error" in event:
-                self.statusBar().showMessage(f"Не сохранено: {event['error']}")
+                self.statusBar().showMessage(tr('Не сохранено: {v0}').format(v0=event['error']))
         if self._clip_reopen and self.controller and not self._clip_closing:
             path, self._clip_reopen = self._clip_reopen, None
             self.open_media(path, queued=bool(self.playlist_items and self.playlist_items[self.playlist_index]["path"] == path))
@@ -286,7 +302,7 @@ class ClipWindowMixin:
                     self.speed.blockSignals(False)
                 if Fraction(*position) > 0:
                     self.controller.seek(float(Fraction(*position)))
-                self.statusBar().showMessage("Сессия восстановлена на паузе")
+                self.statusBar().showMessage(tr("Сессия восстановлена на паузе"))
         if time.monotonic() - self._last_checkpoint >= 2 and not self._clip_closing:
             self._last_checkpoint = time.monotonic()
             payload = self.checkpoint_payload()
@@ -300,10 +316,10 @@ class ClipWindowMixin:
             self.bindings = normalize_shortcuts({**self.bindings, **values})
             self._bind_shortcuts()
         except ValueError as error:
-            self.statusBar().showMessage(f"Сочетания не применены: {error}")
+            self.statusBar().showMessage(tr('Сочетания не применены: {v0}').format(v0=error))
 
     def relink_source(self):
-        path, _ = QFileDialog.getOpenFileName(self, "Найти тот же исходник", "", "Видео (*);;Все файлы (*)")
+        path, _ = QFileDialog.getOpenFileName(self, tr("Найти тот же исходник"), "", tr("Видео (*);;Все файлы (*)"))
         if path:
             try:
                 self.clip_feature.relink(path)
@@ -313,7 +329,7 @@ class ClipWindowMixin:
     def backup_library(self):
         try:
             self.clip_feature.backup()
-            self.statusBar().showMessage("Создаём резервную копию библиотеки…")
+            self.statusBar().showMessage(tr("Создаём резервную копию библиотеки…"))
         except RuntimeError as error:
             self.statusBar().showMessage(str(error))
 
@@ -325,7 +341,7 @@ class ClipWindowMixin:
             self._clip_closing = True
             self.centralWidget().setEnabled(False)
             self.clip_dock.setEnabled(False)
-            self.statusBar().showMessage("Сохраняем сессию…")
-            if self.voice_before_close():
+            self.statusBar().showMessage(tr("Сохраняем сессию…"))
+            if self.voice_before_close() and self.processing.shutdown():
                 self.clip_feature.close(self.checkpoint_payload())
         return True

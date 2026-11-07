@@ -1,5 +1,7 @@
 """Compact append-only presentation index; readers map only immutable prefixes."""
 
+from freestyle_video_player.application.i18n import tr
+
 from fractions import Fraction
 import json
 import mmap
@@ -19,12 +21,12 @@ class BinaryIndex:
         self.metadata = metadata
         self.count = metadata["frame_count"]
         if self.count < 1:
-            raise ValueError("Кадры ещё не подготовлены")
+            raise ValueError(tr("Кадры ещё не подготовлены"))
         self.base = Fraction(*metadata["time_base"])
         self.file = Path(metadata["index_path"]).open("rb")
         try:
             if self.file.seek(0, 2) < self.count * RECORD.size:
-                raise ValueError("Индекс кадров не завершён или повреждён")
+                raise ValueError(tr("Индекс кадров не завершён или повреждён"))
             self.data = mmap.mmap(self.file.fileno(), self.count * RECORD.size, access=mmap.ACCESS_READ)
         except Exception:
             self.file.close()
@@ -60,7 +62,7 @@ class BinaryIndex:
         if abs(ticks - nearest) <= Fraction(1, 2):
             ticks = nearest
         if ticks > self.record(self.count - 1)[0] and not self.metadata.get("complete"):
-            raise ValueError("Нужный участок ещё индексируется")
+            raise ValueError(tr("Нужный участок ещё индексируется"))
         return max(0, min(self.count - 1, self._bisect(ticks, True) - 1))
 
     def ref(self, ordinal, source_id):
@@ -74,11 +76,11 @@ class BinaryIndex:
             if (current.stream_index != saved["stream_index"] or current.time !=
                     Fraction(saved["pts"] * saved["time_base_num"], saved["time_base_den"]) or
                     current.pts_occurrence != saved["pts_occurrence"]):
-                raise ValueError("Новый декодер иначе восстановил кадры; сохранённые границы требуют проверки")
+                raise ValueError(tr("Новый декодер иначе восстановил кадры; сохранённые границы требуют проверки"))
 
     def bounds(self, source_id, first, last):
         if not 0 <= first <= last < self.count:
-            raise ValueError("Конец фрагмента раньше начала или вне индекса")
+            raise ValueError(tr("Конец фрагмента раньше начала или вне индекса"))
         if last + 1 < self.count:
             end_tick = self.record(last + 1)[0]
             end_is_eof = False
@@ -86,7 +88,7 @@ class BinaryIndex:
             end_tick = self.metadata["end_pts"]
             end_is_eof = True
         else:
-            raise ValueError("Конечная граница ещё уточняется")
+            raise ValueError(tr("Конечная граница ещё уточняется"))
         flags = 0
         for ordinal in range(first, last + 1):
             flags |= self.record(ordinal)[2]

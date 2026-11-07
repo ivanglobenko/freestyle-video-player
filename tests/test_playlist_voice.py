@@ -72,7 +72,7 @@ def test_playlist_auto_advance_keeps_play_intent_and_persists_order(qapp, fake_p
     from freestyle_video_player.adapters.library import Library
 
     old, new = camera_files
-    window = PlayerWindow(tmp_path / "profile", backend_factory=lambda *a, **kw: fake_player)
+    window = PlayerWindow(tmp_path / "profile", show_onboarding=False, backend_factory=lambda *a, **kw: fake_player)
     window.show()
     try:
         window.open_files([new, old])
@@ -102,7 +102,7 @@ def test_playlist_auto_advance_keeps_play_intent_and_persists_order(qapp, fake_p
         repository.close()
 
     from conftest import FakePlayer
-    restarted = PlayerWindow(tmp_path / "profile", backend_factory=lambda *a, **kw: FakePlayer())
+    restarted = PlayerWindow(tmp_path / "profile", show_onboarding=False, backend_factory=lambda *a, **kw: FakePlayer())
     restarted.show()
     try:
         pump(qapp, restarted, lambda: restarted.controller.state.path == new)
@@ -143,7 +143,7 @@ def test_unresponsive_microphone_times_out_and_text_fallback_remains_available(q
     from freestyle_video_player.ui.window import PlayerWindow
 
     capture = UnresponsiveCapture()
-    window = PlayerWindow(tmp_path, backend_factory=lambda *a, **kw: fake_player, capture_factory=lambda: capture)
+    window = PlayerWindow(tmp_path, show_onboarding=False, backend_factory=lambda *a, **kw: fake_player, capture_factory=lambda: capture)
     window.show()
     try:
         window.open_media(authored_media / "vfr_lossless.mkv")
@@ -173,7 +173,7 @@ def test_close_during_capture_flushes_and_commits_partial_audio(qapp, fake_playe
     from freestyle_video_player.adapters.library import Library
 
     path, original = microphone_fixture(tmp_path)
-    window = PlayerWindow(tmp_path / "profile", backend_factory=lambda *a, **kw: fake_player,
+    window = PlayerWindow(tmp_path / "profile", show_onboarding=False, backend_factory=lambda *a, **kw: fake_player,
                           capture_factory=lambda: WorkerService(voice_main, {"input_wave": str(path), "pace": 0.2}))
     window.show()
     window.open_media(authored_media / "vfr_lossless.mkv")
@@ -200,7 +200,7 @@ def test_audio_publish_error_interrupts_close_and_retry_succeeds(qapp, fake_play
     from freestyle_video_player.ui.window import PlayerWindow
 
     path, _ = microphone_fixture(tmp_path)
-    window = PlayerWindow(tmp_path / "profile", backend_factory=lambda *a, **kw: fake_player,
+    window = PlayerWindow(tmp_path / "profile", show_onboarding=False, backend_factory=lambda *a, **kw: fake_player,
                           capture_factory=lambda: WorkerService(voice_main, {"input_wave": str(path), "pace": 0.2}))
     window.show()
     window.open_media(authored_media / "vfr_lossless.mkv")
@@ -228,7 +228,7 @@ def test_capture_process_crash_recovers_durable_pcm_without_resuming(qapp, fake_
     from freestyle_video_player.adapters.library import Library
 
     path, original = microphone_fixture(tmp_path)
-    window = PlayerWindow(tmp_path / "profile", backend_factory=lambda *a, **kw: fake_player,
+    window = PlayerWindow(tmp_path / "profile", show_onboarding=False, backend_factory=lambda *a, **kw: fake_player,
                           capture_factory=lambda: WorkerService(voice_main, {"input_wave": str(path), "pace": 0.2}))
     window.show()
     try:
@@ -264,7 +264,7 @@ def test_capture_child_commits_original_before_resume_and_honors_manual_pause(qa
 
     path, original = microphone_fixture(tmp_path)
     factory = lambda: WorkerService(voice_main, {"input_wave": str(path), "pace": True})
-    window = PlayerWindow(tmp_path / "profile", backend_factory=lambda *a, **kw: fake_player, capture_factory=factory)
+    window = PlayerWindow(tmp_path / "profile", show_onboarding=False, backend_factory=lambda *a, **kw: fake_player, capture_factory=factory)
     window.show()
     try:
         window.open_media(authored_media / "vfr_lossless.mkv")

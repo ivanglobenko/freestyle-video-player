@@ -1,9 +1,12 @@
-"""Initial transport UI. Clip/voice/library features arrive in later increments."""
+"""Transport window with asynchronous clips, voice and processing workflows."""
+
+from freestyle_video_player.application.i18n import tr
 
 from pathlib import Path
 
 from PySide6.QtCore import QEvent, Qt, QTimer
-from PySide6.QtGui import QKeySequence, QShortcut
+from PySide6.QtGui import QActionGroup, QKeySequence, QShortcut
+from PySide6 import QtWidgets as NativeWidgets
 from PySide6.QtWidgets import (
     QApplication, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout,
     QAbstractSpinBox, QFrame, QHBoxLayout, QKeySequenceEdit, QLabel, QLineEdit, QMainWindow,
@@ -18,19 +21,27 @@ from freestyle_video_player.application.settings import DEFAULT_SHORTCUTS, Setti
 from freestyle_video_player.ui.clip_window import CLIP_ACTION_NAMES, ClipWindowMixin
 from freestyle_video_player.ui.playlist_window import PlaylistWindowMixin
 from freestyle_video_player.ui.voice_window import VOICE_ACTION_NAMES, VoiceWindowMixin
+from freestyle_video_player.ui.processing_window import ProcessingWindowMixin
+from freestyle_video_player.ui.fullscreen import FullscreenWindowMixin
+from freestyle_video_player.ui.onboarding import OnboardingWindowMixin
+from freestyle_video_player.application.i18n import LANGUAGES, language, load_language, save_language, set_language
+from freestyle_video_player.ui.localized_widgets import bind_menu_bar, translate_qt, translate_widgets, QStatusBar
+from freestyle_video_player.ui.video_surface import make_video_surface
+
+from freestyle_video_player.ui.localized_widgets import QComboBox, QDialog, QDialogButtonBox, QFormLayout, QFrame, QLabel, QLineEdit, QMainWindow, QPlainTextEdit, QPushButton, QTextEdit, QWidget
 
 
 ACTION_NAMES = {
-    "open": "Открыть видео", "play_pause": "Воспроизведение / пауза",
-    "back": "Назад на 3 секунды", "forward": "Вперёд на 3 секунды",
-    "step_back": "Предыдущий кадр", "step_forward": "Следующий кадр",
-    "fullscreen": "Полный экран", "leave_fullscreen": "Выйти из полного экрана",
+    "open": tr("Открыть видео"), "play_pause": tr("Воспроизведение / пауза"),
+    "back": tr("Назад на 3 секунды"), "forward": tr("Вперёд на 3 секунды"),
+    "step_back": tr("Предыдущий кадр"), "step_forward": tr("Следующий кадр"),
+    "fullscreen": tr("Полный экран"), "leave_fullscreen": tr("Выйти из полного экрана"),
 }
 ACTION_NAMES.update(CLIP_ACTION_NAMES)
 ACTION_NAMES.update(VOICE_ACTION_NAMES)
-ACTION_NAMES.update({"next_file": "Следующая запись", "previous_file": "Предыдущая запись"})
+ACTION_NAMES.update({"next_file": tr("Следующая запись"), "previous_file": tr("Предыдущая запись")})
 
-INPUT_WIDGETS = (QLineEdit, QTextEdit, QPlainTextEdit, QAbstractSpinBox, QComboBox)
+INPUT_WIDGETS = (NativeWidgets.QLineEdit, NativeWidgets.QTextEdit, NativeWidgets.QPlainTextEdit, QAbstractSpinBox, NativeWidgets.QComboBox)
 
 
 def normalize_shortcuts(values):
@@ -39,11 +50,11 @@ def normalize_shortcuts(values):
         sequence = QKeySequence(values.get(name, ""))
         key = sequence.toString(QKeySequence.SequenceFormat.PortableText)
         if values.get(name) and sequence.isEmpty():
-            raise ValueError(f"Не удалось прочитать сочетание: {ACTION_NAMES[name]}")
+            raise ValueError(tr('Не удалось прочитать сочетание: {v0}').format(v0=ACTION_NAMES[name]))
         if sequence.count() > 1:
-            raise ValueError("Используйте одно сочетание для каждого действия")
+            raise ValueError(tr("Используйте одно сочетание для каждого действия"))
         if key and key.casefold() in occupied:
-            raise ValueError(f"Сочетание {key} уже назначено: {ACTION_NAMES[occupied[key.casefold()]]}")
+            raise ValueError(tr('Сочетание {v0} уже назначено: {v1}').format(v0=key, v1=ACTION_NAMES[occupied[key.casefold()]]))
         if key:
             occupied[key.casefold()] = name
         result[name] = key
@@ -62,11 +73,11 @@ def clock_text(seconds):
 class ShortcutDialog(QDialog):
     def __init__(self, values, parent):
         super().__init__(parent)
-        self.setWindowTitle("Горячие клавиши")
+        self.setWindowTitle(tr("Горячие клавиши"))
         self.setStyleSheet(STYLE)
         self.setMinimumWidth(490)
         layout = QVBoxLayout(self)
-        hint = QLabel("Слева — действие. Справа выберите поле и нажмите нужное сочетание.")
+        hint = QLabel(tr("Слева — действие. Справа выберите поле и нажмите нужное сочетание."))
         hint.setWordWrap(True)
         layout.addWidget(hint)
         contents = QWidget()
@@ -96,12 +107,12 @@ class ShortcutDialog(QDialog):
         scroll.setWidget(contents)
         layout.addWidget(scroll, 1)
         self.resize(640, 660)
-        reset = QPushButton("Вернуть стандартные")
+        reset = QPushButton(tr("Вернуть стандартные"))
         reset.clicked.connect(self.reset)
         layout.addWidget(reset)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
-        buttons.button(QDialogButtonBox.StandardButton.Save).setText("Сохранить")
-        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Отмена")
+        buttons.button(QDialogButtonBox.StandardButton.Save).setText(tr("Сохранить"))
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(tr("Отмена"))
         buttons.accepted.connect(self.validate)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
@@ -118,7 +129,7 @@ class ShortcutDialog(QDialog):
         try:
             self.values()
         except ValueError as error:
-            QMessageBox.warning(self, "Проверьте сочетания", str(error))
+            QMessageBox.warning(self, tr("Проверьте сочетания"), str(error))
             return
         self.accept()
 
@@ -126,8 +137,7 @@ class ShortcutDialog(QDialog):
 STYLE = """
 QMainWindow, QDialog { background: #141a22; color: #edf2f7; }
 QWidget { font-family: 'Segoe UI', sans-serif; font-size: 13px; color: #edf2f7; }
-QLabel#brand { color: #71d8c0; font-size: 11px; font-weight: 700; letter-spacing: 3px; }
-QLabel#heading { font-size: 25px; font-weight: 600; }
+QLabel#brand { color: #71d8c0; font-size: 25px; font-weight: 700; letter-spacing: 3px; }
 QLabel#muted, QLabel#file { color: #9cabbc; }
 QLabel#messageTitle { font-size: 22px; font-weight: 600; }
 QLabel#messageDetail { color: #a9b6c6; font-size: 14px; }
@@ -155,14 +165,18 @@ QMenuBar { background: #141a22; color: #a9b6c6; }
 QMenu { background: #253140; color: #edf2f7; padding: 6px; }
 QMenu::item:selected { background: #334458; }
 QStatusBar { background: #10161e; color: #9cabbc; }
+QWidget[tourTarget="true"], QPushButton#primary[tourTarget="true"] { border: 2px solid #71d8c0; border-radius: 5px; }
 """
 
 
-class PlayerWindow(VoiceWindowMixin, PlaylistWindowMixin, ClipWindowMixin, QMainWindow):
+class PlayerWindow(OnboardingWindowMixin, FullscreenWindowMixin, ProcessingWindowMixin, VoiceWindowMixin, PlaylistWindowMixin, ClipWindowMixin, QMainWindow):
     def __init__(self, settings_dir: Path, library=None, hwdec="auto", backend_factory=MpvPlayer,
-                 enable_clips=True, restore_session=True, capture_factory=None):
+                 enable_clips=True, restore_session=True, capture_factory=None, show_onboarding=True):
         super().__init__()
-        self.setWindowTitle("Freestyle Video Player · Прототип")
+        self._settings_dir = Path(settings_dir)
+        set_language(load_language(settings_dir))
+        translate_qt(QApplication.instance(), language())
+        self.setWindowTitle("Freestyle Video Player")
         self.resize(1180, 820)
         self.setMinimumSize(780, 570)
         self.setStyleSheet(STYLE)
@@ -175,17 +189,20 @@ class PlayerWindow(VoiceWindowMixin, PlaylistWindowMixin, ClipWindowMixin, QMain
         self._last_view = None
         self._shortcuts = []
         self.opened_sources = set()
+        self.setup_fullscreen()
         self._build()
         self.setup_clips(settings_dir, enable_clips, restore_session)
         self.setup_playlist(enable_clips)
         self.setup_voice(enable_clips, capture_factory)
+        self.setup_processing(enable_clips)
         QApplication.instance().installEventFilter(self)
         try:
             self.bindings = normalize_shortcuts(self.store.load())
         except (OSError, ValueError) as error:
             self.bindings = dict(DEFAULT_SHORTCUTS)
-            self.statusBar().showMessage(f"Настройки не загружены: {error}")
+            self.statusBar().showMessage(tr('Настройки не загружены: {v0}').format(v0=error))
         self._bind_shortcuts()
+        self.setup_onboarding(enable_clips, show_onboarding)
         self._attach_backend()
         self.timer = QTimer(self)
         self.timer.setTimerType(Qt.TimerType.PreciseTimer)
@@ -194,30 +211,29 @@ class PlayerWindow(VoiceWindowMixin, PlaylistWindowMixin, ClipWindowMixin, QMain
         self.timer.start()
 
     def _build(self):
+        bind_menu_bar(self)
+        self.setStatusBar(QStatusBar(self))
         root = QWidget()
         self.setCentralWidget(root)
         layout = QVBoxLayout(root)
         layout.setContentsMargins(28, 24, 28, 20)
         layout.setSpacing(16)
-        header = QHBoxLayout()
-        heading = QVBoxLayout()
+        header_widget = QWidget()
+        header = QHBoxLayout(header_widget)
+        header.setContentsMargins(0, 0, 0, 0)
         brand = QLabel("FREESTYLE")
         brand.setObjectName("brand")
-        title = QLabel("Просмотр тренировки")
-        title.setObjectName("heading")
-        heading.addWidget(brand)
-        heading.addWidget(title)
-        header.addLayout(heading)
+        header.addWidget(brand)
         header.addStretch()
-        self.open_button = QPushButton("Открыть видео…")
+        self.open_button = QPushButton(tr("Открыть видео…"))
         self.open_button.setObjectName("primary")
         self.open_button.clicked.connect(self.choose_file)
         header.addWidget(self.open_button)
-        layout.addLayout(header)
-        self.file_label = QLabel("Файл не выбран")
+        layout.addWidget(header_widget)
+        self.file_label = QLabel(tr("Файл не выбран"))
         self.file_label.setObjectName("file")
         layout.addWidget(self.file_label)
-        screen = QFrame()
+        screen = self.video_screen = QFrame()
         screen.setObjectName("screen")
         screen_layout = QVBoxLayout(screen)
         screen_layout.setContentsMargins(1, 1, 1, 1)
@@ -227,10 +243,10 @@ class PlayerWindow(VoiceWindowMixin, PlaylistWindowMixin, ClipWindowMixin, QMain
         welcome_layout = QVBoxLayout(welcome)
         welcome_layout.setContentsMargins(50, 40, 50, 40)
         welcome_layout.addStretch()
-        self.message_title = QLabel("Начните с записи тренировки")
+        self.message_title = QLabel(tr("Начните с записи тренировки"))
         self.message_title.setObjectName("messageTitle")
         self.message_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.message_detail = QLabel("Откройте видео, чтобы перейти к просмотру")
+        self.message_detail = QLabel(tr("Откройте видео, чтобы перейти к просмотру"))
         self.message_detail.setObjectName("messageDetail")
         self.message_detail.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.message_detail.setWordWrap(True)
@@ -239,13 +255,16 @@ class PlayerWindow(VoiceWindowMixin, PlaylistWindowMixin, ClipWindowMixin, QMain
         welcome_layout.addWidget(self.message_detail)
         welcome_layout.addStretch()
         self.pages.addWidget(welcome)
-        self.surface = QFrame()
+        self.surface = make_video_surface()
         self.surface.setObjectName("video")
-        self.surface.setAttribute(Qt.WidgetAttribute.WA_NativeWindow)
-        self.surface.setAttribute(Qt.WidgetAttribute.WA_DontCreateNativeAncestors)
+        if hasattr(self.surface, "render_error"):
+            self.surface.render_error.connect(self.surface_error)
+        self.surface.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.pages.addWidget(self.surface)
         layout.addWidget(screen, 1)
-        time_row = QHBoxLayout()
+        time_widget = QWidget()
+        time_row = QHBoxLayout(time_widget)
+        time_row.setContentsMargins(0, 0, 0, 0)
         self.time_label = QLabel("00:00 / --:--")
         self.time_label.setObjectName("muted")
         self.time_label.setMinimumWidth(150)
@@ -255,11 +274,13 @@ class PlayerWindow(VoiceWindowMixin, PlaylistWindowMixin, ClipWindowMixin, QMain
         self.slider.sliderReleased.connect(self._scrub_released)
         time_row.addWidget(self.time_label)
         time_row.addWidget(self.slider, 1)
-        layout.addLayout(time_row)
-        controls = QHBoxLayout()
+        layout.addWidget(time_widget)
+        controls_widget = QWidget()
+        controls = QHBoxLayout(controls_widget)
+        controls.setContentsMargins(0, 0, 0, 0)
         self.buttons = {}
-        for name, label in (("step_back", "|‹"), ("back", "−3 с"), ("play_pause", "Смотреть"),
-                            ("forward", "+3 с"), ("step_forward", "›|")):
+        for name, label in (("step_back", "|‹"), ("back", tr("−3 с")), ("play_pause", tr("Смотреть")),
+                            ("forward", tr("+3 с")), ("step_forward", "›|")):
             button = QPushButton(label)
             if name == "play_pause":
                 button.setObjectName("play")
@@ -268,7 +289,7 @@ class PlayerWindow(VoiceWindowMixin, PlaylistWindowMixin, ClipWindowMixin, QMain
             self.buttons[name] = button
             controls.addWidget(button)
         controls.addStretch()
-        speed_label = QLabel("Скорость")
+        speed_label = QLabel(tr("Скорость"))
         speed_label.setObjectName("muted")
         controls.addWidget(speed_label)
         self.speed = QComboBox()
@@ -277,41 +298,82 @@ class PlayerWindow(VoiceWindowMixin, PlaylistWindowMixin, ClipWindowMixin, QMain
         self.speed.setCurrentIndex(3)
         self.speed.currentIndexChanged.connect(self._speed_changed)
         controls.addWidget(self.speed)
-        fullscreen = QPushButton("Полный экран")
+        fullscreen = QPushButton(tr("Полный экран"))
         fullscreen.clicked.connect(self.toggle_fullscreen)
         controls.addWidget(fullscreen)
-        layout.addLayout(controls)
-        self.media_info = QLabel("Обычный просмотр")
+        layout.addWidget(controls_widget)
+        self.media_info = QLabel(tr("Обычный просмотр"))
         self.media_info.setObjectName("muted")
         layout.addWidget(self.media_info)
-        file_menu = self.menuBar().addMenu("Файл")
-        file_menu.addAction("Открыть видео…", self.choose_file)
-        file_menu.addAction("Выбрать libmpv…", self.choose_library)
+        file_menu = self.menuBar().addMenu(tr("Файл"))
+        file_menu.addAction(tr("Открыть видео…"), self.choose_file)
+        file_menu.addAction(tr("Выбрать libmpv…"), self.choose_library)
         file_menu.addSeparator()
-        file_menu.addAction("Закрыть", self.close)
-        settings_menu = self.menuBar().addMenu("Настройки")
-        settings_menu.addAction("Горячие клавиши…", self.edit_shortcuts)
-        self.statusBar().showMessage("Готово к просмотру")
+        file_menu.addAction(tr("Закрыть"), self.close)
+        settings_menu = self.menuBar().addMenu(tr("Настройки"))
+        settings_menu.addAction(tr("Горячие клавиши…"), self.edit_shortcuts)
+        self.language_menu = settings_menu.addMenu(tr("Язык / Language / Idioma"))
+        group = self._language_group = QActionGroup(self)
+        self.language_actions = {}
+        for code, title in LANGUAGES.items():
+            action = self.language_menu.addAction(title)
+            action.setCheckable(True)
+            action.setChecked(code == language())
+            group.addAction(action)
+            action.triggered.connect(lambda checked=False, value=code: self.change_language(value))
+            self.language_actions[code] = action
+        self.statusBar().showMessage(tr("Готово к просмотру"))
+
+    def change_language(self, code):
+        try:
+            save_language(self._settings_dir, code)
+        except OSError as error:
+            self.statusBar().showMessage(str(error))
+            self.language_actions[language()].setChecked(True)
+            return
+        set_language(code)
+        if self.voice and not self.voice.note_settings_customized:
+            from freestyle_video_player.domain.notes import note_settings
+            self.voice.note_settings = note_settings()
+        translate_qt(QApplication.instance(), code)
+        translate_widgets()
+        self._last_view = None
+        self._recording_osd = None
+        self._render()
+        if self._note_dialog:
+            self._note_dialog.apply_policy()
+        if self._dictionary_dialog:
+            self._dictionary_dialog.table.setHorizontalHeaderLabels([str(tr("Трюк")), str(tr("Варианты через запятую"))])
 
     def _attach_backend(self):
         try:
-            self.backend = self._factory(int(self.surface.winId()), library=self._library, hwdec=self._hwdec)
+            embedded = hasattr(self.surface, "attach_player")
+            self.backend = self._factory(None if embedded else int(self.surface.winId()), library=self._library, hwdec=self._hwdec)
             self.controller = PlayerController(self.backend)
-            self.message_title.setText("Начните с записи тренировки")
-            self.message_detail.setText("Откройте видео, чтобы перейти к просмотру")
-            self.statusBar().showMessage("Готово к просмотру")
+            if embedded:
+                self.surface.attach_player(self.backend)
+            self.message_title.setText(tr("Начните с записи тренировки"))
+            self.message_detail.setText(tr("Откройте видео, чтобы перейти к просмотру"))
+            self.statusBar().showMessage(tr("Готово к просмотру"))
             self.open_button.setEnabled(True)
         except (RuntimeError, OSError) as error:
+            if self.backend:
+                self.backend.close()
             self.backend = self.controller = None
             self.pages.setCurrentIndex(0)
-            self.message_title.setText("Не удалось запустить видеодвижок")
+            self.message_title.setText(tr("Не удалось запустить видеодвижок"))
             self.message_detail.setText(str(error))
-            self.statusBar().showMessage("Укажите libmpv в меню «Файл»")
+            self.statusBar().showMessage(tr("Укажите libmpv в меню «Файл»"))
             self.open_button.setEnabled(False)
 
+    def surface_error(self, message):
+        if self.controller:
+            self.controller.handle(PlayerEvent("error", self.controller.state.generation, message))
+            self._render()
+
     def choose_library(self):
-        path, _ = QFileDialog.getOpenFileName(self, "Выберите библиотеку libmpv", "",
-                                              "libmpv (*.dll *.so *.so.2 *.dylib);;Все файлы (*)")
+        path, _ = QFileDialog.getOpenFileName(self, tr("Выберите библиотеку libmpv"), "",
+                                              tr("libmpv (*.dll *.so *.so.2 *.dylib);;Все файлы (*)"))
         if not path:
             return
         if self.backend:
@@ -327,8 +389,8 @@ class PlayerWindow(VoiceWindowMixin, PlaylistWindowMixin, ClipWindowMixin, QMain
             self.choose_library()
             if self.controller is None:
                 return
-        paths, _ = QFileDialog.getOpenFileNames(self, "Открыть записи тренировки", "",
-            "Видео (*.mp4 *.mov *.mts *.m2ts *.ts *.mkv *.avi *.webm *.m4v);;Все файлы (*)")
+        paths, _ = QFileDialog.getOpenFileNames(self, tr("Открыть записи тренировки"), "",
+            tr("Видео (*.mp4 *.mov *.mts *.m2ts *.ts *.mkv *.avi *.webm *.m4v);;Все файлы (*)"))
         if paths:
             self.open_files(paths)
 
@@ -352,7 +414,7 @@ class PlayerWindow(VoiceWindowMixin, PlaylistWindowMixin, ClipWindowMixin, QMain
             self.file_label.setText(Path(path).name)
             self.file_label.setToolTip(str(path))
             self.pages.setCurrentIndex(1)
-            self.statusBar().showMessage("Открываем запись…")
+            self.statusBar().showMessage(tr("Открываем запись…"))
         except (RuntimeError, ValueError, OSError) as error:
             self.controller.handle(PlayerEvent("error", self.controller.state.generation, str(error)))
         self._render()
@@ -410,13 +472,6 @@ class PlayerWindow(VoiceWindowMixin, PlaylistWindowMixin, ClipWindowMixin, QMain
             except RuntimeError as error:
                 self.statusBar().showMessage(str(error))
 
-    def toggle_fullscreen(self):
-        if self.isFullScreen():
-            self.showMaximized() if self._was_maximized else self.showNormal()
-        else:
-            self._was_maximized = self.isMaximized()
-            self.showFullScreen()
-
     def _bind_shortcuts(self):
         for shortcut in self._shortcuts:
             shortcut.setEnabled(False)
@@ -434,12 +489,12 @@ class PlayerWindow(VoiceWindowMixin, PlaylistWindowMixin, ClipWindowMixin, QMain
             if self.bindings[name]:
                 text += f" ({self.bindings[name]})"
             if name.startswith("step_"):
-                text += ". Шаг видеодвижка; точность на исходных кадрах ещё проверяется."
+                text += tr(". Шаг видеодвижка; точность на исходных кадрах ещё проверяется.")
             button.setToolTip(text)
 
     def edit_shortcuts(self):
         if self.voice and self.voice.busy:
-            self.statusBar().showMessage("Сначала завершите голосовую запись")
+            self.statusBar().showMessage(tr("Сначала завершите голосовую запись"))
             return
         dialog = ShortcutDialog(self.bindings, self)
         if dialog.exec() == QDialog.DialogCode.Accepted:
@@ -447,11 +502,11 @@ class PlayerWindow(VoiceWindowMixin, PlaylistWindowMixin, ClipWindowMixin, QMain
             try:
                 if self.clip_feature:
                     self.clip_feature.save_shortcuts(values)
-                    self.statusBar().showMessage("Сохраняем горячие клавиши…")
+                    self.statusBar().showMessage(tr("Сохраняем горячие клавиши…"))
                     return
                 self.store.save(values)
             except (OSError, RuntimeError) as error:
-                QMessageBox.warning(self, "Настройки не сохранены", str(error))
+                QMessageBox.warning(self, tr("Настройки не сохранены"), str(error))
                 return
             self.bindings = values
             self._bind_shortcuts()
@@ -463,6 +518,9 @@ class PlayerWindow(VoiceWindowMixin, PlaylistWindowMixin, ClipWindowMixin, QMain
                 for event in self.controller.poll():
                     self.diagnostics.record(event)
                     if event.kind == "command_error":
+                        if (event.generation == self.controller.state.generation and
+                                event.value.get("kind") == "recording_status" and self.isFullScreen()):
+                            self.toggle_fullscreen()
                         self.statusBar().showMessage(str(event.value["message"]))
             except (RuntimeError, OSError) as error:
                 self.controller.handle(PlayerEvent("error", self.controller.state.generation, str(error)))
@@ -470,7 +528,9 @@ class PlayerWindow(VoiceWindowMixin, PlaylistWindowMixin, ClipWindowMixin, QMain
         self.poll_clips()
         self.poll_voice()
         self.poll_playlist()
-        if self._clip_closing and self.clip_feature and not self.clip_feature.closing and not self.clip_feature.closed and self.voice_before_close():
+        self.poll_processing()
+        self.refresh_recording_osd()
+        if self._clip_closing and self.clip_feature and not self.clip_feature.closing and not self.clip_feature.closed and self.voice_before_close() and self.processing.shutdown():
             self.clip_feature.close(self.checkpoint_payload())
 
     def eventFilter(self, watched, event):
@@ -478,8 +538,16 @@ class PlayerWindow(VoiceWindowMixin, PlaylistWindowMixin, ClipWindowMixin, QMain
         # Merely ignoring a QShortcut callback would consume the user's typed text.
         if event.type() == QEvent.Type.ShortcutOverride and isinstance(watched, INPUT_WIDGETS):
             if watched.window() is self:
+                key = QKeySequence(event.keyCombination()).toString(QKeySequence.SequenceFormat.PortableText)
+                # Function keys can enter fullscreen even if a speed/duration
+                # control has focus; ordinary editor characters stay local.
+                if Qt.Key.Key_F1 <= event.key() <= Qt.Key.Key_F35:
+                    for action in ("fullscreen", "leave_fullscreen"):
+                        if key == self.bindings[action]:
+                            self.run_action(action)
+                            event.accept()
+                            return True
                 if self.voice and self.voice.busy:
-                    key = QKeySequence(event.keyCombination()).toString(QKeySequence.SequenceFormat.PortableText)
                     for action in ("voice_stop", "voice_cancel"):
                         if key and key == self.bindings[action]:
                             self.voice_action(action)
@@ -491,6 +559,7 @@ class PlayerWindow(VoiceWindowMixin, PlaylistWindowMixin, ClipWindowMixin, QMain
 
     def _render(self):
         self.refresh_clip_controls()
+        self.refresh_recording_osd()
         if not self.controller:
             for button in self.buttons.values():
                 button.setEnabled(False)
@@ -499,22 +568,22 @@ class PlayerWindow(VoiceWindowMixin, PlaylistWindowMixin, ClipWindowMixin, QMain
         state = self.controller.state
         for button in self.buttons.values():
             button.setEnabled(self.controller.can_control)
-        self.buttons["play_pause"].setText("Пауза" if state.desired_playing else "Смотреть")
+        self.buttons["play_pause"].setText(tr("Пауза") if state.desired_playing else tr("Смотреть"))
         self.time_label.setText(f"{clock_text(state.position)} / {clock_text(state.duration)}")
         self.slider.setEnabled(self.controller.can_control and bool(state.duration))
         if state.duration and not self.slider.isSliderDown():
             self.slider.setValue(round(10000 * min(1, state.position / state.duration)))
         if state.phase == Phase.ERROR:
             self.pages.setCurrentIndex(0)
-            self.message_title.setText("Не удалось открыть запись")
+            self.message_title.setText(tr("Не удалось открыть запись"))
             self.message_detail.setText(state.error)
         elif state.path is not None:
             self.pages.setCurrentIndex(1)
         if state.phase != self._last_view:
             self._last_view = state.phase
-            labels = {Phase.EMPTY: "Готово к просмотру", Phase.LOADING: "Открываем запись…",
-                      Phase.PAUSED: "На паузе", Phase.PLAYING: "Воспроизведение",
-                      Phase.SEEKING: "Переход…", Phase.ENDED: "Конец записи", Phase.ERROR: state.error}
+            labels = {Phase.EMPTY: tr("Готово к просмотру"), Phase.LOADING: tr("Открываем запись…"),
+                      Phase.PAUSED: tr("На паузе"), Phase.PLAYING: tr("Воспроизведение"),
+                      Phase.SEEKING: tr("Переход…"), Phase.ENDED: tr("Конец записи"), Phase.ERROR: state.error}
             self.statusBar().showMessage(labels[state.phase])
         properties = state.properties
         width, height = properties.get("video-params/w"), properties.get("video-params/h")
@@ -523,10 +592,12 @@ class PlayerWindow(VoiceWindowMixin, PlaylistWindowMixin, ClipWindowMixin, QMain
         if codec:
             details.append(str(codec))
         if hwdec:
-            details.append("CPU" if hwdec == "no" else f"Ускорение: {hwdec}")
-        self.media_info.setText("  ·  ".join(details) or "Обычный просмотр")
+            details.append("CPU" if hwdec == "no" else tr('Ускорение: {v0}').format(v0=hwdec))
+        self.media_info.setText("  ·  ".join(details) or tr("Обычный просмотр"))
 
     def closeEvent(self, event):
+        if self._onboarding_dialog:
+            self._onboarding_dialog.reject()
         if self.close_clips(event):
             return
         self.timer.stop()

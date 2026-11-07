@@ -7,12 +7,19 @@ from pathlib import Path
 from urllib.request import urlopen
 
 
-def prepare(output, size="small"):
+SMALL_REVISION = "536b0662742c02347bc0e980a01041f333bce120"
+
+
+def prepare(output, size="small", revision=None):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     repo = "Systran/faster-whisper-" + size
-    with urlopen(f"https://huggingface.co/api/models/{repo}?blobs=true", timeout=30) as response:
+    revision = revision or (SMALL_REVISION if size == "small" else None)
+    endpoint = f"https://huggingface.co/api/models/{repo}" + (f"/revision/{revision}" if revision else "") + "?blobs=true"
+    with urlopen(endpoint, timeout=30) as response:
         metadata = json.load(response)
+    if revision and revision != metadata["sha"]:
+        raise ValueError("Speech model revision mismatch")
     revision = metadata["sha"]
     wanted = {"model.bin", "config.json", "tokenizer.json", "vocabulary.json", "vocabulary.txt", "preprocessor_config.json", "README.md"}
     files = []
@@ -44,6 +51,12 @@ def prepare(output, size="small"):
         files.append({"path": name, "size_bytes": path.stat().st_size, "sha256": digest})
     if not {"model.bin", "config.json", "tokenizer.json"}.issubset({item["path"] for item in files}):
         raise ValueError("Incomplete upstream model")
+    license_path = output / "LICENSE"
+    license_url = "https://raw.githubusercontent.com/openai/whisper/v20250625/LICENSE"
+    if not license_path.exists():
+        with urlopen(license_url, timeout=30) as response:
+            license_path.write_bytes(response.read())
+    files.append({"path": "LICENSE", "size_bytes": license_path.stat().st_size, "sha256": hashlib.sha256(license_path.read_bytes()).hexdigest()})
     manifest = {"schema_version": 1, "repository": repo, "revision": revision, "files": files,
                 "license_url": "https://github.com/openai/whisper/blob/main/LICENSE"}
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
@@ -54,5 +67,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--size", choices=("tiny", "base", "small"), default="small")
+    parser.add_argument("--revision", help="Exact upstream model commit; small has a pinned default")
     args = parser.parse_args()
-    prepare(args.output, args.size)
+    prepare(args.output, args.size, args.revision)

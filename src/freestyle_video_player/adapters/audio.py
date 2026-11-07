@@ -1,5 +1,7 @@
 """Original PCM spools and WAV publication; no microphone or inference imports."""
 
+from freestyle_video_player.application.i18n import tr
+
 import hashlib
 import json
 import os
@@ -12,7 +14,7 @@ FORMATS = {"u8": (1, 8), "s16": (1, 16), "s32": (1, 32), "f32": (3, 32)}
 def audio_format(value):
     rate, channels, kind = value["sample_rate"], value["channels"], value["sample_format"]
     if not isinstance(rate, int) or not 8000 <= rate <= 192000 or not isinstance(channels, int) or not 1 <= channels <= 8 or kind not in FORMATS:
-        raise ValueError("Неподдерживаемый формат записи")
+        raise ValueError(tr("Неподдерживаемый формат записи"))
     return rate, channels, kind
 
 
@@ -37,7 +39,7 @@ def spool_to_wav(directory, target):
     size = (directory / "audio.pcm").stat().st_size
     size -= size % frame_bytes
     if not size or size > rate * frame_bytes * 65:
-        raise ValueError("Аудио пустое или превышает ограничение записи")
+        raise ValueError(tr("Аудио пустое или превышает ограничение записи"))
     fmt = struct.pack("<HHIIHH", code, channels, rate, rate * frame_bytes, frame_bytes, bits)
     fact = b"fact" + struct.pack("<II", 4, size // frame_bytes) if code == 3 else b""
     header = b"fmt " + struct.pack("<I", len(fmt)) + fmt + fact + b"data" + struct.pack("<I", size)
@@ -51,7 +53,7 @@ def spool_to_wav(directory, target):
         while remaining:
             chunk = source.read(min(1024 * 1024, remaining))
             if not chunk:
-                raise ValueError("PCM изменился во время сохранения")
+                raise ValueError(tr("PCM изменился во время сохранения"))
             output.write(chunk)
             digest.update(chunk)
             remaining -= len(chunk)

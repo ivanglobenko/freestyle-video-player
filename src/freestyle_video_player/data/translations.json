@@ -1,0 +1,2286 @@
+{
+  "\nПауза: ": {
+    "en": "\nPaused: ",
+    "es": "\nEn pausa: "
+  },
+  " · Проверить кадры": {
+    "en": " · Check frames",
+    "es": " · Comprobar fotogramas"
+  },
+  " · завершение вручную": {
+    "en": " · stop manually",
+    "es": " · finalizar manualmente"
+  },
+  " · запись восстановлена или завершена досрочно": {
+    "en": " · recording recovered or stopped early",
+    "es": " · grabación recuperada o finalizada antes de tiempo"
+  },
+  " · ручная редакция сохранена": {
+    "en": " · manual edits saved",
+    "es": " · cambios manuales guardados"
+  },
+  " · срабатываний: {v0}, неизвестных: {v1}": {
+    "en": " · detections: {v0}, unknown: {v1}",
+    "es": " · detecciones: {v0}, desconocidos: {v1}"
+  },
+  " Область можно оставить на весь кадр.": {
+    "en": " You can leave the region set to the full frame.",
+    "es": " Puede mantener la región en todo el fotograma."
+  },
+  " с": {
+    "en": " s",
+    "es": " s"
+  },
+  "+3 с": {
+    "en": "+3 s",
+    "es": "+3 s"
+  },
+  ". Продолжится автоматически.": {
+    "en": ". Resumes automatically.",
+    "es": ". Se reanudará automáticamente."
+  },
+  ". Шаг видеодвижка; точность на исходных кадрах ещё проверяется.": {
+    "en": ". Video engine frame stepping; source frame accuracy is still being verified.",
+    "es": ". Avance del motor de vídeo; aún se está verificando la precisión respecto al original."
+  },
+  "0,5 — раз в 2 секунды; 0,33 — примерно раз в 3 секунды; 0,1 — раз в 10 секунд.": {
+    "en": "0.5 — every 2 seconds; 0.33 — about every 3 seconds; 0.1 — every 10 seconds.",
+    "es": "0,5: cada 2 segundos; 0,33: aproximadamente cada 3 segundos; 0,1: cada 10 segundos."
+  },
+  "Aliases должны быть списком": {
+    "en": "Aliases must be a list",
+    "es": "Los alias deben ser una lista"
+  },
+  "Freestyle Video Player · Прототип": {
+    "en": "Freestyle Video Player",
+    "es": "Freestyle Video Player"
+  },
+  "IN не задан": {
+    "en": "Start not set",
+    "es": "Inicio sin definir"
+  },
+  "PCM изменился во время сохранения": {
+    "en": "PCM changed while saving",
+    "es": "El PCM cambió al guardar"
+  },
+  "libmpv (*.dll *.so *.so.2 *.dylib);;Все файлы (*)": {
+    "en": "libmpv (*.dll *.so *.so.2 *.dylib);;All files (*)",
+    "es": "libmpv (*.dll *.so *.so.2 *.dylib);;Todos los archivos (*)"
+  },
+  "libmpv: не удалось задать {v0}: {v1}. Прототип подготовлен по API/настройкам mpv 0.41.0.": {
+    "en": "libmpv: could not set {v0}: {v1}. This player uses the mpv 0.41.0 API and options.",
+    "es": "libmpv: no se pudo configurar {v0}: {v1}. El reproductor utiliza la API y las opciones de mpv 0.41.0."
+  },
+  "{v0:.2f} с": {
+    "en": "{v0:.2f} s",
+    "es": "{v0:.2f} s"
+  },
+  "{v0} кадров · {v1:.2f} с": {
+    "en": "{v0} frames · {v1:.2f} s",
+    "es": "{v0} fotogramas · {v1:.2f} s"
+  },
+  "». Настройки: Заметки → Настройки заметок…": {
+    "en": "”. Settings: Notes → Note settings…",
+    "es": "». Ajustes: Notas → Ajustes de notas…"
+  },
+  "Автопропуск": {
+    "en": "Auto-skip",
+    "es": "Salto automático"
+  },
+  "Автопропуск → Область и анализ…": {
+    "en": "Auto-skip → Region and analysis…",
+    "es": "Salto automático → Región y análisis…"
+  },
+  "Автопропуск: анализ не запущен": {
+    "en": "Auto-skip: analysis not started",
+    "es": "Salto automático: análisis sin iniciar"
+  },
+  "Анализ запускается только по кнопке; неизвестные участки не пропускаются.": {
+    "en": "Analysis starts only when requested; unknown sections are not skipped.",
+    "es": "El análisis solo se inicia al solicitarlo; no se omiten los tramos desconocidos."
+  },
+  "Анализ не найден": {
+    "en": "Analysis not found",
+    "es": "No se encontró el análisis"
+  },
+  "Анализ уже завершён или отменён": {
+    "en": "Analysis has already finished or been cancelled",
+    "es": "El análisis ya terminó o se canceló"
+  },
+  "Анализ: {v0:.1f} с · {v1} проверок · ": {
+    "en": "Analysis: {v0:.1f} s · {v1} checks · ",
+    "es": "Análisis: {v0:.1f} s · {v1} comprobaciones · "
+  },
+  "Анализировать": {
+    "en": "Analyze",
+    "es": "Analizar"
+  },
+  "Аудио без времени нельзя синхронно сохранить": {
+    "en": "Audio without timestamps cannot be saved in sync",
+    "es": "El audio sin marcas de tiempo no se puede guardar sincronizado"
+  },
+  "Аудио изменилось; копия неполна": {
+    "en": "Audio changed; the backup is incomplete",
+    "es": "El audio cambió; la copia de seguridad está incompleta"
+  },
+  "Аудио не сохранено": {
+    "en": "Audio not saved",
+    "es": "Audio sin guardar"
+  },
+  "Аудио не сохранено: ": {
+    "en": "Audio not saved: ",
+    "es": "Audio sin guardar: "
+  },
+  "Аудио пустое или превышает ограничение записи": {
+    "en": "Audio is empty or exceeds the recording limit",
+    "es": "El audio está vacío o supera el límite de grabación"
+  },
+  "Аудио сохранено": {
+    "en": "Audio saved",
+    "es": "Audio guardado"
+  },
+  "Аудио сохранено. Нужна модель: «Заметки → Выбрать модель речи…»": {
+    "en": "Audio saved. Select a model: Notes → Select speech model…",
+    "es": "Audio guardado. Seleccione un modelo: Notas → Seleccionar modelo de voz…"
+  },
+  "Аудио сохранено; для распознавания нужна локальная модель": {
+    "en": "Audio saved; a local model is needed for transcription",
+    "es": "Audio guardado; se necesita un modelo local para transcribirlo"
+  },
+  "Аудиозаметка": {
+    "en": "Voice note",
+    "es": "Nota de voz"
+  },
+  "Аудиослужба не отвечает; устройства не получены": {
+    "en": "Audio service is not responding; devices could not be listed",
+    "es": "El servicio de audio no responde; no se pudieron listar los dispositivos"
+  },
+  "Без оценки": {
+    "en": "No rating",
+    "es": "Sin valoración"
+  },
+  "Без трюка": {
+    "en": "No trick",
+    "es": "Sin truco"
+  },
+  "Библиотека закрывается": {
+    "en": "Library is closing",
+    "es": "La biblioteca se está cerrando"
+  },
+  "Библиотека создана более новой версией приложения; данные оставлены без изменений": {
+    "en": "The library was created by a newer app version; your data has been preserved",
+    "es": "La biblioteca se creó con una versión más reciente; se han conservado sus datos"
+  },
+  "Библиотека уже открыта другим экземпляром. Разметка доступна после его закрытия.": {
+    "en": "The library is open in another instance. Close it to edit clips.",
+    "es": "La biblioteca está abierta en otra instancia. Ciérrela para editar los fragmentos."
+  },
+  "В участке меняется временная база кадров": {
+    "en": "The frame time base changes within this section",
+    "es": "La base de tiempo de los fotogramas cambia en este tramo"
+  },
+  "В файле нет видео": {
+    "en": "The file contains no video",
+    "es": "El archivo no contiene vídeo"
+  },
+  "В файле нет видеопотока": {
+    "en": "The file contains no video stream",
+    "es": "El archivo no contiene una pista de vídeo"
+  },
+  "Варианты через запятую": {
+    "en": "Pronunciations, separated by commas",
+    "es": "Pronunciaciones separadas por comas"
+  },
+  "Вернуть стандартные": {
+    "en": "Restore defaults",
+    "es": "Restablecer valores"
+  },
+  "Весь кадр": {
+    "en": "Full frame",
+    "es": "Todo el fotograma"
+  },
+  "Взять распознанный текст": {
+    "en": "Use transcribed text",
+    "es": "Usar texto transcrito"
+  },
+  "Видео (*);;Все файлы (*)": {
+    "en": "Video (*);;All files (*)",
+    "es": "Vídeo (*);;Todos los archivos (*)"
+  },
+  "Видео (*.mp4 *.mov *.mts *.m2ts *.ts *.mkv *.avi *.webm *.m4v);;Все файлы (*)": {
+    "en": "Video (*.mp4 *.mov *.mts *.m2ts *.ts *.mkv *.avi *.webm *.m4v);;All files (*)",
+    "es": "Vídeo (*.mp4 *.mov *.mts *.m2ts *.ts *.mkv *.avi *.webm *.m4v);;Todos los archivos (*)"
+  },
+  "Видеодвижок завершил работу": {
+    "en": "The video engine has stopped",
+    "es": "El motor de vídeo se ha detenido"
+  },
+  "Видеодвижок уже закрыт": {
+    "en": "The video engine is already closed",
+    "es": "El motor de vídeo ya está cerrado"
+  },
+  "Видеопоток исходника изменился": {
+    "en": "The source video stream has changed",
+    "es": "La pista de vídeo original ha cambiado"
+  },
+  "Включите воспроизведение: пустые участки будут пропускаться до следующего появления каякера. Режим «Пустые участки: 8×» ускоряет их просмотр. «Обычный просмотр» выключает автопропуск.": {
+    "en": "Start playback: empty sections will be skipped to the next kayaker. “Empty sections: 8×” speeds them up. “Normal playback” turns auto-skip off.",
+    "es": "Inicie la reproducción: se omitirán los tramos vacíos hasta el siguiente kayakista. «Tramos vacíos: 8×» los acelera. «Reproducción normal» desactiva el salto automático."
+  },
+  "Воспроизведение": {
+    "en": "Playing",
+    "es": "Reproduciendo"
+  },
+  "Воспроизведение / пауза": {
+    "en": "Play / pause",
+    "es": "Reproducir / pausar"
+  },
+  "Восстановленные кадры отличаются от сохранённых границ": {
+    "en": "Decoded frames differ from the saved boundaries",
+    "es": "Los fotogramas decodificados difieren de los límites guardados"
+  },
+  "Вперёд на 3 секунды": {
+    "en": "Forward 3 seconds",
+    "es": "Avanzar 3 segundos"
+  },
+  "Временные отметки фрагмента сохранены. Миниатюра берётся около его начала.": {
+    "en": "Clip timestamps saved. The thumbnail is taken near the start.",
+    "es": "Marcas de tiempo guardadas. La miniatura se toma cerca del inicio."
+  },
+  "Все файлы сохранены и проверены.": {
+    "en": "All files saved and verified.",
+    "es": "Todos los archivos se han guardado y verificado."
+  },
+  "Выберите «К следующему каякеру» под видео.": {
+    "en": "Select “Next kayaker” below the video.",
+    "es": "Seleccione «Siguiente kayakista» debajo del vídeo."
+  },
+  "Выберите библиотеку libmpv": {
+    "en": "Select libmpv library",
+    "es": "Seleccionar biblioteca libmpv"
+  },
+  "Выберите локальные файлы": {
+    "en": "Select local files",
+    "es": "Seleccione archivos locales"
+  },
+  "Выберите модель через «Автопропуск → Выбрать модель…»": {
+    "en": "Select a model via Auto-skip → Select model…",
+    "es": "Seleccione un modelo en Salto automático → Seleccionar modelo…"
+  },
+  "Выберите от 1 до 50 фрагментов": {
+    "en": "Select between 1 and 50 clips",
+    "es": "Seleccione entre 1 y 50 fragmentos"
+  },
+  "Выберите прямоугольную область воды внутри кадра": {
+    "en": "Select a rectangular water region within the frame",
+    "es": "Seleccione una región rectangular de agua dentro del fotograma"
+  },
+  "Выберите файл JSON": {
+    "en": "Select a JSON file",
+    "es": "Seleccione un archivo JSON"
+  },
+  "Выберите фрагмент справа: «Заметка…» или «Записать голосовую заметку».": {
+    "en": "Select a clip on the right: “Note…” or “Record voice note”.",
+    "es": "Seleccione un fragmento a la derecha: «Nota…» o «Grabar nota de voz»."
+  },
+  "Выберите фрагменты в списке; Ctrl/Shift — несколько": {
+    "en": "Select clips in the list; Ctrl/Shift selects multiple clips",
+    "es": "Seleccione fragmentos de la lista; use Ctrl/Mayús para seleccionar varios"
+  },
+  "Выберите фрагменты справа и нажмите «Экспортировать выбранные…».": {
+    "en": "Select clips on the right and click “Export selected…”.",
+    "es": "Seleccione fragmentos a la derecha y pulse «Exportar selección…»."
+  },
+  "Выберите, какие поля нужны для сохранения заметки и экспорта фрагментов.": {
+    "en": "Choose which fields are required to save notes and export clips.",
+    "es": "Elija los campos obligatorios para guardar notas y exportar fragmentos."
+  },
+  "Выбор режима и причина паузы автопропуска": {
+    "en": "Playback mode and the reason auto-skip is paused",
+    "es": "Modo de reproducción y motivo de la pausa del salto automático"
+  },
+  "Выбранная папка: ": {
+    "en": "Selected folder: ",
+    "es": "Carpeta seleccionada: "
+  },
+  "Выбранный микрофон": {
+    "en": "Selected microphone",
+    "es": "Micrófono seleccionado"
+  },
+  "Выбранный микрофон недоступен": {
+    "en": "Selected microphone is unavailable",
+    "es": "El micrófono seleccionado no está disponible"
+  },
+  "Выбранный микрофон недоступен. Выберите другое устройство в меню заметок": {
+    "en": "Selected microphone is unavailable. Choose another device in the Notes menu",
+    "es": "El micrófono seleccionado no está disponible. Elija otro en el menú Notas"
+  },
+  "Выбранный участок содержит повреждённые кадры; выберите доступный диапазон": {
+    "en": "This section contains damaged frames; select a decodable range",
+    "es": "Este tramo contiene fotogramas dañados; seleccione un intervalo legible"
+  },
+  "Выбранный файл отличается от исходника; старая разметка не переносится": {
+    "en": "The selected file differs from the original; previous annotations cannot be transferred",
+    "es": "El archivo seleccionado difiere del original; no se pueden transferir las anotaciones anteriores"
+  },
+  "Выбрано больше 10 000 файлов": {
+    "en": "More than 10,000 files selected",
+    "es": "Se han seleccionado más de 10 000 archivos"
+  },
+  "Выбрать libmpv…": {
+    "en": "Select libmpv…",
+    "es": "Seleccionar libmpv…"
+  },
+  "Выбрать длительность: 10 секунд": {
+    "en": "Set duration: 10 seconds",
+    "es": "Duración: 10 segundos"
+  },
+  "Выбрать длительность: 20 секунд": {
+    "en": "Set duration: 20 seconds",
+    "es": "Duración: 20 segundos"
+  },
+  "Выбрать длительность: 30 секунд": {
+    "en": "Set duration: 30 seconds",
+    "es": "Duración: 30 segundos"
+  },
+  "Выбрать модель речи…": {
+    "en": "Select speech model…",
+    "es": "Seleccionar modelo de voz…"
+  },
+  "Выбрать модель…": {
+    "en": "Select model…",
+    "es": "Seleccionar modelo…"
+  },
+  "Выбрать папку экспорта…": {
+    "en": "Choose export folder…",
+    "es": "Elegir carpeta de exportación…"
+  },
+  "Выделите область катания и запустите анализ всей записи. По умолчанию — одна проверка раз в 2 секунды (0,5 проверки/с). Для анализа нужна выбранная модель YOLO; её папка указывается в меню «Автопропуск».": {
+    "en": "Select the training area and analyze the entire recording. The default is one check every 2 seconds (0.5 checks/s). Analysis needs a YOLO model, selected in the Auto-skip menu.",
+    "es": "Seleccione la zona de entrenamiento y analice la grabación completa. Por defecto se comprueba cada 2 segundos (0,5 comprobaciones/s). El análisis necesita un modelo YOLO, seleccionado en Salto automático."
+  },
+  "Выйти из полного экрана": {
+    "en": "Exit fullscreen",
+    "es": "Salir de pantalla completa"
+  },
+  "Голос записывается; текст можно редактировать сейчас": {
+    "en": "Recording voice; you can edit the text now",
+    "es": "Grabando voz; puede editar el texto ahora"
+  },
+  "Голос после клипа": {
+    "en": "Voice after clip",
+    "es": "Voz después del fragmento"
+  },
+  "Голосовая заметка": {
+    "en": "Voice note",
+    "es": "Nota de voz"
+  },
+  "Голосовая расшифровка или текстовая заметка": {
+    "en": "Voice transcript or typed note",
+    "es": "Transcripción o nota escrita"
+  },
+  "Горячие клавиши": {
+    "en": "Keyboard shortcuts",
+    "es": "Atajos de teclado"
+  },
+  "Горячие клавиши…": {
+    "en": "Keyboard shortcuts…",
+    "es": "Atajos de teclado…"
+  },
+  "Готово · миниатюры по времени фрагментов": {
+    "en": "Ready · thumbnails at clip times",
+    "es": "Listo · miniaturas de los fragmentos"
+  },
+  "Готово к просмотру": {
+    "en": "Ready to watch",
+    "es": "Listo para reproducir"
+  },
+  "Готово: {v0} из {v1} · ошибок: {v2} · отменено: {v3}": {
+    "en": "Done: {v0} of {v1} · errors: {v2} · cancelled: {v3}",
+    "es": "Completados: {v0} de {v1} · errores: {v2} · cancelados: {v3}"
+  },
+  "Границы должны принадлежать одной версии и эпохе видео": {
+    "en": "Boundaries must belong to the same video version and time epoch",
+    "es": "Los límites deben pertenecer a la misma versión y época temporal del vídeo"
+  },
+  "Границы или длительность экспортированного аудио не совпали": {
+    "en": "Exported audio boundaries or duration do not match",
+    "es": "Los límites o la duración del audio exportado no coinciden"
+  },
+  "Границы относятся к другому исходнику": {
+    "en": "The boundaries refer to a different source",
+    "es": "Los límites corresponden a otro original"
+  },
+  "Границы сохранены": {
+    "en": "Boundaries saved",
+    "es": "Límites guardados"
+  },
+  "Далее": {
+    "en": "Next",
+    "es": "Siguiente"
+  },
+  "Далее активности не найдено": {
+    "en": "No more activity found",
+    "es": "No se encontró más actividad"
+  },
+  "Действие отменено": {
+    "en": "Action undone",
+    "es": "Acción deshecha"
+  },
+  "Декодер иначе восстановил выбранный диапазон": {
+    "en": "The decoder recovered a different frame sequence",
+    "es": "El decodificador recuperó una secuencia diferente"
+  },
+  "Детектор вернул неопределённую уверенность; покрытие остановлено": {
+    "en": "The detector returned an undefined confidence; coverage stopped",
+    "es": "El detector devolvió una confianza indefinida; se detuvo la cobertura"
+  },
+  "Диктовка: имя каякера, трюк, описание. Пустые части можно оставить между запятыми.\n": {
+    "en": "Dictation: kayaker name, trick, description. Leave commas around empty parts.\n",
+    "es": "Dictado: nombre del kayakista, truco, descripción. Deje las comas entre las partes vacías.\n"
+  },
+  "Длительность должна быть от 0 до 86400 секунд": {
+    "en": "Duration must be between 0 and 86,400 seconds",
+    "es": "La duración debe estar entre 0 y 86 400 segundos"
+  },
+  "Для portable exe можно подготовить модель на другом компьютере и перенести всю папку. При сборке включайте её параметром --speech-model.": {
+    "en": "For a portable app, prepare the model on another computer and transfer the entire folder. Include it in the build with --speech-model.",
+    "es": "Para una aplicación portátil, prepare el modelo en otro equipo y transfiera la carpeta completa. Inclúyalo en la compilación con --speech-model."
+  },
+  "Для анализа нужна локальная ONNX-модель. Подготовка описана в docs/PROCESSING.md: tools/prepare_detector_model.py. Torch/Ultralytics нужны только при подготовке. Затем выберите папку с manifest.json в меню «Автопропуск → Выбрать модель…».\n\nПоиск человека, лодки и доски может ошибаться на пене и мелких фигурах; качество на ваших записях ещё нужно оценить. Сам плеер модель не скачивает.": {
+    "en": "Analysis requires a local ONNX model. Preparation: docs/PROCESSING.md and tools/prepare_detector_model.py. Torch/Ultralytics are used only during preparation. Select the folder containing manifest.json in Auto-skip → Select model….\n\nPerson, boat and board detection can make mistakes in whitewater and with small figures. The player does not download models.",
+    "es": "El análisis necesita un modelo ONNX local. Preparación: docs/PROCESSING.md y tools/prepare_detector_model.py. Torch/Ultralytics solo se usan al prepararlo. Seleccione la carpeta con manifest.json en Salto automático → Seleccionar modelo….\n\nLa detección de personas, barcos y tablas puede fallar con espuma o figuras pequeñas. El reproductor no descarga modelos."
+  },
+  "Для многоканального звука нужна указанная схема каналов": {
+    "en": "Multichannel audio requires an explicit channel layout",
+    "es": "El audio multicanal necesita una disposición de canales definida"
+  },
+  "Для нескольких фрагментов используйте Ctrl или Shift при выборе. Укажите папку экспорта. Карточка под кнопкой покажет номер клипа, этап и прогресс. После сообщения «Экспорт завершён» нажмите «Открыть папку». Файлы разложены по имени и трюку.": {
+    "en": "Use Ctrl or Shift to select multiple clips. Choose an export folder. The card below the button shows the clip number, stage and progress. After “Export complete”, click “Open folder”. Files are organized by name and trick.",
+    "es": "Use Ctrl o Mayús para seleccionar varios fragmentos. Elija una carpeta de exportación. La tarjeta bajo el botón muestra el número de fragmento, la etapa y el progreso. Tras «Exportación completada», pulse «Abrir carpeta». Los archivos se organizan por nombre y truco."
+  },
+  "Для папки нужно непустое имя": {
+    "en": "A folder needs a non-empty name",
+    "es": "La carpeta necesita un nombre no vacío"
+  },
+  "Для переноса нужен полный хеш исходника; дождитесь завершения анализа старого файла": {
+    "en": "Transferring requires a full source hash; wait for the previous file analysis",
+    "es": "Para transferir se necesita el hash completo; espere al análisis del archivo anterior"
+  },
+  "Для прототипа нужен Python x64": {
+    "en": "A 64-bit Python runtime is required",
+    "es": "Se necesita un entorno Python de 64 bits"
+  },
+  "Добавить трюк": {
+    "en": "Add trick",
+    "es": "Añadir truco"
+  },
+  "Добавьте заметку": {
+    "en": "Add a note",
+    "es": "Añada una nota"
+  },
+  "Добавьте текстовую заметку": {
+    "en": "Add a text note",
+    "es": "Añadir nota de texto"
+  },
+  "Дождитесь завершения или отмените обработку": {
+    "en": "Wait for processing to finish or cancel it",
+    "es": "Espere a que termine el proceso o cancélelo"
+  },
+  "Дождитесь открытия библиотеки": {
+    "en": "Wait for the library to open",
+    "es": "Espere a que se abra la biblioteca"
+  },
+  "Дождитесь открытия записи": {
+    "en": "Wait for the recording to open",
+    "es": "Espere a que se abra la grabación"
+  },
+  "Дождитесь подготовки кадров исходника": {
+    "en": "Wait for the source frames to be prepared",
+    "es": "Espere a que se preparen los fotogramas"
+  },
+  "Дождитесь сохранения и распознавания голоса": {
+    "en": "Wait for voice recording and transcription to finish",
+    "es": "Espere a que termine la grabación y transcripción"
+  },
+  "Дождитесь статуса «готово». Во время анализа доступны только уже проверенные участки.": {
+    "en": "Wait until the status says “ready”. During analysis, only checked sections can be skipped.",
+    "es": "Espere al estado «listo». Durante el análisis solo se pueden omitir los tramos comprobados."
+  },
+  "Другая заметка ещё записывается": {
+    "en": "Another note is still being recorded",
+    "es": "Aún se está grabando otra nota"
+  },
+  "Если имя не указано, подставится это значение. Продиктованное или введённое имя сохранится.\n\nЧтобы экспортировать фрагмент без диктовки, отключите оба обязательных поля. Файлы без трюка попадут в папку «Без трюка».": {
+    "en": "If no name is provided, this value will be used. A dictated or typed name is preserved.\n\nTo export without dictation, make both fields optional. Files without a trick go into the “No trick” folder.",
+    "es": "Si no se indica un nombre, se usará este valor. Se conserva el nombre dictado o escrito.\n\nPara exportar sin dictado, desactive ambos campos obligatorios. Los archivos sin truco irán a «Sin truco»."
+  },
+  "Если имя не указано: «": {
+    "en": "If no name is provided: “",
+    "es": "Si no se indica un nombre: «"
+  },
+  "Если пусто: ": {
+    "en": "If empty: ",
+    "es": "Si está vacío: "
+  },
+  "Завершаем текущую операцию.": {
+    "en": "Finishing the current operation.",
+    "es": "Finalizando la operación actual."
+  },
+  "Завершите голосовую заметку перед следующим клипом": {
+    "en": "Finish the voice note before creating the next clip",
+    "es": "Termine la nota de voz antes de crear otro fragmento"
+  },
+  "Завершите или отмените текущую обработку": {
+    "en": "Finish or cancel the current processing job",
+    "es": "Termine o cancele el proceso actual"
+  },
+  "Завершите текущую запись": {
+    "en": "Finish the current recording",
+    "es": "Termine la grabación actual"
+  },
+  "Завершить": {
+    "en": "Finish",
+    "es": "Finalizar"
+  },
+  "Завершить голосовую заметку": {
+    "en": "Finish voice note",
+    "es": "Finalizar nota de voz"
+  },
+  "Завершить запись": {
+    "en": "Finish recording",
+    "es": "Finalizar grabación"
+  },
+  "Задание не найдено": {
+    "en": "Job not found",
+    "es": "Tarea no encontrada"
+  },
+  "Задание отменено": {
+    "en": "Job cancelled",
+    "es": "Tarea cancelada"
+  },
+  "Закрыть": {
+    "en": "Close",
+    "es": "Cerrar"
+  },
+  "Заметка изменилась. Текст в редакторе сохранён; обновите версию перед повтором": {
+    "en": "The note has changed. Your editor text is preserved; refresh the revision before retrying",
+    "es": "La nota ha cambiado. Se conserva el texto del editor; actualice la versión antes de reintentar"
+  },
+  "Заметка к фрагменту": {
+    "en": "Clip note",
+    "es": "Nota del fragmento"
+  },
+  "Заметка не найдена": {
+    "en": "Note not found",
+    "es": "Nota no encontrada"
+  },
+  "Заметка…": {
+    "en": "Note…",
+    "es": "Nota…"
+  },
+  "Заметки": {
+    "en": "Notes",
+    "es": "Notas"
+  },
+  "Запас до появления": {
+    "en": "Padding before appearance",
+    "es": "Margen antes de aparecer"
+  },
+  "Запас после исчезновения": {
+    "en": "Padding after disappearance",
+    "es": "Margen después de desaparecer"
+  },
+  "Записать голосовую заметку": {
+    "en": "Record voice note",
+    "es": "Grabar nota de voz"
+  },
+  "Записать заметку к выбранному клипу": {
+    "en": "Record a note for the selected clip",
+    "es": "Grabar nota para el fragmento seleccionado"
+  },
+  "Записать к выбранному клипу: {v0}\nЗавершить запись: {v1}    ·    Отменить: {v2}": {
+    "en": "Record for selected clip: {v0}\nFinish recording: {v1}    ·    Cancel: {v2}",
+    "es": "Grabar para la selección: {v0}\nFinalizar grabación: {v1}    ·    Cancelar: {v2}"
+  },
+  "Запись голоса…": {
+    "en": "Recording voice…",
+    "es": "Grabando voz…"
+  },
+  "Запись и редактирование заметки": {
+    "en": "Recording and editing notes",
+    "es": "Grabación y edición de notas"
+  },
+  "Запись открыта · миниатюры по времени фрагментов": {
+    "en": "Recording open · thumbnails at clip times",
+    "es": "Grabación abierta · miniaturas de los fragmentos"
+  },
+  "Запись отменена до включения микрофона": {
+    "en": "Recording cancelled before the microphone started",
+    "es": "Se canceló la grabación antes de activar el micrófono"
+  },
+  "Запись — говорите: имя, трюк, описание": {
+    "en": "Recording — say: name, trick, description",
+    "es": "Grabando: diga nombre, truco, descripción"
+  },
+  "Заполнить поля из первых двух частей": {
+    "en": "Fill fields from the first two parts",
+    "es": "Rellenar campos con las dos primeras partes"
+  },
+  "Запрос превышает предел сообщения обработчика": {
+    "en": "Request exceeds the worker message limit",
+    "es": "La solicitud supera el límite de mensajes del proceso"
+  },
+  "Затем: «Заметки → Выбрать модель речи…» → папка data/models/whisper-small с manifest.json. В сохранённой заметке нажмите «Распознать снова». Перезаписывать звук не нужно.": {
+    "en": "Then use Notes → Select speech model… and select data/models/whisper-small with manifest.json. In a saved note, click “Transcribe again”. You do not need to record again.",
+    "es": "Después, en Notas → Seleccionar modelo de voz…, elija data/models/whisper-small con manifest.json. En una nota guardada pulse «Transcribir de nuevo». No necesita volver a grabar."
+  },
+  "Знакомство с Freestyle": {
+    "en": "Welcome to Freestyle",
+    "es": "Bienvenido a Freestyle"
+  },
+  "Знакомство с приложением…": {
+    "en": "Getting started…",
+    "es": "Primeros pasos…"
+  },
+  "Идёт запись аудиозаметки": {
+    "en": "Recording a voice note",
+    "es": "Grabando una nota de voz"
+  },
+  "Изменилась временная база; требуется отдельная нормализация": {
+    "en": "The time base changed; separate normalization is required",
+    "es": "La base de tiempo cambió; se necesita una normalización independiente"
+  },
+  "Изображение превью слишком велико": {
+    "en": "The preview image is too large",
+    "es": "La imagen de vista previa es demasiado grande"
+  },
+  "Импорт словаря": {
+    "en": "Import dictionary",
+    "es": "Importar diccionario"
+  },
+  "Импорт словаря…": {
+    "en": "Import dictionary…",
+    "es": "Importar diccionario…"
+  },
+  "Имя каякера, трюк, описание.": {
+    "en": "Kayaker name, trick, description.",
+    "es": "Nombre del kayakista, truco, descripción."
+  },
+  "Имя по умолчанию": {
+    "en": "Default name",
+    "es": "Nombre por defecto"
+  },
+  "Индекс границ недоступен": {
+    "en": "Boundary index unavailable",
+    "es": "Índice de límites no disponible"
+  },
+  "Индекс кадров не завершён или повреждён": {
+    "en": "The frame index is incomplete or damaged",
+    "es": "El índice de fotogramas está incompleto o dañado"
+  },
+  "Индекс находится вне кэша библиотеки": {
+    "en": "The index is outside the library cache",
+    "es": "El índice está fuera de la caché de la biblioteca"
+  },
+  "Индекс относится к другой версии исходника": {
+    "en": "The index belongs to a different source revision",
+    "es": "El índice pertenece a otra versión del original"
+  },
+  "Индекс принадлежит другой записи библиотеки": {
+    "en": "The index belongs to another library recording",
+    "es": "El índice pertenece a otra grabación de la biblioteca"
+  },
+  "Используйте одно сочетание для каждого действия": {
+    "en": "Use one key combination per action",
+    "es": "Use una combinación de teclas por acción"
+  },
+  "Исходник изменился": {
+    "en": "Source changed",
+    "es": "El original ha cambiado"
+  },
+  "Исходник изменился во время чтения": {
+    "en": "Source changed while reading",
+    "es": "El original cambió durante la lectura"
+  },
+  "Исходник изменён или заменён. Откройте файл заново; сохранённые клипы оставлены в библиотеке.": {
+    "en": "The source was changed or replaced. Reopen it; saved clips remain in the library.",
+    "es": "El original cambió o fue sustituido. Ábralo de nuevo; los fragmentos siguen en la biblioteca."
+  },
+  "Исходник недоступен. Клипы и миниатюры сохранены; укажите файл через «Найти исходник».": {
+    "en": "Source unavailable. Clips and thumbnails are saved; locate the file with “Locate source”.",
+    "es": "Original no disponible. Se conservan los fragmentos y miniaturas; use «Localizar original»."
+  },
+  "Исходное аудио заметки изменилось": {
+    "en": "The original note audio changed",
+    "es": "El audio original de la nota ha cambiado"
+  },
+  "Исходное аудио изменилось": {
+    "en": "The original audio changed",
+    "es": "El audio original ha cambiado"
+  },
+  "Ищем микрофоны…": {
+    "en": "Finding microphones…",
+    "es": "Buscando micrófonos…"
+  },
+  "К следующему каякеру": {
+    "en": "Next kayaker",
+    "es": "Siguiente kayakista"
+  },
+  "Кадр без PTS: просмотр доступен, точные границы требуют проверки": {
+    "en": "Frame has no PTS: playback is available; exact boundaries need checking",
+    "es": "Fotograma sin PTS: se puede reproducir, pero hay que comprobar los límites exactos"
+  },
+  "Кадр без времени: дальнейшее покрытие неизвестно": {
+    "en": "Frame has no timestamp: further coverage is unknown",
+    "es": "Fotograma sin marca de tiempo: se desconoce la cobertura posterior"
+  },
+  "Кадровые границы не совпали с индексом": {
+    "en": "Frame boundaries do not match the index",
+    "es": "Los límites de los fotogramas no coinciden con el índice"
+  },
+  "Кадры ещё не подготовлены": {
+    "en": "Frames are not ready yet",
+    "es": "Los fotogramas aún no están preparados"
+  },
+  "Как подготовить модель речи…": {
+    "en": "How to prepare a speech model…",
+    "es": "Cómo preparar un modelo de voz…"
+  },
+  "Как подготовить модель…": {
+    "en": "How to prepare a model…",
+    "es": "Cómo preparar un modelo…"
+  },
+  "Каталог staging указывает за пределы выбранной папки": {
+    "en": "The staging directory points outside the selected folder",
+    "es": "El directorio temporal apunta fuera de la carpeta seleccionada"
+  },
+  "Каталог сохранения указывает за пределы выбранной папки": {
+    "en": "The destination points outside the selected folder",
+    "es": "El destino apunta fuera de la carpeta seleccionada"
+  },
+  "Каякер": {
+    "en": "Kayaker",
+    "es": "Kayakista"
+  },
+  "Клип не найден": {
+    "en": "Clip not found",
+    "es": "Fragmento no encontrado"
+  },
+  "Клип отменён": {
+    "en": "Clip cancelled",
+    "es": "Fragmento cancelado"
+  },
+  "Клип отменён; заметка сохранена в истории": {
+    "en": "Clip cancelled; the note remains in history",
+    "es": "Fragmento cancelado; la nota se conserva en el historial"
+  },
+  "Клип сохранён": {
+    "en": "Clip saved",
+    "es": "Fragmento guardado"
+  },
+  "Клип уже изменён; откройте его границы заново": {
+    "en": "The clip has changed; reopen its boundaries",
+    "es": "El fragmento ha cambiado; vuelva a abrir sus límites"
+  },
+  "Клип уже отменён": {
+    "en": "The clip is already cancelled",
+    "es": "El fragmento ya está cancelado"
+  },
+  "Кнопка «Открыть видео…» выбирает файлы. Записи появятся в списке над видео. Переключайтесь кнопками «пред.» и «след.».": {
+    "en": "“Open video…” lets you select files. Recordings appear in the list above the video. Use “prev.” and “next” to switch between them.",
+    "es": "«Abrir vídeo…» permite elegir archivos. Las grabaciones aparecen en la lista sobre el vídeo. Use «ant.» y «sig.» para cambiar de grabación."
+  },
+  "Кнопка открытия и список записей": {
+    "en": "Open button and recording list",
+    "es": "Botón de apertura y lista de grabaciones"
+  },
+  "Кнопка экспорта выбранных фрагментов": {
+    "en": "Export selected clips button",
+    "es": "Botón para exportar los fragmentos seleccionados"
+  },
+  "Кнопки сохранения фрагмента": {
+    "en": "Clip saving controls",
+    "es": "Controles para guardar fragmentos"
+  },
+  "Конец": {
+    "en": "End",
+    "es": "Fin"
+  },
+  "Конец записи": {
+    "en": "End of recording",
+    "es": "Fin de la grabación"
+  },
+  "Конец раньше начала. Перейдите вперёд или отмените начало": {
+    "en": "The end is before the start. Move forward or cancel the start mark",
+    "es": "El fin es anterior al inicio. Avance o cancele la marca de inicio"
+  },
+  "Конец фрагмента": {
+    "en": "Clip end",
+    "es": "Fin del fragmento"
+  },
+  "Конец фрагмента раньше начала": {
+    "en": "The clip ends before it starts",
+    "es": "El fin del fragmento es anterior al inicio"
+  },
+  "Конец фрагмента раньше начала или вне индекса": {
+    "en": "The clip end is before the start or outside the index",
+    "es": "El fin del fragmento es anterior al inicio o está fuera del índice"
+  },
+  "Конечная граница ещё уточняется": {
+    "en": "The end boundary is still being resolved",
+    "es": "Aún se está determinando el límite final"
+  },
+  "Конечная граница экспортированного видео не совпала": {
+    "en": "The exported video end boundary does not match",
+    "es": "El límite final del vídeo exportado no coincide"
+  },
+  "Контрольная сумма аудио не совпала": {
+    "en": "Audio checksum mismatch",
+    "es": "La suma de verificación del audio no coincide"
+  },
+  "Контрольная сумма миграции не совпала; исходная БД сохранена": {
+    "en": "Migration checksum mismatch; the original database was preserved",
+    "es": "La suma de la migración no coincide; se conservó la base de datos original"
+  },
+  "Контрольная сумма модели не совпала: {v0}": {
+    "en": "Model checksum mismatch: {v0}",
+    "es": "La suma de verificación del modelo no coincide: {v0}"
+  },
+  "Контрольная сумма опубликованного файла не совпала": {
+    "en": "Published file checksum mismatch",
+    "es": "La suma de verificación del archivo publicado no coincide"
+  },
+  "Копия библиотеки: {v0}\nВидеоисходники в копию не входят.": {
+    "en": "Library backup: {v0}\nSource videos are not included.",
+    "es": "Copia de la biblioteca: {v0}\nNo incluye los vídeos originales."
+  },
+  "Левый": {
+    "en": "Left",
+    "es": "Izquierda"
+  },
+  "Меню «Автопропуск» и состояние анализа": {
+    "en": "Auto-skip menu and analysis status",
+    "es": "Menú de salto automático y estado del análisis"
+  },
+  "Микрофон готов — говорите": {
+    "en": "Microphone ready — speak now",
+    "es": "Micrófono listo: hable ahora"
+  },
+  "Микрофон использует неподдерживаемый формат": {
+    "en": "The microphone uses an unsupported format",
+    "es": "El micrófono usa un formato no compatible"
+  },
+  "Микрофон не найден. Подключите устройство или добавьте текстовую заметку": {
+    "en": "No microphone found. Connect one or add a text note",
+    "es": "No se encontró un micrófono. Conecte uno o añada una nota escrita"
+  },
+  "Микрофон не отвечает; добавьте текстовую заметку или проверьте устройство": {
+    "en": "The microphone is not responding; add a text note or check the device",
+    "es": "El micrófono no responde; añada una nota escrita o revise el dispositivo"
+  },
+  "Микрофон не отвечает; сохраняем доступное аудио": {
+    "en": "The microphone is not responding; saving available audio",
+    "es": "El micrófono no responde; guardando el audio disponible"
+  },
+  "Микрофон недоступен · добавить текст": {
+    "en": "Microphone unavailable · add text",
+    "es": "Micrófono no disponible · añadir texto"
+  },
+  "Микрофон недоступен; заметка доступна для ввода текста": {
+    "en": "Microphone unavailable; you can type the note",
+    "es": "Micrófono no disponible; puede escribir la nota"
+  },
+  "Микрофон по умолчанию": {
+    "en": "Default microphone",
+    "es": "Micrófono por defecto"
+  },
+  "Микрофонов: {v0}": {
+    "en": "Microphones: {v0}",
+    "es": "Micrófonos: {v0}"
+  },
+  "Миниатюра вне кэша": {
+    "en": "Thumbnail is outside the cache",
+    "es": "La miniatura está fuera de la caché"
+  },
+  "Миниатюра готовится": {
+    "en": "Preparing thumbnail",
+    "es": "Preparando miniatura"
+  },
+  "Миниатюра изменилась; резервная копия неполна": {
+    "en": "Thumbnail changed; the backup is incomplete",
+    "es": "La miniatura cambió; la copia está incompleta"
+  },
+  "Миниатюра недоступна": {
+    "en": "Thumbnail unavailable",
+    "es": "Miniatura no disponible"
+  },
+  "Модель YOLO с manifest.json": {
+    "en": "YOLO model folder with manifest.json",
+    "es": "Carpeta del modelo YOLO con manifest.json"
+  },
+  "Модель для автопропуска": {
+    "en": "Auto-skip model",
+    "es": "Modelo de salto automático"
+  },
+  "Модель изменилась после запуска анализа; выберите её заново": {
+    "en": "The model changed after analysis started; select it again",
+    "es": "El modelo cambió tras iniciar el análisis; selecciónelo de nuevo"
+  },
+  "Модель не подготовлена: нет manifest.json. Укажите локальную модель или подготовьте её инструментом проекта": {
+    "en": "Model not prepared: missing manifest.json. Select a local model or prepare it with the project tool",
+    "es": "Modelo sin preparar: falta manifest.json. Seleccione uno local o prepárelo con la herramienta del proyecto"
+  },
+  "Можно пропустить": {
+    "en": "Optional",
+    "es": "Opcional"
+  },
+  "На паузе": {
+    "en": "Paused",
+    "es": "En pausa"
+  },
+  "На паузе — включите воспроизведение": {
+    "en": "Paused — start playback",
+    "es": "En pausa: inicie la reproducción"
+  },
+  "Нажмите «Начало», затем «Конец». Для уже увиденного момента нажмите «Сохранить последние»; рядом задаётся длительность. Фрагмент появится в панели справа.": {
+    "en": "Click “Start”, then “End”. To keep a moment you just watched, click “Save last” and set the duration beside it. The clip appears in the panel on the right.",
+    "es": "Pulse «Inicio» y después «Fin». Para guardar un momento que acaba de ver, pulse «Guardar últimos» e indique la duración al lado. El fragmento aparecerá en el panel derecho."
+  },
+  "Назад": {
+    "en": "Back",
+    "es": "Atrás"
+  },
+  "Назад на 3 секунды": {
+    "en": "Back 3 seconds",
+    "es": "Retroceder 3 segundos"
+  },
+  "Названия и варианты произношения. Описание заметки не участвует в поиске трюка": {
+    "en": "Trick names and pronunciations. Note descriptions are not used to identify tricks",
+    "es": "Nombres y pronunciaciones. La descripción no se usa para identificar el truco"
+  },
+  "Найти исходник…": {
+    "en": "Locate source…",
+    "es": "Localizar original…"
+  },
+  "Найти тот же исходник": {
+    "en": "Locate the same source file",
+    "es": "Localizar el mismo archivo original"
+  },
+  "Направление": {
+    "en": "Direction",
+    "es": "Dirección"
+  },
+  "Нарушен порядок наблюдений детекции": {
+    "en": "Detection observations are out of order",
+    "es": "Las observaciones de detección están desordenadas"
+  },
+  "Настройки": {
+    "en": "Settings",
+    "es": "Ajustes"
+  },
+  "Настройки голоса сохранены": {
+    "en": "Voice settings saved",
+    "es": "Ajustes de voz guardados"
+  },
+  "Настройки заметок": {
+    "en": "Note settings",
+    "es": "Ajustes de notas"
+  },
+  "Настройки заметок сохранены": {
+    "en": "Note settings saved",
+    "es": "Ajustes de notas guardados"
+  },
+  "Настройки заметок…": {
+    "en": "Note settings…",
+    "es": "Ajustes de notas…"
+  },
+  "Настройки не загружены: {v0}": {
+    "en": "Settings could not be loaded: {v0}",
+    "es": "No se pudieron cargar los ajustes: {v0}"
+  },
+  "Настройки не сохранены": {
+    "en": "Settings not saved",
+    "es": "Ajustes sin guardar"
+  },
+  "Начало": {
+    "en": "Start",
+    "es": "Inicio"
+  },
+  "Начало / конец фрагмента": {
+    "en": "Clip start / end",
+    "es": "Inicio / fin del fragmento"
+  },
+  "Начало / конец: {v0}    ·    Отдельно: {v1} / {v2}\nПоследние секунды: {v3}    ·    Отменить действие: {v4}": {
+    "en": "Start / end: {v0}    ·    Separately: {v1} / {v2}\nSave last seconds: {v3}    ·    Undo: {v4}",
+    "es": "Inicio / fin: {v0}    ·    Por separado: {v1} / {v2}\nGuardar últimos segundos: {v3}    ·    Deshacer: {v4}"
+  },
+  "Начало сброшено": {
+    "en": "Start mark cleared",
+    "es": "Marca de inicio borrada"
+  },
+  "Начало сохранено": {
+    "en": "Start saved",
+    "es": "Inicio guardado"
+  },
+  "Начало фрагмента": {
+    "en": "Clip start",
+    "es": "Inicio del fragmento"
+  },
+  "Начало: {v0}": {
+    "en": "Start: {v0}",
+    "es": "Inicio: {v0}"
+  },
+  "Начать анализ": {
+    "en": "Start analysis",
+    "es": "Iniciar análisis"
+  },
+  "Начать работу": {
+    "en": "Start using the app",
+    "es": "Empezar a usar la aplicación"
+  },
+  "Начните с записи тренировки": {
+    "en": "Start with a training recording",
+    "es": "Empiece con una grabación de entrenamiento"
+  },
+  "Не все выбранные кадры удалось сохранить": {
+    "en": "Some selected frames could not be saved",
+    "es": "No se pudieron guardar todos los fotogramas seleccionados"
+  },
+  "Не все изменения сохранены. Проверьте ошибку и повторите действие перед закрытием.": {
+    "en": "Some changes were not saved. Check the error and retry before closing.",
+    "es": "Algunos cambios no se guardaron. Revise el error y reintente antes de cerrar."
+  },
+  "Не найден видеодвижок libmpv. Укажите библиотеку через --mpv-library или поместите её в папку native портативной сборки.": {
+    "en": "libmpv video engine not found. Use --mpv-library or place it in the app's native folder.",
+    "es": "No se encontró el motor libmpv. Use --mpv-library o colóquelo en la carpeta native de la aplicación."
+  },
+  "Не найдено восстановленных видеокадров": {
+    "en": "No decodable video frames found",
+    "es": "No se encontraron fotogramas decodificables"
+  },
+  "Не сохранено: {v0}": {
+    "en": "Not saved: {v0}",
+    "es": "No se guardó: {v0}"
+  },
+  "Не удалось загрузить libmpv: {v0}": {
+    "en": "Could not load libmpv: {v0}",
+    "es": "No se pudo cargar libmpv: {v0}"
+  },
+  "Не удалось запустить видеодвижок": {
+    "en": "Could not start the video engine",
+    "es": "No se pudo iniciar el motor de vídeo"
+  },
+  "Не удалось открыть запись": {
+    "en": "Could not open the recording",
+    "es": "No se pudo abrir la grabación"
+  },
+  "Не удалось открыть микрофон; проверьте разрешение Windows": {
+    "en": "Could not open the microphone; check microphone permissions",
+    "es": "No se pudo abrir el micrófono; revise los permisos"
+  },
+  "Не удалось открыть папку: ": {
+    "en": "Could not open folder: ",
+    "es": "No se pudo abrir la carpeta: "
+  },
+  "Не удалось подтвердить кадр по индексу. Откройте исходник заново": {
+    "en": "Could not confirm the frame against the index. Reopen the source",
+    "es": "No se pudo confirmar el fotograma con el índice. Abra el original de nuevo"
+  },
+  "Не удалось подтвердить кадры около начала фрагмента быстрым переходом": {
+    "en": "Could not confirm frames near the clip start with a quick seek",
+    "es": "No se pudieron confirmar los fotogramas del inicio mediante búsqueda rápida"
+  },
+  "Не удалось подтвердить конечную границу видео": {
+    "en": "Could not confirm the video end boundary",
+    "es": "No se pudo confirmar el límite final del vídeo"
+  },
+  "Не удалось показать индикатор записи: {v0}": {
+    "en": "Could not show recording status: {v0}",
+    "es": "No se pudo mostrar el estado de grabación: {v0}"
+  },
+  "Не удалось получить миниатюру быстрым переходом. Клип и его время сохранены.": {
+    "en": "Could not create a thumbnail with a quick seek. The clip and its timestamps are saved.",
+    "es": "No se pudo crear la miniatura mediante búsqueda rápida. Se conservan el fragmento y sus tiempos."
+  },
+  "Не удалось проверить резервную копию": {
+    "en": "Could not verify the backup",
+    "es": "No se pudo verificar la copia de seguridad"
+  },
+  "Не удалось прочитать кадр": {
+    "en": "Could not read a frame",
+    "es": "No se pudo leer un fotograma"
+  },
+  "Не удалось прочитать сочетание: {v0}": {
+    "en": "Could not read shortcut: {v0}",
+    "es": "No se pudo leer el atajo: {v0}"
+  },
+  "Не удалось создать видеодвижок": {
+    "en": "Could not create the video engine",
+    "es": "No se pudo crear el motor de vídeo"
+  },
+  "Не удалось сохранить завершение знакомства: ": {
+    "en": "Could not save tour completion: ",
+    "es": "No se pudo guardar la finalización de la guía: "
+  },
+  "Не удалось экспортировать фрагмент": {
+    "en": "Could not export the clip",
+    "es": "No se pudo exportar el fragmento"
+  },
+  "Не указано": {
+    "en": "Not specified",
+    "es": "Sin especificar"
+  },
+  "Недопустимый путь артефакта библиотеки": {
+    "en": "Invalid library asset path",
+    "es": "Ruta de recurso de la biblioteca no válida"
+  },
+  "Недостоверные кадры — просмотр без пропуска": {
+    "en": "Unreliable frames — playing without skipping",
+    "es": "Fotogramas no fiables: reproducción sin saltos"
+  },
+  "Недоступных файлов: {v0}; доступные добавлены в очередь": {
+    "en": "Unavailable files: {v0}; available files added to the queue",
+    "es": "Archivos no disponibles: {v0}; los disponibles se añadieron a la cola"
+  },
+  "Незавершённые фрагменты можно экспортировать повторно.": {
+    "en": "You can export unfinished clips again.",
+    "es": "Puede volver a exportar los fragmentos pendientes."
+  },
+  "Неизвестная версия исходника": {
+    "en": "Unknown source revision",
+    "es": "Versión del original desconocida"
+  },
+  "Неизвестная метка": {
+    "en": "Unknown label",
+    "es": "Etiqueta desconocida"
+  },
+  "Неизвестное задание обработки": {
+    "en": "Unknown processing job",
+    "es": "Tarea de procesamiento desconocida"
+  },
+  "Неизвестное состояние экспорта": {
+    "en": "Unknown export state",
+    "es": "Estado de exportación desconocido"
+  },
+  "Неизвестный манифест модели": {
+    "en": "Unknown model manifest",
+    "es": "Manifiesto de modelo desconocido"
+  },
+  "Неизвестный формат настроек": {
+    "en": "Unknown settings format",
+    "es": "Formato de ajustes desconocido"
+  },
+  "Неизвестный формат результата детектора": {
+    "en": "Unknown detector output format",
+    "es": "Formato de salida del detector desconocido"
+  },
+  "Неизвестный формат словаря": {
+    "en": "Unknown dictionary format",
+    "es": "Formato de diccionario desconocido"
+  },
+  "Некорректная длительность аудио": {
+    "en": "Invalid audio duration",
+    "es": "Duración de audio no válida"
+  },
+  "Некорректная запись словаря": {
+    "en": "Invalid dictionary entry",
+    "es": "Entrada del diccionario no válida"
+  },
+  "Некорректная очередь записей": {
+    "en": "Invalid recording queue",
+    "es": "Cola de grabaciones no válida"
+  },
+  "Некорректная уверенность детекции": {
+    "en": "Invalid detection confidence",
+    "es": "Confianza de detección no válida"
+  },
+  "Некорректное время наблюдения": {
+    "en": "Invalid observation time",
+    "es": "Tiempo de observación no válido"
+  },
+  "Некорректное название/alias": {
+    "en": "Invalid name or alias",
+    "es": "Nombre o alias no válido"
+  },
+  "Некорректное начало анализа": {
+    "en": "Invalid analysis start",
+    "es": "Inicio de análisis no válido"
+  },
+  "Некорректное покрытие анализа": {
+    "en": "Invalid analysis coverage",
+    "es": "Cobertura de análisis no válida"
+  },
+  "Некорректные ID/ревизия словаря": {
+    "en": "Invalid dictionary ID or revision",
+    "es": "ID o versión del diccionario no válidos"
+  },
+  "Некорректный параметр анализа: {v0}": {
+    "en": "Invalid analysis parameter: {v0}",
+    "es": "Parámetro de análisis no válido: {v0}"
+  },
+  "Некорректный путь аудио": {
+    "en": "Invalid audio path",
+    "es": "Ruta de audio no válida"
+  },
+  "Некорректный путь в модели": {
+    "en": "Invalid model path",
+    "es": "Ruta de modelo no válida"
+  },
+  "Некорректный путь записи": {
+    "en": "Invalid recording path",
+    "es": "Ruta de grabación no válida"
+  },
+  "Нельзя перезаписать исходник словарём": {
+    "en": "Cannot overwrite the source with a dictionary",
+    "es": "No se puede sobrescribir el original con un diccionario"
+  },
+  "Нельзя точно сохранить участок с кадрами без времени": {
+    "en": "A section with frames missing timestamps cannot be saved precisely",
+    "es": "No se puede guardar con precisión un tramo con fotogramas sin marcas de tiempo"
+  },
+  "Неоднозначная временная граница": {
+    "en": "Ambiguous time boundary",
+    "es": "Límite temporal ambiguo"
+  },
+  "Неоднозначный alias: {v0}": {
+    "en": "Ambiguous alias: {v0}",
+    "es": "Alias ambiguo: {v0}"
+  },
+  "Неподдерживаемый libmpv client API: {v0}": {
+    "en": "Unsupported libmpv client API: {v0}",
+    "es": "API de cliente libmpv no compatible: {v0}"
+  },
+  "Неподдерживаемый контракт Silero v6": {
+    "en": "Unsupported Silero v6 contract",
+    "es": "Contrato de Silero v6 no compatible"
+  },
+  "Неподдерживаемый формат записи": {
+    "en": "Unsupported recording format",
+    "es": "Formato de grabación no compatible"
+  },
+  "Неполная аудиозаметка": {
+    "en": "Partial voice note",
+    "es": "Nota de voz parcial"
+  },
+  "Неполный комплект модели": {
+    "en": "Incomplete model files",
+    "es": "Archivos de modelo incompletos"
+  },
+  "Нет аудиоданных; проверьте микрофон": {
+    "en": "No audio data; check the microphone",
+    "es": "Sin datos de audio; revise el micrófono"
+  },
+  "Нет видеодвижка": {
+    "en": "No video engine",
+    "es": "Sin motor de vídeo"
+  },
+  "Нет доступного аудио для распознавания": {
+    "en": "No audio available for transcription",
+    "es": "No hay audio disponible para transcribir"
+  },
+  "Нет результатов анализа": {
+    "en": "No analysis results",
+    "es": "Sin resultados de análisis"
+  },
+  "Нет сессии для восстановления исходника": {
+    "en": "No session available to relink the source",
+    "es": "No hay una sesión para volver a vincular el original"
+  },
+  "Нет фрагментов для экспорта": {
+    "en": "No clips to export",
+    "es": "No hay fragmentos para exportar"
+  },
+  "Неудачно": {
+    "en": "Unsuccessful",
+    "es": "Fallido"
+  },
+  "Нечего отменять в этой записи": {
+    "en": "Nothing to undo in this recording",
+    "es": "No hay nada que deshacer en esta grabación"
+  },
+  "Ни один фрагмент не экспортирован.": {
+    "en": "No clips were exported.",
+    "es": "No se exportó ningún fragmento."
+  },
+  "Новый декодер иначе восстановил кадры; сохранённые границы требуют проверки": {
+    "en": "The new decoder recovered different frames; saved boundaries need checking",
+    "es": "El nuevo decodificador recuperó fotogramas diferentes; revise los límites guardados"
+  },
+  "Нужен обычный локальный видеофайл": {
+    "en": "A regular local video file is required",
+    "es": "Se necesita un archivo de vídeo local normal"
+  },
+  "Нужна подготовленная модель YOLO11 для поиска каякера": {
+    "en": "A prepared YOLO11 model is required to detect kayakers",
+    "es": "Se necesita un modelo YOLO11 preparado para detectar kayakistas"
+  },
+  "Нужны локальные файлы": {
+    "en": "Local files are required",
+    "es": "Se necesitan archivos locales"
+  },
+  "Нужный участок ещё индексируется": {
+    "en": "This section is still being indexed",
+    "es": "Este tramo aún se está indexando"
+  },
+  "Область и анализ…": {
+    "en": "Region and analysis…",
+    "es": "Región y análisis…"
+  },
+  "Область и параметры автопропуска": {
+    "en": "Auto-skip region and settings",
+    "es": "Región y ajustes del salto automático"
+  },
+  "Обнаружена активность": {
+    "en": "Activity detected",
+    "es": "Actividad detectada"
+  },
+  "Обновить список микрофонов": {
+    "en": "Refresh microphones",
+    "es": "Actualizar micrófonos"
+  },
+  "Обрабатываем фрагмент…": {
+    "en": "Processing clip…",
+    "es": "Procesando fragmento…"
+  },
+  "Обработка отменена": {
+    "en": "Processing cancelled",
+    "es": "Proceso cancelado"
+  },
+  "Обработка прервана при закрытии; проверьте staging": {
+    "en": "Processing interrupted on exit; check staging",
+    "es": "Proceso interrumpido al salir; revise la carpeta temporal"
+  },
+  "Обработчик видео завершился. Отметки сохранены; откройте запись заново.": {
+    "en": "The video worker has stopped. Marks are saved; reopen the recording.",
+    "es": "El proceso de vídeo se ha detenido. Se conservan las marcas; vuelva a abrir la grabación."
+  },
+  "Обработчик видео уже закрыт": {
+    "en": "The video worker is already closed",
+    "es": "El proceso de vídeo ya está cerrado"
+  },
+  "Обработчик завершился; данные сохранены для восстановления": {
+    "en": "The worker stopped; data was preserved for recovery",
+    "es": "El proceso se detuvo; se conservaron los datos para recuperarlos"
+  },
+  "Обработчик закрыт": {
+    "en": "The worker is closed",
+    "es": "El proceso está cerrado"
+  },
+  "Объединять паузы короче": {
+    "en": "Merge gaps shorter than",
+    "es": "Unir pausas inferiores a"
+  },
+  "Обычный просмотр": {
+    "en": "Normal playback",
+    "es": "Reproducción normal"
+  },
+  "Обязательно": {
+    "en": "Required",
+    "es": "Obligatorio"
+  },
+  "Обязательность поля должна быть включена или выключена": {
+    "en": "Field requirements must be enabled or disabled",
+    "es": "La obligatoriedad debe estar activada o desactivada"
+  },
+  "Обязательные поля: ": {
+    "en": "Required fields: ",
+    "es": "Campos obligatorios: "
+  },
+  "Один раз выполните эту команду в PowerShell из папки исходников проекта. Для подготовки требуется интернет; распознавание затем работает без сети.": {
+    "en": "Run this command once from the project source folder. Preparation needs internet; transcription then works offline.",
+    "es": "Ejecute este comando una vez desde la carpeta del proyecto. La preparación necesita internet; después, la transcripción funciona sin conexión."
+  },
+  "Ожидаем видеодвижок": {
+    "en": "Waiting for video engine",
+    "es": "Esperando al motor de vídeo"
+  },
+  "Ожидаем обработчик…": {
+    "en": "Waiting for worker…",
+    "es": "Esperando al proceso…"
+  },
+  "Описание (необязательно)": {
+    "en": "Description (optional)",
+    "es": "Descripción (opcional)"
+  },
+  "Описание *": {
+    "en": "Description *",
+    "es": "Descripción *"
+  },
+  "Описание обязательно": {
+    "en": "Description is required",
+    "es": "Descripción obligatoria"
+  },
+  "Определяем границы клипа…": {
+    "en": "Resolving clip boundaries…",
+    "es": "Determinando los límites del fragmento…"
+  },
+  "Откройте видео, чтобы перейти к просмотру": {
+    "en": "Open a video to start watching",
+    "es": "Abra un vídeo para empezar"
+  },
+  "Откройте доступный исходник для разметки": {
+    "en": "Open an available source to mark clips",
+    "es": "Abra un original disponible para marcar fragmentos"
+  },
+  "Откройте запись для разметки": {
+    "en": "Open a recording to mark clips",
+    "es": "Abra una grabación para marcar fragmentos"
+  },
+  "Откройте одно видео или несколько записей сразу.": {
+    "en": "Open one video or several recordings at once.",
+    "es": "Abra un vídeo o varias grabaciones a la vez."
+  },
+  "Откройте тренировку": {
+    "en": "Open a training recording",
+    "es": "Abra una grabación de entrenamiento"
+  },
+  "Открываем запись…": {
+    "en": "Opening recording…",
+    "es": "Abriendo grabación…"
+  },
+  "Открываем запись… Клипы можно сохранять сразу.": {
+    "en": "Opening recording… You can save clips immediately.",
+    "es": "Abriendo grabación… Ya puede guardar fragmentos."
+  },
+  "Открывайте локальный видеофайл": {
+    "en": "Open a local video file",
+    "es": "Abra un archivo de vídeo local"
+  },
+  "Открыть видео": {
+    "en": "Open video",
+    "es": "Abrir vídeo"
+  },
+  "Открыть видео…": {
+    "en": "Open video…",
+    "es": "Abrir vídeo…"
+  },
+  "Открыть записи тренировки": {
+    "en": "Open training recordings",
+    "es": "Abrir grabaciones de entrenamiento"
+  },
+  "Открыть папку": {
+    "en": "Open folder",
+    "es": "Abrir carpeta"
+  },
+  "Открыть: {v0}    ·    Пауза: {v1}\nПред. запись: {v2}    ·    След.: {v3}": {
+    "en": "Open: {v0}    ·    Pause: {v1}\nPrevious recording: {v2}    ·    Next: {v3}",
+    "es": "Abrir: {v0}    ·    Pausa: {v1}\nGrabación anterior: {v2}    ·    Siguiente: {v3}"
+  },
+  "Отмена": {
+    "en": "Cancel",
+    "es": "Cancelar"
+  },
+  "Отменить голосовую запись": {
+    "en": "Cancel voice recording",
+    "es": "Cancelar grabación de voz"
+  },
+  "Отменить запись": {
+    "en": "Cancel recording",
+    "es": "Cancelar grabación"
+  },
+  "Отменить обработку": {
+    "en": "Cancel processing",
+    "es": "Cancelar proceso"
+  },
+  "Отменить последнее действие": {
+    "en": "Undo last action",
+    "es": "Deshacer última acción"
+  },
+  "Отменить экспорт": {
+    "en": "Cancel export",
+    "es": "Cancelar exportación"
+  },
+  "Отменяем обработку… Сохранённые результаты остаются в библиотеке.": {
+    "en": "Cancelling processing… Saved results remain in the library.",
+    "es": "Cancelando el proceso… Los resultados guardados siguen en la biblioteca."
+  },
+  "Отменяем экспорт…": {
+    "en": "Cancelling export…",
+    "es": "Cancelando exportación…"
+  },
+  "Отметьте начало и конец или сохраните последние секунды.": {
+    "en": "Mark the start and end, or save the last few seconds.",
+    "es": "Marque el inicio y el fin o guarde los últimos segundos."
+  },
+  "Очередь команд видеодвижка заполнена": {
+    "en": "The video command queue is full",
+    "es": "La cola de órdenes de vídeo está llena"
+  },
+  "Очередь обработчика заполнена": {
+    "en": "The worker queue is full",
+    "es": "La cola del proceso está llena"
+  },
+  "Очередь распознавания заполнена": {
+    "en": "The transcription queue is full",
+    "es": "La cola de transcripción está llena"
+  },
+  "Очередь сохранения заполнена. Дождитесь подтверждения": {
+    "en": "The save queue is full. Wait for confirmation",
+    "es": "La cola de guardado está llena. Espere la confirmación"
+  },
+  "Ошибка библиотеки: {v0}": {
+    "en": "Library error: {v0}",
+    "es": "Error de biblioteca: {v0}"
+  },
+  "Ошибка экспорта": {
+    "en": "Export error",
+    "es": "Error de exportación"
+  },
+  "Папка Whisper с manifest.json": {
+    "en": "Whisper folder with manifest.json",
+    "es": "Carpeta de Whisper con manifest.json"
+  },
+  "Папка для экспортированных клипов": {
+    "en": "Exported clips folder",
+    "es": "Carpeta de fragmentos exportados"
+  },
+  "Папка: ": {
+    "en": "Folder: ",
+    "es": "Carpeta: "
+  },
+  "Пауза": {
+    "en": "Pause",
+    "es": "Pausar"
+  },
+  "Пауза автопропуска: аудиозаметка": {
+    "en": "Auto-skip paused: voice note",
+    "es": "Salto automático en pausa: nota de voz"
+  },
+  "Пауза автопропуска: завершите фрагмент": {
+    "en": "Auto-skip paused: finish the clip",
+    "es": "Salto automático en pausa: termine el fragmento"
+  },
+  "Пауза автопропуска: открыт редактор": {
+    "en": "Auto-skip paused: editor open",
+    "es": "Salto automático en pausa: editor abierto"
+  },
+  "Пауза автопропуска: сохраняем изменения": {
+    "en": "Auto-skip paused: saving changes",
+    "es": "Salto automático en pausa: guardando cambios"
+  },
+  "Пауза после ручного управления": {
+    "en": "Paused after manual navigation",
+    "es": "Pausa tras la navegación manual"
+  },
+  "Первое срабатывание: ": {
+    "en": "First detection: ",
+    "es": "Primera detección: "
+  },
+  "Перейдите к следующему каякеру": {
+    "en": "Go to the next kayaker",
+    "es": "Pase al siguiente kayakista"
+  },
+  "Переполнение очереди видеодвижка": {
+    "en": "Video engine queue overflow",
+    "es": "Desbordamiento de la cola del motor de vídeo"
+  },
+  "Переход к ": {
+    "en": "Jumping to ",
+    "es": "Saltando a "
+  },
+  "Переход по видео…": {
+    "en": "Seeking…",
+    "es": "Buscando posición…"
+  },
+  "Переход…": {
+    "en": "Seeking…",
+    "es": "Buscando posición…"
+  },
+  "Повторить сохранение аудио": {
+    "en": "Retry saving audio",
+    "es": "Reintentar guardar audio"
+  },
+  "Повторные или разрывные PTS требуют отдельного профиля экспорта": {
+    "en": "Duplicate or discontinuous PTS require a separate export profile",
+    "es": "Los PTS repetidos o discontinuos necesitan otro perfil de exportación"
+  },
+  "Повторный или пустой ID трюка": {
+    "en": "Duplicate or empty trick ID",
+    "es": "ID de truco repetido o vacío"
+  },
+  "Повторяем сохранение аудио…": {
+    "en": "Retrying audio save…",
+    "es": "Reintentando guardar el audio…"
+  },
+  "Подготовка микрофона…": {
+    "en": "Preparing microphone…",
+    "es": "Preparando micrófono…"
+  },
+  "Подготовка модели речи": {
+    "en": "Preparing a speech model",
+    "es": "Preparación del modelo de voz"
+  },
+  "Подготовка экспорта": {
+    "en": "Preparing export",
+    "es": "Preparando exportación"
+  },
+  "Подготовьте автопропуск": {
+    "en": "Set up auto-skip",
+    "es": "Configure el salto automático"
+  },
+  "Подождите завершения подготовки кадров": {
+    "en": "Wait until frame preparation finishes",
+    "es": "Espere a que termine la preparación de fotogramas"
+  },
+  "Подсвечено в окне: ": {
+    "en": "Highlighted in the window: ",
+    "es": "Resaltado en la ventana: "
+  },
+  "Полный экран": {
+    "en": "Fullscreen",
+    "es": "Pantalla completa"
+  },
+  "Получаем кадр…": {
+    "en": "Loading frame…",
+    "es": "Cargando fotograma…"
+  },
+  "Поля заполнены. Проверьте их и сохраните заметку": {
+    "en": "Fields filled. Check them and save the note",
+    "es": "Campos rellenados. Revíselos y guarde la nota"
+  },
+  "Порог уверенности": {
+    "en": "Confidence threshold",
+    "es": "Umbral de confianza"
+  },
+  "Правый": {
+    "en": "Right",
+    "es": "Derecha"
+  },
+  "Превышено время получения миниатюры; время клипа сохранено": {
+    "en": "Thumbnail request timed out; clip timestamps are saved",
+    "es": "Se agotó el tiempo de la miniatura; se conservan los tiempos del fragmento"
+  },
+  "Превышено время распознавания; аудио сохранено": {
+    "en": "Transcription timed out; audio is saved",
+    "es": "Se agotó el tiempo de transcripción; se conserva el audio"
+  },
+  "Предыдущая запись": {
+    "en": "Previous recording",
+    "es": "Grabación anterior"
+  },
+  "Предыдущее видео": {
+    "en": "Previous video",
+    "es": "Vídeo anterior"
+  },
+  "Предыдущий кадр": {
+    "en": "Previous frame",
+    "es": "Fotograma anterior"
+  },
+  "При включённом «Голос после клипа» запись начнётся после сохранения фрагмента. Дождитесь готовности микрофона. Диктуйте: «Иван, панам, хороший вылет». Проверьте распознанные поля в редакторе. В «Заметки → Настройки заметок…» выбираются обязательность трюка и описания и имя, если оно не указано.": {
+    "en": "With “Voice after clip” enabled, recording starts after saving a clip. Wait for the microphone to be ready. Say: “John, Pan Am, good takeoff”. Check the suggested fields in the editor. Notes → Note settings… lets you choose required fields and the name to use when none is provided.",
+    "es": "Si activa «Voz después del fragmento», la grabación comienza al guardar un fragmento. Espere a que el micrófono esté listo. Diga: «Juan, Pan Am, buen despegue». Revise los campos en el editor. En Notas → Ajustes de notas… puede elegir los campos obligatorios y el nombre que se usará si no indica uno."
+  },
+  "При ложных срабатываниях на пене попробуйте 0,4 и запустите анализ заново. Более высокий порог отбрасывает слабые обнаружения.": {
+    "en": "For false detections on foam, try 0.4 and rerun analysis. A higher threshold rejects weaker detections.",
+    "es": "Si detecta espuma por error, pruebe 0,4 y repita el análisis. Un umbral mayor descarta las detecciones débiles."
+  },
+  "При экспорте потеряна звуковая дорожка": {
+    "en": "The audio track was lost during export",
+    "es": "La pista de audio se perdió al exportar"
+  },
+  "Проверка библиотеки обнаружила повреждение. Нужна резервная копия": {
+    "en": "Library integrity check failed. A backup is required",
+    "es": "Falló la comprobación de integridad. Se necesita una copia de seguridad"
+  },
+  "Проверка файла в фоне · просмотр доступен": {
+    "en": "Checking file in the background · playback available",
+    "es": "Comprobando el archivo en segundo plano · reproducción disponible"
+  },
+  "Проверок в секунду": {
+    "en": "Checks per second",
+    "es": "Comprobaciones por segundo"
+  },
+  "Проверьте сочетания": {
+    "en": "Check shortcuts",
+    "es": "Revise los atajos"
+  },
+  "Проверяем видео и звук": {
+    "en": "Verifying video and audio",
+    "es": "Verificando vídeo y audio"
+  },
+  "Проверяем выбранный исходник…": {
+    "en": "Checking selected source…",
+    "es": "Comprobando el original seleccionado…"
+  },
+  "Проверяем заметки и формируем очередь…": {
+    "en": "Checking notes and preparing queue…",
+    "es": "Comprobando notas y preparando la cola…"
+  },
+  "Проверяем модель и начинаем анализ…": {
+    "en": "Checking model and starting analysis…",
+    "es": "Comprobando el modelo e iniciando el análisis…"
+  },
+  "Прогресс текущего этапа экспорта": {
+    "en": "Current export stage progress",
+    "es": "Progreso de la etapa de exportación actual"
+  },
+  "Прослушать оригинал": {
+    "en": "Play original audio",
+    "es": "Reproducir audio original"
+  },
+  "Протяните прямоугольник вокруг области катания. Детектор ищет человека, лодку или доску; ошибки на воде возможны. Начните с обычного просмотра.": {
+    "en": "Drag a rectangle around the training area. The detector looks for a person, boat or board; water can cause mistakes. Start with normal playback.",
+    "es": "Dibuje un rectángulo sobre la zona de entrenamiento. El detector busca personas, barcos o tablas; el agua puede causar errores. Empiece con la reproducción normal."
+  },
+  "Профилю MP4 нужны чётные размеры кадра": {
+    "en": "The MP4 profile requires even frame dimensions",
+    "es": "El perfil MP4 necesita dimensiones pares"
+  },
+  "Пустой участок": {
+    "en": "Empty section",
+    "es": "Tramo vacío"
+  },
+  "Пустой участок · 8×": {
+    "en": "Empty section · 8×",
+    "es": "Tramo vacío · 8×"
+  },
+  "Пустые участки: 8×": {
+    "en": "Empty sections: 8×",
+    "es": "Tramos vacíos: 8×"
+  },
+  "Путь libmpv должен указывать на файл библиотеки": {
+    "en": "The libmpv path must point to a library file",
+    "es": "La ruta de libmpv debe apuntar a un archivo de biblioteca"
+  },
+  "Путь диагностики совпадает с исходным видео": {
+    "en": "The diagnostics path matches the source video",
+    "es": "La ruta de diagnóstico coincide con el vídeo original"
+  },
+  "Разрыв PTS требует отдельной эпохи; отметки сохранены для уточнения": {
+    "en": "A PTS discontinuity requires a separate epoch; marks saved for resolution",
+    "es": "Una discontinuidad de PTS necesita otra época; marcas guardadas para su revisión"
+  },
+  "Разрыв времени: дальнейшее покрытие неизвестно": {
+    "en": "Timestamp discontinuity: further coverage is unknown",
+    "es": "Discontinuidad temporal: se desconoce la cobertura posterior"
+  },
+  "Распознавание выполняется; можно редактировать текст сейчас": {
+    "en": "Transcribing; you can edit the text now",
+    "es": "Transcribiendo; puede editar el texto ahora"
+  },
+  "Распознавание не завершено. Оригинал сохранён; можно повторить": {
+    "en": "Transcription did not finish. The original is saved; you can retry",
+    "es": "La transcripción no terminó. Se conserva el original; puede reintentar"
+  },
+  "Распознавание прервано; можно повторить": {
+    "en": "Transcription interrupted; you can retry",
+    "es": "Transcripción interrumpida; puede reintentar"
+  },
+  "Распознавание реализовано. Для него отдельно нужна локальная модель Whisper (около 500 МБ). Записанные аудиозаметки уже сохранены.": {
+    "en": "Transcription needs a local Whisper model (about 500 MB). Your recorded voice notes are already saved.",
+    "es": "La transcripción necesita un modelo Whisper local (unos 500 MB). Sus notas de voz ya están guardadas."
+  },
+  "Распознать снова": {
+    "en": "Transcribe again",
+    "es": "Transcribir de nuevo"
+  },
+  "Распознаём заметку…": {
+    "en": "Transcribing note…",
+    "es": "Transcribiendo nota…"
+  },
+  "Распознаётся аудиозаметка": {
+    "en": "Transcribing voice note",
+    "es": "Transcribiendo nota de voz"
+  },
+  "Расшифровка готова. Проверьте предложенные поля": {
+    "en": "Transcript ready. Check the suggested fields",
+    "es": "Transcripción lista. Revise los campos sugeridos"
+  },
+  "Резервная копия библиотеки": {
+    "en": "Back up library",
+    "es": "Copia de seguridad de la biblioteca"
+  },
+  "Ручная оценка": {
+    "en": "Manual rating",
+    "es": "Valoración manual"
+  },
+  "С начала записи": {
+    "en": "From the beginning",
+    "es": "Desde el principio"
+  },
+  "С текущей позиции": {
+    "en": "From current position",
+    "es": "Desde la posición actual"
+  },
+  "Сбросить начало фрагмента": {
+    "en": "Clear clip start mark",
+    "es": "Borrar marca de inicio"
+  },
+  "Сессия восстановлена на паузе": {
+    "en": "Session restored, paused",
+    "es": "Sesión restaurada en pausa"
+  },
+  "Сессия изменилась; повторите действие в текущем файле": {
+    "en": "The session changed; repeat the action in the current file",
+    "es": "La sesión cambió; repita la acción en el archivo actual"
+  },
+  "Скорость": {
+    "en": "Speed",
+    "es": "Velocidad"
+  },
+  "Скорость должна быть от 0.1× до 8×": {
+    "en": "Speed must be between 0.1× and 8×",
+    "es": "La velocidad debe estar entre 0,1× y 8×"
+  },
+  "Скрыть результат экспорта": {
+    "en": "Dismiss export result",
+    "es": "Ocultar resultado de exportación"
+  },
+  "Слева — действие. Справа выберите поле и нажмите нужное сочетание.": {
+    "en": "Actions are on the left. Select a field on the right and press the desired key combination.",
+    "es": "Las acciones están a la izquierda. Seleccione un campo a la derecha y pulse la combinación deseada."
+  },
+  "Следующая запись": {
+    "en": "Next recording",
+    "es": "Grabación siguiente"
+  },
+  "Следующее видео": {
+    "en": "Next video",
+    "es": "Vídeo siguiente"
+  },
+  "Следующий кадр": {
+    "en": "Next frame",
+    "es": "Fotograma siguiente"
+  },
+  "Следующий участок пока не найден": {
+    "en": "The next activity section has not been found yet",
+    "es": "Aún no se ha encontrado el siguiente tramo con actividad"
+  },
+  "Слишком длинная заметка": {
+    "en": "The note is too long",
+    "es": "La nota es demasiado larga"
+  },
+  "Словарь слишком велик": {
+    "en": "The dictionary is too large",
+    "es": "El diccionario es demasiado grande"
+  },
+  "Словарь сохранён": {
+    "en": "Dictionary saved",
+    "es": "Diccionario guardado"
+  },
+  "Словарь трюков": {
+    "en": "Trick dictionary",
+    "es": "Diccionario de trucos"
+  },
+  "Словарь трюков…": {
+    "en": "Trick dictionary…",
+    "es": "Diccionario de trucos…"
+  },
+  "Смотреть": {
+    "en": "Play",
+    "es": "Reproducir"
+  },
+  "Сначала выберите клип": {
+    "en": "Select a clip first",
+    "es": "Seleccione primero un fragmento"
+  },
+  "Сначала завершите голосовую заметку": {
+    "en": "Finish the voice note first",
+    "es": "Termine primero la nota de voz"
+  },
+  "Сначала завершите голосовую запись": {
+    "en": "Finish voice recording first",
+    "es": "Termine primero la grabación de voz"
+  },
+  "Сначала завершите запись заметки": {
+    "en": "Finish recording the note first",
+    "es": "Termine primero la grabación de la nota"
+  },
+  "Сначала завершите или отмените обработку": {
+    "en": "Finish or cancel processing first",
+    "es": "Termine o cancele primero el proceso"
+  },
+  "Сначала завершите текущую голосовую заметку": {
+    "en": "Finish the current voice note first",
+    "es": "Termine primero la nota de voz actual"
+  },
+  "Сначала завершите текущую запись": {
+    "en": "Finish the current recording first",
+    "es": "Termine primero la grabación actual"
+  },
+  "Сначала задайте начало фрагмента": {
+    "en": "Set the clip start first",
+    "es": "Marque primero el inicio del fragmento"
+  },
+  "Сначала откройте доступную запись": {
+    "en": "Open an available recording first",
+    "es": "Abra primero una grabación disponible"
+  },
+  "Сначала повторите сохранение предыдущего аудио через меню «Заметки»": {
+    "en": "Retry saving the previous audio through the Notes menu first",
+    "es": "Reintente guardar el audio anterior desde Notas"
+  },
+  "Содержимое исходника изменилось при совпавшем быстром отпечатке": {
+    "en": "Source content changed despite a matching quick fingerprint",
+    "es": "El contenido del original cambió pese a coincidir su huella rápida"
+  },
+  "Содержимое исходника изменилось. Старая разметка сохранена отдельно.": {
+    "en": "Source content changed. Previous annotations are saved separately.",
+    "es": "El contenido del original cambió. Las anotaciones anteriores se conservan por separado."
+  },
+  "Создаём резервную копию библиотеки…": {
+    "en": "Backing up library…",
+    "es": "Creando copia de seguridad…"
+  },
+  "Сохранение аудио…": {
+    "en": "Saving audio…",
+    "es": "Guardando audio…"
+  },
+  "Сохраните интересный фрагмент": {
+    "en": "Save an interesting clip",
+    "es": "Guarde un fragmento interesante"
+  },
+  "Сохранить": {
+    "en": "Save",
+    "es": "Guardar"
+  },
+  "Сохранить заметку": {
+    "en": "Save note",
+    "es": "Guardar nota"
+  },
+  "Сохранить последние": {
+    "en": "Save last",
+    "es": "Guardar últimos"
+  },
+  "Сохранить последние N секунд": {
+    "en": "Save the last N seconds",
+    "es": "Guardar los últimos N segundos"
+  },
+  "Сохранить словарь": {
+    "en": "Save dictionary",
+    "es": "Guardar diccionario"
+  },
+  "Сохраняем аудио…": {
+    "en": "Saving audio…",
+    "es": "Guardando audio…"
+  },
+  "Сохраняем видео": {
+    "en": "Saving video",
+    "es": "Guardando vídeo"
+  },
+  "Сохраняем горячие клавиши…": {
+    "en": "Saving keyboard shortcuts…",
+    "es": "Guardando atajos de teclado…"
+  },
+  "Сохраняем заметку…": {
+    "en": "Saving note…",
+    "es": "Guardando nota…"
+  },
+  "Сохраняем и закрываем": {
+    "en": "Saving and closing",
+    "es": "Guardando y cerrando"
+  },
+  "Сохраняем настройки…": {
+    "en": "Saving settings…",
+    "es": "Guardando ajustes…"
+  },
+  "Сохраняем сессию…": {
+    "en": "Saving session…",
+    "es": "Guardando sesión…"
+  },
+  "Сохраняем файлы в выбранную папку…": {
+    "en": "Saving files to the selected folder…",
+    "es": "Guardando archivos en la carpeta seleccionada…"
+  },
+  "Сохраняем…": {
+    "en": "Saving…",
+    "es": "Guardando…"
+  },
+  "Сохранённые фрагменты": {
+    "en": "Saved clips",
+    "es": "Fragmentos guardados"
+  },
+  "Сочетание {v0} уже назначено: {v1}": {
+    "en": "Shortcut {v0} is already assigned: {v1}",
+    "es": "El atajo {v0} ya está asignado: {v1}"
+  },
+  "Сочетания не применены: {v0}": {
+    "en": "Shortcuts could not be applied: {v0}",
+    "es": "No se pudieron aplicar los atajos: {v0}"
+  },
+  "Справка": {
+    "en": "Help",
+    "es": "Ayuda"
+  },
+  "Срабатываний детектора пока нет. Неизвестные кадры не считаются пустыми.": {
+    "en": "No detections yet. Unknown frames are not considered empty.",
+    "es": "Aún no hay detecciones. Los fotogramas desconocidos no se consideran vacíos."
+  },
+  "Текст рядом с режимом объясняет паузу: например, участок ещё не проверен или начат фрагмент.": {
+    "en": "The text beside the mode explains pauses, such as an unchecked section or an unfinished clip.",
+    "es": "El texto junto al modo explica las pausas, como un tramo sin comprobar o un fragmento sin terminar."
+  },
+  "Текстовая заметка": {
+    "en": "Text note",
+    "es": "Nota de texto"
+  },
+  "Только видео на весь экран: {v0}    ·    Выход: {v1}\nПовторить знакомство: «Справка → Знакомство с приложением…».": {
+    "en": "Video-only fullscreen: {v0}    ·    Exit: {v1}\nRepeat this tour: Help → Getting started….",
+    "es": "Vídeo a pantalla completa: {v0}    ·    Salir: {v1}\nRepetir la guía: Ayuda → Primeros pasos…."
+  },
+  "Трюк": {
+    "en": "Trick",
+    "es": "Truco"
+  },
+  "Трюк (необязательно)": {
+    "en": "Trick (optional)",
+    "es": "Truco (opcional)"
+  },
+  "Трюк *": {
+    "en": "Trick *",
+    "es": "Truco *"
+  },
+  "Трюк и описание можно пропустить. ": {
+    "en": "Trick and description are optional. ",
+    "es": "El truco y la descripción son opcionales. "
+  },
+  "Трюк обязателен": {
+    "en": "Trick is required",
+    "es": "Truco obligatorio"
+  },
+  "У трюка нет названия": {
+    "en": "A trick has no name",
+    "es": "Un truco no tiene nombre"
+  },
+  "Удачно": {
+    "en": "Successful",
+    "es": "Logrado"
+  },
+  "Укажите libmpv в меню «Файл»": {
+    "en": "Select libmpv in the File menu",
+    "es": "Seleccione libmpv en Archivo"
+  },
+  "Укажите имя по умолчанию (до 200 символов), например «Без имени»": {
+    "en": "Enter a default name (up to 200 characters), for example “Unnamed”",
+    "es": "Indique un nombre por defecto (hasta 200 caracteres), por ejemplo «Sin nombre»"
+  },
+  "Укажите описание или отключите его обязательность в настройках заметок.": {
+    "en": "Enter a description or make it optional in Note settings.",
+    "es": "Indique una descripción o hágala opcional en Ajustes de notas."
+  },
+  "Укажите трюк (элемент) или отключите его обязательность в настройках заметок.": {
+    "en": "Enter a trick or make it optional in Note settings.",
+    "es": "Indique un truco o hágalo opcional en Ajustes de notas."
+  },
+  "Ускорение: {v0}": {
+    "en": "Acceleration: {v0}",
+    "es": "Aceleración: {v0}"
+  },
+  "Устаревший запрос кадра": {
+    "en": "Stale frame request",
+    "es": "Solicitud de fotograma caducada"
+  },
+  "Файл": {
+    "en": "File",
+    "es": "Archivo"
+  },
+  "Файл изменился. Новая разметка хранится отдельно от предыдущей версии.": {
+    "en": "The file changed. New annotations are stored separately from the previous version.",
+    "es": "El archivo cambió. Las nuevas anotaciones se guardan aparte de la versión anterior."
+  },
+  "Файл не выбран": {
+    "en": "No file selected",
+    "es": "Ningún archivo seleccionado"
+  },
+  "Фиксируем результат в библиотеке…": {
+    "en": "Recording result in the library…",
+    "es": "Registrando el resultado en la biblioteca…"
+  },
+  "Фоновая обработка · {v0} кадров": {
+    "en": "Background processing · {v0} frames",
+    "es": "Proceso en segundo plano · {v0} fotogramas"
+  },
+  "Фрагмент отменён или относится к другой записи": {
+    "en": "The clip was cancelled or belongs to another recording",
+    "es": "El fragmento se canceló o pertenece a otra grabación"
+  },
+  "Фрагмент экспортирован и проверен": {
+    "en": "Clip exported and verified",
+    "es": "Fragmento exportado y verificado"
+  },
+  "Фрагменты": {
+    "en": "Clips",
+    "es": "Fragmentos"
+  },
+  "Фрагменты · {v0}": {
+    "en": "Clips · {v0}",
+    "es": "Fragmentos · {v0}"
+  },
+  "Хеш исходника изменился; прежняя разметка сохранена отдельно": {
+    "en": "Source hash changed; previous annotations are saved separately",
+    "es": "El hash del original cambió; las anotaciones anteriores se guardan aparte"
+  },
+  "Часть фрагментов отменена.": {
+    "en": "Some clips were cancelled.",
+    "es": "Se cancelaron algunos fragmentos."
+  },
+  "Число восстановленных кадров не совпало с сохранённым": {
+    "en": "The decoded frame count differs from the saved count",
+    "es": "La cantidad de fotogramas decodificados difiere de la guardada"
+  },
+  "Число или времена экспортированных кадров не совпали": {
+    "en": "Exported frame count or timestamps do not match",
+    "es": "La cantidad o los tiempos de los fotogramas exportados no coinciden"
+  },
+  "Читаем даты записей и готовим очередь…": {
+    "en": "Reading recording dates and preparing the queue…",
+    "es": "Leyendo las fechas y preparando la cola…"
+  },
+  "ШАГ {v0} ИЗ {v1}": {
+    "en": "STEP {v0} OF {v1}",
+    "es": "PASO {v0} DE {v1}"
+  },
+  "Экспорт": {
+    "en": "Export",
+    "es": "Exportar"
+  },
+  "Экспорт {v0} из {v1}": {
+    "en": "Exporting {v0} of {v1}",
+    "es": "Exportando {v0} de {v1}"
+  },
+  "Экспорт в очереди · {v0} фр.": {
+    "en": "Export queued · {v0} clips",
+    "es": "Exportación en cola · {v0} fragmentos"
+  },
+  "Экспорт завершён частично": {
+    "en": "Export partly complete",
+    "es": "Exportación parcial"
+  },
+  "Экспорт идёт…": {
+    "en": "Export in progress…",
+    "es": "Exportación en curso…"
+  },
+  "Экспорт на паузе": {
+    "en": "Export paused",
+    "es": "Exportación en pausa"
+  },
+  "Экспорт отменён": {
+    "en": "Export cancelled",
+    "es": "Exportación cancelada"
+  },
+  "Экспорт поставлен в очередь": {
+    "en": "Export queued",
+    "es": "Exportación en cola"
+  },
+  "Экспорт словаря": {
+    "en": "Export dictionary",
+    "es": "Exportar diccionario"
+  },
+  "Экспорт словаря…": {
+    "en": "Export dictionary…",
+    "es": "Exportar diccionario…"
+  },
+  "Экспорт содержит аудио без времени или с повреждением": {
+    "en": "The export contains damaged audio or audio without timestamps",
+    "es": "La exportación contiene audio dañado o sin marcas de tiempo"
+  },
+  "Экспорт содержит повреждённый кадр": {
+    "en": "The export contains a damaged frame",
+    "es": "La exportación contiene un fotograma dañado"
+  },
+  "Экспорт уже идёт; дождитесь завершения или отмените его": {
+    "en": "An export is already running; wait or cancel it",
+    "es": "Ya hay una exportación en curso; espere o cancélela"
+  },
+  "Экспортировать выбранные фрагменты": {
+    "en": "Export selected clips",
+    "es": "Exportar fragmentos seleccionados"
+  },
+  "Экспортировать выбранные…": {
+    "en": "Export selected…",
+    "es": "Exportar selección…"
+  },
+  "Экспортируйте фрагменты": {
+    "en": "Export your clips",
+    "es": "Exporte sus fragmentos"
+  },
+  "Это не библиотека Freestyle Video Player": {
+    "en": "This is not a Freestyle Video Player library",
+    "es": "Esta no es una biblioteca de Freestyle Video Player"
+  },
+  "Этот профиль сохраняет SDR 8-bit; HDR/10-bit требует отдельного профиля": {
+    "en": "This profile saves SDR 8-bit; HDR/10-bit requires a separate profile",
+    "es": "Este perfil guarda SDR de 8 bits; HDR/10 bits necesita otro perfil"
+  },
+  "Этот участок ещё не проверен": {
+    "en": "This section has not been checked yet",
+    "es": "Este tramo aún no se ha comprobado"
+  },
+  "в работе": {
+    "en": "running",
+    "es": "en curso"
+  },
+  "готово": {
+    "en": "ready",
+    "es": "listo"
+  },
+  "записываем голос": {
+    "en": "recording voice",
+    "es": "grabando voz"
+  },
+  "не назначено": {
+    "en": "not assigned",
+    "es": "sin asignar"
+  },
+  "не указана": {
+    "en": "not specified",
+    "es": "sin especificar"
+  },
+  "описание": {
+    "en": "description",
+    "es": "descripción"
+  },
+  "отменён": {
+    "en": "cancelled",
+    "es": "cancelado"
+  },
+  "ошибка": {
+    "en": "error",
+    "es": "error"
+  },
+  "пред.": {
+    "en": "prev.",
+    "es": "ant."
+  },
+  "распознаём заметку": {
+    "en": "transcribing note",
+    "es": "transcribiendo nota"
+  },
+  "след.": {
+    "en": "next",
+    "es": "sig."
+  },
+  "трюк": {
+    "en": "trick",
+    "es": "truco"
+  },
+  "−3 с": {
+    "en": "−3 s",
+    "es": "−3 s"
+  },
+  "● Идёт запись аудио": {
+    "en": "● Recording audio",
+    "es": "● Grabando audio"
+  },
+  "● Идёт запись фрагмента": {
+    "en": "● Recording clip",
+    "es": "● Grabando fragmento"
+  },
+  "✓ Экспорт завершён · {v0} из {v1}": {
+    "en": "✓ Export complete · {v0} of {v1}",
+    "es": "✓ Exportación completada · {v0} de {v1}"
+  },
+  "Язык / Language / Idioma": {
+    "en": "Language / Idioma / Язык",
+    "es": "Idioma / Language / Язык"
+  },
+  "Разрешите доступ к микрофону в настройках системы или добавьте текстовую заметку.": {
+    "en": "Allow microphone access in system settings or add a text note.",
+    "es": "Permita el acceso al micrófono en los ajustes del sistema o añada una nota escrita."
+  },
+  "Без имени": {
+    "en": "Unnamed",
+    "es": "Sin nombre"
+  }
+}

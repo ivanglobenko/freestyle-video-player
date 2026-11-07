@@ -1,3 +1,9 @@
+# Windows installer 0.7
+
+Новый общий сборщик: [build_release.py](../../tools/build_release.py), [installer.iss](installer.iss), [workflow](../../.github/workflows/build-installers.yml). Планируемый результат — per-user setup.exe с видеодвижком, Whisper/Silero/YOLO и переводами, без отдельной установки Python или моделей. Сборка и прогоны этого установщика ещё не выполнены: ожидается GitHub-репозиторий. [Полная инструкция и состояние](../../docs/DISTRIBUTION.md).
+
+Ниже сохранено описание прежнего внутреннего Windows onedir-прототипа.
+
 # Портативная сборка Windows
 
 Добавлена [player.spec](player.spec) для внутреннего onedir-прототипа и [build_windows.py](../../tools/build_windows.py). Windows-бинарник в Linux не собирался. Версия 0.5 содержит плеер/клипы/SQLite/голос/очередь и workers; полная offline MVP-поставка ещё не реализована. Команды — в [инструкции](../../docs/PLAYER_PROTOTYPE.md), новая проверка — в [VOICE_PLAYLIST.md](../../docs/VOICE_PLAYLIST.md); ADR-008/009 и S02/M7 сохраняют release gates.
@@ -9,3 +15,5 @@
 На M0/S02 закрепить Python/Qt patch versions, architecture/ABI, SQLite fix, приватный DLL search, audio backend и frozen worker entrypoint. Не зависит от системного Python, FFmpeg в PATH, интернета или обязательной CUDA. Optional GPU kit тестируется отдельно.
 
 На M7 проверить обычного пользователя, чистые Windows 10/11, кириллицу/пробелы в пути, offline first launch, mic permissions, отсутствие модели, обновление с сохранением Library и восстановлением backup. Результаты Linux не закрывают эти проверки. Установщик, MSIX и публикация сейчас не создаются.
+
+В 0.6 добавлены SQL v3, processing worker, ROI и экспорт. Подготовленную ONNX-папку можно включить через `--detector-model PATH`: builder проверяет manifest/хеши и сохраняет их в inventory. Плеер ищет `models/yolo11s-seg` в bundle и рядом с exe; Torch, Ultralytics и пакет ONNX-конвертера явно исключены из сборки. [Инструкция 0.6](../../docs/PROCESSING.md). После обновления нужны отдельные frozen-прогоны экспорта/детекции/отмены на Windows; здесь они не выполнялись.

@@ -4,6 +4,8 @@ The first implementation uses DELETE/FULL on every SQLite version. WAL is an
 explicit later runtime decision, not an unsafe default on older bundled SQLite.
 """
 
+from freestyle_video_player.application.i18n import tr
+
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from fractions import Fraction
@@ -21,10 +23,11 @@ from freestyle_video_player.adapters.files import assert_identity, identify, sig
 from freestyle_video_player.adapters.frame_index import BinaryIndex
 from freestyle_video_player.domain.clips import rational, validate_bounds
 from freestyle_video_player.adapters.note_repository import NoteRepository
+from freestyle_video_player.adapters.processing_repository import ProcessingRepository
 
 
 APPLICATION_ID = 0x46565031
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 
 def now():
@@ -59,7 +62,7 @@ class LibraryLock:
                 fcntl.flock(self.file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError as error:
             self.file.close()
-            raise LibraryBusy("Библиотека уже открыта другим экземпляром. Разметка доступна после его закрытия.") from error
+            raise LibraryBusy(tr("Библиотека уже открыта другим экземпляром. Разметка доступна после его закрытия.")) from error
 
     def close(self):
         if self.file.closed:
@@ -74,7 +77,7 @@ class LibraryLock:
         self.file.close()
 
 
-class Library(NoteRepository):
+class Library(NoteRepository, ProcessingRepository):
     def __init__(self, root, fault=None):
         self.root = Path(root).absolute()
         self.root.mkdir(parents=True, exist_ok=True)
@@ -91,20 +94,20 @@ class Library(NoteRepository):
             version = self.connection.execute("PRAGMA user_version").fetchone()[0]
             existing = self.connection.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
             if app_id not in (0, APPLICATION_ID) or (app_id == 0 and existing):
-                raise ValueError("Это не библиотека Freestyle Video Player")
+                raise ValueError(tr("Это не библиотека Freestyle Video Player"))
             if version > SCHEMA_VERSION:
-                raise ValueError("Библиотека создана более новой версией приложения; данные оставлены без изменений")
+                raise ValueError(tr("Библиотека создана более новой версией приложения; данные оставлены без изменений"))
             self.connection.execute("PRAGMA journal_mode=DELETE")
             self.connection.execute("PRAGMA synchronous=FULL")
             self.connection.execute("PRAGMA busy_timeout=3000")
-            migrations = [(1, "0001_core"), (2, "0002_notes")]
+            migrations = [(1, "0001_core"), (2, "0002_notes"), (3, "0003_processing")]
             for number, name in migrations:
                 script = files("freestyle_video_player.adapters").joinpath(f"migrations/{name}.sql").read_text(encoding="utf-8")
                 checksum = hashlib.sha256(script.encode()).hexdigest()
                 if number <= version:
                     row = self.connection.execute("SELECT checksum FROM schema_migrations WHERE version=?", (number,)).fetchone()
                     if row is None or row[0] != checksum:
-                        raise ValueError("Контрольная сумма миграции не совпала; исходная БД сохранена")
+                        raise ValueError(tr("Контрольная сумма миграции не совпала; исходная БД сохранена"))
             if 0 < version < SCHEMA_VERSION:
                 self.backup()
             for number, name in migrations:
@@ -127,9 +130,10 @@ class Library(NoteRepository):
                     self.connection.execute(f"PRAGMA user_version={number}")
                     self.fault("migration_before_commit")
             if self.connection.execute("PRAGMA quick_check").fetchone()[0] != "ok":
-                raise ValueError("Проверка библиотеки обнаружила повреждение. Нужна резервная копия")
+                raise ValueError(tr("Проверка библиотеки обнаружила повреждение. Нужна резервная копия"))
             self.recover_artifacts()
             self.recover_notes()
+            self.recover_processing()
         except Exception:
             self.close()
             raise
@@ -165,7 +169,16 @@ class Library(NoteRepository):
         return {"snapshot": snapshot, "shortcuts": self._setting("shortcuts"),
                 "voice_settings": self.voice_settings(), "playlist": self._setting("playlist"),
                 "dictionary": self.dictionary(),
+                "note_settings": self.note_settings(),
+                "note_settings_customized": self._setting("note_settings") is not None,
+                "onboarding_version": self._setting("onboarding_version", 0),
+                "processing_settings": self.processing_settings(),
                 "sqlite_version": sqlite3.sqlite_version, "journal_mode": "delete"}
+
+    def save_onboarding(self, version):
+        with self.transaction():
+            self._set("onboarding_version", int(version))
+        return int(version)
 
     def save_shortcuts(self, shortcuts):
         with self.transaction():
@@ -175,13 +188,13 @@ class Library(NoteRepository):
     def _session(self, token):
         row = self.connection.execute("SELECT * FROM sessions WHERE open_token=?", (token,)).fetchone()
         if row is None:
-            raise RevisionConflict("Сессия изменилась; повторите действие в текущем файле")
+            raise RevisionConflict(tr("Сессия изменилась; повторите действие в текущем файле"))
         return row
 
     def _source(self, source_id, path=None):
         row = self.connection.execute("SELECT * FROM source_revisions WHERE id=?", (source_id,)).fetchone()
         if row is None:
-            raise ValueError("Неизвестная версия исходника")
+            raise ValueError(tr("Неизвестная версия исходника"))
         location = self.connection.execute("SELECT * FROM source_locations WHERE source_revision_id=? AND path=?",
                                            (source_id, os.path.normcase(path) if path else "")).fetchone()
         identity = json.loads(location["identity_json"] if location else row["identity_json"])
@@ -233,7 +246,7 @@ class Library(NoteRepository):
             "SELECT c.*,r.observed_json,r.bounds_json,r.precision FROM clips c JOIN clip_revisions r ON r.clip_id=c.id AND r.revision=c.current_revision WHERE c.id=?",
             (clip_id,)).fetchone()
         if row is None:
-            raise ValueError("Клип не найден")
+            raise ValueError(tr("Клип не найден"))
         result = dict(row)
         result.update(observed=json.loads(row["observed_json"]), bounds=json.loads(row["bounds_json"]) if row["bounds_json"] else None)
         result.pop("observed_json")
@@ -325,15 +338,15 @@ class Library(NoteRepository):
         if duration is None:
             draft = json.loads(session["draft_json"]) if session["draft_json"] else None
             if not draft:
-                raise ValueError("Сначала задайте начало фрагмента")
+                raise ValueError(tr("Сначала задайте начало фрагмента"))
             if Fraction(*point["at"]) < Fraction(*draft["at"]):
-                raise ValueError("Конец раньше начала. Перейдите вперёд или отмените начало")
+                raise ValueError(tr("Конец раньше начала. Перейдите вперёд или отмените начало"))
             observed = {"kind": "manual", "in": draft["at"], "in_origin": draft.get("origin"),
                         "out": point["at"], "origin": point.get("origin")}
         else:
             value = Fraction(*duration)
             if not 0 < value <= 86400:
-                raise ValueError("Длительность должна быть от 0 до 86400 секунд")
+                raise ValueError(tr("Длительность должна быть от 0 до 86400 секунд"))
             observed = {"kind": "retro", "out": point["at"], "origin": point.get("origin"), "duration": duration}
         clip_id, command_id = uuid4().hex, uuid4().hex
         bounds, precision = self._resolved(session["source_revision_id"], observed, token)
@@ -364,9 +377,9 @@ class Library(NoteRepository):
         session = self._session(token)
         source = self._source(session["source_revision_id"], session["path"])
         if signature(metadata["identity"]) != signature(source["identity"]):
-            raise SourceChanged("Индекс относится к другой версии исходника")
+            raise SourceChanged(tr("Индекс относится к другой версии исходника"))
         if source["sha256"] and metadata.get("sha256") and source["sha256"] != metadata["sha256"]:
-            raise SourceChanged("Хеш исходника изменился; прежняя разметка сохранена отдельно")
+            raise SourceChanged(tr("Хеш исходника изменился; прежняя разметка сохранена отдельно"))
         if metadata["frame_count"] < 1:
             # Timestamp thumbnails do not require a decoded frame index, but
             # background content verification still becomes durable.
@@ -378,11 +391,11 @@ class Library(NoteRepository):
             return self.view(session["id"])
         index_path = Path(metadata["index_path"]).resolve()
         if (self.root / "cache/frame-index").resolve() not in index_path.parents:
-            raise ValueError("Индекс находится вне кэша библиотеки")
+            raise ValueError(tr("Индекс находится вне кэша библиотеки"))
         old = self.connection.execute("SELECT metadata_json,source_revision_id FROM frame_indexes WHERE index_key=?", (metadata["index_key"],)).fetchone()
         if old:
             if old["source_revision_id"] != source["id"]:
-                raise SourceChanged("Индекс принадлежит другой записи библиотеки")
+                raise SourceChanged(tr("Индекс принадлежит другой записи библиотеки"))
             old_meta = json.loads(old[0])
             if metadata["frame_count"] < old_meta["frame_count"] or (old_meta.get("sha256") and not metadata.get("sha256")):
                 return self.view(session["id"])
@@ -420,18 +433,18 @@ class Library(NoteRepository):
         session = self._session(token)
         clip = self._clip(clip_id)
         if clip["session_id"] != session["id"] or clip["current_revision"] != expected_revision or clip["deleted_at"]:
-            raise RevisionConflict("Клип уже изменён; откройте его границы заново")
+            raise RevisionConflict(tr("Клип уже изменён; откройте его границы заново"))
         start, last = validate_bounds(bounds)
         if start.source_revision_id != clip["source_revision_id"]:
-            raise ValueError("Границы относятся к другому исходнику")
+            raise ValueError(tr("Границы относятся к другому исходнику"))
         row = self.connection.execute("SELECT metadata_json FROM frame_indexes WHERE index_key=? AND source_revision_id=?", (start.index_key, start.source_revision_id)).fetchone()
         if not row:
-            raise ValueError("Индекс границ недоступен")
+            raise ValueError(tr("Индекс границ недоступен"))
         metadata = json.loads(row[0])
         assert_identity(session["path"], metadata["identity"])
         with BinaryIndex(metadata) as index:
             if index.bounds(start.source_revision_id, start.display_ordinal, last.display_ordinal) != bounds:
-                raise ValueError("Кадровые границы не совпали с индексом")
+                raise ValueError(tr("Кадровые границы не совпали с индексом"))
         origin = Fraction(*metadata["container_start"])
         observed = {"kind": "manual", "in": rational(start.time - origin), "out": rational(last.time - origin),
                     "origin": rational(origin), "in_origin": rational(origin)}
@@ -447,12 +460,12 @@ class Library(NoteRepository):
         session = self._session(token)
         command = self._undo_candidate(session["id"])
         if command is None:
-            raise ValueError("Нечего отменять в этой записи")
+            raise ValueError(tr("Нечего отменять в этой записи"))
         if command["kind"] == "edit_note":
             return self.undo_note(session, command)
         clip = self._clip(command["clip_id"]) if command["clip_id"] else None
         if clip and clip["deleted_at"]:
-            raise RevisionConflict("Клип уже отменён")
+            raise RevisionConflict(tr("Клип уже отменён"))
         with self.transaction():
             undo_id = self._log(session["id"], "undo", clip["id"] if clip else None, clip, None)
             if command["kind"] in ("set_in", "cancel_in"):
@@ -480,7 +493,7 @@ class Library(NoteRepository):
             return self.view(clip["session_id"])
         preview_path = Path(preview_path).resolve()
         if (self.root / "cache/previews").resolve() not in preview_path.parents:
-            raise ValueError("Миниатюра вне кэша")
+            raise ValueError(tr("Миниатюра вне кэша"))
         artifact = uuid4().hex
         staging = Path("staging/thumbnails") / (artifact + ".png")
         final = Path("assets/thumbnails") / (artifact + ".png")
@@ -528,20 +541,20 @@ class Library(NoteRepository):
     def _asset_path(self, value, folder):
         path = (self.root / value).resolve()
         if (self.root / folder).resolve() != path.parent or path.suffix != ".png":
-            raise ValueError("Недопустимый путь артефакта библиотеки")
+            raise ValueError(tr("Недопустимый путь артефакта библиотеки"))
         return path
 
     def backup(self):
         version = self.connection.execute("PRAGMA user_version").fetchone()[0]
         if version >= 2 and self.connection.execute("SELECT 1 FROM notes WHERE capture_state='recording' LIMIT 1").fetchone():
-            raise ValueError("Сначала завершите запись заметки")
+            raise ValueError(tr("Сначала завершите запись заметки"))
         folder = self.root / "backups" / uuid4().hex
         folder.mkdir(parents=True)
         target = sqlite3.connect(folder / "library.sqlite")
         try:
             self.connection.backup(target)
             if target.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
-                raise ValueError("Не удалось проверить резервную копию")
+                raise ValueError(tr("Не удалось проверить резервную копию"))
         finally:
             target.close()
         assets = self.connection.execute("SELECT final_path,sha256 FROM artifacts WHERE state='ready'").fetchall()
@@ -549,7 +562,7 @@ class Library(NoteRepository):
             source = self._asset_path(row[0], "assets/thumbnails")
             destination = folder / Path(row[0])
             if hashlib.sha256(source.read_bytes()).hexdigest() != row[1]:
-                raise ValueError("Миниатюра изменилась; резервная копия неполна")
+                raise ValueError(tr("Миниатюра изменилась; резервная копия неполна"))
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, destination)
         audio = self.backup_notes(folder) if version >= 2 else []
@@ -559,13 +572,13 @@ class Library(NoteRepository):
     def prepare_relink(self, source_id, path):
         source = self._source(source_id)
         if not source["sha256"]:
-            raise ValueError("Для переноса нужен полный хеш исходника; дождитесь завершения анализа старого файла")
+            raise ValueError(tr("Для переноса нужен полный хеш исходника; дождитесь завершения анализа старого файла"))
         return {"id": source_id, "path": str(Path(path).absolute()), "identity": identify(path), "sha256": source["sha256"]}
 
     def commit_relink(self, source_id, path, identity, sha256, token):
         original = self._source(source_id)
         if not original["sha256"] or sha256 != original["sha256"]:
-            raise SourceChanged("Выбранный файл отличается от исходника; старая разметка не переносится")
+            raise SourceChanged(tr("Выбранный файл отличается от исходника; старая разметка не переносится"))
         assert_identity(path, identity)
         with self.transaction():
             self.connection.execute("INSERT INTO source_locations VALUES(?,?,?,?,?,?) ON CONFLICT(source_revision_id,path) DO UPDATE SET identity_json=excluded.identity_json,identity_status=excluded.identity_status,last_seen_at=excluded.last_seen_at",

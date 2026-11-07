@@ -1,5 +1,7 @@
 """Versioned early-prototype settings; SQLite migration comes with M2."""
 
+from freestyle_video_player.application.i18n import tr
+
 import json
 import os
 from pathlib import Path
@@ -25,7 +27,7 @@ class SettingsStore:
             return dict(DEFAULT_SHORTCUTS)
         data = json.loads(self.path.read_text(encoding="utf-8"))
         if not isinstance(data, dict) or data.get("schema_version") != 1 or not isinstance(data.get("shortcuts"), dict):
-            raise ValueError("Неизвестный формат настроек")
+            raise ValueError(tr("Неизвестный формат настроек"))
         values = dict(DEFAULT_SHORTCUTS)
         for action, key in data["shortcuts"].items():
             if action in values and isinstance(key, str):

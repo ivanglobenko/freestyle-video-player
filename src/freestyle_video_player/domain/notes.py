@@ -1,12 +1,16 @@
 """Conservative field parsing: only the first two comma-delimited fields label a clip."""
 
+from freestyle_video_player.application.i18n import tr
+
 import re
 import unicodedata
 
 
-PARSER_VERSION = 2
+PARSER_VERSION = 3
+DEFAULT_NOTE_SETTINGS = {"require_trick": True, "require_description": False, "default_athlete": "Без имени"}
 DIRECTIONS = {"левый": "left", "левая": "left", "левое": "left", "left": "left",
-              "правый": "right", "правая": "right", "правое": "right", "right": "right"}
+              "правый": "right", "правая": "right", "правое": "right", "right": "right",
+              "izquierda": "left", "izquierdo": "left", "derecha": "right", "derecho": "right"}
 
 
 def normalized(value):
@@ -16,57 +20,86 @@ def normalized(value):
 
 def validate_dictionary(value):
     if not isinstance(value, dict) or value.get("schema_version") != 1 or not isinstance(value.get("entries"), list):
-        raise ValueError("Неизвестный формат словаря")
+        raise ValueError(tr("Неизвестный формат словаря"))
     if len(value["entries"]) > 2000:
-        raise ValueError("Словарь слишком велик")
+        raise ValueError(tr("Словарь слишком велик"))
     if not isinstance(value.get("dictionary_id"), str) or not value["dictionary_id"] or not isinstance(value.get("revision"), int) or value["revision"] < 1:
-        raise ValueError("Некорректные ID/ревизия словаря")
+        raise ValueError(tr("Некорректные ID/ревизия словаря"))
     aliases, ids = {}, set()
     for entry in value["entries"]:
         if not isinstance(entry, dict):
-            raise ValueError("Некорректная запись словаря")
+            raise ValueError(tr("Некорректная запись словаря"))
         if not isinstance(entry.get("id"), str) or entry["id"] in ids:
-            raise ValueError("Повторный или пустой ID трюка")
+            raise ValueError(tr("Повторный или пустой ID трюка"))
         ids.add(entry["id"])
         if not isinstance(entry.get("name"), str) or not entry["name"].strip():
-            raise ValueError("У трюка нет названия")
+            raise ValueError(tr("У трюка нет названия"))
         if not isinstance(entry.get("aliases", []), list):
-            raise ValueError("Aliases должны быть списком")
+            raise ValueError(tr("Aliases должны быть списком"))
         for alias in [entry["name"], *entry.get("aliases", [])]:
             if not isinstance(alias, str) or len(alias) > 200 or not normalized(alias):
-                raise ValueError("Некорректное название/alias")
+                raise ValueError(tr("Некорректное название/alias"))
             key = normalized(alias)
             if key in aliases and aliases[key] != entry["id"]:
-                raise ValueError(f"Неоднозначный alias: {alias}")
+                raise ValueError(tr('Неоднозначный alias: {v0}').format(v0=alias))
             aliases[key] = entry["id"]
     return value
 
 
-def validate_required_fields(fields):
+def note_settings(values=None):
+    config = {**DEFAULT_NOTE_SETTINGS, "default_athlete": str(tr("Без имени")), **(values or {})}
+    for key in ("require_trick", "require_description"):
+        if not isinstance(config[key], bool):
+            raise ValueError(tr("Обязательность поля должна быть включена или выключена"))
+    name = config["default_athlete"]
+    if not isinstance(name, str) or len(name) > 200 or not normalized(name):
+        raise ValueError(tr("Укажите имя по умолчанию (до 200 символов), например «Без имени»"))
+    return {key: config[key].strip() if key == "default_athlete" else config[key] for key in DEFAULT_NOTE_SETTINGS}
+
+
+def apply_note_defaults(fields, settings=None):
+    config = note_settings(settings)
+    result = dict(fields)
+    if not normalized(result.get("athlete", "")):
+        result["athlete"] = config["default_athlete"]
+    return result
+
+
+def validate_required_fields(fields, settings=None):
+    config = note_settings(settings)
     trick_words = [word for word in normalized(fields.get("trick", "")).split() if word not in DIRECTIONS]
-    if not normalized(fields.get("athlete", "")) or not trick_words:
-        raise ValueError("Укажите каякера и элемент. Описание необязательно.")
+    if config["require_trick"] and not trick_words:
+        raise ValueError(tr("Укажите трюк (элемент) или отключите его обязательность в настройках заметок."))
+    if config["require_description"] and not fields.get("description", "").strip():
+        raise ValueError(tr("Укажите описание или отключите его обязательность в настройках заметок."))
 
 
-def parse_note(text, dictionary):
+def parse_note(text, dictionary, settings=None):
+    config = note_settings(settings)
     result = {"athlete": "", "trick": "", "trick_id": None, "direction": "", "description": "",
               "complete": False, "origin": "suggested", "dictionary_id": dictionary["dictionary_id"],
               "dictionary_revision": dictionary["revision"], "parser_version": PARSER_VERSION}
     pieces = re.split(r"[,;]", text, maxsplit=2)
-    if len(pieces) < 2:
-        return result
-    athlete, trick = (piece.strip() for piece in pieces[:2])
+    # Optional trick allows dictating just the athlete; descriptions never supply labels.
+    athlete, trick = (piece.strip() for piece in pieces[:2]) if len(pieces) >= 2 else ("", "")
+    if len(pieces) == 1 and not config["require_trick"]:
+        athlete = pieces[0].strip()
     result.update(athlete=athlete, description=pieces[2].strip() if len(pieces) > 2 else "")
     words = normalized(trick).split()
     found = {DIRECTIONS[word] for word in words if word in DIRECTIONS}
     result["direction"] = next(iter(found)) if len(found) == 1 else ""
     key = " ".join(word for word in words if word not in DIRECTIONS)
-    result["complete"] = bool(normalized(athlete) and key)
+    result["trick"] = trick
     for entry in dictionary["entries"]:
         if key in {normalized(alias) for alias in [entry["name"], *entry.get("aliases", [])]}:
             result.update(trick=entry["name"], trick_id=entry["id"])
-            return result
-    result["trick"] = trick
+            break
+    result = apply_note_defaults(result, config)
+    try:
+        validate_required_fields(result, config)
+        result["complete"] = True
+    except ValueError:
+        pass
     return result
 
 

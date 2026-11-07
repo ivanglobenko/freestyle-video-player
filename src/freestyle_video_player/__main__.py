@@ -16,6 +16,8 @@ from freestyle_video_player import __version__
 def default_data_dir():
     if os.name == "nt":
         base = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local"))
+    elif sys.platform == "darwin":
+        base = Path.home() / "Library" / "Application Support"
     else:
         base = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
     return base / "FreestyleVideoPlayer"
@@ -23,7 +25,7 @@ def default_data_dir():
 
 def main(argv=None):
     multiprocessing.freeze_support()
-    parser = argparse.ArgumentParser(description="Freestyle Video Player — прототип плеера Windows")
+    parser = argparse.ArgumentParser(description="Freestyle Video Player — offline kayaking video review")
     parser.add_argument("media", nargs="*", help="Локальные видеофайлы (несколько — для --probe)")
     parser.add_argument("--version", action="version", version=__version__)
     parser.add_argument("--mpv-library", type=Path, help="Путь к x64 libmpv/mpv-2.dll")
@@ -31,9 +33,13 @@ def main(argv=None):
     parser.add_argument("--data-dir", type=Path, default=default_data_dir())
     parser.add_argument("--diagnostics", type=Path, help="Локальный JSON-отчёт после закрытия окна")
     parser.add_argument("--worker-smoke", action="store_true", help="Spawn/JSON roundtrip без запуска GUI")
+    parser.add_argument("--self-test", type=Path, metavar="REPORT.json", help="Verify bundled runtimes/models without opening the GUI")
     parser.add_argument("--probe", action="store_true", help="Автоматическая проверка транспорта в видимом окне")
     parser.add_argument("--quit-after", type=float, help="Закрыть окно через N секунд (инструмент разработки)")
     args = parser.parse_args(argv)
+    if args.self_test:
+        from freestyle_video_player.application.self_test import run
+        return run(args.self_test)
     if args.worker_smoke:
         from freestyle_video_player.workers.probe import run_worker_probe
         try:
@@ -63,13 +69,22 @@ def main(argv=None):
             except OSError as error:
                 item["input_error"] = str(error)
             inputs.append(item)
-    from PySide6.QtCore import QTimer
+    from PySide6.QtCore import Qt, QTimer
+    from PySide6.QtGui import QIcon, QSurfaceFormat
     from PySide6.QtWidgets import QApplication
     from freestyle_video_player.ui.window import PlayerWindow
 
+    QApplication.setAttribute(Qt.ApplicationAttribute.AA_ShareOpenGLContexts)
+    if sys.platform == "darwin":
+        surface_format = QSurfaceFormat()
+        surface_format.setVersion(3, 2)
+        surface_format.setProfile(QSurfaceFormat.OpenGLContextProfile.CoreProfile)
+        QSurfaceFormat.setDefaultFormat(surface_format)
     app = QApplication([sys.argv[0]])
     app.setApplicationName("FreestyleVideoPlayer")
     app.setApplicationVersion(__version__)
+    from importlib.resources import files
+    app.setWindowIcon(QIcon(str(files("freestyle_video_player").joinpath("data/icon.svg"))))
     window = PlayerWindow(args.data_dir, library=args.mpv_library, hwdec=args.hwdec,
                           enable_clips=not args.probe, restore_session=not args.media and not args.probe)
     window.show()

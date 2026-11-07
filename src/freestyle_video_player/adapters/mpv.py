@@ -5,6 +5,8 @@ before the next mpv_wait_event call. Runtime commands and properties are async.
 No DLL download, subprocess shell or third-party Python wrapper is involved.
 """
 
+from freestyle_video_player.application.i18n import tr
+
 from collections import OrderedDict
 import ctypes as C
 import ctypes.util
@@ -47,6 +49,22 @@ class _End(C.Structure):
     _fields_ = [("reason", C.c_int), ("error", C.c_int), ("playlist_entry_id", C.c_int64)]
 
 
+class _Node(C.Structure):
+    pass
+
+
+class _NodeList(C.Structure):
+    _fields_ = [("num", C.c_int), ("values", C.POINTER(_Node)), ("keys", C.POINTER(C.c_char_p))]
+
+
+class _NodeValue(C.Union):
+    _fields_ = [("string", C.c_char_p), ("flag", C.c_int), ("int64", C.c_int64),
+                ("double_", C.c_double), ("list", C.POINTER(_NodeList)), ("ba", C.c_void_p)]
+
+
+_Node._fields_ = [("u", _NodeValue), ("format", C.c_int)]
+
+
 def _text(value):
     return value.decode("utf-8", errors="replace") if value else ""
 
@@ -56,12 +74,13 @@ def resolve_library(explicit: str | Path | None = None) -> str:
     if supplied:
         path = Path(supplied).expanduser().resolve(strict=True)
         if not path.is_file():
-            raise BackendUnavailable("Путь libmpv должен указывать на файл библиотеки")
+            raise BackendUnavailable(tr("Путь libmpv должен указывать на файл библиотеки"))
         return str(path)
     roots = [Path(sys.executable).parent]
     if getattr(sys, "frozen", False):
         roots.insert(0, Path(sys._MEIPASS))
-    names = ("mpv-2.dll", "libmpv-2.dll") if os.name == "nt" else ("libmpv.so.2",)
+    names = (("mpv-2.dll", "libmpv-2.dll") if os.name == "nt" else
+             ("libmpv.2.dylib", "libmpv.dylib") if sys.platform == "darwin" else ("libmpv.so.2",))
     for root in roots:
         for name in names:
             candidate = root / "native" / name
@@ -72,8 +91,8 @@ def resolve_library(explicit: str | Path | None = None) -> str:
         if found:
             return found
     raise BackendUnavailable(
-        "Не найден видеодвижок libmpv. Укажите библиотеку через --mpv-library "
-        "или поместите её в папку native портативной сборки."
+        tr("Не найден видеодвижок libmpv. Укажите библиотеку через --mpv-library "
+        "или поместите её в папку native портативной сборки.")
     )
 
 
@@ -86,6 +105,7 @@ def _bind(lib):
         "mpv_request_log_messages": (C.c_int, [C.c_void_p, C.c_char_p]),
         "mpv_observe_property": (C.c_int, [C.c_void_p, C.c_uint64, C.c_char_p, C.c_int]),
         "mpv_command_async": (C.c_int, [C.c_void_p, C.c_uint64, C.POINTER(C.c_char_p)]),
+        "mpv_command_node_async": (C.c_int, [C.c_void_p, C.c_uint64, C.POINTER(_Node)]),
         "mpv_set_property_async": (C.c_int, [C.c_void_p, C.c_uint64, C.c_char_p, C.c_int, C.c_void_p]),
         "mpv_wait_event": (C.POINTER(_Event), [C.c_void_p, C.c_double]),
         "mpv_error_string": (C.c_char_p, [C.c_int]),
@@ -107,10 +127,14 @@ class MpvPlayer:
 
     def __init__(self, window_id: int | None, library=None, hwdec="auto", headless=False):
         if C.sizeof(C.c_void_p) != 8:
-            raise BackendUnavailable("Для прототипа нужен Python x64")
+            raise BackendUnavailable(tr("Для прототипа нужен Python x64"))
         self.library_path = resolve_library(library)
         self._dll_directory = None
         self._handle = None
+        self.requires_render = not headless and window_id is None
+        self._render_ready = not self.requires_render
+        self._render_cleanup = None
+        self._pending_render_load = None
         if os.name == "nt":
             self._dll_directory = os.add_dll_directory(str(Path(self.library_path).parent))
         try:
@@ -120,11 +144,11 @@ class MpvPlayer:
             locale.setlocale(locale.LC_NUMERIC, "C")
             api = self._lib.mpv_client_api_version()
             if api >> 16 != 2:
-                raise BackendUnavailable(f"Неподдерживаемый libmpv client API: {api >> 16}")
+                raise BackendUnavailable(tr('Неподдерживаемый libmpv client API: {v0}').format(v0=api >> 16))
             self.api_version = f"{api >> 16}.{api & 0xffff}"
             self._handle = self._lib.mpv_create()
             if not self._handle:
-                raise BackendUnavailable("Не удалось создать видеодвижок")
+                raise BackendUnavailable(tr("Не удалось создать видеодвижок"))
             options = {
                 "config": "no", "load-scripts": "no", "terminal": "no",
                 "input-default-bindings": "no", "input-vo-keyboard": "no",
@@ -134,14 +158,17 @@ class MpvPlayer:
             }
             if headless:
                 options.update(vo="null", ao="null")
+            elif self.requires_render:
+                options.update(vo="libmpv", **{"video-timing-offset": "0"})
             elif window_id is not None:
                 options["wid"] = str(window_id)
             for key, value in options.items():
                 code = self._lib.mpv_set_option_string(self._handle, key.encode(), value.encode())
+                if code == -5 and key == "autoload-files":
+                    continue  # Older engines predate this companion-file loader.
                 if code < 0:
                     raise BackendUnavailable(
-                        f"libmpv: не удалось задать {key}: {_text(self._lib.mpv_error_string(code))}. "
-                        "Прототип подготовлен по API/настройкам mpv 0.41.0."
+                        tr('libmpv: не удалось задать {v0}: {v1}. Прототип подготовлен по API/настройкам mpv 0.41.0.').format(v0=key, v1=_text(self._lib.mpv_error_string(code)))
                     )
             self._check(self._lib.mpv_initialize(self._handle))
             self._check(self._lib.mpv_request_log_messages(self._handle, b"warn"))
@@ -149,7 +176,7 @@ class MpvPlayer:
                 self._check(self._lib.mpv_observe_property(self._handle, token, name.encode(), fmt))
         except (OSError, AttributeError) as error:
             self.close()
-            raise BackendUnavailable(f"Не удалось загрузить libmpv: {error}") from error
+            raise BackendUnavailable(tr('Не удалось загрузить libmpv: {v0}').format(v0=error)) from error
         except Exception:
             self.close()
             raise
@@ -166,9 +193,9 @@ class MpvPlayer:
 
     def _request(self, generation, kind):
         if not self._handle:
-            raise MpvError("Видеодвижок уже закрыт")
+            raise MpvError(tr("Видеодвижок уже закрыт"))
         if len(self._requests) >= 256:
-            raise MpvError("Очередь команд видеодвижка заполнена")
+            raise MpvError(tr("Очередь команд видеодвижка заполнена"))
         self._next_request += 1
         self._requests[self._next_request] = (generation, kind)
         return self._next_request
@@ -185,9 +212,44 @@ class MpvPlayer:
             raise
 
     def load(self, path, generation):
+        if getattr(self, "requires_render", False) and not self._render_ready:
+            self._pending_render_load = (path, generation)
+            return
         self._next_generation = generation
         self.set_property("pause", True, generation)
         self.command(("loadfile", str(path), "replace"), generation)
+
+    def render_initialized(self):
+        self._render_ready = True
+        pending, self._pending_render_load = self._pending_render_load, None
+        if pending:
+            self.load(*pending)
+
+    def set_recording_status(self, text, generation):
+        """Render fixed application labels in the video plane, including on pause.
+
+        Named arguments follow mpv 0.41's osd-overlay command. No note text or
+        filenames enter this ASS payload. Removing the overlay leaves no OSD.
+        """
+        style = r"{\an7\pos(24,24)\fnSegoe UI\fs28\bord3\shad1\1c&HFFFFFF&\3c&H000000&}"
+        data = style + r"\N".join(text.splitlines()) if text else ""
+        arguments = {"name": "osd-overlay", "id": 1, "format": "ass-events" if text else "none",
+                     "data": data, "res_x": 0, "res_y": 720}
+        values = (_Node * len(arguments))()
+        keys = (C.c_char_p * len(arguments))(*(key.encode() for key in arguments))
+        for node, value in zip(values, arguments.values()):
+            if isinstance(value, int):
+                node.format, node.u.int64 = 4, value
+            else:
+                node.format, node.u.string = 1, value.encode("utf-8")
+        entries = _NodeList(len(arguments), values, keys)
+        command = _Node(_NodeValue(list=C.pointer(entries)), 8)
+        token = self._request(generation, "recording_status")
+        try:
+            self._check(self._lib.mpv_command_node_async(self._handle, token, C.byref(command)))
+        except Exception:
+            self._requests.pop(token, None)
+            raise
 
     def set_property(self, name, value, generation):
         token = self._request(generation, "property")
@@ -267,11 +329,15 @@ class MpvPlayer:
                 result.append(PlayerEvent("log", generation, {
                     "prefix": _text(data.prefix), "level": _text(data.level), "text": _text(data.text)}))
             elif event.event_id in (1, 24):
-                message = "Видеодвижок завершил работу" if event.event_id == 1 else "Переполнение очереди видеодвижка"
+                message = tr("Видеодвижок завершил работу") if event.event_id == 1 else tr("Переполнение очереди видеодвижка")
                 result.append(PlayerEvent("error", generation, message))
         return result
 
     def close(self):
+        cleanup = getattr(self, "_render_cleanup", None)
+        if cleanup is not None:
+            cleanup()
+            self._render_cleanup = None
         if self._handle:
             self._lib.mpv_terminate_destroy(self._handle)
             self._handle = None

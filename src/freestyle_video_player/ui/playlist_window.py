@@ -1,5 +1,7 @@
 """Camera file queues; chronological probing is separate from the GUI and playback."""
 
+from freestyle_video_player.application.i18n import tr
+
 from pathlib import Path
 from uuid import uuid4
 
@@ -8,6 +10,8 @@ from PySide6.QtWidgets import QComboBox, QHBoxLayout, QPushButton, QWidget
 from freestyle_video_player.application.player import Phase
 from freestyle_video_player.application.worker_service import WorkerService
 from freestyle_video_player.workers.playlist import playlist_main
+
+from freestyle_video_player.ui.localized_widgets import QComboBox, QPushButton, QWidget
 
 
 class PlaylistWindowMixin:
@@ -25,8 +29,12 @@ class PlaylistWindowMixin:
         toolbar = QWidget()
         row = QHBoxLayout(toolbar)
         row.setContentsMargins(0, 0, 0, 0)
-        self.previous_file = QPushButton("‹ Запись")
-        self.next_file = QPushButton("Запись ›")
+        self.previous_file = QPushButton(tr("пред."))
+        self.previous_file.setAccessibleName(tr("Предыдущее видео"))
+        self.previous_file.setToolTip(tr("Предыдущее видео"))
+        self.next_file = QPushButton(tr("след."))
+        self.next_file.setAccessibleName(tr("Следующее видео"))
+        self.next_file.setToolTip(tr("Следующее видео"))
         self.file_queue = QComboBox()
         self.file_queue.setMinimumContentsLength(18)
         self.previous_file.clicked.connect(lambda: self.advance_file(-1))
@@ -36,6 +44,7 @@ class PlaylistWindowMixin:
         row.addWidget(self.file_queue, 1)
         row.addWidget(self.next_file)
         self.centralWidget().layout().insertWidget(2, toolbar)
+        self.file_label.hide()  # The queue already contains the current filename.
         self.refresh_playlist()
 
     def open_files(self, paths):
@@ -57,7 +66,7 @@ class PlaylistWindowMixin:
             self._playlist_worker = None
             self.statusBar().showMessage(str(error))
             return
-        self.statusBar().showMessage("Читаем даты записей и готовим очередь…")
+        self.statusBar().showMessage(tr("Читаем даты записей и готовим очередь…"))
 
     def refresh_playlist(self):
         if not hasattr(self, "file_queue"):
@@ -122,7 +131,7 @@ class PlaylistWindowMixin:
                     if self.playlist_items:
                         self.choose_queued_file(0)
                     if event["errors"]:
-                        self.statusBar().showMessage(f"Недоступных файлов: {len(event['errors'])}; доступные добавлены в очередь")
+                        self.statusBar().showMessage(tr('Недоступных файлов: {v0}; доступные добавлены в очередь').format(v0=len(event['errors'])))
                 elif event["kind"] == "error":
                     self.statusBar().showMessage(event["message"])
         if not self.controller or self._clip_closing:

@@ -1,5 +1,7 @@
 """Qt-driven visible player smoke sequence, not the S01 acceptance benchmark."""
 
+from freestyle_video_player.application.i18n import tr
+
 from pathlib import Path
 import time
 
@@ -87,7 +89,7 @@ class PlayerProbe(QObject):
         now = time.monotonic()
         if self.current:
             name, condition, started = self.current
-            error = self.window.controller.state.error if self.window.controller else "Нет видеодвижка"
+            error = self.window.controller.state.error if self.window.controller else tr("Нет видеодвижка")
             if condition() and not error:
                 self.file_result["steps"].append({"name": name, "passed": True, "elapsed_s": now - started})
                 self.current = None

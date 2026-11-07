@@ -1,0 +1,67 @@
+import importlib.util
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+import pytest
+
+from build_release import linux_packages
+from prepare_windows_native import choose_asset
+
+
+def test_windows_download_chooses_baseline_dll_kit_and_rejects_ambiguity():
+    assets = [{"name": value} for value in ("mpv-dev-x86_64-20261107-git-9028187538.7z",
+        "mpv-dev-x86_64-v3-20261107-git-9028187538.7z", "mpv-x86_64-20261107-git-9028187538.7z")]
+    assert choose_asset({"assets": assets}) == assets[0]
+    with pytest.raises(ValueError):
+        choose_asset({"assets": assets[1:]})
+    with pytest.raises(ValueError):
+        choose_asset({"assets": [assets[0], assets[0]]})
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="Debian package inspection requires Linux")
+def test_linux_package_installs_a_launcher_and_preserves_bundled_layout(tmp_path):
+    import shutil
+    if not shutil.which("dpkg-deb"):
+        pytest.skip("dpkg-deb not installed")
+    # Packaging contract fixture, not an application runtime acceptance build.
+    bundle = tmp_path / "FreestyleVideoPlayer"
+    (bundle / "_internal/models").mkdir(parents=True)
+    (bundle / "FreestyleVideoPlayer").write_text("fixture executable\n")
+    (bundle / "FreestyleVideoPlayer").chmod(0o755)
+    (bundle / "_internal/models/fixture.txt").write_text("model layout marker")
+    output, work = tmp_path / "out", tmp_path / "work"
+    output.mkdir()
+    work.mkdir()
+    linux_packages(bundle, output, work)
+    package = next(output.glob("*.deb"))
+    extracted = tmp_path / "installed"
+    subprocess.run(["dpkg-deb", "-x", str(package), str(extracted)], check=True)
+    assert (extracted / "opt/freestyle-video-player/_internal/models/fixture.txt").read_text() == "model layout marker"
+    assert '"$@"' in (extracted / "usr/bin/freestyle-video-player").read_text()
+    assert (extracted / "usr/share/applications/freestyle-video-player.desktop").is_file()
+    assert (extracted / "usr/share/icons/hicolor/scalable/apps/freestyle-video-player.svg").is_file()
+    assert not (extracted / "home").exists()
+
+
+def test_native_self_test_writes_failure_report_when_engine_is_missing(tmp_path, monkeypatch):
+    from freestyle_video_player.application.self_test import run
+    from freestyle_video_player.adapters import mpv
+    monkeypatch.setattr(mpv, "resolve_library", lambda *args: (_ for _ in ()).throw(mpv.BackendUnavailable("missing-test-engine")))
+    report = tmp_path / "report.json"
+    assert run(report) == 2
+    assert json.loads(report.read_text())["error"] == "missing-test-engine"
+
+
+def test_workflow_describes_all_native_targets_and_checks_installed_apps():
+    if importlib.util.find_spec("yaml") is None:
+        pytest.skip("YAML checker not installed")
+    import yaml
+    root = Path(__file__).resolve().parents[1]
+    workflow = yaml.safe_load((root / ".github/workflows/build-installers.yml").read_text())
+    targets = workflow["jobs"]["installers"]["strategy"]["matrix"]["include"]
+    assert {target["id"] for target in targets} == {"windows-x64", "macos-arm64", "macos-x64", "linux-x64"}
+    assert workflow["permissions"] == {"contents": "read"}
+    commands = "\n".join(step.get("run", "") for step in workflow["jobs"]["installers"]["steps"])
+    assert "--self-test" in commands and "run_native_probe.py" in commands

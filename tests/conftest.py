@@ -24,6 +24,9 @@ class FakePlayer:
     def set_property(self, name, value, generation):
         self.calls.append(("property", generation, name, value))
 
+    def set_recording_status(self, text, generation):
+        self.calls.append(("recording_status", generation, text))
+
     def poll(self):
         events, self.events = self.events, []
         return events

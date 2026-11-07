@@ -1,5 +1,7 @@
 """Bounded in-memory measurements; a report is written after the UI exits."""
 
+from freestyle_video_player.application.i18n import tr
+
 from collections import deque
 from dataclasses import asdict
 import importlib.metadata
@@ -25,7 +27,7 @@ def write_report(path: Path, report: dict, protected_sources=()):
     for source in protected_sources:
         source = Path(source)
         if source.resolve() == path.resolve() or (source.exists() and path.exists() and source.samefile(path)):
-            raise ValueError("Путь диагностики совпадает с исходным видео")
+            raise ValueError(tr("Путь диагностики совпадает с исходным видео"))
     payload = json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
     path.parent.mkdir(parents=True, exist_ok=True)
     staging = None

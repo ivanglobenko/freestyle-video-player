@@ -40,7 +40,7 @@ def test_description_never_changes_athlete_trick_direction_or_rating():
     assert "rating" not in result and result["origin"] == "suggested"
     assert parse_note("Иван, бэк луп, хороший луп", seed)["trick"] == "Back Loop"
     incomplete = parse_note("Иван сказал правый панам хороший вылет", seed)
-    assert not incomplete["complete"] and not incomplete["athlete"] and not incomplete["trick"]
+    assert not incomplete["complete"] and incomplete["athlete"] == "Без имени" and not incomplete["trick"]
     custom = dictionary()
     custom["entries"][0]["aliases"].append("луп")
     with pytest.raises(ValueError, match="Неоднозначный"):
@@ -50,13 +50,13 @@ def test_description_never_changes_athlete_trick_direction_or_rating():
 @pytest.mark.parametrize("text", ["Иван, правый панам", "Иван, правый панам,", "Иван; правый панам."])
 def test_note_accepts_two_required_parts_without_description(text):
     result = parse_note(text, dictionary())
-    assert result["complete"] and result["parser_version"] == 2
+    assert result["complete"] and result["parser_version"] == 3
     assert (result["athlete"], result["trick"], result["direction"]) == ("Иван", "Pan Am", "right")
     assert result["description"] == ""
 
 
-@pytest.mark.parametrize("text", ["Иван", ", панам", "Иван,", "Иван, правый", "Иван, , Пётр, луп"])
-def test_note_is_incomplete_when_either_required_part_is_missing(text):
+@pytest.mark.parametrize("text", ["Иван", "Иван,", "Иван, правый", "Иван, , Пётр, луп"])
+def test_note_is_incomplete_when_required_trick_is_missing(text):
     assert not parse_note(text, dictionary())["complete"]
 
 
@@ -67,7 +67,7 @@ def test_stt_keeps_audio_and_text_with_optional_description(library, text, compl
     repository.finish_note(note["id"])
     job = repository.queue_stt(note["id"], "local-model")
     config = repository.connection.execute("SELECT config_json FROM stt_jobs WHERE id=?", (job["id"],)).fetchone()[0]
-    assert json.loads(config)["parser_version"] == 2
+    assert json.loads(config)["parser_version"] == 3
     result = repository.finish_stt(job["id"], {"text": text})
     assert result["fields"]["complete"] == complete
     assert result["fields"]["description"] == ""
@@ -75,11 +75,11 @@ def test_stt_keeps_audio_and_text_with_optional_description(library, text, compl
     assert Path(result["audio_file"]).is_file()
 
 
-def test_manual_save_requires_athlete_and_element_but_not_description(library):
+def test_manual_save_requires_trick_but_not_description(library):
     repository, _, _ = library
     note = repository.note_for_clip(clip(repository))
-    for fields in ({"athlete": "Иван"}, {"trick": "Pan Am"}, {"athlete": "Иван", "trick": "  "}):
-        with pytest.raises(ValueError, match="каякера и элемент"):
+    for fields in ({"athlete": "Иван"}, {"athlete": "Иван", "trick": "  "}):
+        with pytest.raises(ValueError, match="Укажите трюк"):
             repository.edit_note(note["id"], note["revision"], "Сохранить текст", fields)
         assert repository.note(note["id"])["revision"] == note["revision"]
     saved = repository.edit_note(note["id"], note["revision"], "Иван, панам", {"athlete": "Иван", "trick": "Pan Am"})
@@ -201,7 +201,8 @@ def test_real_v1_upgrade_backs_up_before_ddl_and_rolls_back_failed_v2(tmp_path):
     assert list((root / "backups").glob("*/library.sqlite"))
     upgraded = Library(root)
     try:
-        assert upgraded.connection.execute("PRAGMA user_version").fetchone()[0] == 2
+        from freestyle_video_player.adapters.library import SCHEMA_VERSION
+        assert upgraded.connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
         assert upgraded._setting("marker") == 42
     finally:
         upgraded.close()

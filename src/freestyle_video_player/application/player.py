@@ -1,5 +1,7 @@
 """Transport intent and bounded command flow for the initial player harness."""
 
+from freestyle_video_player.application.i18n import tr
+
 from dataclasses import dataclass, field
 from enum import StrEnum
 import math
@@ -28,6 +30,7 @@ class PlayerPort(Protocol):
     def load(self, path: Path, generation: int) -> None: ...
     def command(self, args: tuple[str, ...], generation: int) -> None: ...
     def set_property(self, name: str, value: object, generation: int) -> None: ...
+    def set_recording_status(self, text: str, generation: int) -> None: ...
     def poll(self) -> list[PlayerEvent]: ...
     def close(self) -> None: ...
 
@@ -64,7 +67,7 @@ class PlayerController:
     def open(self, path: str | Path):
         raw = str(path)
         if "://" in raw or "\0" in raw:
-            raise ValueError("Открывайте локальный видеофайл")
+            raise ValueError(tr("Открывайте локальный видеофайл"))
         path = Path(path).absolute()
         self.state.generation += 1
         self.state.path = path
@@ -109,7 +112,7 @@ class PlayerController:
 
     def set_speed(self, speed: float):
         if not math.isfinite(speed) or not 0.1 <= speed <= 8:
-            raise ValueError("Скорость должна быть от 0.1× до 8×")
+            raise ValueError(tr("Скорость должна быть от 0.1× до 8×"))
         self.state.speed = speed
         self.state.error = ""
         if self.can_control:

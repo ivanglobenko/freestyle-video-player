@@ -1,4 +1,4 @@
-# Internal M3 prototype. Public distribution still requires ADR-009.
+# Internal processing prototype. Public distribution still requires ADR-009.
 import os
 from pathlib import Path
 from PyInstaller.utils.hooks import collect_data_files, collect_dynamic_libs, copy_metadata
@@ -20,10 +20,11 @@ a = Analysis(
            (str(root / "src/freestyle_video_player/data/tricks.json"), "freestyle_video_player/data"),
            *collect_data_files("faster_whisper", includes=["assets/*.onnx"]),
            *copy_metadata("faster-whisper"), *copy_metadata("ctranslate2"),
-           *([(os.environ["FVP_SPEECH_MODEL"], "models/whisper-small")] if os.environ.get("FVP_SPEECH_MODEL") else [])],
+           *([(os.environ["FVP_SPEECH_MODEL"], "models/whisper-small")] if os.environ.get("FVP_SPEECH_MODEL") else []),
+           *([(os.environ["FVP_DETECTOR_MODEL"], "models/yolo11s-seg")] if os.environ.get("FVP_DETECTOR_MODEL") else [])],
     hiddenimports=[],
     hookspath=[],
-    excludes=["PySide6.QtQml", "PySide6.QtQuick", "PySide6.QtWebEngineCore", "pytest"],
+    excludes=["PySide6.QtQml", "PySide6.QtQuick", "PySide6.QtWebEngineCore", "pytest", "torch", "ultralytics", "onnx"],
     noarchive=False,
 )
 pyz = PYZ(a.pure)

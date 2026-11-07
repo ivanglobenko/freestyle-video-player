@@ -1,5 +1,7 @@
 """PyAV media operations called only in a dedicated worker process."""
 
+from freestyle_video_player.application.i18n import tr
+
 from fractions import Fraction
 import hashlib
 import json
@@ -21,7 +23,7 @@ class Cancelled(RuntimeError):
 
 def _check(cancel):
     if cancel():
-        raise Cancelled("Задание отменено")
+        raise Cancelled(tr("Задание отменено"))
 
 
 def _publish_json(path, value):
@@ -55,7 +57,7 @@ def index_source(path, expected, cache_dir, cancel=lambda: False, expected_sha=N
     cache_dir.mkdir(parents=True, exist_ok=True)
     with av.open(str(path)) as container:
         if not container.streams.video:
-            raise ValueError("В файле нет видеопотока")
+            raise ValueError(tr("В файле нет видеопотока"))
         stream = container.streams.video[0]
         stream.codec_context.thread_count = 2
         base = stream.time_base
@@ -89,7 +91,7 @@ def index_source(path, expected, cache_dir, cancel=lambda: False, expected_sha=N
         if cached:
             actual_sha = yield from _hash_source(path, expected, metadata, cancel)
             if expected_sha and actual_sha != expected_sha:
-                raise SourceChanged("Содержимое исходника изменилось при совпавшем быстром отпечатке")
+                raise SourceChanged(tr("Содержимое исходника изменилось при совпавшем быстром отпечатке"))
             if actual_sha == cached["sha256"]:
                 yield {"kind": "ready", "metadata": cached, "cache_hit": True}
                 return
@@ -103,13 +105,13 @@ def index_source(path, expected, cache_dir, cancel=lambda: False, expected_sha=N
             if metadata["sha256"] is None:
                 metadata["sha256"] = yield from _hash_source(path, expected, metadata, cancel)
             if expected_sha and metadata["sha256"] != expected_sha:
-                raise SourceChanged("Содержимое исходника изменилось. Старая разметка сохранена отдельно.")
+                raise SourceChanged(tr("Содержимое исходника изменилось. Старая разметка сохранена отдельно."))
             yield {"kind": "ready", "metadata": dict(metadata), "cache_hit": False}
             return
         if expected_sha and not cached:
             actual_sha = yield from _hash_source(path, expected, metadata, cancel)
             if actual_sha != expected_sha:
-                raise SourceChanged("Содержимое исходника изменилось. Старая разметка сохранена отдельно.")
+                raise SourceChanged(tr("Содержимое исходника изменилось. Старая разметка сохранена отдельно."))
             metadata["sha256"] = actual_sha
         index_path = cache_dir / (key + "-" + uuid4().hex + ".bin")
         metadata["index_path"] = str(index_path)
@@ -120,13 +122,13 @@ def index_source(path, expected, cache_dir, cancel=lambda: False, expected_sha=N
                 if count % 16 == 0:
                     _check(cancel)
                 if frame.pts is None:
-                    raise ValueError("Кадр без PTS: просмотр доступен, точные границы требуют проверки")
+                    raise ValueError(tr("Кадр без PTS: просмотр доступен, точные границы требуют проверки"))
                 ticks = Fraction(frame.pts) * frame.time_base / base
                 if ticks.denominator != 1:
-                    raise ValueError("Изменилась временная база; требуется отдельная нормализация")
+                    raise ValueError(tr("Изменилась временная база; требуется отдельная нормализация"))
                 pts = ticks.numerator
                 if previous is not None and pts < previous:
-                    raise ValueError("Разрыв PTS требует отдельной эпохи; отметки сохранены для уточнения")
+                    raise ValueError(tr("Разрыв PTS требует отдельной эпохи; отметки сохранены для уточнения"))
                 occurrence = occurrence + 1 if previous == pts else 0
                 duration = Fraction(frame.duration or 0) * frame.time_base / base
                 last_duration = int(duration) if duration.denominator == 1 else 0
@@ -141,7 +143,7 @@ def index_source(path, expected, cache_dir, cancel=lambda: False, expected_sha=N
                     yield {"kind": "progress", "metadata": dict(metadata), "stage": "index"}
                     last_report = time.monotonic()
             if not count:
-                raise ValueError("Не найдено восстановленных видеокадров")
+                raise ValueError(tr("Не найдено восстановленных видеокадров"))
             index.flush()
             os.fsync(index.fileno())
         assert_identity(path, expected)
@@ -159,7 +161,7 @@ def _decode_attempt(path, metadata, index, ordinal, anchor, reference, cancel, l
         stream = container.streams.video[0]
         stream.codec_context.thread_count = 2
         if stream.index != metadata["stream_index"]:
-            raise SourceChanged("Видеопоток исходника изменился")
+            raise SourceChanged(tr("Видеопоток исходника изменился"))
         if not reference:
             container.seek(index.record(anchor)[0], stream=stream, backward=True, any_frame=False)
         absolute = 0 if reference else None
@@ -208,7 +210,7 @@ def _decode_ordinal(path, metadata, ordinal, cancel):
                     raise
             finally:
                 av.logging.set_level(previous_level)
-    raise ValueError("Не удалось подтвердить кадр по индексу. Откройте исходник заново")
+    raise ValueError(tr("Не удалось подтвердить кадр по индексу. Откройте исходник заново"))
 
 
 def preview(path, metadata, ordinal, cache_dir, cancel=lambda: False):
@@ -269,7 +271,7 @@ def time_preview(path, metadata, at, cache_dir, cancel=lambda: False):
             stream = container.streams.video[0]
             stream.codec_context.thread_count = 2
             if stream.index != metadata["stream_index"]:
-                raise SourceChanged("Видеопоток исходника изменился")
+                raise SourceChanged(tr("Видеопоток исходника изменился"))
             beginning = (stream.start_time * stream.time_base if stream.start_time is not None
                          else Fraction(*metadata["container_start"]))
             seek_at = target - lead_in
@@ -285,7 +287,7 @@ def time_preview(path, metadata, at, cache_dir, cancel=lambda: False):
                         _check(cancel)
                         decoded += 1
                         if decoded > 2000 or time.monotonic() - started > 15:
-                            raise ValueError("Превышено время получения миниатюры; время клипа сохранено")
+                            raise ValueError(tr("Превышено время получения миниатюры; время клипа сохранено"))
                         damaged = bool(frame.is_corrupt or logs)
                         logs.clear()
                         at_frame = frame.pts * frame.time_base if frame.pts is not None else None
@@ -312,4 +314,4 @@ def time_preview(path, metadata, at, cache_dir, cancel=lambda: False):
                         return str(output)
             finally:
                 av.logging.set_level(previous_level)
-    raise ValueError("Не удалось получить миниатюру быстрым переходом. Клип и его время сохранены.")
+    raise ValueError(tr("Не удалось получить миниатюру быстрым переходом. Клип и его время сохранены."))

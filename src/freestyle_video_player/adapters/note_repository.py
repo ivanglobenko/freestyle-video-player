@@ -1,5 +1,7 @@
 """Voice persistence mixed into the single-owner Library; audio survives source loss."""
 
+from freestyle_video_player.application.i18n import tr
+
 from datetime import datetime, timezone
 import hashlib
 from importlib.resources import files
@@ -10,7 +12,8 @@ import shutil
 from uuid import uuid4
 
 from freestyle_video_player.adapters.audio import spool_to_wav
-from freestyle_video_player.domain.notes import PARSER_VERSION, parse_note, validate_dictionary, validate_required_fields
+from freestyle_video_player.domain.notes import (PARSER_VERSION, apply_note_defaults, note_settings,
+                                                parse_note, validate_dictionary, validate_required_fields)
 
 
 def now():
@@ -22,6 +25,15 @@ def pack(value):
 
 
 class NoteRepository:
+    def note_settings(self):
+        return note_settings(self._setting("note_settings", {}))
+
+    def save_note_settings(self, values):
+        clean = note_settings(values)
+        with self.transaction():
+            self._set("note_settings", clean)
+        return clean
+
     def voice_settings(self):
         return self._setting("voice", {"automatic": True, "device_id": "", "model_path": ""})
 
@@ -34,11 +46,11 @@ class NoteRepository:
 
     def save_playlist(self, items, index):
         if len(items) > 10000 or (items and not 0 <= index < len(items)):
-            raise ValueError("Некорректная очередь записей")
+            raise ValueError(tr("Некорректная очередь записей"))
         clean = []
         for item in items:
             if not isinstance(item.get("path"), str) or "://" in item["path"]:
-                raise ValueError("Нужны локальные файлы")
+                raise ValueError(tr("Нужны локальные файлы"))
             clean.append({"path": item["path"], "recorded_at": item.get("recorded_at"), "order_basis": item.get("order_basis", "selection")})
         value = {"items": clean, "index": index}
         with self.transaction():
@@ -52,7 +64,7 @@ class NoteRepository:
     def import_dictionary(self, path):
         path = Path(path)
         if path.stat().st_size > 2 * 1024 * 1024:
-            raise ValueError("Словарь слишком велик")
+            raise ValueError(tr("Словарь слишком велик"))
         value = validate_dictionary(json.loads(path.read_text(encoding="utf-8")))
         return self.save_dictionary(value)
 
@@ -66,10 +78,10 @@ class NoteRepository:
     def export_dictionary(self, path):
         path = Path(path).absolute()
         if path.suffix.casefold() != ".json":
-            raise ValueError("Выберите файл JSON")
+            raise ValueError(tr("Выберите файл JSON"))
         for row in self.connection.execute("SELECT path FROM source_locations"):
             if path == Path(row[0]).absolute() or (path.exists() and Path(row[0]).exists() and os.path.samefile(path, row[0])):
-                raise ValueError("Нельзя перезаписать исходник словарём")
+                raise ValueError(tr("Нельзя перезаписать исходник словарём"))
         temporary = path.with_name(path.name + "." + uuid4().hex + ".tmp")
         try:
             with temporary.open("x", encoding="utf-8") as target:
@@ -84,7 +96,7 @@ class NoteRepository:
     def note(self, note_id):
         row = self.connection.execute("SELECT * FROM notes WHERE id=?", (note_id,)).fetchone()
         if row is None:
-            raise ValueError("Заметка не найдена")
+            raise ValueError(tr("Заметка не найдена"))
         value = dict(row)
         value["fields"] = json.loads(value.pop("fields_json"))
         value["audio_format"] = json.loads(value.pop("audio_format_json")) if value["audio_format_json"] else None
@@ -98,7 +110,7 @@ class NoteRepository:
     def _recording_dir(self, note):
         expected = self.root / "staging/recordings" / note["id"]
         if (self.root / note["recording_dir"]).resolve() != expected.resolve():
-            raise ValueError("Некорректный путь записи")
+            raise ValueError(tr("Некорректный путь записи"))
         return expected
 
     def note_for_clip(self, clip_id):
@@ -108,16 +120,16 @@ class NoteRepository:
     def prepare_note(self, clip_id, recording=True):
         clip = self._clip(clip_id)
         if clip["deleted_at"]:
-            raise ValueError("Клип отменён")
+            raise ValueError(tr("Клип отменён"))
         if recording and self.connection.execute("SELECT 1 FROM notes WHERE capture_state='recording' LIMIT 1").fetchone():
-            raise ValueError("Другая заметка ещё записывается")
+            raise ValueError(tr("Другая заметка ещё записывается"))
         previous = self.connection.execute("SELECT edited_text,fields_json,user_edited FROM notes WHERE clip_id=? ORDER BY created_at DESC LIMIT 1", (clip_id,)).fetchone()
         note_id = uuid4().hex
         directory = "staging/recordings/" + note_id
         with self.transaction():
             self.connection.execute("INSERT INTO notes(id,clip_id,capture_state,recording_dir,edited_text,fields_json,user_edited,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)",
                                     (note_id, clip_id, "recording" if recording else "text", directory,
-                                     previous["edited_text"] if previous else "", previous["fields_json"] if previous else "{}",
+                                     previous["edited_text"] if previous else "", previous["fields_json"] if previous else pack(parse_note("", self.dictionary(), self.note_settings())),
                                      previous["user_edited"] if previous else 0, now(), now()))
         return self.note(note_id)
 
@@ -141,7 +153,7 @@ class NoteRepository:
     def _audio_path(self, value):
         path = (self.root / value).resolve()
         if not ((self.root / "assets/audio").resolve() in path.parents or (self.root / "staging/recordings").resolve() in path.parents) or path.suffix != ".wav":
-            raise ValueError("Некорректный путь аудио")
+            raise ValueError(tr("Некорректный путь аудио"))
         return path
 
     def _publish_note_audio(self, note_id, partial):
@@ -149,7 +161,7 @@ class NoteRepository:
         final, staging = self._audio_path(row["final_path"]), self._audio_path(row["staging_path"])
         candidate = final if final.exists() else staging
         if hashlib.sha256(candidate.read_bytes()).hexdigest() != row["sha256"]:
-            raise ValueError("Контрольная сумма аудио не совпала")
+            raise ValueError(tr("Контрольная сумма аудио не совпала"))
         final.parent.mkdir(parents=True, exist_ok=True)
         if candidate == staging:
             os.rename(staging, final)
@@ -185,18 +197,19 @@ class NoteRepository:
     def edit_note(self, note_id, expected_revision, text, fields):
         note = self.note(note_id)
         if note["revision"] != expected_revision:
-            raise ValueError("Заметка изменилась. Текст в редакторе сохранён; обновите версию перед повтором")
+            raise ValueError(tr("Заметка изменилась. Текст в редакторе сохранён; обновите версию перед повтором"))
         if len(text) > 20000 or not isinstance(fields, dict):
-            raise ValueError("Слишком длинная заметка")
+            raise ValueError(tr("Слишком длинная заметка"))
         clean = {key: str(fields.get(key, ""))[:10000] for key in ("athlete", "trick", "direction", "description", "rating")}
         clean["athlete"], clean["trick"] = clean["athlete"].strip(), clean["trick"].strip()
-        validate_required_fields(clean)
+        clean = apply_note_defaults(clean, self.note_settings())
+        validate_required_fields(clean, self.note_settings())
         if clean["direction"] not in ("", "left", "right") or clean["rating"] not in ("", "good", "bad"):
-            raise ValueError("Неизвестная метка")
+            raise ValueError(tr("Неизвестная метка"))
         clean["origin"] = "manual"
         clip = self._clip(note["clip_id"])
         if clip["deleted_at"]:
-            raise ValueError("Клип отменён; заметка сохранена в истории")
+            raise ValueError(tr("Клип отменён; заметка сохранена в истории"))
         with self.transaction():
             self._log(clip["session_id"], "edit_note", clip["id"], {"note_id": note_id, "text": note["edited_text"], "fields": note["fields"]}, {"text": text, "fields": clean})
             self.connection.execute("UPDATE notes SET revision=revision+1,edited_text=?,fields_json=?,user_edited=1,updated_at=? WHERE id=?",
@@ -216,9 +229,10 @@ class NoteRepository:
         note = self.note(note_id)
         clip = self._clip(note["clip_id"])
         if clip["deleted_at"] or not note["audio_path"]:
-            raise ValueError("Нет доступного аудио для распознавания")
+            raise ValueError(tr("Нет доступного аудио для распознавания"))
         job = uuid4().hex
-        config = {"language": "ru", "dictionary": self.dictionary(), "parser_version": PARSER_VERSION}
+        config = {"language": "auto", "dictionary": self.dictionary(), "parser_version": PARSER_VERSION,
+                  "note_settings": self.note_settings()}
         with self.transaction():
             self.connection.execute("INSERT INTO stt_jobs VALUES(?,?,?,?,?,?,?,?,?,?)",
                                     (job, note_id, note["revision"], "running", model_path, pack(config), None, None, now(), now()))
@@ -230,7 +244,7 @@ class NoteRepository:
     def finish_stt(self, job_id, result=None, error=None):
         job = self.connection.execute("SELECT * FROM stt_jobs WHERE id=?", (job_id,)).fetchone()
         if job is None:
-            raise ValueError("Задание не найдено")
+            raise ValueError(tr("Задание не найдено"))
         note = self.note(job["note_id"])
         clip = self._clip(note["clip_id"])
         state = "error" if error else "ready"
@@ -242,7 +256,8 @@ class NoteRepository:
                                         (state, error, now(), note["id"]))
                 if result:
                     text = result["text"][:20000]
-                    fields = parse_note(text, json.loads(job["config_json"])["dictionary"])
+                    config = json.loads(job["config_json"])
+                    fields = parse_note(text, config["dictionary"], config.get("note_settings"))
                     self.connection.execute("UPDATE notes SET transcript_raw=?,candidate_json=? WHERE id=?", (text, pack(result), note["id"]))
                     if note["revision"] == job["input_revision"] and not note["user_edited"]:
                         self.connection.execute("UPDATE notes SET revision=revision+1,edited_text=?,fields_json=? WHERE id=?",
@@ -260,7 +275,7 @@ class NoteRepository:
         for row in self.connection.execute("SELECT audio_path,audio_sha256 FROM notes WHERE audio_path IS NOT NULL"):
             source = self._audio_path(row[0])
             if hashlib.sha256(source.read_bytes()).hexdigest() != row[1]:
-                raise ValueError("Аудио изменилось; копия неполна")
+                raise ValueError(tr("Аудио изменилось; копия неполна"))
             target = folder / row[0]
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, target)

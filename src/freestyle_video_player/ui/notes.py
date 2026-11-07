@@ -1,20 +1,98 @@
 """Editable text and suggested labels. Description never supplies structured fields."""
 
+from freestyle_video_player.application.i18n import tr
+
 import copy
 from uuid import uuid4
 
 from PySide6.QtCore import Qt, QUrl, Signal
 from PySide6.QtGui import QKeySequence, QShortcut
-from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QFormLayout,
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout,
     QHBoxLayout, QLabel, QLineEdit, QPlainTextEdit, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout)
 
-from freestyle_video_player.domain.notes import parse_note, validate_required_fields
+from freestyle_video_player.domain.notes import apply_note_defaults, note_settings, parse_note, validate_required_fields
+
+from freestyle_video_player.ui.localized_widgets import QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QLabel, QLineEdit, QPlainTextEdit, QPushButton
+
+
+class NoteSettingsDialog(QDialog):
+    save_requested = Signal(object)
+
+    def __init__(self, values, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(tr("Настройки заметок"))
+        self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        self.setMinimumSize(460, 400)
+        self.resize(540, 430)
+        self.request = None
+        self.saving = False
+        layout = QVBoxLayout(self)
+        hint = QLabel(tr("Выберите, какие поля нужны для сохранения заметки и экспорта фрагментов."))
+        hint.setWordWrap(True)
+        layout.addWidget(hint)
+        self.require_trick = QCheckBox(tr("Трюк обязателен"))
+        self.require_trick.setChecked(values["require_trick"])
+        self.require_description = QCheckBox(tr("Описание обязательно"))
+        self.require_description.setChecked(values["require_description"])
+        layout.addWidget(self.require_trick)
+        layout.addWidget(self.require_description)
+        form = QFormLayout()
+        self.default_athlete = QLineEdit(values["default_athlete"])
+        self.default_athlete.setMaxLength(200)
+        form.addRow(tr("Имя по умолчанию"), self.default_athlete)
+        layout.addLayout(form)
+        hint = QLabel(tr("Если имя не указано, подставится это значение. Продиктованное или введённое имя сохранится.\n\nЧтобы экспортировать фрагмент без диктовки, отключите оба обязательных поля. Файлы без трюка попадут в папку «Без трюка»."))
+        hint.setWordWrap(True)
+        layout.addWidget(hint)
+        self.status = QLabel()
+        self.status.setWordWrap(True)
+        layout.addWidget(self.status)
+        self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
+        self.buttons.button(QDialogButtonBox.StandardButton.Save).setText(tr("Сохранить"))
+        self.buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(tr("Отмена"))
+        self.buttons.accepted.connect(self.save)
+        self.buttons.rejected.connect(self.reject)
+        layout.addWidget(self.buttons)
+
+    def save(self):
+        try:
+            values = note_settings({"require_trick": self.require_trick.isChecked(),
+                                    "require_description": self.require_description.isChecked(),
+                                    "default_athlete": self.default_athlete.text()})
+        except ValueError as error:
+            self.status.setText(str(error))
+            return
+        self.saving = True
+        self.buttons.setEnabled(False)
+        self.status.setText(tr("Сохраняем настройки…"))
+        self.save_requested.emit(values)
+
+    def consume(self, event):
+        if event.get("request_id") != self.request:
+            return
+        if event["kind"] == "note_settings":
+            self.saving = False
+            self.accept()
+        elif event["kind"] == "voice_error":
+            self.saving = False
+            self.buttons.setEnabled(True)
+            self.status.setText(event["message"])
+
+    def done(self, result):
+        if not self.saving:
+            super().done(result)
+
+    def closeEvent(self, event):
+        if self.saving:
+            event.ignore()
+        else:
+            super().closeEvent(event)
 
 
 class NoteDialog(QDialog):
     def __init__(self, note, voice, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("Заметка к фрагменту")
+        self.setWindowTitle(tr("Заметка к фрагменту"))
         self.resize(720, 680)
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.voice = voice
@@ -23,7 +101,8 @@ class NoteDialog(QDialog):
         self.request = None
         self.player = None
         layout = QVBoxLayout(self)
-        hint = QLabel("Диктовка: имя каякера, элемент[, описание]. Имя и элемент обязательны; описание можно пропустить.")
+        hint = self.hint = QLabel()
+        hint.setTextFormat(Qt.TextFormat.PlainText)
         hint.setWordWrap(True)
         layout.addWidget(hint)
         self.status = QLabel()
@@ -32,8 +111,8 @@ class NoteDialog(QDialog):
         capture_row = QHBoxLayout()
         bindings = getattr(parent, "bindings", {})
         stop_key, cancel_key = bindings.get("voice_stop", "F8"), bindings.get("voice_cancel", "Shift+F8")
-        self.stop_capture = QPushButton("Завершить запись" + (f" · {stop_key}" if stop_key else ""))
-        self.cancel_capture = QPushButton("Отменить запись" + (f" · {cancel_key}" if cancel_key else ""))
+        self.stop_capture = QPushButton(tr("Завершить запись") + (f" · {stop_key}" if stop_key else ""))
+        self.cancel_capture = QPushButton(tr("Отменить запись") + (f" · {cancel_key}" if cancel_key else ""))
         self.stop_capture.clicked.connect(lambda: voice.stop())
         self.cancel_capture.clicked.connect(lambda: voice.stop("cancel"))
         capture_row.addWidget(self.stop_capture)
@@ -48,43 +127,42 @@ class NoteDialog(QDialog):
         self.text = QPlainTextEdit()
         self.text.setMinimumHeight(80)
         self.text.setMaximumHeight(145)
-        self.text.setPlaceholderText("Голосовая расшифровка или текстовая заметка")
+        self.text.setPlaceholderText(tr("Голосовая расшифровка или текстовая заметка"))
         layout.addWidget(self.text, 2)
         row = QHBoxLayout()
-        self.play_audio = QPushButton("Прослушать оригинал")
+        self.play_audio = QPushButton(tr("Прослушать оригинал"))
         self.play_audio.clicked.connect(self.play)
-        self.retry_button = QPushButton("Распознать снова")
+        self.retry_button = QPushButton(tr("Распознать снова"))
         self.retry_button.clicked.connect(lambda: voice.retry(self.note["id"]))
-        use_raw = QPushButton("Взять распознанный текст")
+        use_raw = QPushButton(tr("Взять распознанный текст"))
         self.use_raw = use_raw
         use_raw.clicked.connect(lambda: self.text.setPlainText(self.note["transcript_raw"]))
         row.addWidget(self.play_audio)
         row.addWidget(self.retry_button)
         row.addWidget(use_raw)
         layout.addLayout(row)
-        parse = QPushButton("Заполнить поля из первых двух частей")
+        parse = QPushButton(tr("Заполнить поля из первых двух частей"))
         parse.clicked.connect(self.parse)
         layout.addWidget(parse)
         form = QFormLayout()
         self.athlete, self.trick = QLineEdit(), QLineEdit()
-        self.athlete.setPlaceholderText("Обязательно: имя каякера")
-        self.trick.setPlaceholderText("Обязательно: элемент")
         self.direction, self.rating = QComboBox(), QComboBox()
-        for title, value in (("Не указано", ""), ("Левый", "left"), ("Правый", "right")):
+        for title, value in ((tr("Не указано"), ""), (tr("Левый"), "left"), (tr("Правый"), "right")):
             self.direction.addItem(title, value)
-        for title, value in (("Без оценки", ""), ("Удачно", "good"), ("Неудачно", "bad")):
+        for title, value in ((tr("Без оценки"), ""), (tr("Удачно"), "good"), (tr("Неудачно"), "bad")):
             self.rating.addItem(title, value)
         self.description = QPlainTextEdit()
-        self.description.setPlaceholderText("Необязательно")
         self.description.setMinimumHeight(50)
         self.description.setMaximumHeight(80)
-        for title, field in (("Каякер *", self.athlete), ("Элемент *", self.trick), ("Направление", self.direction),
-                             ("Ручная оценка", self.rating), ("Описание (необязательно)", self.description)):
+        self.trick_label, self.description_label = QLabel(), QLabel()
+        for title, field in ((tr("Каякер"), self.athlete), (self.trick_label, self.trick), (tr("Направление"), self.direction),
+                             (tr("Ручная оценка"), self.rating), (self.description_label, self.description)):
             form.addRow(title, field)
         layout.addLayout(form)
+        self.apply_policy()
         self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
-        self.buttons.button(QDialogButtonBox.StandardButton.Save).setText("Сохранить заметку")
-        self.buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Отмена")
+        self.buttons.button(QDialogButtonBox.StandardButton.Save).setText(tr("Сохранить заметку"))
+        self.buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(tr("Отмена"))
         self.buttons.accepted.connect(self.save)
         self.buttons.rejected.connect(self.reject)
         layout.addWidget(self.buttons)
@@ -97,7 +175,20 @@ class NoteDialog(QDialog):
     def changed(self, *args):
         self.dirty = True
 
+    def apply_policy(self):
+        config = self.voice.note_settings
+        self.athlete.setPlaceholderText(tr("Если пусто: ") + config["default_athlete"])
+        self.trick_label.setText(tr("Трюк *") if config["require_trick"] else tr("Трюк (необязательно)"))
+        self.description_label.setText(tr("Описание *") if config["require_description"] else tr("Описание (необязательно)"))
+        self.trick.setPlaceholderText(tr("Обязательно") if config["require_trick"] else tr("Можно пропустить"))
+        self.description.setPlaceholderText(tr("Обязательно") if config["require_description"] else tr("Можно пропустить"))
+        required = [label for key, label in (("require_trick", tr("трюк")), ("require_description", tr("описание"))) if config[key]]
+        self.hint.setText(tr("Диктовка: имя каякера, трюк, описание. Пустые части можно оставить между запятыми.\n") +
+                          (tr("Обязательные поля: ") + ", ".join(required) + ". " if required else tr("Трюк и описание можно пропустить. ")) +
+                          tr("Если имя не указано: «") + config["default_athlete"] + tr("». Настройки: Заметки → Настройки заметок…"))
+
     def apply_fields(self, fields):
+        fields = apply_note_defaults(fields, self.voice.note_settings)
         self.athlete.setText(fields.get("athlete", ""))
         self.trick.setText(fields.get("trick", ""))
         self.direction.setCurrentIndex(max(0, self.direction.findData(fields.get("direction", ""))))
@@ -119,35 +210,37 @@ class NoteDialog(QDialog):
         self.cancel_capture.setEnabled(capturing)
         self.stop_capture.setVisible(capturing)
         self.cancel_capture.setVisible(capturing)
-        message = {"running": "Распознавание выполняется; можно редактировать текст сейчас",
-                   "pending": "Аудио сохранено; для распознавания нужна локальная модель",
-                   "error": "Распознавание не завершено. Оригинал сохранён; можно повторить",
-                   "interrupted": "Распознавание прервано; можно повторить", "ready": "Расшифровка готова. Проверьте предложенные поля"}.get(note["stt_state"], "Текстовая заметка")
+        message = {"running": tr("Распознавание выполняется; можно редактировать текст сейчас"),
+                   "pending": tr("Аудио сохранено; для распознавания нужна локальная модель"),
+                   "error": tr("Распознавание не завершено. Оригинал сохранён; можно повторить"),
+                   "interrupted": tr("Распознавание прервано; можно повторить"), "ready": tr("Расшифровка готова. Проверьте предложенные поля")}.get(note["stt_state"], tr("Текстовая заметка"))
         if note["capture_state"] == "text":
-            message = "Текстовая заметка"
+            message = tr("Текстовая заметка")
         elif note["capture_state"] == "recording":
-            message = "Голос записывается; текст можно редактировать сейчас"
+            message = tr("Голос записывается; текст можно редактировать сейчас")
         if note["capture_state"] == "partial":
-            message += " · запись восстановлена или завершена досрочно"
+            message += tr(" · запись восстановлена или завершена досрочно")
         if note["capture_state"] == "error":
-            message = note.get("capture_reason") or "Микрофон недоступен; заметка доступна для ввода текста"
+            message = note.get("capture_reason") or tr("Микрофон недоступен; заметка доступна для ввода текста")
         if note["user_edited"]:
-            message += " · ручная редакция сохранена"
+            message += tr(" · ручная редакция сохранена")
         if note["stt_state"] == "ready":
             try:
-                validate_required_fields(note["fields"])
-            except ValueError:
-                message += " · укажите каякера и элемент"
+                validate_required_fields(note["fields"], self.voice.note_settings)
+            except ValueError as error:
+                message += " · " + str(error)
         self.status.setText(message)
 
     def parse(self):
-        fields = parse_note(self.text.toPlainText(), self.voice.dictionary)
-        if not fields["complete"]:
-            self.status.setText("Нужны имя и элемент через запятую, например: Иван, панам. Описание необязательно. Поля можно заполнить вручную")
-            return
+        fields = parse_note(self.text.toPlainText(), self.voice.dictionary, self.voice.note_settings)
         fields["rating"] = self.rating.currentData()
         self.apply_fields(fields)
         self.dirty = True
+        try:
+            validate_required_fields(fields, self.voice.note_settings)
+            self.status.setText(tr("Поля заполнены. Проверьте их и сохраните заметку"))
+        except ValueError as error:
+            self.status.setText(str(error))
 
     def save(self):
         if self.saving:
@@ -156,18 +249,21 @@ class NoteDialog(QDialog):
                   "direction": self.direction.currentData(), "rating": self.rating.currentData(),
                   "description": self.description.toPlainText()}
         try:
-            validate_required_fields(fields)
+            fields = apply_note_defaults(fields, self.voice.note_settings)
+            validate_required_fields(fields, self.voice.note_settings)
             self.request = self.voice.save_note(self.note["id"], self.note["revision"], self.text.toPlainText(), fields)
             self.saving = True
             self.buttons.setEnabled(False)
-            self.status.setText("Сохраняем заметку…")
+            self.status.setText(tr("Сохраняем заметку…"))
         except (RuntimeError, ValueError) as error:
             self.status.setText(str(error))
 
     def consume(self, event):
+        if event["kind"] == "note_settings":
+            self.apply_policy()
         if event["kind"] == "stt_started" and event["note_id"] == self.note["id"]:
             self.retry_button.setEnabled(False)
-            self.status.setText("Распознавание выполняется; можно редактировать текст сейчас")
+            self.status.setText(tr("Распознавание выполняется; можно редактировать текст сейчас"))
         if event["kind"] in ("note", "note_saved") and event["note"]["id"] == self.note["id"]:
             if event["kind"] == "note_saved" and event.get("request_id") == self.request:
                 self.saving = False
@@ -214,28 +310,28 @@ class DictionaryDialog(QDialog):
         self.request = None
         self.saving = False
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
-        self.setWindowTitle("Словарь трюков")
+        self.setWindowTitle(tr("Словарь трюков"))
         self.resize(750, 600)
         layout = QVBoxLayout(self)
-        layout.addWidget(QLabel("Названия и варианты произношения. Описание заметки не участвует в поиске трюка"))
+        layout.addWidget(QLabel(tr("Названия и варианты произношения. Описание заметки не участвует в поиске трюка")))
         self.status = QLabel()
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
         self.table = QTableWidget(len(value["entries"]), 2)
-        self.table.setHorizontalHeaderLabels(["Трюк", "Варианты через запятую"])
+        self.table.setHorizontalHeaderLabels([tr("Трюк"), tr("Варианты через запятую")])
         for index, entry in enumerate(value["entries"]):
             self.table.setItem(index, 0, QTableWidgetItem(entry["name"]))
             self.table.setItem(index, 1, QTableWidgetItem(", ".join(entry["aliases"])))
         self.table.setColumnWidth(0, 240)
         self.table.horizontalHeader().setStretchLastSection(True)
         layout.addWidget(self.table)
-        add = QPushButton("Добавить трюк")
+        add = QPushButton(tr("Добавить трюк"))
         add.clicked.connect(lambda: self.table.insertRow(self.table.rowCount()))
         layout.addWidget(add)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
         self.buttons = buttons
-        buttons.button(QDialogButtonBox.StandardButton.Save).setText("Сохранить словарь")
-        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Отмена")
+        buttons.button(QDialogButtonBox.StandardButton.Save).setText(tr("Сохранить словарь"))
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(tr("Отмена"))
         buttons.accepted.connect(self.save)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)

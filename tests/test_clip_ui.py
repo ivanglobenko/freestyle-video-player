@@ -25,7 +25,7 @@ def finish(qapp, window):
 def test_real_clip_store_and_previews_through_offscreen_ui(qapp, fake_player, authored_media, tmp_path, description):
     from freestyle_video_player.ui.window import PlayerWindow
 
-    window = PlayerWindow(tmp_path, backend_factory=lambda *args, **kwargs: fake_player)
+    window = PlayerWindow(tmp_path, show_onboarding=False, backend_factory=lambda *args, **kwargs: fake_player)
     window.show()
     try:
         window.open_media(authored_media / "vfr_lossless.mkv")
@@ -53,7 +53,7 @@ def test_real_clip_store_and_previews_through_offscreen_ui(qapp, fake_player, au
         assert dialog.description.toPlainText() == description
         dialog.trick.clear()
         dialog.save()
-        assert not dialog.saving and "каякера и элемент" in dialog.status.text()
+        assert not dialog.saving and "Укажите трюк" in dialog.status.text()
         dialog.trick.setText("Pan Am")
         dialog.save()
         pump(qapp, window, lambda: window._note_dialog is None)
@@ -76,11 +76,13 @@ def test_missing_source_keeps_clips_visible_at_startup(qapp, fake_player, librar
     repository.connection.execute("UPDATE sessions SET path=?", (source_path + ".missing",))
     root = repository.root
     repository.close()
-    window = PlayerWindow(root.parent, backend_factory=lambda *args, **kwargs: fake_player)
+    window = PlayerWindow(root.parent, show_onboarding=False, backend_factory=lambda *args, **kwargs: fake_player)
     window.show()
     try:
         pump(qapp, window, lambda: window.clip_panel.list.count() == 1)
         assert "недоступен" in window.clip_panel.state.text()
+        assert window.file_label.isHidden()
+        assert window.file_queue.count() == 1 and window.file_queue.currentText().endswith(".missing")
         assert not window.mark_in_button.isEnabled()
         assert window.clip_panel.relink_button.isEnabled()
     finally:

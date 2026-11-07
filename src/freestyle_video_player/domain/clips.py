@@ -1,5 +1,7 @@
 """Serializable source-frame identity and immutable half-open clip boundaries."""
 
+from freestyle_video_player.application.i18n import tr
+
 from dataclasses import asdict, dataclass
 from fractions import Fraction
 
@@ -43,12 +45,12 @@ def validate_bounds(bounds):
     last = FrameRef(**bounds["last"])
     if (start.source_revision_id, start.index_key, start.stream_index, start.timeline_epoch) != (
             last.source_revision_id, last.index_key, last.stream_index, last.timeline_epoch):
-        raise ValueError("Границы должны принадлежать одной версии и эпохе видео")
+        raise ValueError(tr("Границы должны принадлежать одной версии и эпохе видео"))
     if last.display_ordinal < start.display_ordinal:
-        raise ValueError("Конец фрагмента раньше начала")
+        raise ValueError(tr("Конец фрагмента раньше начала"))
     end = Fraction(*bounds["end_time"])
     if end <= start.time or end <= last.time:
-        raise ValueError("Неоднозначная временная граница")
+        raise ValueError(tr("Неоднозначная временная граница"))
     if bounds["end_ordinal"] != last.display_ordinal + 1:
         raise ValueError("OUT must be exclusive internally")
     if bounds["precision"] not in ("indexed", "provisional"):

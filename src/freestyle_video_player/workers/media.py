@@ -1,5 +1,7 @@
 """Spawn-safe media worker. Large indices/images are passed by artifact path."""
 
+from freestyle_video_player.application.i18n import set_language, tr
+
 import json
 
 
@@ -17,6 +19,8 @@ def _receive(connection):
     value = json.loads(connection.recv_bytes(MAX_MESSAGE))
     if value.get("protocol_version") != 1:
         raise ValueError("Media protocol mismatch")
+    if value.get("ui_language") in ("ru", "en", "es"):
+        set_language(value["ui_language"])
     return value
 
 
@@ -50,7 +54,7 @@ def media_main(connection, cancel_event):
         request_id = message.get("request_id")
         try:
             if token != active_token or cancel_event.is_set():
-                raise Cancelled("Устаревший запрос кадра")
+                raise Cancelled(tr("Устаревший запрос кадра"))
             metadata = message["metadata"]
             if message.get("saved_refs"):
                 with BinaryIndex(metadata) as index:

@@ -47,3 +47,30 @@ def test_close_releases_native_context_exactly_once():
     player.close()
     player.close()
     assert released == [42]
+
+
+def test_recording_osd_uses_named_utf8_arguments_and_removes_persistent_overlay():
+    import gc
+    captured = []
+    class Library:
+        def mpv_command_node_async(self, handle, token, argument):
+            gc.collect()
+            node = C.cast(argument, C.POINTER(mpv._Node)).contents
+            assert node.format == 8
+            entries = node.u.list.contents
+            values = {}
+            for i in range(entries.num):
+                value = entries.values[i]
+                values[entries.keys[i].decode()] = value.u.string.decode() if value.format == 1 else value.u.int64
+            captured.append((handle, token, values))
+            return 0
+    player = mpv.MpvPlayer.__new__(mpv.MpvPlayer)
+    player._lib, player._handle, player._next_request, player._requests = Library(), 42, 100, {}
+    player.set_recording_status("● Идёт запись фрагмента\n● Идёт запись аудио", 7)
+    player.set_recording_status("", 7)
+    shown, removed = [item[2] for item in captured]
+    assert shown["name"] == "osd-overlay" and shown["format"] == "ass-events"
+    assert "● Идёт запись фрагмента\\N● Идёт запись аудио" in shown["data"]
+    assert shown["res_x"] == 0 and shown["res_y"] == 720
+    assert removed["format"] == "none" and removed["data"] == "" and removed["id"] == shown["id"]
+    assert list(player._requests.values()) == [(7, "recording_status"), (7, "recording_status")]

@@ -1,0 +1,173 @@
+name: Build offline installers
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'build/offline-*'
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python -m pip install '.[dev]'
+      - run: python -m pytest -q
+      - run: python -m pip check
+
+  models:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v5
+        id: models
+        with:
+          path: models/weights
+          key: offline-models-v1-${{ hashFiles('tools/prepare_speech_model.py', 'tools/prepare_detector_model.py') }}
+      - name: Prepare pinned multilingual Whisper
+        run: python tools/prepare_speech_model.py --output models/weights/whisper-small
+      - name: Install isolated model converter
+        if: steps.models.outputs.cache-hit != 'true'
+        run: |
+          python -m venv .model-venv
+          .model-venv/bin/python -m pip install torch==2.7.0+cpu torchvision==0.22.0+cpu --index-url https://download.pytorch.org/whl/cpu
+          .model-venv/bin/python -m pip install ultralytics==8.3.146 onnx==1.17.0 numpy==2.2.6 opencv-python==4.11.0.86
+          .model-venv/bin/python tools/prepare_detector_model.py --output models/weights/yolo11s-seg
+      - name: Check detector hashes
+        run: python tools/prepare_detector_model.py --output models/weights/yolo11s-seg
+      - uses: actions/upload-artifact@v6
+        with:
+          name: offline-models
+          path: models/weights
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+
+  installers:
+    needs: [tests, models]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: windows-x64
+            os: windows-2022
+          - id: macos-arm64
+            os: macos-15
+          - id: macos-x64
+            os: macos-15-intel
+          - id: linux-x64
+            os: ubuntu-24.04
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      QT_QPA_PLATFORM: offscreen
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python -m pip install '.[dev]'
+      - uses: actions/download-artifact@v7
+        with:
+          name: offline-models
+          path: models/weights
+      - name: Install native Linux build dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libmpv2 libxcb-cursor0 libxkbcommon-x11-0 libxcb-icccm4 libxcb-keysyms1 libxcb-xkb1 xvfb xauth libgl1-mesa-dri
+      - name: Install native macOS video engine
+        if: runner.os == 'macOS'
+        run: brew install mpv
+      - name: Prepare pinned Windows video engine
+        if: runner.os == 'Windows'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python tools/prepare_windows_native.py --output artifacts/windows-native
+      - name: Install Inno Setup if needed
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Test-Path 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe')) {
+            choco install innosetup --no-progress -y
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Run source tests on this OS
+        run: python -m pytest -q
+      - name: Build Windows installer and verify bundled runtimes
+        if: runner.os == 'Windows'
+        run: python tools/build_release.py --native artifacts/windows-native/native --work artifacts/build-windows --output dist/release
+      - name: Build macOS app and DMG and verify bundled runtimes
+        if: runner.os == 'macOS'
+        run: python tools/build_release.py --native "$(brew --prefix mpv)/lib/libmpv.2.dylib" --work artifacts/build-macos --output dist/release
+      - name: Build Linux archive and deb and verify bundled runtimes
+        if: runner.os == 'Linux'
+        run: python tools/build_release.py --native /usr/lib/x86_64-linux-gnu/libmpv.so.2 --work artifacts/build-linux --output dist/release
+      - name: Test Windows install, offline startup and uninstall data preservation
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem dist/release/*-setup.exe | Select-Object -First 1
+          $destination = Join-Path $env:RUNNER_TEMP 'Freestyle Installed'
+          $profile = Join-Path $env:LOCALAPPDATA 'FreestyleVideoPlayer/Library'
+          New-Item -ItemType Directory -Force $profile | Out-Null
+          $sentinel = Join-Path $profile 'installer-preserves-data.txt'
+          Set-Content -LiteralPath $sentinel -Value 'keep-library'
+          $result = Start-Process -FilePath $installer.FullName -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$destination`"") -Wait -PassThru
+          if ($result.ExitCode -ne 0) { throw 'Installation failed' }
+          $report = Join-Path (Resolve-Path dist/release) 'installed-windows-self-test.json'
+          $result = Start-Process -FilePath (Join-Path $destination 'FreestyleVideoPlayer.exe') -ArgumentList @('--self-test', "`"$report`"") -Wait -PassThru
+          if ($result.ExitCode -ne 0) { throw 'Installed application self-test failed' }
+          python tools/run_native_probe.py --executable "$destination/FreestyleVideoPlayer.exe" --report dist/release/native-windows-probe.json
+          if ($LASTEXITCODE -ne 0) { throw 'Native Windows playback probe failed' }
+          $result = Start-Process -FilePath (Join-Path $destination 'unins000.exe') -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -Wait -PassThru
+          if ($result.ExitCode -ne 0 -or -not (Test-Path $sentinel)) { throw 'Uninstall did not preserve library' }
+      - name: Test extracted Linux installer
+        if: runner.os == 'Linux'
+        run: |
+          dpkg-deb -x dist/release/*.deb artifacts/installed-linux
+          artifacts/installed-linux/opt/freestyle-video-player/FreestyleVideoPlayer --self-test dist/release/installed-linux-self-test.json
+          xvfb-run -a python tools/run_native_probe.py --executable artifacts/installed-linux/opt/freestyle-video-player/FreestyleVideoPlayer --report dist/release/native-linux-probe.json
+      - name: Test mounted macOS distribution
+        if: runner.os == 'macOS'
+        run: |
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/freestyle-dmg" dist/release/*.dmg
+          "$RUNNER_TEMP/freestyle-dmg/FreestyleVideoPlayer.app/Contents/MacOS/FreestyleVideoPlayer" --self-test "$GITHUB_WORKSPACE/dist/release/installed-macos-self-test.json"
+          python tools/run_native_probe.py --executable "$RUNNER_TEMP/freestyle-dmg/FreestyleVideoPlayer.app/Contents/MacOS/FreestyleVideoPlayer" --report dist/release/native-macos-probe.json
+          hdiutil detach "$RUNNER_TEMP/freestyle-dmg"
+      - uses: actions/upload-artifact@v6
+        if: success()
+        with:
+          name: FreestyleVideoPlayer-${{ matrix.id }}
+          path: dist/release
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: build-failure-${{ matrix.id }}
+          path: |
+            dist/release/*.json
+            artifacts/build-*/build-inventory.json
+            artifacts/build-*/pyinstaller/player/warn-*.txt
+          retention-days: 7

@@ -1,5 +1,7 @@
 """Inference adapters imported only by voice/STT children."""
 
+from freestyle_video_player.application.i18n import tr
+
 import hashlib
 from importlib.util import find_spec
 import json
@@ -22,7 +24,7 @@ class Silero:
         options.log_severity_level = 3
         self.session = ort.InferenceSession(str(path or silero_path()), options, providers=["CPUExecutionProvider"])
         if [item.name for item in self.session.get_inputs()] != ["input", "h", "c"]:
-            raise ValueError("Неподдерживаемый контракт Silero v6")
+            raise ValueError(tr("Неподдерживаемый контракт Silero v6"))
         self.h = np.zeros((1, 1, 128), dtype=np.float32)
         self.c = self.h.copy()
         self.context = np.zeros(64, dtype=np.float32)
@@ -81,26 +83,26 @@ def validate_model(directory):
     directory = Path(directory)
     manifest_path = directory / "manifest.json"
     if not manifest_path.is_file():
-        raise ValueError("Модель не подготовлена: нет manifest.json. Укажите локальную модель или подготовьте её инструментом проекта")
+        raise ValueError(tr("Модель не подготовлена: нет manifest.json. Укажите локальную модель или подготовьте её инструментом проекта"))
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     if manifest.get("schema_version") != 1:
-        raise ValueError("Неизвестный манифест модели")
+        raise ValueError(tr("Неизвестный манифест модели"))
     found, digest = set(), hashlib.sha256()
     for entry in manifest["files"]:
         name = entry["path"]
         if Path(name).name != name:
-            raise ValueError("Некорректный путь в модели")
+            raise ValueError(tr("Некорректный путь в модели"))
         path = directory / name
         actual = hashlib.sha256()
         with path.open("rb") as source:
             for chunk in iter(lambda: source.read(4 * 1024 * 1024), b""):
                 actual.update(chunk)
         if actual.hexdigest() != entry["sha256"] or path.stat().st_size != entry["size_bytes"]:
-            raise ValueError(f"Контрольная сумма модели не совпала: {name}")
+            raise ValueError(tr('Контрольная сумма модели не совпала: {v0}').format(v0=name))
         found.add(name)
         digest.update(name.encode() + actual.digest())
     if not {"model.bin", "config.json", "tokenizer.json"}.issubset(found) or not found.intersection({"vocabulary.json", "vocabulary.txt"}):
-        raise ValueError("Неполный комплект модели")
+        raise ValueError(tr("Неполный комплект модели"))
     return digest.hexdigest()
 
 
@@ -126,7 +128,7 @@ class Transcriber:
             self.key = key
         audio = Path(job["audio_file"])
         if hashlib.sha256(audio.read_bytes()).hexdigest() != job["audio_sha256"]:
-            raise ValueError("Исходное аудио изменилось")
+            raise ValueError(tr("Исходное аудио изменилось"))
         # Decode explicitly: faster-whisper 1.2.1's path decoder uses av.open
         # metadata_errors, which PyAV 19 removed. ndarray input avoids that API.
         chunks = []
@@ -140,12 +142,15 @@ class Transcriber:
         samples = np.concatenate(chunks) if chunks else np.empty(0, dtype=np.float32)
         duration = len(samples) / 16000
         if not 0 < duration <= 65:
-            raise ValueError("Некорректная длительность аудио")
+            raise ValueError(tr("Некорректная длительность аудио"))
         hotwords = job.get("hotwords", "")[:1500]
-        segments, info = self.model.transcribe(samples, language=job.get("language", "ru"), beam_size=3,
+        spoken_language = job.get("language", "auto")
+        prompts = {"ru": "Имя каякера, трюк, описание.", "en": "Kayaker name, trick, description.",
+                   "es": "Nombre del kayakista, truco, descripción."}
+        segments, info = self.model.transcribe(samples, language=None if spoken_language == "auto" else spoken_language, beam_size=3,
                                                 vad_filter=False, condition_on_previous_text=False,
                                                 max_new_tokens=256, hotwords=hotwords or None,
-                                                initial_prompt="Имя каякера, трюк, описание." if job.get("language", "ru") == "ru" else None)
+                                                initial_prompt=prompts.get(spoken_language))
         results = [{"start": item.start, "end": item.end, "text": item.text,
                     "no_speech_prob": item.no_speech_prob} for item in segments]
         text = " ".join(item["text"].strip() for item in results if item["no_speech_prob"] < 0.6).strip()
