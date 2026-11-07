@@ -10,6 +10,21 @@ permissions:
   contents: read
 
 jobs:
+  report-start:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Record workflow start for SSH access
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/publish_ci_report.py --phase started
+
   tests:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -171,3 +186,21 @@ jobs:
             artifacts/build-*/build-inventory.json
             artifacts/build-*/pyinstaller/player/warn-*.txt
           retention-days: 7
+
+  report-finish:
+    if: always()
+    needs: [report-start, tests, models, installers]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Record results and failed-job diagnostics for SSH access
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_NEEDS: ${{ toJSON(needs) }}
+        run: python3 tools/publish_ci_report.py --phase finished

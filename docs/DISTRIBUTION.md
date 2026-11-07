@@ -49,7 +49,9 @@ Windows Authenticode и Apple Developer ID/notarization не настроены.
 
 ## GitHub Actions
 
-После размещения исходников в указанном репозитории откройте **Actions → Build offline installers → Run workflow**. [Workflow](../.github/workflows/build-installers.yml) также автоматически запускается при загрузке ветки `build/offline-*`, чтобы первая сборка не требовала ручного dispatch. На остальных ветках автоматического запуска нет. Workflow имеет только `contents: read` и не создаёт Release.
+После размещения исходников в указанном репозитории откройте **Actions → Build offline installers → Run workflow**. [Workflow](../.github/workflows/build-installers.yml) также автоматически запускается при загрузке ветки `build/offline-*`, чтобы первая сборка не требовала ручного dispatch. На остальных ветках автоматического запуска нет. Сборочные задания имеют только `contents: read` и не создают Release.
+
+Начало и итог сборки сохраняются в отдельной ветке `build-results` (`latest.json` и `runs/ID-ПОПЫТКА.json`). Два коротких задания отчётности имеют `actions: read` для статусов/диагностики и `contents: write` для этой ветки; исходные ветки они не изменяют. Это позволяет читать результаты через Git/SSH с deploy key, когда подключение к API недоступно. Отчёт содержит статусы шагов, ссылки на artifacts и ограниченный конец лога неуспешного задания. Токен не включается в отчёт. Ссылка на artifact требует обычного доступа пользователя к репозиторию на GitHub.
 
 1. Ubuntu запускает тесты. Отдельная задача готовит и кеширует модели: закреплённый Whisper commit и проверенный checkpoint YOLO; Torch/Ultralytics используются только в изолированной подготовке.
 2. Windows 2022, macOS 15 ARM64/Intel и Ubuntu 24.04 запускают собственные тесты, затем PyInstaller на своей ОС. Windows libmpv закреплён на upstream release `20261107`; SHA-256 проверяется по digest GitHub asset. Базовый x86_64 выбирается отдельно от x86_64-v3.
