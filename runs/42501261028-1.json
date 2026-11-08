@@ -5,7 +5,7 @@
   "attempt": 1,
   "source_sha": "1843aa2b63a99e95eba7a48a6802d9dc551222e7",
   "phase": "observed",
-  "updated_at": "2026-11-08T16:44:45.032079+00:00",
+  "updated_at": "2026-11-08T16:45:17.957375+00:00",
   "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42501261028",
   "build_conclusion": "in_progress",
   "job_results": {
@@ -204,12 +204,12 @@
         },
         {
           "name": "Run python -m pip install '.[dev]'",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Run actions/download-artifact@v7",
-          "status": "pending",
+          "status": "in_progress",
           "conclusion": null
         },
         {
@@ -541,27 +541,27 @@
         },
         {
           "name": "Install native Linux build dependencies",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Install native macOS video engine",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Prepare pinned Windows video engine",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Install Inno Setup if needed",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Run source tests on this OS",
-          "status": "pending",
+          "status": "in_progress",
           "conclusion": null
         },
         {
