@@ -5,7 +5,7 @@
   "attempt": 1,
   "source_sha": "36af785a60e4d1280acf6196c2846aa76eeaf184",
   "phase": "observed",
-  "updated_at": "2026-11-08T17:53:18.690063+00:00",
+  "updated_at": "2026-11-08T17:53:52.076328+00:00",
   "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42507133262",
   "build_conclusion": "in_progress",
   "job_results": {
@@ -43,12 +43,12 @@
         },
         {
           "name": "Run python -m pip install '.[dev]'",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Run python -m pytest -q",
-          "status": "pending",
+          "status": "in_progress",
           "conclusion": null
         },
         {
