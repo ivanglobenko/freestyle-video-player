@@ -5,9 +5,9 @@
   "attempt": 1,
   "source_sha": "1843aa2b63a99e95eba7a48a6802d9dc551222e7",
   "phase": "observed",
-  "updated_at": "2026-11-08T16:55:06.897890+00:00",
+  "updated_at": "2026-11-08T16:55:40.303651+00:00",
   "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42501261028",
-  "build_conclusion": "queued",
+  "build_conclusion": "failure",
   "job_results": {
     "report-start": "success",
     "models": "success",
@@ -16,7 +16,7 @@
     "installers (macos-arm64, macos-15)": "success",
     "installers (macos-x64, macos-15-intel)": "success",
     "installers (linux-x64, ubuntu-24.04)": "success",
-    "report-finish": null
+    "report-finish": "success"
   },
   "jobs": [
     {
@@ -641,10 +641,36 @@
     {
       "id": 128797482345,
       "name": "report-finish",
-      "status": "queued",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42501261028/job/128797482345",
-      "steps": []
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Record results and failed-job diagnostics for SSH access",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
     }
   ],
   "artifacts": [
