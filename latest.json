@@ -5,12 +5,12 @@
   "attempt": 1,
   "source_sha": "e8aae05e7c2c15798ecf1f1184d939754f711397",
   "phase": "observed",
-  "updated_at": "2026-11-08T18:02:47.887295+00:00",
+  "updated_at": "2026-11-08T18:03:15.959533+00:00",
   "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42507954954",
   "build_conclusion": "in_progress",
   "job_results": {
     "tests": null,
-    "models": null,
+    "models": "success",
     "report-start": "success"
   },
   "jobs": [
@@ -38,12 +38,12 @@
         },
         {
           "name": "Install Qt runtime dependencies for offscreen tests",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Run python -m pip install '.[dev]'",
-          "status": "pending",
+          "status": "in_progress",
           "conclusion": null
         },
         {
@@ -71,8 +71,8 @@
     {
       "id": 128814582964,
       "name": "models",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42507954954/job/128814582964",
       "steps": [
         {
@@ -92,43 +92,48 @@
         },
         {
           "name": "Run actions/cache@v5",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Prepare pinned multilingual Whisper",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Install isolated model converter",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Check detector hashes",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Run actions/upload-artifact@v6",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Post Run actions/cache@v5",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Post Run actions/setup-python@v7",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Post Run actions/checkout@v6",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
         }
       ]
     },
@@ -167,5 +172,13 @@
       ]
     }
   ],
-  "artifacts": []
+  "artifacts": [
+    {
+      "id": 13628586010,
+      "name": "offline-models",
+      "size_in_bytes": 526890516,
+      "expired": false,
+      "url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42507954954/artifacts/13628586010"
+    }
+  ]
 }
