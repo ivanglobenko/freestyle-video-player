@@ -5,7 +5,7 @@
   "attempt": 1,
   "source_sha": "36af785a60e4d1280acf6196c2846aa76eeaf184",
   "phase": "observed",
-  "updated_at": "2026-11-08T17:59:24.748183+00:00",
+  "updated_at": "2026-11-08T18:00:30.680397+00:00",
   "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42507133262",
   "build_conclusion": "in_progress",
   "job_results": {
@@ -15,7 +15,7 @@
     "installers (linux-x64, ubuntu-24.04)": null,
     "installers (macos-x64, macos-15-intel)": null,
     "installers (windows-x64, windows-2022)": "failure",
-    "installers (macos-arm64, macos-15)": null
+    "installers (macos-arm64, macos-15)": "success"
   },
   "jobs": [
     {
@@ -516,8 +516,8 @@
     {
       "id": 128812418047,
       "name": "installers (macos-arm64, macos-15)",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42507133262/job/128812418047",
       "steps": [
         {
@@ -597,28 +597,33 @@
         },
         {
           "name": "Test mounted macOS distribution",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Run actions/upload-artifact@v6",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Run actions/upload-artifact@v6",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Post Run actions/setup-python@v7",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Post Run actions/checkout@v6",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
         }
       ]
     }
@@ -630,6 +635,13 @@
       "size_in_bytes": 526890516,
       "expired": false,
       "url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42507133262/artifacts/13627801766"
+    },
+    {
+      "id": 13627638187,
+      "name": "FreestyleVideoPlayer-macos-arm64",
+      "size_in_bytes": 622890558,
+      "expired": false,
+      "url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42507133262/artifacts/13627638187"
     }
   ]
 }
