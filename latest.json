@@ -5,7 +5,7 @@
   "attempt": 1,
   "source_sha": "1843aa2b63a99e95eba7a48a6802d9dc551222e7",
   "phase": "observed",
-  "updated_at": "2026-11-08T16:49:11.233483+00:00",
+  "updated_at": "2026-11-08T16:49:44.676060+00:00",
   "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42501261028",
   "build_conclusion": "in_progress",
   "job_results": {
@@ -379,12 +379,12 @@
         },
         {
           "name": "Test mounted macOS distribution",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Run actions/upload-artifact@v6",
-          "status": "pending",
+          "status": "in_progress",
           "conclusion": null
         },
         {
