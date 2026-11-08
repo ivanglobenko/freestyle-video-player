@@ -1,6 +1,6 @@
 # Windows installer 0.7
 
-Новый общий сборщик: [build_release.py](../../tools/build_release.py), [installer.iss](installer.iss), [workflow](../../.github/workflows/build-installers.yml). Планируемый результат — per-user setup.exe с видеодвижком, Whisper/Silero/YOLO и переводами, без отдельной установки Python или моделей. Исходники и workflow загружены в GitHub; успешный Windows setup.exe и его прогоны пока не подтверждены. [Полная инструкция и состояние](../../docs/DISTRIBUTION.md).
+Общий сборщик: [build_release.py](../../tools/build_release.py), [installer.iss](installer.iss), [workflow](../../.github/workflows/build-installers.yml). Готов [Windows setup.exe 0.7.0](https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42507954954/artifacts/13628302190): per-user установка с видеодвижком, Whisper/Silero/YOLO и переводами. Source tests, frozen CPU self-test, установленный native playback и удаление с сохранением библиотеки прошли в Windows 2022 CI. [Полная инструкция и границы проверки](../../docs/DISTRIBUTION.md).
 
 Ниже сохранено описание прежнего внутреннего Windows onedir-прототипа.
 

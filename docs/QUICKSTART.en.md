@@ -11,4 +11,4 @@ Select **Settings → Language / Idioma / Язык → English**. The selection 
 
 Repeat the guided tour from **Help → Getting started…**. Shortcuts can be customized.
 
-The Linux `.deb` and archive are available locally in `dist/linux-0.7/`, including the video engine and local models. Windows and macOS installers are awaiting the first GitHub Actions build; see [distribution status](DISTRIBUTION.md).
+Windows, macOS Apple Silicon/Intel and Linux installers include the video engine and local models. All four targets passed their native GitHub Actions checks. See [downloads and installation](DISTRIBUTION.md); sign in to GitHub, download the artifact ZIP and extract your installer. The local Linux `.deb` and archive also remain in `dist/linux-0.7/`.

@@ -11,4 +11,4 @@ Seleccione **Ajustes → Idioma / Language / Язык → Español**. La selecci
 
 Repita la guía en **Ayuda → Primeros pasos…**. Los atajos se pueden personalizar.
 
-El paquete `.deb` y el archivo para Linux están disponibles localmente en `dist/linux-0.7/`, con el motor de vídeo y los modelos locales incluidos. La primera compilación de los instaladores de Windows y macOS en GitHub Actions sigue pendiente; consulte el [estado de distribución](DISTRIBUTION.md).
+Los instaladores de Windows, macOS Apple Silicon/Intel y Linux incluyen el motor de vídeo y los modelos locales. Las cuatro plataformas superaron sus comprobaciones nativas en GitHub Actions. Consulte [descargas e instalación](DISTRIBUTION.md); inicie sesión en GitHub, descargue el ZIP y extraiga el instalador. El paquete `.deb` y el archivo local para Linux también siguen en `dist/linux-0.7/`.
