@@ -5,7 +5,7 @@
   "attempt": 1,
   "source_sha": "e8aae05e7c2c15798ecf1f1184d939754f711397",
   "phase": "observed",
-  "updated_at": "2026-11-08T18:05:30.418445+00:00",
+  "updated_at": "2026-11-08T18:05:32.249021+00:00",
   "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42507954954",
   "build_conclusion": "in_progress",
   "job_results": {
@@ -571,12 +571,12 @@
         },
         {
           "name": "Prepare pinned Windows video engine and runtime",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Install Inno Setup if needed",
-          "status": "pending",
+          "status": "in_progress",
           "conclusion": null
         },
         {
