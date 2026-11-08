@@ -2,12 +2,14 @@ import importlib.util
 import json
 from pathlib import Path
 import subprocess
+import struct
 import sys
+import zipfile
 
 import pytest
 
 from build_release import linux_packages
-from prepare_windows_native import choose_asset
+from prepare_windows_native import choose_asset, extract_vulkan_runtime
 
 
 def test_windows_download_chooses_baseline_dll_kit_and_rejects_ambiguity():
@@ -18,6 +20,35 @@ def test_windows_download_chooses_baseline_dll_kit_and_rejects_ambiguity():
         choose_asset({"assets": assets[1:]})
     with pytest.raises(ValueError):
         choose_asset({"assets": [assets[0], assets[0]]})
+
+
+def test_windows_vulkan_loader_selects_x64_preserves_notice_and_refuses_overwrite(tmp_path):
+    def pe(machine):
+        data = bytearray(128)
+        data[:2] = b"MZ"
+        struct.pack_into("<I", data, 0x3c, 64)
+        data[64:68] = b"PE\0\0"
+        struct.pack_into("<H", data, 68, machine)
+        return bytes(data)
+
+    archive = tmp_path / "runtime.zip"
+    with zipfile.ZipFile(archive, "w") as target:
+        target.writestr("Runtime/x86/vulkan-1.dll", pe(0x14c))
+        target.writestr("Runtime/x64/vulkan-1.dll", pe(0x8664))
+        target.writestr("Runtime/VulkanRT-License.txt", "Runtime distribution license")
+    native = tmp_path / "native"
+    native.mkdir()
+    extract_vulkan_runtime(archive, native)
+    assert (native / "vulkan-1.dll").read_bytes() == pe(0x8664)
+    assert (native / "VulkanRT-License.txt").read_text(encoding="utf-8") == "Runtime distribution license"
+    with pytest.raises(FileExistsError):
+        extract_vulkan_runtime(archive, native)
+    with zipfile.ZipFile(archive, "w") as target:
+        target.writestr("Runtime/x64/vulkan-1.dll", pe(0x14c))
+        target.writestr("Runtime/VulkanRT-License.txt", "License")
+    with pytest.raises(ValueError, match="x64 PE"):
+        extract_vulkan_runtime(archive, native)
+    assert (native / "vulkan-1.dll").read_bytes() == pe(0x8664)
 
 
 @pytest.mark.skipif(sys.platform != "linux", reason="Debian package inspection requires Linux")
