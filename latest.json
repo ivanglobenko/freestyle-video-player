@@ -1,183 +1,25 @@
 {
   "schema_version": 1,
   "repository": "ivanglobenko/freestyle-video-player",
-  "run_id": 42483720859,
+  "run_id": 42483977612,
   "attempt": 1,
-  "source_sha": "cdf0e140dfae1c0aabbb29f1a9d6061b819bf01e",
-  "phase": "finished",
-  "updated_at": "2026-11-08T13:12:15.230508+00:00",
-  "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42483720859",
-  "build_conclusion": "failure",
+  "source_sha": "28591d9ee619734da32cd7ce5d6d405f44f5279b",
+  "phase": "started",
+  "updated_at": "2026-11-08T13:14:14.422698+00:00",
+  "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42483977612",
+  "build_conclusion": "in_progress",
   "job_results": {
-    "tests": "failure",
-    "models": "success",
-    "installers": "skipped"
+    "tests": null,
+    "models": null,
+    "installers": null
   },
   "jobs": [
     {
-      "id": 128740946793,
-      "name": "models",
-      "status": "completed",
-      "conclusion": "success",
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42483720859/job/128740946793",
-      "steps": [
-        {
-          "name": "Set up job",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/setup-python@v7",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/cache@v5",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Prepare pinned multilingual Whisper",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Install isolated model converter",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Check detector hashes",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/upload-artifact@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Post Run actions/cache@v5",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Post Run actions/setup-python@v7",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Post Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Complete job",
-          "status": "completed",
-          "conclusion": "success"
-        }
-      ]
-    },
-    {
-      "id": 128740947029,
+      "id": 128741731480,
       "name": "report-start",
-      "status": "completed",
-      "conclusion": "success",
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42483720859/job/128740947029",
-      "steps": [
-        {
-          "name": "Set up job",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Record workflow start for SSH access",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Post Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Complete job",
-          "status": "completed",
-          "conclusion": "success"
-        }
-      ]
-    },
-    {
-      "id": 128740947161,
-      "name": "tests",
-      "status": "completed",
-      "conclusion": "failure",
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42483720859/job/128740947161",
-      "steps": [
-        {
-          "name": "Set up job",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/setup-python@v7",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run python -m pip install '.[dev]'",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run python -m pytest -q",
-          "status": "completed",
-          "conclusion": "failure"
-        },
-        {
-          "name": "Run python -m pip check",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Post Run actions/setup-python@v7",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Post Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Complete job",
-          "status": "completed",
-          "conclusion": "success"
-        }
-      ],
-      "log_tail": ".so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.8729708Z \n2026-11-08T13:11:44.8730015Z tests/conftest.py:51: ImportError\n2026-11-08T13:11:44.8730790Z _ ERROR at setup of test_settings_dialog_controls_manual_validation_and_default_name _\n2026-11-08T13:11:44.8731467Z \n2026-11-08T13:11:44.8731964Z     @pytest.fixture(scope=\"session\")\n2026-11-08T13:11:44.8732797Z     def qapp():\n2026-11-08T13:11:44.8736345Z         os.environ.setdefault(\"QT_QPA_PLATFORM\", \"offscreen\")\n2026-11-08T13:11:44.8737199Z >       from PySide6.QtWidgets import QApplication\n2026-11-08T13:11:44.8738124Z E       ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.8738831Z \n2026-11-08T13:11:44.8739564Z tests/conftest.py:51: ImportError\n2026-11-08T13:11:44.8740316Z _ ERROR at setup of test_playlist_auto_advance_keeps_play_intent_and_persists_order _\n2026-11-08T13:11:44.8740998Z \n2026-11-08T13:11:44.8741317Z     @pytest.fixture(scope=\"session\")\n2026-11-08T13:11:44.8742186Z     def qapp():\n2026-11-08T13:11:44.8742774Z         os.environ.setdefault(\"QT_QPA_PLATFORM\", \"offscreen\")\n2026-11-08T13:11:44.8743513Z >       from PySide6.QtWidgets import QApplication\n2026-11-08T13:11:44.8744362Z E       ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.8745061Z \n2026-11-08T13:11:44.8745377Z tests/conftest.py:51: ImportError\n2026-11-08T13:11:44.8746203Z _ ERROR at setup of test_unresponsive_microphone_times_out_and_text_fallback_remains_available _\n2026-11-08T13:11:44.8746962Z \n2026-11-08T13:11:44.8747268Z     @pytest.fixture(scope=\"session\")\n2026-11-08T13:11:44.8747815Z     def qapp():\n2026-11-08T13:11:44.8748367Z         os.environ.setdefault(\"QT_QPA_PLATFORM\", \"offscreen\")\n2026-11-08T13:11:44.8749101Z >       from PySide6.QtWidgets import QApplication\n2026-11-08T13:11:44.8750165Z E       ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.8750879Z \n2026-11-08T13:11:44.8751198Z tests/conftest.py:51: ImportError\n2026-11-08T13:11:44.8752158Z _ ERROR at setup of test_close_during_capture_flushes_and_commits_partial_audio _\n2026-11-08T13:11:44.8752837Z \n2026-11-08T13:11:44.8753155Z     @pytest.fixture(scope=\"session\")\n2026-11-08T13:11:44.8753713Z     def qapp():\n2026-11-08T13:11:44.8754289Z         os.environ.setdefault(\"QT_QPA_PLATFORM\", \"offscreen\")\n2026-11-08T13:11:44.8755003Z >       from PySide6.QtWidgets import QApplication\n2026-11-08T13:11:44.8755839Z E       ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.8756526Z \n2026-11-08T13:11:44.8756831Z tests/conftest.py:51: ImportError\n2026-11-08T13:11:44.8757567Z _ ERROR at setup of test_audio_publish_error_interrupts_close_and_retry_succeeds _\n2026-11-08T13:11:44.8758225Z \n2026-11-08T13:11:44.8758536Z     @pytest.fixture(scope=\"session\")\n2026-11-08T13:11:44.8759103Z     def qapp():\n2026-11-08T13:11:44.8759663Z         os.environ.setdefault(\"QT_QPA_PLATFORM\", \"offscreen\")\n2026-11-08T13:11:44.8760368Z >       from PySide6.QtWidgets import QApplication\n2026-11-08T13:11:44.8761197Z E       ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.8762057Z \n2026-11-08T13:11:44.8762382Z tests/conftest.py:51: ImportError\n2026-11-08T13:11:44.8763158Z _ ERROR at setup of test_capture_process_crash_recovers_durable_pcm_without_resuming _\n2026-11-08T13:11:44.8763842Z \n2026-11-08T13:11:44.8764152Z     @pytest.fixture(scope=\"session\")\n2026-11-08T13:11:44.8764693Z     def qapp():\n2026-11-08T13:11:44.8765249Z         os.environ.setdefault(\"QT_QPA_PLATFORM\", \"offscreen\")\n2026-11-08T13:11:44.8765946Z >       from PySide6.QtWidgets import QApplication\n2026-11-08T13:11:44.8766793Z E       ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.8767487Z \n2026-11-08T13:11:44.8767804Z tests/conftest.py:51: ImportError\n2026-11-08T13:11:44.8768647Z _ ERROR at setup of test_capture_child_commits_original_before_resume_and_honors_manual_pause[False] _\n2026-11-08T13:11:44.8769392Z \n2026-11-08T13:11:44.8769706Z     @pytest.fixture(scope=\"session\")\n2026-11-08T13:11:44.8770234Z     def qapp():\n2026-11-08T13:11:44.8770783Z         os.environ.setdefault(\"QT_QPA_PLATFORM\", \"offscreen\")\n2026-11-08T13:11:44.8771491Z >       from PySide6.QtWidgets import QApplication\n2026-11-08T13:11:44.8772571Z E       ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.8773262Z \n2026-11-08T13:11:44.8773583Z tests/conftest.py:51: ImportError\n2026-11-08T13:11:44.8774446Z _ ERROR at setup of test_capture_child_commits_original_before_resume_and_honors_manual_pause[True] _\n2026-11-08T13:11:44.8775225Z \n2026-11-08T13:11:44.8775766Z     @pytest.fixture(scope=\"session\")\n2026-11-08T13:11:44.8776348Z     def qapp():\n2026-11-08T13:11:44.8776922Z         os.environ.setdefault(\"QT_QPA_PLATFORM\", \"offscreen\")\n2026-11-08T13:11:44.8777660Z >       from PySide6.QtWidgets import QApplication\n2026-11-08T13:11:44.8778504Z E       ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.8779325Z \n2026-11-08T13:11:44.8779696Z tests/conftest.py:51: ImportError\n2026-11-08T13:11:44.8780604Z _ ERROR at setup of test_capture_child_commits_original_before_resume_and_honors_manual_pause[cancel] _\n2026-11-08T13:11:44.8781408Z \n2026-11-08T13:11:44.8781721Z     @pytest.fixture(scope=\"session\")\n2026-11-08T13:11:44.8782506Z     def qapp():\n2026-11-08T13:11:44.8783063Z         os.environ.setdefault(\"QT_QPA_PLATFORM\", \"offscreen\")\n2026-11-08T13:11:44.8783780Z >       from PySide6.QtWidgets import QApplication\n2026-11-08T13:11:44.8784628Z E       ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.8785333Z \n2026-11-08T13:11:44.8785647Z tests/conftest.py:51: ImportError\n2026-11-08T13:11:44.8786699Z _ ERROR at setup of test_capture_child_commits_original_before_resume_and_honors_manual_pause[eof] _\n2026-11-08T13:11:44.8787511Z \n2026-11-08T13:11:44.8787826Z     @pytest.fixture(scope=\"session\")\n2026-11-08T13:11:44.8788388Z     def qapp():\n2026-11-08T13:11:44.8788964Z         os.environ.setdefault(\"QT_QPA_PLATFORM\", \"offscreen\")\n2026-11-08T13:11:44.8789674Z >       from PySide6.QtWidgets import QApplication\n2026-11-08T13:11:44.8790529Z E       ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.8791228Z \n2026-11-08T13:11:44.8791540Z tests/conftest.py:51: ImportError\n2026-11-08T13:11:44.8792512Z __ ERROR at setup of test_export_from_ui_uses_spawn_and_keeps_batch_selection __\n2026-11-08T13:11:44.8793154Z \n2026-11-08T13:11:44.8793469Z     @pytest.fixture(scope=\"session\")\n2026-11-08T13:11:44.8794020Z     def qapp():\n2026-11-08T13:11:44.8794594Z         os.environ.setdefault(\"QT_QPA_PLATFORM\", \"offscreen\")\n2026-11-08T13:11:44.8795304Z >       from PySide6.QtWidgets import QApplication\n2026-11-08T13:11:44.8796154Z E       ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.8796857Z \n2026-11-08T13:11:44.8797171Z tests/conftest.py:51: ImportError\n2026-11-08T13:11:44.8798011Z _ ERROR at setup of test_roi_preview_and_navigation_respect_draft_unknown_voice_and_manual_speed _\n2026-11-08T13:11:44.8798758Z \n2026-11-08T13:11:44.8799078Z     @pytest.fixture(scope=\"session\")\n2026-11-08T13:11:44.8799620Z     def qapp():\n2026-11-08T13:11:44.8800174Z         os.environ.setdefault(\"QT_QPA_PLATFORM\", \"offscreen\")\n2026-11-08T13:11:44.8800895Z >       from PySide6.QtWidgets import QApplication\n2026-11-08T13:11:44.8801908Z E       ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.8802611Z \n2026-11-08T13:11:44.8802927Z tests/conftest.py:51: ImportError\n2026-11-08T13:11:44.8803683Z ___ ERROR at setup of test_window_controls_loading_stale_file_and_shortcuts ____\n2026-11-08T13:11:44.8804325Z \n2026-11-08T13:11:44.8804633Z     @pytest.fixture(scope=\"session\")\n2026-11-08T13:11:44.8805188Z     def qapp():\n2026-11-08T13:11:44.8805748Z         os.environ.setdefault(\"QT_QPA_PLATFORM\", \"offscreen\")\n2026-11-08T13:11:44.8806469Z >       from PySide6.QtWidgets import QApplication\n2026-11-08T13:11:44.8807303Z E       ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.8808001Z \n2026-11-08T13:11:44.8808314Z tests/conftest.py:51: ImportError\n2026-11-08T13:11:44.8809024Z _____ ERROR at setup of test_typing_in_an_editor_does_not_toggle_playback ______\n2026-11-08T13:11:44.8809690Z \n2026-11-08T13:11:44.8810007Z     @pytest.fixture(scope=\"session\")\n2026-11-08T13:11:44.8810548Z     def qapp():\n2026-11-08T13:11:44.8811113Z         os.environ.setdefault(\"QT_QPA_PLATFORM\", \"offscreen\")\n2026-11-08T13:11:44.8811997Z >       from PySide6.QtWidgets import QApplication\n2026-11-08T13:11:44.8813118Z E       ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.8813824Z \n2026-11-08T13:11:44.8814141Z tests/conftest.py:51: ImportError\n2026-11-08T13:11:44.8814946Z _ ERROR at setup of test_probe_requires_progress_from_nonzero_initial_video_position _\n2026-11-08T13:11:44.8815647Z \n2026-11-08T13:11:44.8815961Z     @pytest.fixture(scope=\"session\")\n2026-11-08T13:11:44.8816515Z     def qapp():\n2026-11-08T13:11:44.8817071Z         os.environ.setdefault(\"QT_QPA_PLATFORM\", \"offscreen\")\n2026-11-08T13:11:44.8817780Z >       from PySide6.QtWidgets import QApplication\n2026-11-08T13:11:44.8818624Z E       ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.8819310Z \n2026-11-08T13:11:44.8819630Z tests/conftest.py:51: ImportError\n2026-11-08T13:11:44.8820536Z _ ERROR at setup of test_shortcut_descriptions_are_readable_in_scroll_area[Fusion] _\n2026-11-08T13:11:44.8821322Z \n2026-11-08T13:11:44.8821690Z     @pytest.fixture(scope=\"session\")\n2026-11-08T13:11:44.8822465Z     def qapp():\n2026-11-08T13:11:44.8823224Z         os.environ.setdefault(\"QT_QPA_PLATFORM\", \"offscreen\")\n2026-11-08T13:11:44.8823982Z >       from PySide6.QtWidgets import QApplication\n2026-11-08T13:11:44.8824832Z E       ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.8825524Z \n2026-11-08T13:11:44.8825838Z tests/conftest.py:51: ImportError\n2026-11-08T13:11:44.8826633Z _ ERROR at setup of test_shortcut_descriptions_are_readable_in_scroll_area[Windows] _\n2026-11-08T13:11:44.8827318Z \n2026-11-08T13:11:44.8827636Z     @pytest.fixture(scope=\"session\")\n2026-11-08T13:11:44.8828199Z     def qapp():\n2026-11-08T13:11:44.8828766Z         os.environ.setdefault(\"QT_QPA_PLATFORM\", \"offscreen\")\n2026-11-08T13:11:44.8829481Z >       from PySide6.QtWidgets import QApplication\n2026-11-08T13:11:44.8830341Z E       ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.8831072Z \n2026-11-08T13:11:44.8831381Z tests/conftest.py:51: ImportError\n2026-11-08T13:11:44.8832209Z =================================== FAILURES ===================================\n2026-11-08T13:11:44.8833131Z _________ test_probe_without_native_runtime_exits_with_failure_report __________\n2026-11-08T13:11:44.8833767Z \n2026-11-08T13:11:44.8834295Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_probe_without_native_runt0')\n2026-11-08T13:11:44.8835000Z \n2026-11-08T13:11:44.8835481Z     def test_probe_without_native_runtime_exits_with_failure_report(tmp_path):\n2026-11-08T13:11:44.8836269Z         report = tmp_path / \"probe.json\"\n2026-11-08T13:11:44.8836867Z         result = subprocess.run([\n2026-11-08T13:11:44.8837593Z             sys.executable, \"-m\", \"freestyle_video_player\", \"--probe\", \"one.mp4\",\n2026-11-08T13:11:44.8838527Z             \"--mpv-library\", str(tmp_path / \"missing.dll\"), \"--diagnostics\", str(report),\n2026-11-08T13:11:44.8839345Z             \"--data-dir\", str(tmp_path / \"data\"),\n2026-11-08T13:11:44.8840214Z         ], env={**os.environ, \"QT_QPA_PLATFORM\": \"offscreen\"}, capture_output=True, text=True, timeout=15)\n2026-11-08T13:11:44.8841132Z >       assert result.returncode == 2, result.stderr\n2026-11-08T13:11:44.8842005Z E       AssertionError: Traceback (most recent call last):\n2026-11-08T13:11:44.8842834Z E           File \"<frozen runpy>\", line 198, in _run_module_as_main\n2026-11-08T13:11:44.8843544Z E           File \"<frozen runpy>\", line 88, in _run_code\n2026-11-08T13:11:44.8844669Z E           File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/freestyle_video_player/__main__.py\", line 124, in <module>\n2026-11-08T13:11:44.8845768Z E             raise SystemExit(main())\n2026-11-08T13:11:44.8846320Z E                              ^^^^^^\n2026-11-08T13:11:44.8847341Z E           File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/freestyle_video_player/__main__.py\", line 73, in main\n2026-11-08T13:11:44.8848731Z E             from PySide6.QtGui import QIcon, QSurfaceFormat\n2026-11-08T13:11:44.8876009Z E         ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.8876949Z E         \n2026-11-08T13:11:44.8877431Z E       assert 1 == 2\n2026-11-08T13:11:44.8879161Z E        +  where 1 = CompletedProcess(args=['/opt/hostedtoolcache/Python/3.12.16/x64/bin/python', '-m', 'freestyle_video_player', '--probe'...i import QIcon, QSurfaceFormat\\nImportError: libEGL.so.1: cannot open shared object file: No such file or directory\\n').returncode\n2026-11-08T13:11:44.8880868Z \n2026-11-08T13:11:44.8881213Z tests/test_runtime.py:52: AssertionError\n2026-11-08T13:11:44.8882118Z =========================== short test summary info ============================\n2026-11-08T13:11:44.8883527Z FAILED tests/test_runtime.py::test_probe_without_native_runtime_exits_with_failure_report - AssertionError: Traceback (most recent call last):\n2026-11-08T13:11:44.8892360Z     File \"<frozen runpy>\", line 198, in _run_module_as_main\n2026-11-08T13:11:44.8894155Z     File \"<frozen runpy>\", line 88, in _run_code\n2026-11-08T13:11:44.8895511Z     File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/freestyle_video_player/__main__.py\", line 124, in <module>\n2026-11-08T13:11:44.8896580Z       raise SystemExit(main())\n2026-11-08T13:11:44.8897081Z                        ^^^^^^\n2026-11-08T13:11:44.8898048Z     File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/freestyle_video_player/__main__.py\", line 73, in main\n2026-11-08T13:11:44.8899088Z       from PySide6.QtGui import QIcon, QSurfaceFormat\n2026-11-08T13:11:44.8899864Z   ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.8900634Z   \n2026-11-08T13:11:44.8901040Z assert 1 == 2\n2026-11-08T13:11:44.8902695Z  +  where 1 = CompletedProcess(args=['/opt/hostedtoolcache/Python/3.12.16/x64/bin/python', '-m', 'freestyle_video_player', '--probe'...i import QIcon, QSurfaceFormat\\nImportError: libEGL.so.1: cannot open shared object file: No such file or directory\\n').returncode\n2026-11-08T13:11:44.8905549Z ERROR tests/test_clip_ui.py::test_real_clip_store_and_previews_through_offscreen_ui[\\u0443 \\u041f\\u0435\\u0442\\u0440\\u0430 \\u043b\\u0435\\u0432\\u044b\\u0439 \\u043b\\u0443\\u043f \\u0431\\u044b\\u043b \\u043b\\u0443\\u0447\\u0448\\u0435] - ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.8907899Z ERROR tests/test_clip_ui.py::test_real_clip_store_and_previews_through_offscreen_ui[] - ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.8909631Z ERROR tests/test_clip_ui.py::test_missing_source_keeps_clips_visible_at_startup - ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.8911982Z ERROR tests/test_export_feedback.py::test_export_feedback_tracks_pause_phases_and_only_reports_success_after_sql_receipt - ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.8914729Z ERROR tests/test_export_feedback.py::test_export_cancellation_and_errors_report_partial_batch_without_losing_verified_files - ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.8917185Z ERROR tests/test_export_feedback.py::test_prepare_or_commit_failure_is_visible_and_does_not_claim_success - ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.9051667Z ERROR tests/test_export_feedback.py::test_open_export_folder_uses_local_path_with_spaces_and_cyrillic - ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.9054484Z ERROR tests/test_fullscreen.py::test_video_only_fullscreen_keeps_transport_focus_and_restores_window[False] - ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.9056782Z ERROR tests/test_fullscreen.py::test_video_only_fullscreen_keeps_transport_focus_and_restores_window[True] - ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.9059593Z ERROR tests/test_fullscreen.py::test_fullscreen_clip_and_audio_indicators_follow_committed_capture_and_shortcuts - ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.9062196Z ERROR tests/test_fullscreen.py::test_fullscreen_external_exit_and_osd_error_restore_visible_controls - ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.9064478Z ERROR tests/test_i18n.py::test_live_switch_translates_menus_dialogs_and_preserves_video_and_edits - ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.9066717Z ERROR tests/test_onboarding.py::test_first_run_tour_highlights_controls_uses_saved_keys_and_can_be_replayed - ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.9069118Z ERROR tests/test_onboarding.py::test_closing_window_during_tour_saves_first_run_state - ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.9071176Z ERROR tests/test_onboarding.py::test_settings_dialog_controls_manual_validation_and_default_name - ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.9073465Z ERROR tests/test_playlist_voice.py::test_playlist_auto_advance_keeps_play_intent_and_persists_order - ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.9075646Z ERROR tests/test_playlist_voice.py::test_unresponsive_microphone_times_out_and_text_fallback_remains_available - ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.9077812Z ERROR tests/test_playlist_voice.py::test_close_during_capture_flushes_and_commits_partial_audio - ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.9079918Z ERROR tests/test_playlist_voice.py::test_audio_publish_error_interrupts_close_and_retry_succeeds - ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.9082164Z ERROR tests/test_playlist_voice.py::test_capture_process_crash_recovers_durable_pcm_without_resuming - ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.9084400Z ERROR tests/test_playlist_voice.py::test_capture_child_commits_original_before_resume_and_honors_manual_pause[False] - ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.9086632Z ERROR tests/test_playlist_voice.py::test_capture_child_commits_original_before_resume_and_honors_manual_pause[True] - ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.9088924Z ERROR tests/test_playlist_voice.py::test_capture_child_commits_original_before_resume_and_honors_manual_pause[cancel] - ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.9091222Z ERROR tests/test_playlist_voice.py::test_capture_child_commits_original_before_resume_and_honors_manual_pause[eof] - ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.9093546Z ERROR tests/test_processing_ui.py::test_export_from_ui_uses_spawn_and_keeps_batch_selection - ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.9095692Z ERROR tests/test_processing_ui.py::test_roi_preview_and_navigation_respect_draft_unknown_voice_and_manual_speed - ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.9097723Z ERROR tests/test_ui.py::test_window_controls_loading_stale_file_and_shortcuts - ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.9099821Z ERROR tests/test_ui.py::test_typing_in_an_editor_does_not_toggle_playback - ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.9111505Z ERROR tests/test_ui.py::test_probe_requires_progress_from_nonzero_initial_video_position - ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.9113716Z ERROR tests/test_ui.py::test_shortcut_descriptions_are_readable_in_scroll_area[Fusion] - ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.9115658Z ERROR tests/test_ui.py::test_shortcut_descriptions_are_readable_in_scroll_area[Windows] - ImportError: libEGL.so.1: cannot open shared object file: No such file or directory\n2026-11-08T13:11:44.9116937Z 1 failed, 129 passed, 31 errors in 11.29s\n2026-11-08T13:11:44.9836974Z ##[error]Process completed with exit code 1.\n2026-11-08T13:11:44.9995943Z Post job cleanup.\n2026-11-08T13:11:45.1029307Z [command]/usr/bin/git version\n2026-11-08T13:11:45.1117758Z git version 2.56.0\n2026-11-08T13:11:45.1189264Z Temporarily overriding HOME='/home/runner/work/_temp/26b54bce-7ae0-4551-9b22-810dc1f63fc3' before making global git config changes\n2026-11-08T13:11:45.1205084Z Adding repository directory to the temporary git global config as a safe directory\n2026-11-08T13:11:45.1206531Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/freestyle-video-player/freestyle-video-player\n2026-11-08T13:11:45.1276067Z Removing SSH command configuration\n2026-11-08T13:11:45.1276968Z [command]/usr/bin/git config --local --name-only --get-regexp core\\.sshCommand\n2026-11-08T13:11:45.1373933Z [command]/usr/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'core\\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\"\n2026-11-08T13:11:45.1784713Z Removing HTTP extra header\n2026-11-08T13:11:45.1785808Z [command]/usr/bin/git config --local --name-only --get-regexp http\\.https\\:\\/\\/github\\.com\\/\\.extraheader\n2026-11-08T13:11:45.1849170Z [command]/usr/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'http\\.https\\:\\/\\/github\\.com\\/\\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\"\n2026-11-08T13:11:45.2517906Z Removing includeIf entries pointing to credentials config files\n2026-11-08T13:11:45.2519045Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\\.gitdir:\n2026-11-08T13:11:45.2720236Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url\n2026-11-08T13:11:45.3436741Z Cleaning up orphan processes\n"
-    },
-    {
-      "id": 128741250542,
-      "name": "report-finish",
       "status": "in_progress",
       "conclusion": null,
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42483720859/job/128741250542",
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42483977612/job/128741731480",
       "steps": [
         {
           "name": "Set up job",
@@ -190,7 +32,7 @@
           "conclusion": null
         },
         {
-          "name": "Record results and failed-job diagnostics for SSH access",
+          "name": "Record workflow start for SSH access",
           "status": "pending",
           "conclusion": null
         },
@@ -202,21 +44,68 @@
       ]
     },
     {
-      "id": 128741251652,
-      "name": "installers",
-      "status": "completed",
-      "conclusion": "skipped",
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42483720859/job/128741251652",
-      "steps": []
+      "id": 128741731673,
+      "name": "tests",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42483977612/job/128741731673",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "Run actions/setup-python@v7",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Install Qt runtime dependencies for offscreen tests",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Run python -m pip install '.[dev]'",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Run python -m pytest -q",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Run python -m pip check",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "pending",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "id": 128741731679,
+      "name": "models",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42483977612/job/128741731679",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "in_progress",
+          "conclusion": null
+        }
+      ]
     }
   ],
-  "artifacts": [
-    {
-      "id": 13618596929,
-      "name": "offline-models",
-      "size_in_bytes": 526890516,
-      "expired": false,
-      "url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42483720859/artifacts/13618596929"
-    }
-  ]
+  "artifacts": []
 }
