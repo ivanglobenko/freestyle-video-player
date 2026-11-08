@@ -1,0 +1,63 @@
+name: Observe offline build over SSH
+
+on:
+  push:
+    branches:
+      - 'ci/observe-offline-*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  observe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Save changing build statuses on a separate report branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import sys
+          import time
+          sys.path.insert(0, 'tools')
+          import publish_ci_report as reports
+
+          reports.REPORT_BRANCH = 'build-observations'
+          client = reports.GitHub(os.environ['GITHUB_REPOSITORY'], os.environ['GH_TOKEN'])
+          previous = None
+          deadline = time.monotonic() + 24 * 60
+          errors = 0
+          while time.monotonic() < deadline:
+              try:
+                  runs = client.request('/actions/workflows/build-installers.yml/runs?branch=build%2Foffline-0.7.0&per_page=1')['workflow_runs']
+                  if runs:
+                      run = runs[0]
+                      context = {'repository': client.repository, 'run_id': run['id'],
+                                 'attempt': run['run_attempt'], 'source_sha': run['head_sha']}
+                      report = reports.collect(client, context, 'observed', {})
+                      report['build_conclusion'] = run.get('conclusion') or run['status']
+                      report['job_results'] = {job['name']: job['conclusion'] for job in report['jobs']}
+                      fingerprint = json.dumps({key: value for key, value in report.items() if key != 'updated_at'}, sort_keys=True)
+                      if fingerprint != previous:
+                          commit = reports.publish(client, report)
+                          print(json.dumps({'report_commit': commit, 'run_id': run['id'],
+                                            'status': report['build_conclusion']}), flush=True)
+                          previous = fingerprint
+                  errors = 0
+              except (OSError, ValueError, KeyError) as error:
+                  errors += 1
+                  print('Observation request failed: ' + type(error).__name__, flush=True)
+                  if errors >= 3:
+                      raise SystemExit('Observation stopped after three request failures')
+              time.sleep(30)
+          PY
