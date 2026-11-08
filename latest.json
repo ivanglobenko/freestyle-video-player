@@ -1,128 +1,25 @@
 {
   "schema_version": 1,
   "repository": "ivanglobenko/freestyle-video-player",
-  "run_id": 42501261028,
+  "run_id": 42507133262,
   "attempt": 1,
-  "source_sha": "1843aa2b63a99e95eba7a48a6802d9dc551222e7",
-  "phase": "finished",
-  "updated_at": "2026-11-08T16:55:11.298949+00:00",
-  "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42501261028",
-  "build_conclusion": "failure",
+  "source_sha": "36af785a60e4d1280acf6196c2846aa76eeaf184",
+  "phase": "started",
+  "updated_at": "2026-11-08T17:52:42.524044+00:00",
+  "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42507133262",
+  "build_conclusion": "in_progress",
   "job_results": {
-    "tests": "success",
-    "models": "success",
-    "installers": "failure"
+    "tests": null,
+    "models": null,
+    "installers": null
   },
   "jobs": [
     {
-      "id": 128794303421,
-      "name": "report-start",
-      "status": "completed",
-      "conclusion": "success",
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42501261028/job/128794303421",
-      "steps": [
-        {
-          "name": "Set up job",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Record workflow start for SSH access",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Post Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Complete job",
-          "status": "completed",
-          "conclusion": "success"
-        }
-      ]
-    },
-    {
-      "id": 128794303637,
-      "name": "models",
-      "status": "completed",
-      "conclusion": "success",
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42501261028/job/128794303637",
-      "steps": [
-        {
-          "name": "Set up job",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/setup-python@v7",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/cache@v5",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Prepare pinned multilingual Whisper",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Install isolated model converter",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Check detector hashes",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/upload-artifact@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Post Run actions/cache@v5",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Post Run actions/setup-python@v7",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Post Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Complete job",
-          "status": "completed",
-          "conclusion": "success"
-        }
-      ]
-    },
-    {
-      "id": 128794303660,
+      "id": 128812078165,
       "name": "tests",
-      "status": "completed",
-      "conclusion": "success",
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42501261028/job/128794303660",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42507133262/job/128812078165",
       "steps": [
         {
           "name": "Set up job",
@@ -131,514 +28,61 @@
         },
         {
           "name": "Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
+          "status": "in_progress",
+          "conclusion": null
         },
         {
           "name": "Run actions/setup-python@v7",
-          "status": "completed",
-          "conclusion": "success"
+          "status": "pending",
+          "conclusion": null
         },
         {
           "name": "Install Qt runtime dependencies for offscreen tests",
-          "status": "completed",
-          "conclusion": "success"
+          "status": "pending",
+          "conclusion": null
         },
         {
           "name": "Run python -m pip install '.[dev]'",
-          "status": "completed",
-          "conclusion": "success"
+          "status": "pending",
+          "conclusion": null
         },
         {
           "name": "Run python -m pytest -q",
-          "status": "completed",
-          "conclusion": "success"
+          "status": "pending",
+          "conclusion": null
         },
         {
           "name": "Run python -m pip check",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Post Run actions/setup-python@v7",
-          "status": "completed",
-          "conclusion": "success"
+          "status": "pending",
+          "conclusion": null
         },
         {
           "name": "Post Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Complete job",
-          "status": "completed",
-          "conclusion": "success"
+          "status": "pending",
+          "conclusion": null
         }
       ]
     },
     {
-      "id": 128794656582,
-      "name": "installers (windows-x64, windows-2022)",
-      "status": "completed",
-      "conclusion": "failure",
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42501261028/job/128794656582",
-      "steps": [
-        {
-          "name": "Set up job",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/setup-python@v7",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run python -m pip install '.[dev]'",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/download-artifact@v7",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Install native Linux build dependencies",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Install native macOS video engine",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Prepare pinned Windows video engine",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Install Inno Setup if needed",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run source tests on this OS",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Build Windows installer and verify bundled runtimes",
-          "status": "completed",
-          "conclusion": "failure"
-        },
-        {
-          "name": "Build macOS app and DMG and verify bundled runtimes",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Build Linux archive and deb and verify bundled runtimes",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Test Windows install, offline startup and uninstall data preservation",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Test extracted Linux installer",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Test mounted macOS distribution",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Run actions/upload-artifact@v6",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Run actions/upload-artifact@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Post Run actions/setup-python@v7",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Post Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Complete job",
-          "status": "completed",
-          "conclusion": "success"
-        }
-      ],
-      "log_tail": "4:26.5307663Z    ---------------------------------------- 1.1/1.1 MB 57.1 MB/s  0:00:00\r\n2026-11-08T16:44:26.5441772Z Downloading onnxruntime-1.23.2-cp312-cp312-win_amd64.whl (13.5 MB)\r\n2026-11-08T16:44:26.6456426Z    ---------------------------------------- 13.5/13.5 MB 140.5 MB/s  0:00:00\r\n2026-11-08T16:44:26.6767128Z Downloading tokenizers-0.23.3-cp310-abi3-win_amd64.whl (2.9 MB)\r\n2026-11-08T16:44:26.7122574Z    ---------------------------------------- 2.9/2.9 MB 81.6 MB/s  0:00:00\r\n2026-11-08T16:44:26.7238313Z Downloading huggingface_hub-2.4.0-py3-none-any.whl (857 kB)\r\n2026-11-08T16:44:26.7483101Z    ---------------------------------------- 857.0/857.0 kB 18.6 MB/s  0:00:00\r\n2026-11-08T16:44:26.7602884Z Downloading numpy-2.5.4-cp312-cp312-win_amd64.whl (12.6 MB)\r\n2026-11-08T16:44:26.8345577Z    ---------------------------------------- 12.6/12.6 MB 195.4 MB/s  0:00:00\r\n2026-11-08T16:44:26.8466272Z Downloading pillow-13.0.0-cp312-cp312-win_amd64.whl (7.3 MB)\r\n2026-11-08T16:44:26.8923775Z    ---------------------------------------- 7.3/7.3 MB 219.1 MB/s  0:00:00\r\n2026-11-08T16:44:26.9040517Z Downloading psutil-7.2.2-cp37-abi3-win_amd64.whl (137 kB)\r\n2026-11-08T16:44:26.9336282Z Downloading pyinstaller-6.22.3-py3-none-win_amd64.whl (1.5 MB)\r\n2026-11-08T16:44:26.9565973Z    ---------------------------------------- 1.5/1.5 MB 37.3 MB/s  0:00:00\r\n2026-11-08T16:44:26.9690791Z Downloading pyside6_addons-6.10.3-cp39-abi3-win_amd64.whl (164.7 MB)\r\n2026-11-08T16:44:29.5586311Z    ---------------------------------------- 164.7/164.7 MB 63.8 MB/s  0:00:02\r\n2026-11-08T16:44:29.5716178Z Downloading pyside6_essentials-6.10.3-cp39-abi3-win_amd64.whl (74.6 MB)\r\n2026-11-08T16:44:31.8714127Z    ---------------------------------------- 74.6/74.6 MB 37.8 MB/s  0:00:01\r\n2026-11-08T16:44:31.8714866Z Downloading pytest-9.2.0-py3-none-any.whl (411 kB)\r\n2026-11-08T16:44:31.8715548Z Downloading shiboken6-6.10.3-cp39-abi3-win_amd64.whl (1.2 MB)\r\n2026-11-08T16:44:32.2373808Z    ---------------------------------------- 1.2/1.2 MB 1.6 MB/s  0:00:00\r\n2026-11-08T16:44:32.2492530Z Downloading hf_xet-1.8.0-cp38-abi3-win_amd64.whl (3.9 MB)\r\n2026-11-08T16:44:32.2891995Z    ---------------------------------------- 3.9/3.9 MB 77.6 MB/s  0:00:00\r\n2026-11-08T16:44:32.3072787Z Downloading httpx2-2.16.0-py3-none-any.whl (97 kB)\r\n2026-11-08T16:44:32.3339077Z Downloading httpcore2-2.16.0-py3-none-any.whl (85 kB)\r\n2026-11-08T16:44:32.3613556Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)\r\n2026-11-08T16:44:32.3894295Z Downloading pyyaml-6.0.3-cp312-cp312-win_amd64.whl (154 kB)\r\n2026-11-08T16:44:32.4163784Z Downloading anyio-4.16.0-py3-none-any.whl (134 kB)\r\n2026-11-08T16:44:32.4600804Z Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)\r\n2026-11-08T16:44:32.4846819Z Downloading h11-0.16.0-py3-none-any.whl (37 kB)\r\n2026-11-08T16:44:32.5110482Z Downloading idna-3.20-py3-none-any.whl (69 kB)\r\n2026-11-08T16:44:32.5376238Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)\r\n2026-11-08T16:44:32.5637525Z Downloading pefile-2024.8.26-py3-none-any.whl (74 kB)\r\n2026-11-08T16:44:32.5956846Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)\r\n2026-11-08T16:44:32.6223761Z    ---------------------------------------- 1.3/1.3 MB 61.8 MB/s  0:00:00\r\n2026-11-08T16:44:32.6358249Z Downloading pyinstaller_hooks_contrib-2026.9-py3-none-any.whl (462 kB)\r\n2026-11-08T16:44:32.6622866Z Downloading pywin32_ctypes-0.2.3-py3-none-any.whl (30 kB)\r\n2026-11-08T16:44:32.6794535Z Using cached setuptools-84.2.1-py3-none-any.whl (876 kB)\r\n2026-11-08T16:44:32.6925680Z Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)\r\n2026-11-08T16:44:32.7229205Z Downloading truststore-0.10.5-py3-none-any.whl (19 kB)\r\n2026-11-08T16:44:32.7503760Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)\r\n2026-11-08T16:44:32.7740450Z Downloading altgraph-0.17.5-py2.py3-none-any.whl (21 kB)\r\n2026-11-08T16:44:32.7987061Z Downloading coloredlogs-15.0.1-py2.py3-none-any.whl (46 kB)\r\n2026-11-08T16:44:32.8262741Z Downloading humanfriendly-10.0-py2.py3-none-any.whl (86 kB)\r\n2026-11-08T16:44:32.8576034Z Downloading flatbuffers-25.12.19-py2.py3-none-any.whl (26 kB)\r\n2026-11-08T16:44:32.8833069Z Downloading protobuf-7.36.2-cp310-abi3-win_amd64.whl (456 kB)\r\n2026-11-08T16:44:32.9094039Z Downloading pyproject_hooks-1.3.3-py3-none-any.whl (10 kB)\r\n2026-11-08T16:44:32.9344566Z Downloading pyreadline3-3.5.6-py3-none-any.whl (85 kB)\r\n2026-11-08T16:44:32.9685169Z Downloading sympy-1.14.0-py3-none-any.whl (6.3 MB)\r\n2026-11-08T16:44:33.0156374Z    ---------------------------------------- 6.3/6.3 MB 128.5 MB/s  0:00:00\r\n2026-11-08T16:44:33.0277109Z Downloading mpmath-1.3.0-py3-none-any.whl (536 kB)\r\n2026-11-08T16:44:33.0458810Z    ---------------------------------------- 536.2/536.2 kB 17.1 MB/s  0:00:00\r\n2026-11-08T16:44:33.6418554Z Building wheels for collected packages: freestyle-video-player\r\n2026-11-08T16:44:33.8967414Z   Building wheel for freestyle-video-player (pyproject.toml): started\r\n2026-11-08T16:44:34.8838031Z   Building wheel for freestyle-video-player (pyproject.toml): finished with status 'done'\r\n2026-11-08T16:44:34.8839849Z   Created wheel for freestyle-video-player: filename=freestyle_video_player-0.7.0-py3-none-any.whl size=179771 sha256=579ec0a5c3580fd78a841b45ba55cb8a5f1840a68ecbf850993490f7b073317f\r\n2026-11-08T16:44:34.8842025Z   Stored in directory: C:\\Users\\runneradmin\\AppData\\Local\\Temp\\pip-ephem-wheel-cache-zpniy54_\\wheels\\ee\\fb\\0e\\70acc9d63991658a22e1b60696008b659ff2fbcec01c58f80d\r\n2026-11-08T16:44:34.8843078Z Successfully built freestyle-video-player\r\n2026-11-08T16:44:34.8846165Z Installing collected packages: mpmath, flatbuffers, altgraph, typing-extensions, truststore, tqdm, sympy, shiboken6, setuptools, pyyaml, pywin32-ctypes, pyreadline3, pyproject_hooks, pyinstaller-hooks-contrib, pygments, psutil, protobuf, pluggy, Pillow, pefile, numpy, iniconfig, idna, hf-xet, h11, fsspec, av, pytest, PySide6-Essentials, pyinstaller, humanfriendly, httpcore2, ctranslate2, build, anyio, PySide6-Addons, httpx2, coloredlogs, onnxruntime, huggingface-hub, tokenizers, faster-whisper, freestyle-video-player\r\n2026-11-08T16:45:16.0847476Z \r\n2026-11-08T16:45:16.0897628Z Successfully installed Pillow-13.0.0 PySide6-Addons-6.10.3 PySide6-Essentials-6.10.3 altgraph-0.17.5 anyio-4.16.0 av-19.0.2 build-1.6.1 coloredlogs-15.0.1 ctranslate2-4.8.5 faster-whisper-1.2.1 flatbuffers-25.12.19 freestyle-video-player-0.7.0 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.0 httpcore2-2.16.0 httpx2-2.16.0 huggingface-hub-2.4.0 humanfriendly-10.0 idna-3.20 iniconfig-2.3.1 mpmath-1.3.0 numpy-2.5.4 onnxruntime-1.23.2 pefile-2024.8.26 pluggy-1.7.0 protobuf-7.36.2 psutil-7.2.2 pygments-2.21.0 pyinstaller-6.22.3 pyinstaller-hooks-contrib-2026.9 pyproject_hooks-1.3.3 pyreadline3-3.5.6 pytest-9.2.0 pywin32-ctypes-0.2.3 pyyaml-6.0.3 setuptools-84.2.1 shiboken6-6.10.3 sympy-1.14.0 tokenizers-0.23.3 tqdm-4.70.1 truststore-0.10.5 typing-extensions-4.16.0\r\n2026-11-08T16:45:16.0918601Z \r\n2026-11-08T16:45:16.0921060Z [notice] A new release of pip is available: 26.2.2 -> 26.3\r\n2026-11-08T16:45:16.0921956Z [notice] To update, run: python.exe -m pip install --upgrade pip\r\n2026-11-08T16:45:16.5369416Z ##[group]Run actions/download-artifact@v7\r\n2026-11-08T16:45:16.5369776Z with:\r\n2026-11-08T16:45:16.5369976Z   name: offline-models\r\n2026-11-08T16:45:16.5370215Z   path: models/weights\r\n2026-11-08T16:45:16.5370452Z   merge-multiple: false\r\n2026-11-08T16:45:16.5370712Z   repository: ivanglobenko/freestyle-video-player\r\n2026-11-08T16:45:16.5371008Z   run-id: 42501261028\r\n2026-11-08T16:45:16.5371231Z env:\r\n2026-11-08T16:45:16.5371400Z   QT_QPA_PLATFORM: offscreen\r\n2026-11-08T16:45:16.5371616Z   HF_HUB_OFFLINE: 1\r\n2026-11-08T16:45:16.5371824Z   TRANSFORMERS_OFFLINE: 1\r\n2026-11-08T16:45:16.5372109Z   pythonLocation: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-08T16:45:16.5372564Z   PKG_CONFIG_PATH: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64/lib/pkgconfig\r\n2026-11-08T16:45:16.5373007Z   Python_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-08T16:45:16.5373428Z   Python2_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-08T16:45:16.5373900Z   Python3_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-08T16:45:16.5374231Z ##[endgroup]\r\n2026-11-08T16:45:16.7189257Z Downloading single artifact\r\n2026-11-08T16:45:16.9027569Z Preparing to download the following artifacts:\r\n2026-11-08T16:45:16.9029015Z - offline-models (ID: 13625985084, Size: 526890516, Expected Digest: sha256:f364d98faac0eda0981b8b321881a2495a22035338f1bd6e50500de33eaa7ad4)\r\n2026-11-08T16:45:17.1704410Z Redirecting to blob download url: https://productionresultssa8.blob.core.windows.net/actions-results/758a500b-0dbe-8e05-a71f-b15c78c39180/workflow-job-run-889fb7c0-ce5d-5799-aef8-82beeac7c99a/artifacts/daf361076cf86786fd0ab58e743aea068e13506a742c825794dc219f71d3de47.zip\r\n2026-11-08T16:45:17.1707016Z Starting download of artifact to: D:\\a\\freestyle-video-player\\freestyle-video-player\\models\\weights\r\n2026-11-08T16:45:17.3609440Z (node:1196) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.\r\n2026-11-08T16:45:17.3611442Z (Use `node --trace-deprecation ...` to show where the warning was created)\r\n2026-11-08T16:45:28.6730330Z SHA256 digest of downloaded artifact is f364d98faac0eda0981b8b321881a2495a22035338f1bd6e50500de33eaa7ad4\r\n2026-11-08T16:45:28.6830404Z Artifact download completed successfully.\r\n2026-11-08T16:45:28.6831116Z Total of 1 artifact(s) downloaded\r\n2026-11-08T16:45:28.6831761Z Download artifact has finished successfully\r\n2026-11-08T16:45:28.7025289Z ##[group]Run python tools/prepare_windows_native.py --output artifacts/windows-native\r\n2026-11-08T16:45:28.7026018Z \u001b[36;1mpython tools/prepare_windows_native.py --output artifacts/windows-native\u001b[0m\r\n2026-11-08T16:45:28.7065922Z shell: C:\\Program Files\\PowerShell\\7\\pwsh.EXE -command \". '{0}'\"\r\n2026-11-08T16:45:28.7066271Z env:\r\n2026-11-08T16:45:28.7066465Z   QT_QPA_PLATFORM: offscreen\r\n2026-11-08T16:45:28.7066698Z   HF_HUB_OFFLINE: 1\r\n2026-11-08T16:45:28.7066901Z   TRANSFORMERS_OFFLINE: 1\r\n2026-11-08T16:45:28.7067210Z   pythonLocation: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-08T16:45:28.7067677Z   PKG_CONFIG_PATH: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64/lib/pkgconfig\r\n2026-11-08T16:45:28.7068990Z   Python_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-08T16:45:28.7069410Z   Python2_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-08T16:45:28.7069817Z   Python3_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-08T16:45:28.7072500Z   GITHUB_TOKEN: ***\r\n2026-11-08T16:45:28.7072711Z ##[endgroup]\r\n2026-11-08T16:45:30.6400828Z \r\n2026-11-08T16:45:30.6401176Z 7-Zip 26.05 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-10-21\r\n2026-11-08T16:45:30.6401650Z \r\n2026-11-08T16:45:30.6401810Z Scanning the drive for archives:\r\n2026-11-08T16:45:30.6402214Z 1 file, 31735570 bytes (31 MiB)\r\n2026-11-08T16:45:30.6402469Z \r\n2026-11-08T16:45:30.6402878Z Extracting archive: artifacts\\windows-native\\mpv-dev-x86_64-20261107-git-9028187538.7z\r\n2026-11-08T16:45:31.7847956Z --\r\n2026-11-08T16:45:31.7848765Z Path = artifacts\\windows-native\\mpv-dev-x86_64-20261107-git-9028187538.7z\r\n2026-11-08T16:45:31.7849515Z Type = 7z\r\n2026-11-08T16:45:31.7849880Z Physical Size = 31735570\r\n2026-11-08T16:45:31.7851146Z Headers Size = 355\r\n2026-11-08T16:45:31.7851599Z Method = LZMA2:27 LZMA:20 BCJ2\r\n2026-11-08T16:45:31.7852026Z Solid = +\r\n2026-11-08T16:45:31.7852347Z Blocks = 2\r\n2026-11-08T16:45:31.7852570Z \r\n2026-11-08T16:45:31.7852832Z Everything is Ok\r\n2026-11-08T16:45:31.7853105Z \r\n2026-11-08T16:45:31.7853276Z Folders: 2\r\n2026-11-08T16:45:31.7853770Z Files: 6\r\n2026-11-08T16:45:31.7854112Z Size:       121815806\r\n2026-11-08T16:45:31.7854500Z Compressed: 31735570\r\n2026-11-08T16:45:31.8343852Z D:\\a\\freestyle-video-player\\freestyle-video-player\\artifacts\\windows-native\\native\r\n2026-11-08T16:45:31.9855346Z ##[group]Run if (-not (Test-Path 'C:\\Program Files (x86)\\Inno Setup 6\\ISCC.exe')) {\r\n2026-11-08T16:45:31.9856407Z \u001b[36;1mif (-not (Test-Path 'C:\\Program Files (x86)\\Inno Setup 6\\ISCC.exe')) {\u001b[0m\r\n2026-11-08T16:45:31.9857151Z \u001b[36;1m  choco install innosetup --no-progress -y\u001b[0m\r\n2026-11-08T16:45:31.9857746Z \u001b[36;1m  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\u001b[0m\r\n2026-11-08T16:45:31.9858298Z \u001b[36;1m}\u001b[0m\r\n2026-11-08T16:45:31.9900271Z shell: C:\\Program Files\\PowerShell\\7\\pwsh.EXE -command \". '{0}'\"\r\n2026-11-08T16:45:31.9900613Z env:\r\n2026-11-08T16:45:31.9900801Z   QT_QPA_PLATFORM: offscreen\r\n2026-11-08T16:45:31.9901026Z   HF_HUB_OFFLINE: 1\r\n2026-11-08T16:45:31.9901229Z   TRANSFORMERS_OFFLINE: 1\r\n2026-11-08T16:45:31.9901537Z   pythonLocation: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-08T16:45:31.9902009Z   PKG_CONFIG_PATH: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64/lib/pkgconfig\r\n2026-11-08T16:45:31.9902527Z   Python_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-08T16:45:31.9902940Z   Python2_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-08T16:45:31.9903338Z   Python3_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-08T16:45:31.9903656Z ##[endgroup]\r\n2026-11-08T16:45:32.4260226Z ##[group]Run python -m pytest -q\r\n2026-11-08T16:45:32.4260816Z \u001b[36;1mpython -m pytest -q\u001b[0m\r\n2026-11-08T16:45:32.4329588Z shell: C:\\Program Files\\PowerShell\\7\\pwsh.EXE -command \". '{0}'\"\r\n2026-11-08T16:45:32.4330202Z env:\r\n2026-11-08T16:45:32.4330531Z   QT_QPA_PLATFORM: offscreen\r\n2026-11-08T16:45:32.4330951Z   HF_HUB_OFFLINE: 1\r\n2026-11-08T16:45:32.4331294Z   TRANSFORMERS_OFFLINE: 1\r\n2026-11-08T16:45:32.4331818Z   pythonLocation: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-08T16:45:32.4332641Z   PKG_CONFIG_PATH: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64/lib/pkgconfig\r\n2026-11-08T16:45:32.4333512Z   Python_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-08T16:45:32.4334267Z   Python2_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-08T16:45:32.4335014Z   Python3_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-08T16:45:32.4335605Z ##[endgroup]\r\n2026-11-08T16:45:55.6143702Z ........................................................................ [ 44%]\r\n2026-11-08T16:46:17.5764547Z .............................................................s.......... [ 89%]\r\n2026-11-08T16:46:25.6116904Z .................                                                        [100%]\r\n2026-11-08T16:46:25.6117882Z 160 passed, 1 skipped in 51.59s\r\n2026-11-08T16:46:25.9324640Z ##[group]Run python tools/build_release.py --native artifacts/windows-native/native --work artifacts/build-windows --output dist/release\r\n2026-11-08T16:46:25.9326474Z \u001b[36;1mpython tools/build_release.py --native artifacts/windows-native/native --work artifacts/build-windows --output dist/release\u001b[0m\r\n2026-11-08T16:46:25.9367821Z shell: C:\\Program Files\\PowerShell\\7\\pwsh.EXE -command \". '{0}'\"\r\n2026-11-08T16:46:25.9368431Z env:\r\n2026-11-08T16:46:25.9368744Z   QT_QPA_PLATFORM: offscreen\r\n2026-11-08T16:46:25.9369078Z   HF_HUB_OFFLINE: 1\r\n2026-11-08T16:46:25.9369284Z   TRANSFORMERS_OFFLINE: 1\r\n2026-11-08T16:46:25.9369617Z   pythonLocation: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-08T16:46:25.9370097Z   PKG_CONFIG_PATH: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64/lib/pkgconfig\r\n2026-11-08T16:46:25.9370587Z   Python_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-08T16:46:25.9370994Z   Python2_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-08T16:46:25.9371671Z   Python3_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-08T16:46:25.9372279Z ##[endgroup]\r\n2026-11-08T16:46:26.6121797Z Traceback (most recent call last):\r\n2026-11-08T16:46:26.6131511Z   File \"D:\\a\\freestyle-video-player\\freestyle-video-player\\src\\freestyle_video_player\\adapters\\mpv.py\", line 141, in __init__\r\n2026-11-08T16:46:26.6132894Z     self._lib = C.CDLL(self.library_path)\r\n2026-11-08T16:46:26.6133634Z                 ^^^^^^^^^^^^^^^^^^^^^^^^^\r\n2026-11-08T16:46:26.6134648Z   File \"C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\ctypes\\__init__.py\", line 379, in __init__\r\n2026-11-08T16:46:26.6135662Z     self._handle = _dlopen(self._name, mode)\r\n2026-11-08T16:46:26.6136276Z                    ^^^^^^^^^^^^^^^^^^^^^^^^^\r\n2026-11-08T16:46:26.6138076Z FileNotFoundError: Could not find module 'D:\\a\\freestyle-video-player\\freestyle-video-player\\artifacts\\windows-native\\native\\libmpv-2.dll' (or one of its dependencies). Try using the full path with constructor syntax.\r\n2026-11-08T16:46:26.6139720Z \r\n2026-11-08T16:46:26.6140122Z The above exception was the direct cause of the following exception:\r\n2026-11-08T16:46:26.6140721Z \r\n2026-11-08T16:46:26.6140999Z Traceback (most recent call last):\r\n2026-11-08T16:46:26.6141968Z   File \"D:\\a\\freestyle-video-player\\freestyle-video-player\\tools\\build_release.py\", line 239, in <module>\r\n2026-11-08T16:46:26.6142891Z     main()\r\n2026-11-08T16:46:26.6143668Z   File \"D:\\a\\freestyle-video-player\\freestyle-video-player\\tools\\build_release.py\", line 186, in main\r\n2026-11-08T16:46:26.6144899Z     inventory, native_files = runtime_inputs(args.native, args.speech_model, args.detector_model)\r\n2026-11-08T16:46:26.6145946Z                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n2026-11-08T16:46:26.6147011Z   File \"D:\\a\\freestyle-video-player\\freestyle-video-player\\tools\\build_release.py\", line 55, in runtime_inputs\r\n2026-11-08T16:46:26.6148119Z     player = MpvPlayer(None, library=library, headless=True, hwdec=\"no\")\r\n2026-11-08T16:46:26.6148831Z              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n2026-11-08T16:46:26.6149915Z   File \"D:\\a\\freestyle-video-player\\freestyle-video-player\\src\\freestyle_video_player\\adapters\\mpv.py\", line 179, in __init__\r\n2026-11-08T16:46:26.6151943Z     raise BackendUnavailable(tr('\\u041d\\u0435 \\u0443\\u0434\\u0430\\u043b\\u043e\\u0441\\u044c \\u0437\\u0430\\u0433\\u0440\\u0443\\u0437\\u0438\\u0442\\u044c libmpv: {v0}').format(v0=error)) from error\r\n2026-11-08T16:46:26.6155028Z freestyle_video_player.adapters.mpv.BackendUnavailable: \\u041d\\u0435 \\u0443\\u0434\\u0430\\u043b\\u043e\\u0441\\u044c \\u0437\\u0430\\u0433\\u0440\\u0443\\u0437\\u0438\\u0442\\u044c libmpv: Could not find module 'D:\\a\\freestyle-video-player\\freestyle-video-player\\artifacts\\windows-native\\native\\libmpv-2.dll' (or one of its dependencies). Try using the full path with constructor syntax.\r\n2026-11-08T16:46:26.7517475Z ##[error]Process completed with exit code 1.\r\n2026-11-08T16:46:26.7721704Z ##[group]Run actions/upload-artifact@v6\r\n2026-11-08T16:46:26.7722065Z with:\r\n2026-11-08T16:46:26.7722273Z   name: build-failure-windows-x64\r\n2026-11-08T16:46:26.7722834Z   path: dist/release/*.json\nartifacts/build-*/build-inventory.json\nartifacts/build-*/pyinstaller/player/warn-*.txt\n\r\n2026-11-08T16:46:26.7723362Z   retention-days: 7\r\n2026-11-08T16:46:26.7723568Z   if-no-files-found: warn\r\n2026-11-08T16:46:26.7723789Z   compression-level: 6\r\n2026-11-08T16:46:26.7723980Z   overwrite: false\r\n2026-11-08T16:46:26.7724173Z   include-hidden-files: false\r\n2026-11-08T16:46:26.7724379Z env:\r\n2026-11-08T16:46:26.7724552Z   QT_QPA_PLATFORM: offscreen\r\n2026-11-08T16:46:26.7724859Z   HF_HUB_OFFLINE: 1\r\n2026-11-08T16:46:26.7725073Z   TRANSFORMERS_OFFLINE: 1\r\n2026-11-08T16:46:26.7725371Z   pythonLocation: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-08T16:46:26.7725850Z   PKG_CONFIG_PATH: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64/lib/pkgconfig\r\n2026-11-08T16:46:26.7726320Z   Python_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-08T16:46:26.7726714Z   Python2_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-08T16:46:26.7727102Z   Python3_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-08T16:46:26.7727418Z ##[endgroup]\r\n2026-11-08T16:46:26.9706497Z Multiple search paths detected. Calculating the least common ancestor of all paths\r\n2026-11-08T16:46:26.9712270Z The least common ancestor is D:\\a\\freestyle-video-player\\freestyle-video-player. This will be the root directory of the artifact\r\n2026-11-08T16:46:26.9730730Z ##[warning]No files were found with the provided path: dist/release/*.json\nartifacts/build-*/build-inventory.json\nartifacts/build-*/pyinstaller/player/warn-*.txt. No artifacts will be uploaded.\r\n2026-11-08T16:46:27.0028034Z Post job cleanup.\r\n2026-11-08T16:46:27.2333474Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" version\r\n2026-11-08T16:46:27.2632480Z git version 2.56.0.windows.4\r\n2026-11-08T16:46:27.2750463Z Temporarily overriding HOME='D:\\a\\_temp\\7746ea21-3c7e-474e-a947-190171a6bde6' before making global git config changes\r\n2026-11-08T16:46:27.2760958Z Adding repository directory to the temporary git global config as a safe directory\r\n2026-11-08T16:46:27.2780569Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --global --add safe.directory D:\\a\\freestyle-video-player\\freestyle-video-player\r\n2026-11-08T16:46:27.3290842Z Removing SSH command configuration\r\n2026-11-08T16:46:27.3293483Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --name-only --get-regexp core\\.sshCommand\r\n2026-11-08T16:46:27.3789230Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" submodule foreach --recursive \"sh -c \\\"git config --local --name-only --get-regexp 'core\\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\\\"\"\r\n2026-11-08T16:46:27.9239359Z Removing HTTP extra header\r\n2026-11-08T16:46:27.9251821Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --name-only --get-regexp http\\.https\\:\\/\\/github\\.com\\/\\.extraheader\r\n2026-11-08T16:46:27.9570496Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" submodule foreach --recursive \"sh -c \\\"git config --local --name-only --get-regexp 'http\\.https\\:\\/\\/github\\.com\\/\\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\\\"\"\r\n2026-11-08T16:46:28.5214417Z Removing includeIf entries pointing to credentials config files\r\n2026-11-08T16:46:28.5231264Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --name-only --get-regexp ^includeIf\\.gitdir:\r\n2026-11-08T16:46:28.5532009Z includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/.git.path\r\n2026-11-08T16:46:28.5533466Z includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/.git/worktrees/*.path\r\n2026-11-08T16:46:28.5575992Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --get-all includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/.git.path\r\n2026-11-08T16:46:28.5854610Z D:\\a\\_temp\\git-credentials-5a21121e-1bb3-460a-91da-140a560408b5.config\r\n2026-11-08T16:46:28.5898011Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --unset includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/.git.path D:\\a\\_temp\\git-credentials-5a21121e-1bb3-460a-91da-140a560408b5.config\r\n2026-11-08T16:46:28.6210789Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --get-all includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/.git/worktrees/*.path\r\n2026-11-08T16:46:28.6496504Z D:\\a\\_temp\\git-credentials-5a21121e-1bb3-460a-91da-140a560408b5.config\r\n2026-11-08T16:46:28.6631444Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --unset includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/.git/worktrees/*.path D:\\a\\_temp\\git-credentials-5a21121e-1bb3-460a-91da-140a560408b5.config\r\n2026-11-08T16:46:28.6880879Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" submodule foreach --recursive \"git config --local --show-origin --name-only --get-regexp remote.origin.url\"\r\n2026-11-08T16:46:29.1921250Z Removing credentials config 'D:\\a\\_temp\\git-credentials-5a21121e-1bb3-460a-91da-140a560408b5.config'\r\n2026-11-08T16:46:29.2160131Z Cleaning up orphan processes\r\n"
-    },
-    {
-      "id": 128794656648,
-      "name": "installers (macos-arm64, macos-15)",
-      "status": "completed",
-      "conclusion": "success",
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42501261028/job/128794656648",
-      "steps": [
-        {
-          "name": "Set up job",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/setup-python@v7",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run python -m pip install '.[dev]'",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/download-artifact@v7",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Install native Linux build dependencies",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Install native macOS video engine",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Prepare pinned Windows video engine",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Install Inno Setup if needed",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Run source tests on this OS",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Build Windows installer and verify bundled runtimes",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Build macOS app and DMG and verify bundled runtimes",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Build Linux archive and deb and verify bundled runtimes",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Test Windows install, offline startup and uninstall data preservation",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Test extracted Linux installer",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Test mounted macOS distribution",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/upload-artifact@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/upload-artifact@v6",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Post Run actions/setup-python@v7",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Post Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Complete job",
-          "status": "completed",
-          "conclusion": "success"
-        }
-      ]
-    },
-    {
-      "id": 128794656661,
-      "name": "installers (macos-x64, macos-15-intel)",
-      "status": "completed",
-      "conclusion": "success",
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42501261028/job/128794656661",
-      "steps": [
-        {
-          "name": "Set up job",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/setup-python@v7",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run python -m pip install '.[dev]'",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/download-artifact@v7",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Install native Linux build dependencies",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Install native macOS video engine",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Prepare pinned Windows video engine",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Install Inno Setup if needed",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Run source tests on this OS",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Build Windows installer and verify bundled runtimes",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Build macOS app and DMG and verify bundled runtimes",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Build Linux archive and deb and verify bundled runtimes",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Test Windows install, offline startup and uninstall data preservation",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Test extracted Linux installer",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Test mounted macOS distribution",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/upload-artifact@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/upload-artifact@v6",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Post Run actions/setup-python@v7",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Post Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Complete job",
-          "status": "completed",
-          "conclusion": "success"
-        }
-      ]
-    },
-    {
-      "id": 128794656718,
-      "name": "installers (linux-x64, ubuntu-24.04)",
-      "status": "completed",
-      "conclusion": "success",
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42501261028/job/128794656718",
-      "steps": [
-        {
-          "name": "Set up job",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/setup-python@v7",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run python -m pip install '.[dev]'",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/download-artifact@v7",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Install native Linux build dependencies",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Install native macOS video engine",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Prepare pinned Windows video engine",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Install Inno Setup if needed",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Run source tests on this OS",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Build Windows installer and verify bundled runtimes",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Build macOS app and DMG and verify bundled runtimes",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Build Linux archive and deb and verify bundled runtimes",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Test Windows install, offline startup and uninstall data preservation",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Test extracted Linux installer",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Test mounted macOS distribution",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Run actions/upload-artifact@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/upload-artifact@v6",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Post Run actions/setup-python@v7",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Post Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Complete job",
-          "status": "completed",
-          "conclusion": "success"
-        }
-      ]
-    },
-    {
-      "id": 128797482345,
-      "name": "report-finish",
+      "id": 128812078297,
+      "name": "models",
       "status": "in_progress",
       "conclusion": null,
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42501261028/job/128797482345",
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42507133262/job/128812078297",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "in_progress",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "id": 128812078310,
+      "name": "report-start",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42507133262/job/128812078310",
       "steps": [
         {
           "name": "Set up job",
@@ -647,12 +91,12 @@
         },
         {
           "name": "Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
+          "status": "in_progress",
+          "conclusion": null
         },
         {
-          "name": "Record results and failed-job diagnostics for SSH access",
-          "status": "in_progress",
+          "name": "Record workflow start for SSH access",
+          "status": "pending",
           "conclusion": null
         },
         {
@@ -663,34 +107,5 @@
       ]
     }
   ],
-  "artifacts": [
-    {
-      "id": 13626500122,
-      "name": "FreestyleVideoPlayer-macos-x64",
-      "size_in_bytes": 662413918,
-      "expired": false,
-      "url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42501261028/artifacts/13626500122"
-    },
-    {
-      "id": 13625985084,
-      "name": "offline-models",
-      "size_in_bytes": 526890516,
-      "expired": false,
-      "url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42501261028/artifacts/13625985084"
-    },
-    {
-      "id": 13625852113,
-      "name": "FreestyleVideoPlayer-macos-arm64",
-      "size_in_bytes": 622835989,
-      "expired": false,
-      "url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42501261028/artifacts/13625852113"
-    },
-    {
-      "id": 13625164109,
-      "name": "FreestyleVideoPlayer-linux-x64",
-      "size_in_bytes": 1517945101,
-      "expired": false,
-      "url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42501261028/artifacts/13625164109"
-    }
-  ]
+  "artifacts": []
 }
