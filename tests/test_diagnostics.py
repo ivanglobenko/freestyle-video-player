@@ -27,5 +27,5 @@ def test_report_failure_leaves_previous_result_and_no_staging_files(tmp_path, mo
     monkeypatch.setattr("freestyle_video_player.application.diagnostics.os.replace", fail)
     with pytest.raises(OSError):
         write_report(report, {"passed": True})
-    assert json.loads(report.read_text()) == {"passed": False}
+    assert json.loads(report.read_text(encoding="utf-8")) == {"passed": False}
     assert not list(tmp_path.glob(".diagnostics-*.tmp"))

@@ -218,7 +218,7 @@ def main(argv=None):
                                         "PYTHONPATH", "PYTHONHOME", "FVP_MPV_LIBRARY")}
     subprocess.run([str(executable), "--self-test", str(smoke_report)], cwd=work, timeout=180, check=True,
                    env={**smoke_environment, "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"})
-    if not json.loads(smoke_report.read_text())["passed"]:
+    if not json.loads(smoke_report.read_text(encoding="utf-8"))["passed"]:
         raise RuntimeError("Frozen application self-test failed")
     source_archive(output)
     if not args.bundle_only:

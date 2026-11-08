@@ -9,7 +9,7 @@ from freestyle_video_player.application.settings import DEFAULT_SHORTCUTS, Setti
 
 def test_spawn_roundtrip_has_a_distinct_process_and_no_gui_import():
     result = subprocess.run([sys.executable, "-m", "freestyle_video_player", "--worker-smoke"],
-                            capture_output=True, text=True, timeout=20)
+                            capture_output=True, text=True, encoding="utf-8", timeout=20)
     assert result.returncode == 0, result.stderr
     report = json.loads(result.stdout)
     assert report["passed"] and report["protocol_version"] == 1
@@ -20,8 +20,10 @@ def test_package_and_help_do_not_load_gui_or_dlls():
     code = "import freestyle_video_player,sys; assert 'PySide6' not in sys.modules; assert 'av' not in sys.modules"
     subprocess.run([sys.executable, "-c", code], check=True, timeout=5)
     result = subprocess.run([sys.executable, "-m", "freestyle_video_player", "--help"],
-                            capture_output=True, text=True, timeout=5)
+                            env={**os.environ, "PYTHONIOENCODING": "cp1252"},
+                            capture_output=True, text=True, encoding="utf-8", timeout=5)
     assert result.returncode == 0 and "--worker-smoke" in result.stdout
+    assert "Локальные видеофайлы" in result.stdout
 
 
 def test_settings_roundtrip_and_failed_replace_keeps_original(tmp_path, monkeypatch):
@@ -48,9 +50,9 @@ def test_probe_without_native_runtime_exits_with_failure_report(tmp_path):
         sys.executable, "-m", "freestyle_video_player", "--probe", "one.mp4",
         "--mpv-library", str(tmp_path / "missing.dll"), "--diagnostics", str(report),
         "--data-dir", str(tmp_path / "data"),
-    ], env={**os.environ, "QT_QPA_PLATFORM": "offscreen"}, capture_output=True, text=True, timeout=15)
+    ], env={**os.environ, "QT_QPA_PLATFORM": "offscreen"}, capture_output=True, text=True, encoding="utf-8", timeout=15)
     assert result.returncode == 2, result.stderr
-    data = json.loads(report.read_text())
+    data = json.loads(report.read_text(encoding="utf-8"))
     assert data["probe"]["passed"] is False
     assert "4k60" in data["not_verified"]
 

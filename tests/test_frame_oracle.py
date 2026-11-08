@@ -16,7 +16,7 @@ def test_authored_pictures_pts_and_production_timeline(tmp_path):
     report = verify(manifest)
     assert report["passed"]
     assert sum(row["verified_frames"] for row in report["fixtures"]) == 300
-    oracle = json.loads(manifest.read_text())
+    oracle = json.loads(manifest.read_text(encoding="utf-8"))
     for fixture in oracle["fixtures"]:
         base = Fraction(*fixture["time_base"])
         with av.open(str(manifest.parent / fixture["file_name"])) as media:

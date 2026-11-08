@@ -131,7 +131,7 @@ def test_thumbnail_recovers_after_publish_crash_and_backup_keeps_it(library):
             assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
         finally:
             connection.close()
-        assert not json.loads((backup / "manifest.json").read_text())["source_videos_included"]
+        assert not json.loads((backup / "manifest.json").read_text(encoding="utf-8"))["source_videos_included"]
     finally:
         recovered.close()
 

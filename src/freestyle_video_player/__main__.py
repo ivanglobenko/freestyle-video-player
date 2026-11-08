@@ -25,6 +25,12 @@ def default_data_dir():
 
 def main(argv=None):
     multiprocessing.freeze_support()
+    # Redirected Windows streams otherwise use the active ANSI code page,
+    # which cannot represent the localized help and JSON diagnostics.
+    for stream in (sys.stdout, sys.stderr):
+        configure = getattr(stream, "reconfigure", None)
+        if configure is not None:
+            configure(encoding="utf-8", errors="backslashreplace")
     parser = argparse.ArgumentParser(description="Freestyle Video Player — offline kayaking video review")
     parser.add_argument("media", nargs="*", help="Локальные видеофайлы (несколько — для --probe)")
     parser.add_argument("--version", action="version", version=__version__)

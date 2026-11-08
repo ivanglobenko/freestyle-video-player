@@ -15,7 +15,7 @@ from freestyle_video_player.domain.notes import parse_note, SpeechEnd, validate_
 
 
 def dictionary():
-    return json.loads(files("freestyle_video_player").joinpath("data/tricks.json").read_text())
+    return json.loads(files("freestyle_video_player").joinpath("data/tricks.json").read_text(encoding="utf-8"))
 
 
 def clip(repository):
@@ -115,7 +115,7 @@ def test_original_audio_commit_backup_and_late_stt_keep_manual_text(library):
         repository.edit_note(note["id"], saved["revision"], "stale", {})
     backup = Path(repository.backup())
     assert (backup / finished["audio_path"]).read_bytes() == Path(finished["audio_file"]).read_bytes()
-    assert json.loads((backup / "manifest.json").read_text())["audio"]
+    assert json.loads((backup / "manifest.json").read_text(encoding="utf-8"))["audio"]
     restored = repository.undo("open-1")
     assert repository.note(note["id"])["edited_text"] == ""
     assert restored["clips"][0]["note"]
@@ -179,7 +179,7 @@ def test_superseded_job_and_undone_clip_reject_late_stt(library):
 def test_real_v1_upgrade_backs_up_before_ddl_and_rolls_back_failed_v2(tmp_path):
     root = tmp_path / "Library"
     root.mkdir()
-    script = files("freestyle_video_player.adapters").joinpath("migrations/0001_core.sql").read_text()
+    script = files("freestyle_video_player.adapters").joinpath("migrations/0001_core.sql").read_text(encoding="utf-8")
     connection = sqlite3.connect(root / "library.sqlite")
     connection.executescript(script)
     connection.execute("INSERT INTO schema_migrations VALUES(1,?,?,?,?)", ("0001_core", hashlib.sha256(script.encode()).hexdigest(), "0.4.0", "fixture"))

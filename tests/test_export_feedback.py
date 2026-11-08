@@ -1,4 +1,5 @@
 import threading
+from pathlib import Path
 
 import pytest
 
@@ -178,5 +179,5 @@ def test_open_export_folder_uses_local_path_with_spaces_and_cyrillic(qapp, tmp_p
     panel = ExportStatusPanel()
     panel.apply(progress.snapshot())
     panel.open_folder.click()
-    assert opened == [str(root)]
+    assert [Path(value) for value in opened] == [root]
     panel.close()

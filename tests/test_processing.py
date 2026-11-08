@@ -33,7 +33,7 @@ def test_export_saves_under_athlete_element_and_verifies_vfr_picture_ids(library
     with av.open(str(video)) as container:
         ids = [read_picture_id(frame.to_image()) for frame in container.decode(video=0)]
     assert ids == list(range(4, 21))
-    manifest = json.loads(Path(result["metadata_path"]).read_text())
+    manifest = json.loads(Path(result["metadata_path"]).read_text(encoding="utf-8"))
     assert manifest["note"]["fields"]["athlete"] == "Иван"
     assert manifest["verification"]["video_pts_verified"]
     assert result["verification"]["video_frames"] == 17
@@ -85,7 +85,7 @@ def test_export_resolves_observed_times_without_a_full_frame_index(authored_medi
         assert repository._clip(clip)["bounds"] is None
         plan = repository.prepare_export("open-1", [clip], tmp_path / "exports")[0]
         result = export_clip(plan)
-        metadata = json.loads(Path(result["metadata_path"]).read_text())
+        metadata = json.loads(Path(result["metadata_path"]).read_text(encoding="utf-8"))
         start, end = map(lambda key: Fraction(*metadata["resolved"][key]), ("start", "end"))
         with av.open(str(source)) as container:
             origin = Fraction(container.start_time or 0, av.time_base)
@@ -108,7 +108,7 @@ def test_export_carries_original_note_audio_and_dictionary(library, tmp_path):
     note, _ = audio(repository, clip)
     note = repository.finish_note(note["id"])
     result = export_clip(repository.prepare_export("open-1", [clip], tmp_path / "exports")[0])
-    metadata = json.loads(Path(result["metadata_path"]).read_text())
+    metadata = json.loads(Path(result["metadata_path"]).read_text(encoding="utf-8"))
     audio_name = next(name for name in metadata["files"] if name.endswith(".note.wav"))
     assert file_sha(Path(result["video_path"]).parent / audio_name) == note["audio_sha256"]
     assert metadata["dictionary"] == repository.dictionary()
@@ -225,7 +225,7 @@ def test_v2_upgrade_rolls_back_processing_ddl_and_preserves_backup(tmp_path):
     root.mkdir()
     connection = sqlite3.connect(root / "library.sqlite")
     for number, name in ((1, "0001_core"), (2, "0002_notes")):
-        script = files("freestyle_video_player.adapters").joinpath(f"migrations/{name}.sql").read_text()
+        script = files("freestyle_video_player.adapters").joinpath(f"migrations/{name}.sql").read_text(encoding="utf-8")
         connection.executescript(script)
         connection.execute("INSERT INTO schema_migrations VALUES(?,?,?,?,?)", (number, name, hashlib.sha256(script.encode()).hexdigest(), "fixture", "fixture"))
     connection.execute(f"PRAGMA application_id={APPLICATION_ID}")
@@ -284,7 +284,7 @@ def test_export_preserves_source_audio_timing_with_nonzero_origin(tmp_path):
         repository.bind_source(source, "open-1")
         clip = make_export(repository, Fraction(2, 5), Fraction(9, 10), origin=None)
         result = export_clip(repository.prepare_export("open-1", [clip], tmp_path / "exports")[0])
-        manifest = json.loads(Path(result["metadata_path"]).read_text())
+        manifest = json.loads(Path(result["metadata_path"]).read_text(encoding="utf-8"))
         assert manifest["verification"]["audio_input"]["samples"] == 24960
         start = float(Fraction(*manifest["resolved"]["start"]))
         decoded, expected = [], []

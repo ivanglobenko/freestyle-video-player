@@ -238,7 +238,9 @@ def encode_mp4(plan, resolved, output, checkpoint, progress):
             mux_converted(resampler.resample(None))
             for packet in audio_stream.encode():
                 target.mux(packet)
-    with Path(output).open("rb") as video_file:
+    # Windows FlushFileBuffers requires a writable handle. This is the job's
+    # completed staging output; opening r+b preserves all encoded bytes.
+    with Path(output).open("r+b") as video_file:
         os.fsync(video_file.fileno())
     return audio_written
 

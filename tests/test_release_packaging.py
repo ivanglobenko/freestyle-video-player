@@ -38,8 +38,8 @@ def test_linux_package_installs_a_launcher_and_preserves_bundled_layout(tmp_path
     package = next(output.glob("*.deb"))
     extracted = tmp_path / "installed"
     subprocess.run(["dpkg-deb", "-x", str(package), str(extracted)], check=True)
-    assert (extracted / "opt/freestyle-video-player/_internal/models/fixture.txt").read_text() == "model layout marker"
-    assert '"$@"' in (extracted / "usr/bin/freestyle-video-player").read_text()
+    assert (extracted / "opt/freestyle-video-player/_internal/models/fixture.txt").read_text(encoding="utf-8") == "model layout marker"
+    assert '"$@"' in (extracted / "usr/bin/freestyle-video-player").read_text(encoding="utf-8")
     assert (extracted / "usr/share/applications/freestyle-video-player.desktop").is_file()
     assert (extracted / "usr/share/icons/hicolor/scalable/apps/freestyle-video-player.svg").is_file()
     assert not (extracted / "home").exists()
@@ -51,7 +51,7 @@ def test_native_self_test_writes_failure_report_when_engine_is_missing(tmp_path,
     monkeypatch.setattr(mpv, "resolve_library", lambda *args: (_ for _ in ()).throw(mpv.BackendUnavailable("missing-test-engine")))
     report = tmp_path / "report.json"
     assert run(report) == 2
-    assert json.loads(report.read_text())["error"] == "missing-test-engine"
+    assert json.loads(report.read_text(encoding="utf-8"))["error"] == "missing-test-engine"
 
 
 def test_workflow_describes_all_native_targets_and_checks_installed_apps():
@@ -59,7 +59,7 @@ def test_workflow_describes_all_native_targets_and_checks_installed_apps():
         pytest.skip("YAML checker not installed")
     import yaml
     root = Path(__file__).resolve().parents[1]
-    workflow = yaml.safe_load((root / ".github/workflows/build-installers.yml").read_text())
+    workflow = yaml.safe_load((root / ".github/workflows/build-installers.yml").read_text(encoding="utf-8"))
     targets = workflow["jobs"]["installers"]["strategy"]["matrix"]["include"]
     assert {target["id"] for target in targets} == {"windows-x64", "macos-arm64", "macos-x64", "linux-x64"}
     assert workflow["permissions"] == {"contents": "read"}

@@ -33,9 +33,11 @@ binaries = [(path, "native") for path in config["native_files"]]
 binaries += collect_dynamic_libs("ctranslate2")
 if sys.platform == "darwin":
     from PyInstaller.utils.hooks.qt import pyside6_library_info
+    # PySide6 6.10 links the Darwin permission handlers into QtCore.abi3.so;
+    # the official wheels have no separate permissions plugin directory.
+    # Also collect shared plugins if a custom Qt installation supplies them.
+    # pyside-setup v6.10.3: sources/pyside6/PySide6/QtCore/CMakeLists.txt:282
     permission_plugins = pyside6_library_info.collect_plugins("permissions")
-    if not permission_plugins:
-        raise ValueError("Missing Qt macOS permission backends")
     binaries += permission_plugins
 if sys.platform == "linux":
     from PyInstaller.depend.bindepend import resolve_library_path

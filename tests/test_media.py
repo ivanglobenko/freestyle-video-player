@@ -14,7 +14,7 @@ from freestyle_video_player.adapters.media import Cancelled, index_source, previ
 def test_production_previews_match_all_authored_pictures_and_pts(authored_media, tmp_path):
     from verify_frame_oracle import read_picture_id
 
-    oracle = json.loads((authored_media / "oracle.json").read_text())
+    oracle = json.loads((authored_media / "oracle.json").read_text(encoding="utf-8"))
     checked = 0
     for fixture in oracle["fixtures"]:
         path = authored_media / fixture["file_name"]
@@ -55,7 +55,7 @@ def test_cancelled_index_does_not_publish_complete_cache(authored_media, tmp_pat
     source = authored_media / "vfr_lossless.mkv"
     with pytest.raises(Cancelled):
         list(index_source(source, identify(source), tmp_path, cancel=lambda: True))
-    assert not any(json.loads(path.read_text()).get("complete") for path in tmp_path.glob("*.json"))
+    assert not any(json.loads(path.read_text(encoding="utf-8")).get("complete") for path in tmp_path.glob("*.json"))
 
 
 def test_partial_index_does_not_invent_unseen_frames(authored_media, tmp_path):
@@ -88,7 +88,7 @@ def test_timestamp_thumbnail_needs_no_frame_index_and_seeks_locally(authored_med
     from freestyle_video_player.domain.clips import rational
     from verify_frame_oracle import read_picture_id
 
-    oracle = json.loads((authored_media / "oracle.json").read_text())
+    oracle = json.loads((authored_media / "oracle.json").read_text(encoding="utf-8"))
     fixture = next(item for item in oracle["fixtures"] if item["fixture_id"] == name)
     source = authored_media / fixture["file_name"]
     stats = {"decoded": 0, "seeks": 0}
