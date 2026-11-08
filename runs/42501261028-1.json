@@ -5,7 +5,7 @@
   "attempt": 1,
   "source_sha": "1843aa2b63a99e95eba7a48a6802d9dc551222e7",
   "phase": "observed",
-  "updated_at": "2026-11-08T16:44:11.922975+00:00",
+  "updated_at": "2026-11-08T16:44:45.032079+00:00",
   "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42501261028",
   "build_conclusion": "in_progress",
   "job_results": {
@@ -194,17 +194,17 @@
         },
         {
           "name": "Run actions/checkout@v6",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Run actions/setup-python@v7",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Run python -m pip install '.[dev]'",
-          "status": "pending",
+          "status": "in_progress",
           "conclusion": null
         },
         {
@@ -278,6 +278,11 @@
           "conclusion": null
         },
         {
+          "name": "Post Run actions/setup-python@v7",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
           "name": "Post Run actions/checkout@v6",
           "status": "pending",
           "conclusion": null
@@ -308,22 +313,22 @@
         },
         {
           "name": "Run python -m pip install '.[dev]'",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Run actions/download-artifact@v7",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Install native Linux build dependencies",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Install native macOS video engine",
-          "status": "pending",
+          "status": "in_progress",
           "conclusion": null
         },
         {
@@ -526,17 +531,17 @@
         },
         {
           "name": "Run python -m pip install '.[dev]'",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Run actions/download-artifact@v7",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Install native Linux build dependencies",
-          "status": "pending",
+          "status": "in_progress",
           "conclusion": null
         },
         {
