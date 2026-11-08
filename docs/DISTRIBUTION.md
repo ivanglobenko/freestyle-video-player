@@ -36,6 +36,8 @@ Whisper small многоязычный. Новые задания распозн
 
 Перед упаковкой проверяются manifest и хеши моделей, API libmpv и содержимое native-входов. В собранном приложении `--self-test REPORT.json` проверяет **встроенный**, а не системный libmpv, spawn, настоящий CPU inference Whisper/Silero/YOLO, H.264 encode/decode, AAC и переводы. Ошибка прекращает сборку установщика.
 
+Официальный Windows-архив Vulkan Runtime 1.4.363.0 сохранён вместе с лицензией и provenance в отдельной ветке `offline-build-inputs`, commit `1adfad401403718d7c09a3dcd5642ed6a68be916`. CI получает именно этот commit и повторно сверяет исходный SHA-256 архива перед извлечением x64 DLL. Для локальной подготовки можно передать такой архив через `tools/prepare_windows_native.py --vulkan-archive PATH`; проверка хеша остаётся обязательной. Это устраняет зависимость CI от ответа 403 сервера загрузок LunarG.
+
 | Цель | Результат при успешном workflow | Минимальная цель текущего сценария |
 |---|---|---|
 | Windows x64 | `FreestyleVideoPlayer-0.7.0-windows-x64-setup.exe` | Windows 10 2004 / 11, x64 |

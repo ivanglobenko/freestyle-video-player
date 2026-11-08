@@ -9,7 +9,7 @@ import zipfile
 import pytest
 
 from build_release import linux_packages
-from prepare_windows_native import choose_asset, extract_vulkan_runtime
+from prepare_windows_native import choose_asset, extract_vulkan_runtime, prepare_vulkan_runtime
 
 
 def test_windows_download_chooses_baseline_dll_kit_and_rejects_ambiguity():
@@ -49,6 +49,17 @@ def test_windows_vulkan_loader_selects_x64_preserves_notice_and_refuses_overwrit
     with pytest.raises(ValueError, match="x64 PE"):
         extract_vulkan_runtime(archive, native)
     assert (native / "vulkan-1.dll").read_bytes() == pe(0x8664)
+
+
+def test_windows_provided_runtime_checks_pinned_hash_before_extracting(tmp_path, monkeypatch):
+    archive = tmp_path / "runtime.zip"
+    archive.write_bytes(b"replaced upstream archive")
+    native = tmp_path / "native"
+    native.mkdir()
+    monkeypatch.setattr("prepare_windows_native.urlopen", lambda *args, **kwargs: pytest.fail("Provided archive must stay offline"))
+    with pytest.raises(ValueError, match="checksum mismatch"):
+        prepare_vulkan_runtime(tmp_path, native, archive)
+    assert not list(native.iterdir())
 
 
 @pytest.mark.skipif(sys.platform != "linux", reason="Debian package inspection requires Linux")

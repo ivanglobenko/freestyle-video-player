@@ -46,18 +46,22 @@ def extract_vulkan_runtime(archive, native):
     return hashlib.sha256(binary).hexdigest()
 
 
-def prepare_vulkan_runtime(output, native):
-    archive = output / (f"VulkanRT-X64-{VULKAN_VERSION}-Components.zip")
+def prepare_vulkan_runtime(output, native, supplied=None):
+    archive = Path(supplied) if supplied else output / (f"VulkanRT-X64-{VULKAN_VERSION}-Components.zip")
+    if supplied is None:
+        request = Request(VULKAN_URL, headers={"User-Agent": "FreestyleVideoPlayer-build"})
+        with urlopen(request, timeout=60) as source, archive.open("xb") as target:
+            shutil.copyfileobj(source, target)
     digest = hashlib.sha256()
-    with urlopen(VULKAN_URL, timeout=60) as source, archive.open("xb") as target:
+    with archive.open("rb") as source:
         for block in iter(lambda: source.read(4 * 1024 * 1024), b""):
-            target.write(block)
             digest.update(block)
     if digest.hexdigest() != VULKAN_SHA256:
         raise ValueError("Vulkan runtime archive checksum mismatch")
     loader_sha = extract_vulkan_runtime(archive, native)
     return {"version": VULKAN_VERSION, "url": VULKAN_URL,
-            "archive_sha256": VULKAN_SHA256, "loader_sha256": loader_sha}
+            "archive_sha256": VULKAN_SHA256, "loader_sha256": loader_sha,
+            "input_kind": "provided-archive" if supplied else "download"}
 
 
 def main():
@@ -65,6 +69,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--release", default=RELEASE)
     parser.add_argument("--sha256", help="Expected archive SHA-256 if the GitHub asset has no digest")
+    parser.add_argument("--vulkan-archive", type=Path, help="Official runtime ZIP; pinned SHA-256 is still required")
     args = parser.parse_args()
     headers = {"User-Agent": "FreestyleVideoPlayer-build"}
     if os.environ.get("GITHUB_TOKEN"):
@@ -106,7 +111,7 @@ def main():
         raise ValueError("libmpv archive contains no DLLs")
     # This libmpv imports vulkan-1.dll even when headless/OpenGL playback is
     # requested. Include the loader for PCs/CI without an installed GPU runtime.
-    vulkan = prepare_vulkan_runtime(args.output, native)
+    vulkan = prepare_vulkan_runtime(args.output, native, args.vulkan_archive)
     (native / "native-provenance.json").write_text(json.dumps({"repository": REPOSITORY, "release": args.release,
         "url": asset["browser_download_url"], "archive_sha256": digest, "vulkan_runtime": vulkan}, indent=2) + "\n", encoding="utf-8")
     print(native.resolve())

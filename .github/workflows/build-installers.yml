@@ -115,11 +115,18 @@ jobs:
       - name: Install native macOS video engine
         if: runner.os == 'macOS'
         run: brew install mpv
-      - name: Prepare pinned Windows video engine
+      - name: Fetch pinned Windows runtime archive
+        if: runner.os == 'Windows'
+        uses: actions/checkout@v6
+        with:
+          ref: 1adfad401403718d7c09a3dcd5642ed6a68be916
+          path: artifacts/windows-runtime
+          persist-credentials: false
+      - name: Prepare pinned Windows video engine and runtime
         if: runner.os == 'Windows'
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python tools/prepare_windows_native.py --output artifacts/windows-native
+        run: python tools/prepare_windows_native.py --output artifacts/windows-native --vulkan-archive artifacts/windows-runtime/vulkan-runtime-1.4.363.0.zip
       - name: Install Inno Setup if needed
         if: runner.os == 'Windows'
         shell: pwsh
