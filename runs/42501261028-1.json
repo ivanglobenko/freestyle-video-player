@@ -5,7 +5,7 @@
   "attempt": 1,
   "source_sha": "1843aa2b63a99e95eba7a48a6802d9dc551222e7",
   "phase": "observed",
-  "updated_at": "2026-11-08T16:47:01.663312+00:00",
+  "updated_at": "2026-11-08T16:48:06.042003+00:00",
   "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42501261028",
   "build_conclusion": "in_progress",
   "job_results": {
@@ -458,17 +458,17 @@
         },
         {
           "name": "Run source tests on this OS",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Build Windows installer and verify bundled runtimes",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Build macOS app and DMG and verify bundled runtimes",
-          "status": "pending",
+          "status": "in_progress",
           "conclusion": null
         },
         {
