@@ -5,7 +5,7 @@
   "attempt": 1,
   "source_sha": "e8aae05e7c2c15798ecf1f1184d939754f711397",
   "phase": "observed",
-  "updated_at": "2026-11-08T18:12:36.726804+00:00",
+  "updated_at": "2026-11-08T18:13:40.355242+00:00",
   "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42507954954",
   "build_conclusion": "in_progress",
   "job_results": {
@@ -15,7 +15,7 @@
     "installers (linux-x64, ubuntu-24.04)": null,
     "installers (macos-x64, macos-15-intel)": "success",
     "installers (macos-arm64, macos-15)": "success",
-    "installers (windows-x64, windows-2022)": null
+    "installers (windows-x64, windows-2022)": "success"
   },
   "jobs": [
     {
@@ -535,8 +535,8 @@
     {
       "id": 128814897780,
       "name": "installers (windows-x64, windows-2022)",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42507954954/job/128814897780",
       "steps": [
         {
@@ -611,43 +611,48 @@
         },
         {
           "name": "Test Windows install, offline startup and uninstall data preservation",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Test extracted Linux installer",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Test mounted macOS distribution",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Run actions/upload-artifact@v6",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Run actions/upload-artifact@v6",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Post Fetch pinned Windows runtime archive",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Post Run actions/setup-python@v7",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Post Run actions/checkout@v6",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
         }
       ]
     }
@@ -673,6 +678,13 @@
       "size_in_bytes": 526890516,
       "expired": false,
       "url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42507954954/artifacts/13628586010"
+    },
+    {
+      "id": 13628302190,
+      "name": "FreestyleVideoPlayer-windows-x64",
+      "size_in_bytes": 609643930,
+      "expired": false,
+      "url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42507954954/artifacts/13628302190"
     }
   ]
 }
