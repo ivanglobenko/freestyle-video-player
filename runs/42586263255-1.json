@@ -5,16 +5,16 @@
   "attempt": 1,
   "source_sha": "a2d48ccaa040fbe71009f26a66e7cfe6b722947b",
   "phase": "observed",
-  "updated_at": "2026-11-09T08:38:12.659798+00:00",
+  "updated_at": "2026-11-09T08:39:48.383720+00:00",
   "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42586263255",
   "build_conclusion": "in_progress",
   "job_results": {
     "models": "success",
     "report-start": "success",
     "tests": "success",
-    "installers (macos-x64, macos-15-intel)": null,
+    "installers (macos-x64, macos-15-intel)": "success",
     "installers (linux-x64, ubuntu-24.04)": null,
-    "installers (windows-x64, windows-2022)": null,
+    "installers (windows-x64, windows-2022)": "success",
     "installers (macos-arm64, macos-15)": "success"
   },
   "jobs": [
@@ -183,8 +183,8 @@
     {
       "id": 129057171623,
       "name": "installers (macos-x64, macos-15-intel)",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42586263255/job/129057171623",
       "steps": [
         {
@@ -269,28 +269,33 @@
         },
         {
           "name": "Test mounted macOS distribution",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Run actions/upload-artifact@v6",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Run actions/upload-artifact@v6",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Post Run actions/setup-python@v7",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Post Run actions/checkout@v6",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
         }
       ]
     },
@@ -368,17 +373,17 @@
         },
         {
           "name": "Build Linux archive and deb and verify bundled runtimes",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Test Windows install, offline startup and uninstall data preservation",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Test extracted Linux installer",
-          "status": "pending",
+          "status": "in_progress",
           "conclusion": null
         },
         {
@@ -411,8 +416,8 @@
     {
       "id": 129057171753,
       "name": "installers (windows-x64, windows-2022)",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42586263255/job/129057171753",
       "steps": [
         {
@@ -487,43 +492,48 @@
         },
         {
           "name": "Test Windows install, offline startup and uninstall data preservation",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Test extracted Linux installer",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Test mounted macOS distribution",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Run actions/upload-artifact@v6",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Run actions/upload-artifact@v6",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Post Fetch pinned Windows runtime archive",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Post Run actions/setup-python@v7",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Post Run actions/checkout@v6",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
         }
       ]
     },
@@ -649,11 +659,25 @@
   ],
   "artifacts": [
     {
+      "id": 13659529121,
+      "name": "FreestyleVideoPlayer-windows-x64",
+      "size_in_bytes": 609674754,
+      "expired": false,
+      "url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42586263255/artifacts/13659529121"
+    },
+    {
       "id": 13659491652,
       "name": "offline-models",
       "size_in_bytes": 526890516,
       "expired": false,
       "url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42586263255/artifacts/13659491652"
+    },
+    {
+      "id": 13659288884,
+      "name": "FreestyleVideoPlayer-macos-x64",
+      "size_in_bytes": 662817041,
+      "expired": false,
+      "url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42586263255/artifacts/13659288884"
     },
     {
       "id": 13659233529,
