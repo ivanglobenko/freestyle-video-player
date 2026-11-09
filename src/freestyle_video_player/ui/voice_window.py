@@ -125,6 +125,7 @@ class VoiceWindowMixin:
         rows.insertWidget(1, self.device_combo)
         self.device_refresh = QPushButton("↻")
         self.device_refresh.setFixedWidth(34)
+        self.device_refresh.setStyleSheet("padding: 4px;")
         self.device_refresh.setToolTip(tr("Обновить список микрофонов"))
         self.device_refresh.setAccessibleName(tr("Обновить список микрофонов"))
         self.device_refresh.clicked.connect(self.request_microphones)
