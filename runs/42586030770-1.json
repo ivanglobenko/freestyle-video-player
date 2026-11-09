@@ -5,13 +5,16 @@
   "attempt": 1,
   "source_sha": "2cb95b767812138ab425d99e4d29c3ae4f553346",
   "phase": "observed",
-  "updated_at": "2026-11-09T08:27:47.173356+00:00",
+  "updated_at": "2026-11-09T08:28:20.405403+00:00",
   "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42586030770",
   "build_conclusion": "in_progress",
   "job_results": {
     "report-start": "success",
     "tests": null,
-    "models": "success"
+    "models": "success",
+    "installers (macos-arm64, macos-15)": null,
+    "installers (macos-x64, macos-15-intel)": null,
+    "installers (windows-x64, windows-2022)": null
   },
   "jobs": [
     {
@@ -77,28 +80,33 @@
         },
         {
           "name": "Run python -m pip install '.[dev]'",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Run python -m pytest -q",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Run python -m pip check",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Post Run actions/setup-python@v7",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Post Run actions/checkout@v6",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
         }
       ]
     },
@@ -170,6 +178,30 @@
           "conclusion": "success"
         }
       ]
+    },
+    {
+      "id": 129056448893,
+      "name": "installers (macos-arm64, macos-15)",
+      "status": "queued",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42586030770/job/129056448893",
+      "steps": []
+    },
+    {
+      "id": 129056448954,
+      "name": "installers (macos-x64, macos-15-intel)",
+      "status": "queued",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42586030770/job/129056448954",
+      "steps": []
+    },
+    {
+      "id": 129056449057,
+      "name": "installers (windows-x64, windows-2022)",
+      "status": "queued",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42586030770/job/129056449057",
+      "steps": []
     }
   ],
   "artifacts": [
