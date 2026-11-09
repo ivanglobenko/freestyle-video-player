@@ -5,7 +5,7 @@
   "attempt": 1,
   "source_sha": "a2d48ccaa040fbe71009f26a66e7cfe6b722947b",
   "phase": "observed",
-  "updated_at": "2026-11-09T08:31:41.664863+00:00",
+  "updated_at": "2026-11-09T08:32:15.187302+00:00",
   "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42586263255",
   "build_conclusion": "in_progress",
   "job_results": {
@@ -209,17 +209,17 @@
         },
         {
           "name": "Run actions/download-artifact@v7",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Install native Linux build dependencies",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Install native macOS video engine",
-          "status": "pending",
+          "status": "in_progress",
           "conclusion": null
         },
         {
@@ -353,22 +353,22 @@
         },
         {
           "name": "Run source tests on this OS",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Build Windows installer and verify bundled runtimes",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Build macOS app and DMG and verify bundled runtimes",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Build Linux archive and deb and verify bundled runtimes",
-          "status": "pending",
+          "status": "in_progress",
           "conclusion": null
         },
         {
@@ -457,17 +457,17 @@
         },
         {
           "name": "Prepare pinned Windows video engine and runtime",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Install Inno Setup if needed",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Run source tests on this OS",
-          "status": "pending",
+          "status": "in_progress",
           "conclusion": null
         },
         {
