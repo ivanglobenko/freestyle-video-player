@@ -5,7 +5,7 @@
   "attempt": 1,
   "source_sha": "32ec98848aa64cc44bf4db1e1b41e58c486273a1",
   "phase": "observed",
-  "updated_at": "2026-11-09T08:26:06.338105+00:00",
+  "updated_at": "2026-11-09T08:26:39.761021+00:00",
   "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42585539274",
   "build_conclusion": "in_progress",
   "job_results": {
@@ -14,7 +14,7 @@
     "models": "success",
     "installers (macos-arm64, macos-15)": null,
     "installers (windows-x64, windows-2022)": null,
-    "installers (linux-x64, ubuntu-24.04)": null,
+    "installers (linux-x64, ubuntu-24.04)": "failure",
     "installers (macos-x64, macos-15-intel)": null
   },
   "jobs": [
@@ -219,27 +219,27 @@
         },
         {
           "name": "Install native macOS video engine",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Fetch pinned Windows runtime archive",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Prepare pinned Windows video engine and runtime",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Install Inno Setup if needed",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Run source tests on this OS",
-          "status": "pending",
+          "status": "in_progress",
           "conclusion": null
         },
         {
@@ -318,42 +318,42 @@
         },
         {
           "name": "Run python -m pip install '.[dev]'",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Run actions/download-artifact@v7",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Install native Linux build dependencies",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Install native macOS video engine",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Fetch pinned Windows runtime archive",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Prepare pinned Windows video engine and runtime",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Install Inno Setup if needed",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Run source tests on this OS",
-          "status": "pending",
+          "status": "in_progress",
           "conclusion": null
         },
         {
@@ -397,6 +397,11 @@
           "conclusion": null
         },
         {
+          "name": "Post Fetch pinned Windows runtime archive",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
           "name": "Post Run actions/setup-python@v7",
           "status": "pending",
           "conclusion": null
@@ -411,8 +416,8 @@
     {
       "id": 129054994345,
       "name": "installers (linux-x64, ubuntu-24.04)",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42585539274/job/129054994345",
       "steps": [
         {
@@ -467,60 +472,66 @@
         },
         {
           "name": "Run source tests on this OS",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "failure"
         },
         {
           "name": "Build Windows installer and verify bundled runtimes",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Build macOS app and DMG and verify bundled runtimes",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Build Linux archive and deb and verify bundled runtimes",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Test Windows install, offline startup and uninstall data preservation",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Test extracted Linux installer",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Test mounted macOS distribution",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Run actions/upload-artifact@v6",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Run actions/upload-artifact@v6",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Post Run actions/setup-python@v7",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Post Run actions/checkout@v6",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
         }
-      ]
+      ],
+      "log_tail": "2.20.0-2ubuntu0.2_amd64.deb ...\n2026-11-09T08:25:43.4090082Z Unpacking va-driver-all:amd64 (2.20.0-2ubuntu0.2) ...\n2026-11-09T08:25:43.4272111Z Selecting previously unselected package vdpau-driver-all:amd64.\n2026-11-09T08:25:43.4377649Z Preparing to unpack .../117-vdpau-driver-all_1.5-2build1_amd64.deb ...\n2026-11-09T08:25:43.4393335Z Unpacking vdpau-driver-all:amd64 (1.5-2build1) ...\n2026-11-09T08:25:43.4578577Z Selecting previously unselected package yt-dlp.\n2026-11-09T08:25:43.4682296Z Preparing to unpack .../118-yt-dlp_2024.04.09-1_all.deb ...\n2026-11-09T08:25:43.4697302Z Unpacking yt-dlp (2024.04.09-1) ...\n2026-11-09T08:25:43.9685488Z Selecting previously unselected package libopengl0:amd64.\n2026-11-09T08:25:43.9796052Z Preparing to unpack .../119-libopengl0_1.7.0-1build1_amd64.deb ...\n2026-11-09T08:25:43.9803897Z Unpacking libopengl0:amd64 (1.7.0-1build1) ...\n2026-11-09T08:25:44.0009333Z Selecting previously unselected package libxcb-util1:amd64.\n2026-11-09T08:25:44.0115188Z Preparing to unpack .../120-libxcb-util1_0.4.0-1build3_amd64.deb ...\n2026-11-09T08:25:44.0133904Z Unpacking libxcb-util1:amd64 (0.4.0-1build3) ...\n2026-11-09T08:25:44.0333298Z Selecting previously unselected package libxcb-image0:amd64.\n2026-11-09T08:25:44.0444566Z Preparing to unpack .../121-libxcb-image0_0.4.0-2build1_amd64.deb ...\n2026-11-09T08:25:44.0460127Z Unpacking libxcb-image0:amd64 (0.4.0-2build1) ...\n2026-11-09T08:25:44.0658259Z Selecting previously unselected package libxcb-render-util0:amd64.\n2026-11-09T08:25:44.0771171Z Preparing to unpack .../122-libxcb-render-util0_0.3.9-1build4_amd64.deb ...\n2026-11-09T08:25:44.0780240Z Unpacking libxcb-render-util0:amd64 (0.3.9-1build4) ...\n2026-11-09T08:25:44.0992689Z Selecting previously unselected package libxcb-cursor0:amd64.\n2026-11-09T08:25:44.1106440Z Preparing to unpack .../123-libxcb-cursor0_0.1.4-1build1_amd64.deb ...\n2026-11-09T08:25:44.1119936Z Unpacking libxcb-cursor0:amd64 (0.1.4-1build1) ...\n2026-11-09T08:25:44.1340747Z Selecting previously unselected package libxcb-icccm4:amd64.\n2026-11-09T08:25:44.1438759Z Preparing to unpack .../124-libxcb-icccm4_0.4.1-1.1build3_amd64.deb ...\n2026-11-09T08:25:44.1459037Z Unpacking libxcb-icccm4:amd64 (0.4.1-1.1build3) ...\n2026-11-09T08:25:44.1662997Z Selecting previously unselected package libxcb-keysyms1:amd64.\n2026-11-09T08:25:44.1773500Z Preparing to unpack .../125-libxcb-keysyms1_0.4.0-1build4_amd64.deb ...\n2026-11-09T08:25:44.1780551Z Unpacking libxcb-keysyms1:amd64 (0.4.0-1build4) ...\n2026-11-09T08:25:44.1985639Z Selecting previously unselected package pocketsphinx-en-us.\n2026-11-09T08:25:44.2094757Z Preparing to unpack .../126-pocketsphinx-en-us_0.8.0+real5prealpha+1-15ubuntu5_all.deb ...\n2026-11-09T08:25:44.2099794Z Unpacking pocketsphinx-en-us (0.8.0+real5prealpha+1-15ubuntu5) ...\n2026-11-09T08:25:44.6364884Z Setting up libgme0:amd64 (0.6.3-7build1) ...\n2026-11-09T08:25:44.6382801Z Setting up libchromaprint1:amd64 (1.5.1-5) ...\n2026-11-09T08:25:44.6397134Z Setting up libssh-gcrypt-4:amd64 (0.10.6-2ubuntu0.5) ...\n2026-11-09T08:25:44.6411957Z Setting up libpipewire-0.3-common (1.0.5-1ubuntu3.3) ...\n2026-11-09T08:25:44.6428114Z Setting up libhwy1t64:amd64 (1.0.7-8.1build1) ...\n2026-11-09T08:25:44.6441531Z Setting up libdvdread8t64:amd64 (6.1.3-1.1build1) ...\n2026-11-09T08:25:44.6455264Z Setting up libudfread0:amd64 (1.1.2-1build1) ...\n2026-11-09T08:25:44.6483663Z Setting up libraw1394-11:amd64 (2.1.2-2build3) ...\n2026-11-09T08:25:44.6497743Z Setting up libspeex1:amd64 (1.2.1-2ubuntu2.24.04.1) ...\n2026-11-09T08:25:44.6512455Z Setting up libshine3:amd64 (3.1.1-2build1) ...\n2026-11-09T08:25:44.6528863Z Setting up libcaca0:amd64 (0.99.beta20-4ubuntu0.2) ...\n2026-11-09T08:25:44.6544270Z Setting up libvpl2 (2023.3.0-1build1) ...\n2026-11-09T08:25:44.6557975Z Setting up libx264-164:amd64 (2:0.164.3108+git31e19f9-1) ...\n2026-11-09T08:25:44.6583549Z Setting up libtwolame0:amd64 (0.4.0-2build3) ...\n2026-11-09T08:25:44.6597075Z Setting up libmbedcrypto7t64:amd64 (2.28.8-1) ...\n2026-11-09T08:25:44.6611401Z Setting up libmujs3:amd64 (1.3.3-3build2) ...\n2026-11-09T08:25:44.6630761Z Setting up libgsm1:amd64 (1.0.22-1build1) ...\n2026-11-09T08:25:44.6645012Z Setting up libsoxr0:amd64 (0.1.3-4build3) ...\n2026-11-09T08:25:44.6658889Z Setting up libzix-0-0:amd64 (0.4.2-2build1) ...\n2026-11-09T08:25:44.6682909Z Setting up libcodec2-1.2:amd64 (1.2.0-2build1) ...\n2026-11-09T08:25:44.6696535Z Setting up python3-pycryptodome (3.20.0+dfsg-1) ...\n2026-11-09T08:25:44.9448953Z Setting up libmysofa1:amd64 (1.3.2+dfsg-2ubuntu2) ...\n2026-11-09T08:25:44.9464498Z Setting up libxcb-keysyms1:amd64 (0.4.0-1build4) ...\n2026-11-09T08:25:44.9478631Z Setting up python3-mutagen (1.46.0-2) ...\n2026-11-09T08:25:45.0948447Z Setting up libxcb-shape0:amd64 (1.15-1ubuntu2) ...\n2026-11-09T08:25:45.0963328Z Setting up libcdio19t64:amd64 (2.1.0-4.1ubuntu1.2) ...\n2026-11-09T08:25:45.0978811Z Setting up libwebrtc-audio-processing1:amd64 (0.3.1-0ubuntu6) ...\n2026-11-09T08:25:45.0994529Z Setting up libxpresent1:amd64 (1.0.0-2build2) ...\n2026-11-09T08:25:45.1009566Z Setting up libxcb-render-util0:amd64 (0.3.9-1build4) ...\n2026-11-09T08:25:45.1027860Z Setting up libsvtav1enc1d1:amd64 (1.7.0+dfsg-2build1) ...\n2026-11-09T08:25:45.1047919Z Setting up libxcb-icccm4:amd64 (0.4.1-1.1build3) ...\n2026-11-09T08:25:45.1063689Z Setting up libigdgmm12:amd64 (22.3.17+ds1-1ubuntu1) ...\n2026-11-09T08:25:45.1086341Z Setting up libmpg123-0t64:amd64 (1.32.5-1ubuntu1.1) ...\n2026-11-09T08:25:45.1102017Z Setting up libcjson1:amd64 (1.7.17-1) ...\n2026-11-09T08:25:45.1116978Z Setting up libxvidcore4:amd64 (2:1.3.7-1build1) ...\n2026-11-09T08:25:45.1134100Z Setting up librav1e0:amd64 (0.7.1-2) ...\n2026-11-09T08:25:45.1149090Z Setting up libopengl0:amd64 (1.7.0-1build1) ...\n2026-11-09T08:25:45.1164301Z Setting up libxcb-util1:amd64 (0.4.0-1build3) ...\n2026-11-09T08:25:45.1185458Z Setting up libcdio-cdda2t64:amd64 (10.2+2.0.1-1.1build2) ...\n2026-11-09T08:25:45.1201784Z Setting up libxcb-xkb1:amd64 (1.15-1ubuntu2) ...\n2026-11-09T08:25:45.1217898Z Setting up libxcb-image0:amd64 (0.4.0-2build1) ...\n2026-11-09T08:25:45.1236160Z Setting up librist4:amd64 (0.2.10+dfsg-2) ...\n2026-11-09T08:25:45.1250977Z Setting up librsvg2-2:amd64 (2.58.0+dfsg-1ubuntu0.1) ...\n2026-11-09T08:25:45.1266474Z Setting up libblas3:amd64 (3.12.0-3build1.1) ...\n2026-11-09T08:25:45.1317325Z update-alternatives: using /usr/lib/x86_64-linux-gnu/blas/libblas.so.3 to provide /usr/lib/x86_64-linux-gnu/libblas.so.3 (libblas.so.3-x86_64-linux-gnu) in auto mode\n2026-11-09T08:25:45.1334035Z Setting up libegl-mesa0:amd64 (25.2.8-0ubuntu0.24.04.4) ...\n2026-11-09T08:25:45.1349599Z Setting up libplacebo338:amd64 (6.338.2-2build1) ...\n2026-11-09T08:25:45.1366050Z Setting up libva2:amd64 (2.20.0-2ubuntu0.2) ...\n2026-11-09T08:25:45.1381422Z Setting up libspa-0.2-modules:amd64 (1.0.5-1ubuntu3.3) ...\n2026-11-09T08:25:45.1396406Z Setting up libxcb-cursor0:amd64 (0.1.4-1build1) ...\n2026-11-09T08:25:45.1411580Z Setting up python3-brotli (1.1.0-2ubuntu0.1) ...\n2026-11-09T08:25:45.2147335Z Setting up libopus0:amd64 (1.4-1build1) ...\n2026-11-09T08:25:45.2164003Z Setting up libsixel1:amd64 (1.10.3-3build1) ...\n2026-11-09T08:25:45.2179818Z Setting up libcdio-paranoia2t64:amd64 (10.2+2.0.1-1.1build2) ...\n2026-11-09T08:25:45.2196136Z Setting up libxkbcommon-x11-0:amd64 (1.6.0-1build1) ...\n2026-11-09T08:25:45.2212684Z Setting up libdc1394-25:amd64 (2.2.6-4build1) ...\n2026-11-09T08:25:45.2228298Z Setting up intel-media-va-driver:amd64 (24.1.0+dfsg1-1ubuntu0.2) ...\n2026-11-09T08:25:45.2245397Z Setting up libxv1:amd64 (2:1.0.11-1.1build1) ...\n2026-11-09T08:25:45.2263041Z Setting up libunibreak5:amd64 (5.1-2build1) ...\n2026-11-09T08:25:45.2277215Z Setting up libaacs0:amd64 (0.11.1-2build1) ...\n2026-11-09T08:25:45.2294453Z Setting up libjxl0.7:amd64 (0.7.0-10.2ubuntu6.1) ...\n2026-11-09T08:25:45.2309971Z Setting up librsvg2-common:amd64 (2.58.0+dfsg-1ubuntu0.1) ...\n2026-11-09T08:25:45.2357360Z Setting up pocketsphinx-en-us (0.8.0+real5prealpha+1-15ubuntu5) ...\n2026-11-09T08:25:45.2372711Z Setting up libx265-199:amd64 (3.5-2build1) ...\n2026-11-09T08:25:45.2388521Z Setting up libva-wayland2:amd64 (2.20.0-2ubuntu0.2) ...\n2026-11-09T08:25:45.2402948Z Setting up libsndio7.0:amd64 (1.9.0-0.3build3) ...\n2026-11-09T08:25:45.2417736Z Setting up libbdplus0:amd64 (0.2.0-3build1) ...\n2026-11-09T08:25:45.2433997Z Setting up libvidstab1.1:amd64 (1.1.0-2build1) ...\n2026-11-09T08:25:45.2448954Z Setting up libvpx9:amd64 (1.14.0-1ubuntu2.3) ...\n2026-11-09T08:25:45.2464744Z Setting up libsrt1.5-gnutls:amd64 (1.5.3-1build2) ...\n2026-11-09T08:25:45.2478982Z Setting up libflite1:amd64 (2.2-6build3) ...\n2026-11-09T08:25:45.2500329Z Setting up libdav1d7:amd64 (1.4.1-1build1) ...\n2026-11-09T08:25:45.2515317Z Setting up liblua5.2-0:amd64 (5.2.4-3build2) ...\n2026-11-09T08:25:45.2532868Z Setting up libva-drm2:amd64 (2.20.0-2ubuntu0.2) ...\n2026-11-09T08:25:45.2547675Z Setting up ocl-icd-libopencl1:amd64 (2.3.2-1build1) ...\n2026-11-09T08:25:45.2560953Z Setting up libasyncns0:amd64 (0.8-6build4) ...\n2026-11-09T08:25:45.2588965Z Setting up libvdpau1:amd64 (1.5-2build1) ...\n2026-11-09T08:25:45.2609865Z Setting up libbs2b0:amd64 (3.1.0+dfsg-7build1) ...\n2026-11-09T08:25:45.2626703Z Setting up libtheora0:amd64 (1.1.1+dfsg.1-16.1build3) ...\n2026-11-09T08:25:45.2643149Z Setting up libegl1:amd64 (1.7.0-1build1) ...\n2026-11-09T08:25:45.2658058Z Setting up libdecor-0-0:amd64 (0.2.2-1build2) ...\n2026-11-09T08:25:45.2673645Z Setting up libzimg2:amd64 (3.0.5+ds1-1build1) ...\n2026-11-09T08:25:45.2694379Z Setting up libopenal-data (1:1.23.1-4build1) ...\n2026-11-09T08:25:45.2714034Z Setting up libflac12t64:amd64 (1.4.3+ds-2.1ubuntu2) ...\n2026-11-09T08:25:45.3190267Z Setting up mesa-va-drivers:amd64 (25.2.8-0ubuntu0.24.04.4) ...\n2026-11-09T08:25:45.3204682Z Setting up libbluray2:amd64 (1:1.3.4-1build1) ...\n2026-11-09T08:25:45.3221160Z Setting up libsamplerate0:amd64 (0.2.2-4build1) ...\n2026-11-09T08:25:45.3236982Z Setting up libva-x11-2:amd64 (2.20.0-2ubuntu0.2) ...\n2026-11-09T08:25:45.3250261Z Setting up libpipewire-0.3-0t64:amd64 (1.0.5-1ubuntu3.3) ...\n2026-11-09T08:25:45.3286297Z Setting up libdecor-0-plugin-1-gtk:amd64 (0.2.2-1build2) ...\n2026-11-09T08:25:45.3301982Z Setting up libopenmpt0t64:amd64 (0.7.3-1.1build3) ...\n2026-11-09T08:25:45.3317340Z Setting up libzvbi-common (0.2.42-2) ...\n2026-11-09T08:25:45.3332973Z Setting up libmp3lame0:amd64 (3.100-6build1) ...\n2026-11-09T08:25:45.3346633Z Setting up i965-va-driver:amd64 (2.4.1+dfsg1-1ubuntu0.2) ...\n2026-11-09T08:25:45.3363728Z Setting up libvorbisenc2:amd64 (1.3.7-1build3) ...\n2026-11-09T08:25:45.3389119Z Setting up libdvdnav4:amd64 (6.1.1-3build1) ...\n2026-11-09T08:25:45.3404974Z Setting up libiec61883-0:amd64 (1.2.0-6build1) ...\n2026-11-09T08:25:45.3422946Z Setting up libserd-0-0:amd64 (0.32.2-1) ...\n2026-11-09T08:25:45.3439649Z Setting up python3-websockets (10.4-1) ...\n2026-11-09T08:25:45.4461742Z Setting up libavc1394-0:amd64 (0.5.4-5build3) ...\n2026-11-09T08:25:45.4476607Z Setting up mesa-vdpau-drivers:amd64 (25.2.8-0ubuntu0.24.04.4) ...\n2026-11-09T08:25:45.4494608Z Setting up liblapack3:amd64 (3.12.0-3build1.1) ...\n2026-11-09T08:25:45.4540406Z update-alternatives: using /usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3 to provide /usr/lib/x86_64-linux-gnu/liblapack.so.3 (liblapack.so.3-x86_64-linux-gnu) in auto mode\n2026-11-09T08:25:45.4552271Z Setting up libzvbi0t64:amd64 (0.2.42-2) ...\n2026-11-09T08:25:45.4570230Z Setting up libavutil58:amd64 (7:6.1.1-3ubuntu5) ...\n2026-11-09T08:25:45.4586046Z Setting up libopenal1:amd64 (1:1.23.1-4build1) ...\n2026-11-09T08:25:45.4602054Z Setting up libass9:amd64 (1:0.17.1-2build1) ...\n2026-11-09T08:25:45.4620725Z Setting up libswresample4:amd64 (7:6.1.1-3ubuntu5) ...\n2026-11-09T08:25:45.4638177Z Setting up va-driver-all:amd64 (2.20.0-2ubuntu0.2) ...\n2026-11-09T08:25:45.4688218Z Setting up yt-dlp (2024.04.09-1) ...\n2026-11-09T08:25:46.4506331Z Setting up libavcodec60:amd64 (7:6.1.1-3ubuntu5) ...\n2026-11-09T08:25:46.4524727Z Setting up librubberband2:amd64 (3.3.0+dfsg-2build1) ...\n2026-11-09T08:25:46.4550697Z Setting up libjack-jackd2-0:amd64 (1.9.21~dfsg-3ubuntu3) ...\n2026-11-09T08:25:46.4564342Z Setting up vdpau-driver-all:amd64 (1.5-2build1) ...\n2026-11-09T08:25:46.4580783Z Setting up libsord-0-0:amd64 (0.16.16-2build1) ...\n2026-11-09T08:25:46.4595198Z Setting up libpostproc57:amd64 (7:6.1.1-3ubuntu5) ...\n2026-11-09T08:25:46.4611401Z Setting up libsratom-0-0:amd64 (0.6.16-1build1) ...\n2026-11-09T08:25:46.4625291Z Setting up libsndfile1:amd64 (1.2.2-1ubuntu5.24.04.1) ...\n2026-11-09T08:25:46.4652323Z Setting up liblilv-0-0:amd64 (0.24.22-1build1) ...\n2026-11-09T08:25:46.4669803Z Setting up libswscale7:amd64 (7:6.1.1-3ubuntu5) ...\n2026-11-09T08:25:46.4683817Z Setting up libpulse0:amd64 (1:16.1+dfsg1-2ubuntu10.1) ...\n2026-11-09T08:25:46.4746603Z Setting up libavformat60:amd64 (7:6.1.1-3ubuntu5) ...\n2026-11-09T08:25:46.4765559Z Setting up libsphinxbase3t64:amd64 (0.8+5prealpha+1-17build2) ...\n2026-11-09T08:25:46.4781640Z Setting up libsdl2-2.0-0:amd64 (2.30.0+dfsg-1ubuntu3.1) ...\n2026-11-09T08:25:46.4799040Z Setting up libpocketsphinx3:amd64 (0.8.0+real5prealpha+1-15ubuntu5) ...\n2026-11-09T08:25:46.4814076Z Setting up libavfilter9:amd64 (7:6.1.1-3ubuntu5) ...\n2026-11-09T08:25:46.4830957Z Setting up libavdevice60:amd64 (7:6.1.1-3ubuntu5) ...\n2026-11-09T08:25:46.4852583Z Setting up ffmpeg (7:6.1.1-3ubuntu5) ...\n2026-11-09T08:25:46.4867266Z Setting up libmpv2:amd64 (0.37.0-1ubuntu4) ...\n2026-11-09T08:25:46.4889866Z Processing triggers for man-db (2.12.0-4build2) ...\n2026-11-09T08:25:46.4910771Z Not building database; man-db/auto-update is not 'true'.\n2026-11-09T08:25:46.4923452Z Processing triggers for libgdk-pixbuf-2.0-0:amd64 (2.42.10+dfsg-3ubuntu3.3) ...\n2026-11-09T08:25:46.5553611Z Processing triggers for libc-bin (2.39-0ubuntu8.9) ...\n2026-11-09T08:25:47.2607417Z \n2026-11-09T08:25:47.2609065Z Running kernel seems to be up-to-date.\n2026-11-09T08:25:47.2609647Z \n2026-11-09T08:25:47.2611079Z No services need to be restarted.\n2026-11-09T08:25:47.2611286Z \n2026-11-09T08:25:47.2611389Z No containers need to be restarted.\n2026-11-09T08:25:47.2611551Z \n2026-11-09T08:25:47.2611677Z No user sessions are running outdated binaries.\n2026-11-09T08:25:47.2611877Z \n2026-11-09T08:25:47.2612080Z No VM guests are running outdated hypervisor (qemu) binaries on this host.\n2026-11-09T08:25:48.0060192Z ##[group]Run python -m pytest -q\n2026-11-09T08:25:48.0060400Z \u001b[36;1mpython -m pytest -q\u001b[0m\n2026-11-09T08:25:48.0076968Z shell: /usr/bin/bash -e {0}\n2026-11-09T08:25:48.0077116Z env:\n2026-11-09T08:25:48.0077248Z   QT_QPA_PLATFORM: offscreen\n2026-11-09T08:25:48.0077393Z   HF_HUB_OFFLINE: 1\n2026-11-09T08:25:48.0077526Z   TRANSFORMERS_OFFLINE: 1\n2026-11-09T08:25:48.0077705Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-11-09T08:25:48.0077955Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig\n2026-11-09T08:25:48.0078201Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-11-09T08:25:48.0078440Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-11-09T08:25:48.0078663Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-11-09T08:25:48.0078890Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib\n2026-11-09T08:25:48.0079084Z ##[endgroup]\n2026-11-09T08:25:56.3610329Z ........................................................................ [ 40%]\n2026-11-09T08:26:18.9320615Z .........................................F.............................. [ 80%]\n2026-11-09T08:26:25.0188477Z .................................s..                                     [100%]\n2026-11-09T08:26:25.0189184Z =================================== FAILURES ===================================\n2026-11-09T08:26:25.0189916Z _ test_capture_child_commits_original_before_resume_and_honors_manual_pause[cancel] _\n2026-11-09T08:26:25.0190339Z \n2026-11-09T08:26:25.0190648Z qapp = <PySide6.QtWidgets.QApplication(0x5567a2979a80) at 0x7f7fc31cdac0>\n2026-11-09T08:26:25.0191162Z fake_player = <conftest.FakePlayer object at 0x7f7fc1a2bec0>\n2026-11-09T08:26:25.0192260Z authored_media = PosixPath('/tmp/pytest-of-runner/pytest-0/m2-authored0/media')\n2026-11-09T08:26:25.0192848Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_capture_child_commits_ori2')\n2026-11-09T08:26:25.0193336Z manual_intervention = 'cancel'\n2026-11-09T08:26:25.0193614Z \n2026-11-09T08:26:25.0193823Z     @pytest.mark.qt\n2026-11-09T08:26:25.0194252Z     @pytest.mark.parametrize(\"manual_intervention\", [False, True, \"cancel\", \"eof\"])\n2026-11-09T08:26:25.0195005Z     def test_capture_child_commits_original_before_resume_and_honors_manual_pause(qapp, fake_player, authored_media, tmp_path, manual_intervention):\n2026-11-09T08:26:25.0195708Z         from freestyle_video_player.ui.window import PlayerWindow\n2026-11-09T08:26:25.0196190Z         from freestyle_video_player.adapters.library import Library\n2026-11-09T08:26:25.0196602Z     \n2026-11-09T08:26:25.0196934Z         path, original = microphone_fixture(tmp_path)\n2026-11-09T08:26:25.0197455Z         factory = lambda: WorkerService(voice_main, {\"input_wave\": str(path), \"pace\": True})\n2026-11-09T08:26:25.0198207Z         window = PlayerWindow(tmp_path / \"profile\", show_onboarding=False, backend_factory=lambda *a, **kw: fake_player, capture_factory=factory)\n2026-11-09T08:26:25.0198835Z         window.show()\n2026-11-09T08:26:25.0199153Z         try:\n2026-11-09T08:26:25.0199619Z             window.open_media(authored_media / \"vfr_lossless.mkv\")\n2026-11-09T08:26:25.0200040Z             fake_player.ready()\n2026-11-09T08:26:25.0200660Z             pump(qapp, window, lambda: window.clip_feature.snapshot and window.clip_feature.metadata and window.clip_feature.metadata.get(\"sha256\"))\n2026-11-09T08:26:25.0201302Z             window.controller.play()\n2026-11-09T08:26:25.0201686Z             window.controller.state.position = 2\n2026-11-09T08:26:25.0202075Z             window.clip_action(\"retro\")\n2026-11-09T08:26:25.0202497Z >           pump(qapp, window, lambda: window.voice.state == \"recording\")\n2026-11-09T08:26:25.0202839Z \n2026-11-09T08:26:25.0203055Z tests/test_playlist_voice.py:276: \n2026-11-09T08:26:25.0203465Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n2026-11-09T08:26:25.0203795Z \n2026-11-09T08:26:25.0204100Z qapp = <PySide6.QtWidgets.QApplication(0x5567a2979a80) at 0x7f7fc31cdac0>\n2026-11-09T08:26:25.0204977Z window = <freestyle_video_player.ui.window.PlayerWindow(0x5567aa6d87a0) at 0x7f7fc188fd40>\n2026-11-09T08:26:25.0205769Z predicate = <function test_capture_child_commits_original_before_resume_and_honors_manual_pause.<locals>.<lambda> at 0x7f7fc185e2a0>\n2026-11-09T08:26:25.0206369Z timeout = 15\n2026-11-09T08:26:25.0206608Z \n2026-11-09T08:26:25.0206870Z     def pump(qapp, window, predicate, timeout=15):\n2026-11-09T08:26:25.0207292Z         deadline = time.monotonic() + timeout\n2026-11-09T08:26:25.0207681Z         while time.monotonic() < deadline:\n2026-11-09T08:26:25.0208066Z             qapp.processEvents()\n2026-11-09T08:26:25.0208425Z             window._tick()\n2026-11-09T08:26:25.0208774Z             if predicate():\n2026-11-09T08:26:25.0209113Z                 return\n2026-11-09T08:26:25.0209598Z             time.sleep(0.005)\n2026-11-09T08:26:25.0210020Z >       raise AssertionError(window.statusBar().currentMessage())\n2026-11-09T08:26:25.0210790Z E       AssertionError: Воспроизведение\n2026-11-09T08:26:25.0211089Z \n2026-11-09T08:26:25.0211323Z tests/test_clip_ui.py:14: AssertionError\n2026-11-09T08:26:25.0211798Z ----------------------------- Captured stderr call -----------------------------\n2026-11-09T08:26:25.0212286Z This plugin does not support setParent!\n2026-11-09T08:26:25.0212678Z This plugin does not support raise()\n2026-11-09T08:26:25.0213103Z =========================== short test summary info ============================\n2026-11-09T08:26:25.0214020Z FAILED tests/test_playlist_voice.py::test_capture_child_commits_original_before_resume_and_honors_manual_pause[cancel] - AssertionError: Воспроизведение\n2026-11-09T08:26:25.0214763Z 1 failed, 178 passed, 1 skipped in 36.21s\n2026-11-09T08:26:25.2255928Z ##[error]Process completed with exit code 1.\n2026-11-09T08:26:25.2333322Z ##[group]Run actions/upload-artifact@v6\n2026-11-09T08:26:25.2333500Z with:\n2026-11-09T08:26:25.2333634Z   name: build-failure-linux-x64\n2026-11-09T08:26:25.2333930Z   path: dist/release/*.json\nartifacts/build-*/build-inventory.json\nartifacts/build-*/pyinstaller/player/warn-*.txt\n\n2026-11-09T08:26:25.2334229Z   retention-days: 7\n2026-11-09T08:26:25.2334365Z   if-no-files-found: warn\n2026-11-09T08:26:25.2334509Z   compression-level: 6\n2026-11-09T08:26:25.2334645Z   overwrite: false\n2026-11-09T08:26:25.2334778Z   include-hidden-files: false\n2026-11-09T08:26:25.2334921Z env:\n2026-11-09T08:26:25.2335046Z   QT_QPA_PLATFORM: offscreen\n2026-11-09T08:26:25.2335188Z   HF_HUB_OFFLINE: 1\n2026-11-09T08:26:25.2335316Z   TRANSFORMERS_OFFLINE: 1\n2026-11-09T08:26:25.2335493Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-11-09T08:26:25.2335748Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig\n2026-11-09T08:26:25.2336030Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-11-09T08:26:25.2336257Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-11-09T08:26:25.2336489Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-11-09T08:26:25.2336721Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib\n2026-11-09T08:26:25.2336914Z ##[endgroup]\n2026-11-09T08:26:25.3457832Z Multiple search paths detected. Calculating the least common ancestor of all paths\n2026-11-09T08:26:25.3480635Z The least common ancestor is /home/runner/work/freestyle-video-player/freestyle-video-player. This will be the root directory of the artifact\n2026-11-09T08:26:25.3500715Z ##[warning]No files were found with the provided path: dist/release/*.json\nartifacts/build-*/build-inventory.json\nartifacts/build-*/pyinstaller/player/warn-*.txt. No artifacts will be uploaded.\n2026-11-09T08:26:25.3726398Z Post job cleanup.\n2026-11-09T08:26:25.4372780Z [command]/usr/bin/git version\n2026-11-09T08:26:25.4430113Z git version 2.56.0\n2026-11-09T08:26:25.4455164Z Temporarily overriding HOME='/home/runner/work/_temp/f6371a47-9ccf-4b0b-b502-a56d3349b743' before making global git config changes\n2026-11-09T08:26:25.4455940Z Adding repository directory to the temporary git global config as a safe directory\n2026-11-09T08:26:25.4456688Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/freestyle-video-player/freestyle-video-player\n2026-11-09T08:26:25.4510395Z Removing SSH command configuration\n2026-11-09T08:26:25.4513941Z [command]/usr/bin/git config --local --name-only --get-regexp core\\.sshCommand\n2026-11-09T08:26:25.4572834Z [command]/usr/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'core\\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\"\n2026-11-09T08:26:25.4888443Z Removing HTTP extra header\n2026-11-09T08:26:25.4889079Z [command]/usr/bin/git config --local --name-only --get-regexp http\\.https\\:\\/\\/github\\.com\\/\\.extraheader\n2026-11-09T08:26:25.4941536Z [command]/usr/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'http\\.https\\:\\/\\/github\\.com\\/\\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\"\n2026-11-09T08:26:25.5231435Z Removing includeIf entries pointing to credentials config files\n2026-11-09T08:26:25.5236816Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\\.gitdir:\n2026-11-09T08:26:25.5312208Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url\n2026-11-09T08:26:25.5761177Z Cleaning up orphan processes\n"
     },
     {
       "id": 129054994409,
