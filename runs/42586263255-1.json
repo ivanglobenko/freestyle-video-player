@@ -5,17 +5,18 @@
   "attempt": 1,
   "source_sha": "a2d48ccaa040fbe71009f26a66e7cfe6b722947b",
   "phase": "observed",
-  "updated_at": "2026-11-09T08:39:48.383720+00:00",
+  "updated_at": "2026-11-09T08:40:53.107995+00:00",
   "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42586263255",
-  "build_conclusion": "in_progress",
+  "build_conclusion": "success",
   "job_results": {
     "models": "success",
     "report-start": "success",
     "tests": "success",
     "installers (macos-x64, macos-15-intel)": "success",
-    "installers (linux-x64, ubuntu-24.04)": null,
+    "installers (linux-x64, ubuntu-24.04)": "success",
     "installers (windows-x64, windows-2022)": "success",
-    "installers (macos-arm64, macos-15)": "success"
+    "installers (macos-arm64, macos-15)": "success",
+    "report-finish": "success"
   },
   "jobs": [
     {
@@ -302,8 +303,8 @@
     {
       "id": 129057171656,
       "name": "installers (linux-x64, ubuntu-24.04)",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42586263255/job/129057171656",
       "steps": [
         {
@@ -383,33 +384,38 @@
         },
         {
           "name": "Test extracted Linux installer",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Test mounted macOS distribution",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Run actions/upload-artifact@v6",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Run actions/upload-artifact@v6",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Post Run actions/setup-python@v7",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Post Run actions/checkout@v6",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
         }
       ]
     },
@@ -655,9 +661,50 @@
           "conclusion": "success"
         }
       ]
+    },
+    {
+      "id": 129061323204,
+      "name": "report-finish",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42586263255/job/129061323204",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Record results and failed-job diagnostics for SSH access",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
     }
   ],
   "artifacts": [
+    {
+      "id": 13660285125,
+      "name": "FreestyleVideoPlayer-linux-x64",
+      "size_in_bytes": 1517938148,
+      "expired": false,
+      "url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42586263255/artifacts/13660285125"
+    },
     {
       "id": 13659529121,
       "name": "FreestyleVideoPlayer-windows-x64",
