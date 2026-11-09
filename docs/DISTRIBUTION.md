@@ -1,19 +1,19 @@
-# Установка и сборки 0.7
+# Установка и сборки 0.7.1
 
-Версия 0.7 добавляет русский, английский и испанский интерфейс и готовые установщики для Windows, macOS и Linux. **Все четыре платформы успешно собраны и проверены** в [GitHub Actions №42507954954](https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42507954954), исходный коммит `e8aae05`. Видео, речь и детекция работают со встроенными библиотеками и моделями.
+Версия 0.7.1 исправляет двойной щелчок по видео, выбор микрофона, возобновление автопропуска, сохранение общего mute Windows и формат прогресса анализа. Интерфейс — RU/EN/ES. **Все четыре платформы успешно собраны и проверены** в [GitHub Actions №42586263255](https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42586263255), исходный коммит `a2d48cc`. Видео, речь и детекция работают со встроенными библиотеками и моделями.
 
-## Скачать 0.7.0
+## Скачать 0.7.1
 
 | Платформа | Готовый Actions artifact |
 |---|---|
-| Windows x64 | [Установщик setup.exe](https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42507954954/artifacts/13628302190) |
-| macOS Apple Silicon | [DMG ARM64](https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42507954954/artifacts/13628806184) |
-| macOS Intel | [DMG x86_64](https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42507954954/artifacts/13628855950) |
-| Linux x64 | [Пакет .deb и архив tar.gz](https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42507954954/artifacts/13628597810) |
+| Windows x64 | [Установщик setup.exe](https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42586263255/artifacts/13659529121) |
+| macOS Apple Silicon | [DMG ARM64](https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42586263255/artifacts/13659233529) |
+| macOS Intel | [DMG x86_64](https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42586263255/artifacts/13659288884) |
+| Linux x64 | [Пакет .deb и архив tar.gz](https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42586263255/artifacts/13660285125) |
 
 Для скачивания войдите в GitHub с доступом к репозиторию. Распакуйте ZIP artifact и запустите установщик своей ОС; там же находятся source archive, hashes и JSON-протоколы. Срок хранения — семь дней после сборки. Проверены source tests, встроенные CPU-модели и воспроизведение в установленном/распакованном приложении. Windows также прошёл установку и удаление с сохранением контрольного файла библиотеки. Физический микрофон, минимальный ПК и аппаратный GPU/4K60 требуют отдельной проверки.
 
-## Локальная Linux-сборка
+## Локальная Linux-сборка 0.7.0
 
 В `dist/linux-0.7/` доступны:
 
@@ -51,10 +51,10 @@ Whisper small многоязычный. Новые задания распозн
 
 | Цель | Результат при успешном workflow | Минимальная цель текущего сценария |
 |---|---|---|
-| Windows x64 | `FreestyleVideoPlayer-0.7.0-windows-x64-setup.exe` | Windows 10 2004 / 11, x64 |
-| macOS Apple Silicon | `FreestyleVideoPlayer-0.7.0-macos-arm64.dmg` с `.app` | macOS 15+, ARM64 |
-| macOS Intel | `FreestyleVideoPlayer-0.7.0-macos-x86_64.dmg` с `.app` | macOS 15+, x86_64 |
-| Linux x64 | `.deb` и `FreestyleVideoPlayer-0.7.0-linux-x86_64.tar.gz` | Ubuntu 24.04+, glibc 2.39+, графическая сессия |
+| Windows x64 | `FreestyleVideoPlayer-0.7.1-windows-x64-setup.exe` | Windows 10 2004 / 11, x64 |
+| macOS Apple Silicon | `FreestyleVideoPlayer-0.7.1-macos-arm64.dmg` с `.app` | macOS 15+, ARM64 |
+| macOS Intel | `FreestyleVideoPlayer-0.7.1-macos-x86_64.dmg` с `.app` | macOS 15+, x86_64 |
+| Linux x64 | `.deb` и `FreestyleVideoPlayer-0.7.1-linux-x86_64.tar.gz` | Ubuntu 24.04+, glibc 2.39+, графическая сессия |
 
 Windows использует Inno Setup с установкой для текущего пользователя и ярлыками. macOS содержит описание доступа к микрофону на трёх языках и entitlements. В официальном PySide6 6.10.3 обработчики разрешений статически связаны с `QtCore.abi3.so`, отдельных plugin-файлов нет ([исходники PySide6](https://code.qt.io/pyside/pyside-setup.git/tree/sources/pyside6/PySide6/QtCore/CMakeLists.txt?h=v6.10.3#n282)); упаковщик также собирает shared plugins, если их предоставляет другая сборка Qt. Разрешение запрашивается из GUI при первой записи по [Qt Permissions API](https://doc.qt.io/qt-6/permissions.html). Для Cocoa и Wayland добавлен OpenGL render API libmpv; Win32/X11 сохраняют native embedding. Linux `.deb` устанавливает приложение в `/opt`, launcher и desktop entry; библиотеки клиента Wayland включены в bundle, системные графические библиотеки перечислены в зависимостях. Драйверы GPU и системные GL/EGL не входят в пакет.
 
@@ -68,7 +68,7 @@ Windows Authenticode и Apple Developer ID/notarization не настроены.
 
 1. Ubuntu запускает тесты. Отдельная задача готовит и кеширует модели: закреплённый Whisper commit и проверенный checkpoint YOLO; Torch/Ultralytics используются только в изолированной подготовке.
 2. Windows 2022, macOS 15 ARM64/Intel и Ubuntu 24.04 запускают собственные тесты, затем PyInstaller на своей ОС. Windows libmpv закреплён на upstream release `20261107`; SHA-256 проверяется по digest GitHub asset. Базовый x86_64 выбирается отдельно от x86_64-v3. В `native` также включается x64 `vulkan-1.dll` из официального [LunarG Runtime 1.4.363.0](https://vulkan.lunarg.com/sdk/home/) с закреплённым SHA-256 архива и лицензией: эта DLL нужна для загрузки libmpv даже при другом способе вывода видео.
-3. Проверяется установленная/распакованная версия. Дополнительно настоящий видеодвижок проходит open/play/pause/speed/seek/frame-step/fullscreen на синтетическом видео; Linux использует Xvfb. Windows также проверяет сохранность контрольного файла библиотеки после удаления приложения.
+3. Проверяется установленная/распакованная версия. Дополнительно настоящий видеодвижок проходит 13 шагов open/play/pause/speed/seek/frame-step/fullscreen и двойного щелчка на синтетическом видео; Linux использует Xvfb. Windows также проверяет сохранность контрольного файла библиотеки после удаления приложения.
 4. Только успешные задания публикуют приватные/репозиторные Actions artifacts с установщиками и JSON-отчётами. Срок хранения — семь дней; модели промежуточной задачи — один день. Результаты Windows/macOS не заменяются Linux-тестами.
 
 Для локальной сборки на соответствующей ОС:

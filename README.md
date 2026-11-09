@@ -2,7 +2,7 @@
 
 Локальное приложение для разбора тренировок с подготовкой сборок Windows, macOS и Linux: просмотр тренировок по фристайл-каякингу, отбор клипов, голосовые заметки, пропуск пустых участков и экспорт.
 
-Версия **0.7.0** добавляет английский и испанский интерфейс с переключением без перезапуска. **Установщики Windows, macOS Apple Silicon/Intel и Linux собраны и проверены** в [GitHub Actions](https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42507954954), включая встроенный видеодвижок и локальные модели. [Скачать и установить](docs/DISTRIBUTION.md). Локальные Linux-файлы также находятся в `dist/linux-0.7/`. [English quick start](docs/QUICKSTART.en.md) · [Guía en español](docs/QUICKSTART.es.md).
+Версия **0.7.1** добавляет двойной щелчок для полного экрана, удобный выбор микрофона, быстрое возобновление автопропуска после перемотки, сохранение общего mute Windows и прогресс анализа ЧЧ:ММ:СС. Интерфейс — RU/EN/ES. **Установщики Windows, macOS Apple Silicon/Intel и Linux собраны и проверены** в [GitHub Actions](https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42586263255), включая встроенный видеодвижок, 13 шагов native playback и локальные модели. [Скачать и установить](docs/DISTRIBUTION.md). [English quick start](docs/QUICKSTART.en.md) · [Guía en español](docs/QUICKSTART.es.md).
 
 Учтены ответы владельца: минимальный ПК — **Intel Core i5-8250U, 8 GB ОЗУ, SSD**; приложение открытое, распространение публичное. Два файла из `sempl/` обязательны: выполнен [первичный Linux-разбор](docs/SAMPLE_INSPECTION.md), параметры и SHA-256 сохранены в корпусном манифесте. Приёмка Windows на этом минимуме ещё предстоит.
 
