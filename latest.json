@@ -5,7 +5,7 @@
   "attempt": 1,
   "source_sha": "32ec98848aa64cc44bf4db1e1b41e58c486273a1",
   "phase": "observed",
-  "updated_at": "2026-11-09T08:24:59.406474+00:00",
+  "updated_at": "2026-11-09T08:25:32.870665+00:00",
   "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42585539274",
   "build_conclusion": "in_progress",
   "job_results": {
@@ -204,12 +204,12 @@
         },
         {
           "name": "Run python -m pip install '.[dev]'",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Run actions/download-artifact@v7",
-          "status": "pending",
+          "status": "in_progress",
           "conclusion": null
         },
         {
@@ -432,17 +432,17 @@
         },
         {
           "name": "Run python -m pip install '.[dev]'",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Run actions/download-artifact@v7",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Install native Linux build dependencies",
-          "status": "pending",
+          "status": "in_progress",
           "conclusion": null
         },
         {
@@ -536,17 +536,17 @@
         },
         {
           "name": "Run actions/checkout@v6",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Run actions/setup-python@v7",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Run python -m pip install '.[dev]'",
-          "status": "pending",
+          "status": "in_progress",
           "conclusion": null
         },
         {
@@ -621,6 +621,11 @@
         },
         {
           "name": "Run actions/upload-artifact@v6",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/setup-python@v7",
           "status": "pending",
           "conclusion": null
         },
