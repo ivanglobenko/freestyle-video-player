@@ -81,14 +81,12 @@ def test_roi_preview_and_navigation_respect_draft_unknown_voice_and_manual_speed
         state.position, state.phase, state.desired_playing, state.speed = 1.0, Phase.PLAYING, True, .5
         window.processing.analysis = {"start": 0, "covered_until": 7, "intervals": [[3, 5]]}
         window.activity_mode.setCurrentIndex(1)
-        window._auto_hold_until = 0
         window.apply_activity_navigation()
         assert fake_player.calls[-1] == ("property", 1, "speed", 8.0)
         window.apply_activity_navigation(suspended=True)
         assert fake_player.calls[-1] == ("property", 1, "speed", .5)
         assert state.speed == .5
         window.activity_mode.setCurrentIndex(2)
-        window._auto_hold_until = 0
         window.clip_feature.draft_intent = {"at": [1, 1]}
         before = len(fake_player.calls)
         window.apply_activity_navigation()

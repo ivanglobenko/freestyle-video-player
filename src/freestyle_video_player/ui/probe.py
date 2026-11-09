@@ -3,9 +3,11 @@
 from freestyle_video_player.application.i18n import tr
 
 from pathlib import Path
+import sys
 import time
 
-from PySide6.QtCore import QObject, QTimer
+from PySide6.QtCore import QCoreApplication, QEvent, QObject, QPointF, QTimer, Qt
+from PySide6.QtGui import QMouseEvent
 
 from freestyle_video_player.application.player import Phase
 
@@ -62,7 +64,51 @@ class PlayerProbe(QObject):
              and abs(state().position - self.seek_target) <= 0.3),
             ("fullscreen_enter", lambda: self.window.toggle_fullscreen(), lambda: self.window.isFullScreen()),
             ("fullscreen_leave", lambda: self.window.toggle_fullscreen(), lambda: not self.window.isFullScreen()),
+            ("video_double_click_enter", self.double_click_video,
+             lambda: self.window.isFullScreen() and time.monotonic() - self.double_click_started >= 0.6),
+            ("video_double_click_leave", self.double_click_video, lambda: not self.window.isFullScreen()),
         ]
+
+    def double_click_video(self):
+        self.double_click_started = time.monotonic()
+        if sys.platform == "win32":
+            # Address the actual mpv child HWND. A Qt event on its parent alone
+            # would miss regressions in the native mouse/client-message path.
+            import ctypes as C
+            from ctypes import wintypes as W
+            user = C.WinDLL("user32", use_last_error=True)
+            callback_type = C.WINFUNCTYPE(W.BOOL, W.HWND, W.LPARAM)
+            user.EnumChildWindows.argtypes = [W.HWND, callback_type, W.LPARAM]
+            user.EnumChildWindows.restype = W.BOOL
+            user.GetClassNameW.argtypes = [W.HWND, W.LPWSTR, C.c_int]
+            user.GetClassNameW.restype = C.c_int
+            user.PostMessageW.argtypes = [W.HWND, W.UINT, W.WPARAM, W.LPARAM]
+            user.PostMessageW.restype = W.BOOL
+            children = []
+
+            @callback_type
+            def child(handle, data):
+                name = C.create_unicode_buffer(256)
+                user.GetClassNameW(handle, name, len(name))
+                if "mpv" in name.value.lower():
+                    children.append(handle)
+                return True
+
+            user.EnumChildWindows(int(self.window.surface.winId()), child, 0)
+            if not children:
+                raise RuntimeError("Native mpv video child window was not found")
+            point = 30 | (30 << 16)
+            # mpv detects double-clicks from two down/up pairs; its window
+            # class does not use CS_DBLCLKS / WM_LBUTTONDBLCLK.
+            for message, buttons in ((0x0201, 1), (0x0202, 0), (0x0201, 1), (0x0202, 0)):
+                if not user.PostMessageW(children[0], message, buttons, point):
+                    raise C.WinError(C.get_last_error())
+            self.file_result["double_click_input"] = "win32-mpv-child-message"
+        else:
+            event = QMouseEvent(QEvent.Type.MouseButtonDblClick, QPointF(30, 30), QPointF(30, 30),
+                                Qt.MouseButton.LeftButton, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
+            QCoreApplication.sendEvent(self.window.surface, event)
+            self.file_result["double_click_input"] = "qt-video-surface-event"
 
     def play(self):
         self.play_start = self.window.controller.state.position

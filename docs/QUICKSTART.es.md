@@ -2,11 +2,11 @@
 
 Seleccione **Ajustes → Idioma / Language / Язык → Español**. La selección se guarda y se aplica inmediatamente.
 
-1. **Abrir vídeo…** permite elegir una o varias grabaciones. Espacio reproduce/pausa; las flechas desplazan tres segundos. F11 activa el vídeo a pantalla completa; Esc vuelve a la ventana.
+1. **Abrir vídeo…** permite elegir una o varias grabaciones. Espacio reproduce/pausa; las flechas desplazan tres segundos. F11 o un doble clic en el vídeo activa la pantalla completa; otro doble clic o Esc vuelve a la ventana.
 2. Use **Inicio / Fin** (I / O, o K dos veces) para guardar un fragmento, o **Guardar últimos** (R) para los últimos segundos. Los fragmentos aparecen a la derecha.
-3. Con **Voz después del fragmento**, espere a que el micrófono esté listo y diga nombre, truco y descripción opcional. F8 finaliza; Mayús+F8 cancela. **Nota…** abre el texto y los campos sugeridos. El idioma de voz se detecta automáticamente.
+3. Con **Voz después del fragmento**, espere a que el micrófono esté listo y diga nombre, truco y descripción opcional. F8 finaliza; Mayús+F8 cancela. **Nota…** abre el texto y los campos sugeridos. El idioma de voz se detecta automáticamente. Abra el selector de micrófono en los ajustes de notas para actualizar los dispositivos; la selección se guarda.
 4. **Notas → Ajustes de notas…** permite elegir los campos obligatorios y un nombre por defecto. Desactive ambos campos obligatorios para exportar sin dictado.
-5. **Salto automático → Región y análisis…** analiza la grabación. Seleccione **Siguiente kayakista** e inicie la reproducción para omitir los tramos vacíos. Por defecto se comprueba cada dos segundos. Revise los resultados: la espuma puede causar errores de detección.
+5. **Salto automático → Región y análisis…** analiza la grabación. Seleccione **Siguiente kayakista** e inicie la reproducción para omitir los tramos vacíos. Por defecto se comprueba cada dos segundos. El progreso usa HH:MM:SS; los saltos se reanudan al confirmar la nueva posición tras un desplazamiento manual. Revise los resultados: la espuma puede causar errores de detección.
 6. Seleccione fragmentos con Ctrl/Mayús y pulse **Exportar selección…**. Elija una carpeta y siga la tarjeta de progreso. Pulse **Abrir carpeta** cuando termine.
 
 Repita la guía en **Ayuda → Primeros pasos…**. Los atajos se pueden personalizar.

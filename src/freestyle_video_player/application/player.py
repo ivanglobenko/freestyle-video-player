@@ -144,6 +144,7 @@ class PlayerController:
             return
         self.port.command(("seek", format(target, ".9f"), "absolute+exact"), self.state.generation)
         self._seek_target = target
+        self.state.properties["_restart_position_ready"] = False
         self.state.phase = Phase.SEEKING
 
     def seek_relative(self, delta: float):
@@ -199,6 +200,7 @@ class PlayerController:
                 target, self._pending_seek = self._pending_seek, None
                 self.seek(target)
             else:
+                self.state.properties["_restart_position_ready"] = event.value is not False
                 self.state.phase = Phase.PLAYING if self.state.desired_playing else Phase.PAUSED
         elif event.kind == "step_ack":
             # This releases queue capacity only; it does not verify frame identity.
@@ -208,6 +210,8 @@ class PlayerController:
             self.state.properties[name] = value
             if name == "time-pos" and isinstance(value, (int, float)) and math.isfinite(value):
                 self.state.position = max(0, value)
+                if self._seek_target is None and self._ready and not self._loading:
+                    self.state.properties["_restart_position_ready"] = True
             elif name == "duration" and isinstance(value, (int, float)) and math.isfinite(value):
                 self.state.duration = max(0, value)
             elif name == "eof-reached" and value and self.can_control:

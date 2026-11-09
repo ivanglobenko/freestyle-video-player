@@ -12,6 +12,7 @@ def voice_main(connection, cancel, initial):
     from PySide6.QtCore import QCoreApplication, QTimer
     from PySide6.QtMultimedia import QAudio, QAudioFormat, QAudioSource, QMediaDevices
     from freestyle_video_player.adapters.audio import write_format, FORMATS
+    from freestyle_video_player.adapters.windows_audio import remember_output_mute, restore_output_mute
     from freestyle_video_player.adapters.speech import Mono16k, Silero
     from freestyle_video_player.application.worker_service import receive, send
     from freestyle_video_player.domain.notes import SpeechEnd
@@ -102,6 +103,7 @@ def voice_main(connection, cancel, initial):
             self.note_id = None
             self.started = 0
             self.received = False
+            self.output_mute = None
 
         def devices(self):
             return [{"id": bytes(device.id()).hex(), "name": device.description()} for device in QMediaDevices.audioInputs()]
@@ -137,6 +139,7 @@ def voice_main(connection, cancel, initial):
 
                 threading.Thread(target=feed, daemon=True).start()
                 return
+            self.output_mute = remember_output_mute()
             devices = QMediaDevices.audioInputs()
             device_id = message.get("device_id", "")
             device = next((item for item in devices if bytes(item.id()).hex() == device_id), QMediaDevices.defaultAudioInput())
@@ -185,15 +188,20 @@ def voice_main(connection, cancel, initial):
                 self.stop("device_error")
 
         def stop(self, reason="manual"):
-            if self.source and reason not in ("overflow", "device_error"):
-                self.read()
-            if self.source:
-                source, self.source = self.source, None
-                source.stop()
-                source.deleteLater()
-                self.stream = None
-            if self.spool:
-                self.spool.stop(reason)
+            try:
+                if self.source and reason not in ("overflow", "device_error"):
+                    self.read()
+                if self.source:
+                    source, self.source = self.source, None
+                    self.stream = None
+                    source.stop()
+                    source.deleteLater()
+            finally:
+                try:
+                    restore_output_mute(self.output_mute)
+                finally:
+                    if self.spool:
+                        self.spool.stop(reason)
 
     capture = Capture()
     closing = False
@@ -218,6 +226,7 @@ def voice_main(connection, cancel, initial):
                     try:
                         capture.begin(message)
                     except Exception as error:
+                        capture.stop("device_error")
                         send(connection, {"kind": "capture_error", "note_id": message["note"]["id"], "message": str(error)})
                 elif operation == "stop":
                     capture.stop(message.get("reason", "manual"))
@@ -225,6 +234,10 @@ def voice_main(connection, cancel, initial):
                 event = events.get()
                 if event["kind"] in ("capture_finished", "capture_stop_source") and event["note_id"] == capture.note_id:
                     capture.stop(event["reason"])
+                    if event["kind"] == "capture_finished":
+                        # Recheck after deferred Qt cleanup and spool finalization,
+                        # before the parent can commit the note and resume video.
+                        capture.output_mute = None
                 if event["kind"] != "capture_stop_source":
                     send(connection, event)
             if capture.source and not capture.received and time.monotonic() - capture.started > 3:

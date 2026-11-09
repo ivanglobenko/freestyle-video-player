@@ -69,6 +69,8 @@ class VoiceCoordinator:
             raise ValueError(tr("Сначала завершите текущую голосовую заметку"))
         if self.unsaved_audio:
             raise ValueError(tr("Сначала повторите сохранение предыдущего аудио через меню «Заметки»"))
+        # A device-list timeout must not terminate a later active recording.
+        self._device_started = None
         self.lease, self._stop_reason = lease, None
         self._status("preparing", tr("Подготовка микрофона…"))
         return self._submit("prepare", "prepare_note", clip_id)
@@ -88,7 +90,11 @@ class VoiceCoordinator:
     def devices(self):
         if self.busy:
             raise ValueError(tr("Сначала завершите текущую запись"))
-        if self.capture is None:
+        if self._device_started is not None:
+            return
+        if self.capture is None or getattr(self.capture, "reported_dead", False):
+            if self.capture:
+                self.capture.close()
             self.capture = self.capture_factory()
         self._device_started = time.monotonic()
         self.capture.request({"op": "devices"})

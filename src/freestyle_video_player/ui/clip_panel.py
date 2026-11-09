@@ -25,6 +25,13 @@ def timestamp(value):
     return (f"{hours}:{minutes:02d}:{second:02d}" if hours else f"{minutes:02d}:{second:02d}") + f".{ms:03d}"
 
 
+def duration_text(value):
+    seconds = max(0, int(Fraction(value)))
+    hours, remainder = divmod(seconds, 3600)
+    minutes, seconds = divmod(remainder, 60)
+    return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
+
+
 def clip_text(clip, metadata):
     bounds = clip["bounds"]
     observed = clip["observed"]

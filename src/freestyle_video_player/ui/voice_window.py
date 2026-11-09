@@ -4,7 +4,7 @@ from freestyle_video_player.application.i18n import tr
 
 import sys
 
-from PySide6.QtCore import QCoreApplication, QMicrophonePermission, Qt
+from PySide6.QtCore import QCoreApplication, QMicrophonePermission, Qt, Signal
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout, QLabel,
                                QPlainTextEdit, QProgressBar, QPushButton, QVBoxLayout, QWidget)
 
@@ -15,6 +15,28 @@ from freestyle_video_player.ui.localized_widgets import QCheckBox, QComboBox, QD
 
 VOICE_ACTION_NAMES = {"voice_record": tr("Записать заметку к выбранному клипу"), "voice_stop": tr("Завершить голосовую заметку"),
                       "voice_cancel": tr("Отменить голосовую запись")}
+
+
+class MicrophoneComboBox(QComboBox):
+    opening = Signal()
+
+    def showPopup(self):
+        self.opening.emit()
+        super().showPopup()
+
+    def apply_devices(self, devices, selected):
+        popup_open = self.view().isVisible()
+        self.clear()
+        self.addItem(tr("Микрофон по умолчанию"), "")
+        for device in devices:
+            self.addItem(device["name"], device["id"])
+        if selected and self.findData(selected) < 0:
+            self.addItem(tr("Выбранный микрофон недоступен"), selected)
+        self.setCurrentIndex(max(0, self.findData(selected)))
+        if popup_open:
+            # Resize an already open popup after the asynchronous device reply;
+            # calling the base method avoids requesting the list again.
+            super().showPopup()
 
 
 class SpeechModelHelpDialog(QDialog):
@@ -93,12 +115,20 @@ class VoiceWindowMixin:
         menu.addAction(tr("Как подготовить модель речи…"), self.speech_model_help)
         menu.addAction(tr("Обновить список микрофонов"), self.request_microphones)
         menu.addAction(tr("Повторить сохранение аудио"), lambda: self.voice.retry_audio())
-        self.device_combo = QComboBox()
+        self.device_combo = MicrophoneComboBox()
         self.device_combo.addItem(tr("Микрофон по умолчанию"), "")
+        self.device_combo.setAccessibleName(tr("Выбранный микрофон"))
         self.device_combo.setMaximumWidth(250)
         self.device_combo.activated.connect(self.save_voice_settings)
+        self.device_combo.opening.connect(self.request_microphones)
         # Device selection remains visible and does not open a microphone by itself.
         rows.insertWidget(1, self.device_combo)
+        self.device_refresh = QPushButton("↻")
+        self.device_refresh.setFixedWidth(34)
+        self.device_refresh.setToolTip(tr("Обновить список микрофонов"))
+        self.device_refresh.setAccessibleName(tr("Обновить список микрофонов"))
+        self.device_refresh.clicked.connect(self.request_microphones)
+        rows.insertWidget(2, self.device_refresh)
         menu.addAction(tr("Словарь трюков…"), self.edit_dictionary)
         menu.addAction(tr("Импорт словаря…"), lambda: self.dictionary_file(False))
         menu.addAction(tr("Экспорт словаря…"), lambda: self.dictionary_file(True))
@@ -175,6 +205,9 @@ class VoiceWindowMixin:
         busy = self.voice.busy
         self.voice_stop_button.setEnabled(busy and not self._clip_closing)
         self.voice_cancel_button.setEnabled(busy and not self._clip_closing)
+        can_choose = not busy and not self._clip_closing and self.clip_feature.ready
+        self.device_combo.setEnabled(can_choose)
+        self.device_refresh.setEnabled(can_choose)
         self.clip_panel.record_button.setEnabled(bool(self.clip_panel.selected()) and not busy and not self._clip_closing)
         self.clip_panel.backup_button.setEnabled(self.clip_feature.ready and not busy and not self._clip_closing)
         self.clip_panel.set_media_pause(tr("записываем голос") if busy else
@@ -316,14 +349,8 @@ class VoiceWindowMixin:
                 dialog.finished.connect(lambda result: setattr(self, "_note_dialog", None))
                 dialog.open()
             elif kind == "devices":
-                selected = self.voice.config.get("device_id", "")
-                self.device_combo.clear()
-                self.device_combo.addItem(tr("Микрофон по умолчанию"), "")
-                for device in event["devices"]:
-                    self.device_combo.addItem(device["name"], device["id"])
-                if selected and self.device_combo.findData(selected) < 0:
-                    self.device_combo.addItem(tr("Выбранный микрофон недоступен"), selected)
-                self.device_combo.setCurrentIndex(max(0, self.device_combo.findData(selected)))
+                selected = self.device_combo.currentData()
+                self.device_combo.apply_devices(event["devices"], selected if selected is not None else self.voice.config.get("device_id", ""))
                 self.voice_label.setText(tr('Микрофонов: {v0}').format(v0=len(event['devices'])))
             elif kind == "voice_settings":
                 self.apply_voice_config()

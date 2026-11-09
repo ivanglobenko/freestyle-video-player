@@ -2,6 +2,8 @@
 
 from freestyle_video_player.application.i18n import tr
 
+import time
+
 from PySide6.QtCore import QEvent, Qt
 from PySide6.QtWidgets import QDockWidget
 
@@ -13,6 +15,15 @@ class FullscreenWindowMixin:
         self._fullscreen_video = False
         self._fullscreen_saved = None
         self._recording_osd = None
+        self._video_click = None
+
+    def video_double_click(self, origin):
+        now = time.monotonic()
+        previous = self._video_click
+        if previous and previous[1] != origin and now - previous[0] < .25:
+            return  # Some embedded surfaces deliver both Qt and mpv messages.
+        self._video_click = (now, origin)
+        self.toggle_fullscreen()
 
     def toggle_fullscreen(self):
         if self.isFullScreen():

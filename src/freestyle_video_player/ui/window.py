@@ -522,6 +522,8 @@ class PlayerWindow(OnboardingWindowMixin, FullscreenWindowMixin, ProcessingWindo
                                 event.value.get("kind") == "recording_status" and self.isFullScreen()):
                             self.toggle_fullscreen()
                         self.statusBar().showMessage(str(event.value["message"]))
+                    elif event.kind == "video_double_click" and event.generation == self.controller.state.generation:
+                        self.video_double_click("mpv")
             except (RuntimeError, OSError) as error:
                 self.controller.handle(PlayerEvent("error", self.controller.state.generation, str(error)))
         self._render()
@@ -534,6 +536,12 @@ class PlayerWindow(OnboardingWindowMixin, FullscreenWindowMixin, ProcessingWindo
             self.clip_feature.close(self.checkpoint_payload())
 
     def eventFilter(self, watched, event):
+        if (event.type() == QEvent.Type.MouseButtonDblClick and
+                watched in (getattr(self, "surface", None), getattr(self, "video_screen", None)) and
+                event.button() == Qt.MouseButton.LeftButton):
+            self.video_double_click("qt")
+            event.accept()
+            return True
         # Accept the override so the editor receives the actual key, including spaces.
         # Merely ignoring a QShortcut callback would consume the user's typed text.
         if event.type() == QEvent.Type.ShortcutOverride and isinstance(watched, INPUT_WIDGETS):

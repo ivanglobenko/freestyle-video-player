@@ -11,6 +11,7 @@ from collections import OrderedDict
 import ctypes as C
 import ctypes.util
 import locale
+import json
 import math
 import os
 from pathlib import Path
@@ -47,6 +48,10 @@ class _Start(C.Structure):
 
 class _End(C.Structure):
     _fields_ = [("reason", C.c_int), ("error", C.c_int), ("playlist_entry_id", C.c_int64)]
+
+
+class _ClientMessage(C.Structure):
+    _fields_ = [("num_args", C.c_int), ("args", C.POINTER(C.c_char_p))]
 
 
 class _Node(C.Structure):
@@ -99,6 +104,7 @@ def resolve_library(explicit: str | Path | None = None) -> str:
 def _bind(lib):
     signatures = {
         "mpv_client_api_version": (C.c_ulong, []),
+        "mpv_client_name": (C.c_char_p, [C.c_void_p]),
         "mpv_create": (C.c_void_p, []),
         "mpv_initialize": (C.c_int, [C.c_void_p]),
         "mpv_set_option_string": (C.c_int, [C.c_void_p, C.c_char_p, C.c_char_p]),
@@ -107,6 +113,7 @@ def _bind(lib):
         "mpv_command_async": (C.c_int, [C.c_void_p, C.c_uint64, C.POINTER(C.c_char_p)]),
         "mpv_command_node_async": (C.c_int, [C.c_void_p, C.c_uint64, C.POINTER(_Node)]),
         "mpv_set_property_async": (C.c_int, [C.c_void_p, C.c_uint64, C.c_char_p, C.c_int, C.c_void_p]),
+        "mpv_get_property_async": (C.c_int, [C.c_void_p, C.c_uint64, C.c_char_p, C.c_int]),
         "mpv_wait_event": (C.POINTER(_Event), [C.c_void_p, C.c_double]),
         "mpv_error_string": (C.c_char_p, [C.c_int]),
         "mpv_terminate_destroy": (None, [C.c_void_p]),
@@ -186,6 +193,18 @@ class MpvPlayer:
         self._next_generation = 0
         self._entries = OrderedDict()
         self.runtime_version = ""
+        if not headless and window_id is not None:
+            try:
+                self._enable_video_mouse()
+            except Exception:
+                self.close()
+                raise
+
+    def _enable_video_mouse(self):
+        client = json.dumps(_text(self._lib.mpv_client_name(self._handle)))
+        self.command(("define-section", "fvp-video-mouse",
+                      f"MBTN_LEFT_DBL script-message-to {client} fvp-video-double-click", "force"), 0)
+        self.command(("enable-section", "fvp-video-mouse"), 0)
 
     def _check(self, code):
         if code < 0:
@@ -289,6 +308,20 @@ class MpvPlayer:
                 generation = self._entries.get(data.playlist_entry_id, generation)
                 if data.reason == 4:
                     result.append(PlayerEvent("error", generation, _text(self._lib.mpv_error_string(data.error))))
+            elif event.event_id == 3:
+                request = self._requests.pop(event.reply_userdata, None)
+                if request is None or request[1] != "restart_position":
+                    continue
+                generation = request[0]
+                known = False
+                if event.error >= 0 and event.data:
+                    data = C.cast(event.data, C.POINTER(_Property)).contents
+                    if data.format == 5 and data.data:
+                        value = C.cast(data.data, C.POINTER(C.c_double)).contents.value
+                        if math.isfinite(value):
+                            result.append(PlayerEvent("property", generation, ("time-pos", value)))
+                            known = True
+                result.append(PlayerEvent("restarted", generation, known))
             elif event.event_id in (4, 5):
                 request = self._requests.pop(event.reply_userdata, None)
                 if request is None:
@@ -304,8 +337,22 @@ class MpvPlayer:
                     result.append(PlayerEvent("command_ack", generation, kind))
             elif event.event_id == 8:
                 result.append(PlayerEvent("loaded", generation))
+            elif event.event_id == 16 and event.data:
+                message = C.cast(event.data, C.POINTER(_ClientMessage)).contents
+                if message.num_args == 1 and message.args and _text(message.args[0]) == "fvp-video-double-click":
+                    result.append(PlayerEvent("video_double_click", generation))
             elif event.event_id == 21:
-                result.append(PlayerEvent("restarted", generation))
+                # Observed time-pos notifications can lag playback-restart.
+                # Confirm the settled position asynchronously before allowing
+                # navigation to resume, rather than waiting a fixed timeout.
+                token = None
+                try:
+                    token = self._request(generation, "restart_position")
+                    self._check(self._lib.mpv_get_property_async(self._handle, token, b"time-pos", 5))
+                except (MpvError, OSError):
+                    if token is not None:
+                        self._requests.pop(token, None)
+                    result.append(PlayerEvent("restarted", generation, False))
             elif event.event_id == 22 and event.data:
                 data = C.cast(event.data, C.POINTER(_Property)).contents
                 value = None

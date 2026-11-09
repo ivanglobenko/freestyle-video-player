@@ -107,9 +107,9 @@
     "en": "Analysis has already finished or been cancelled",
     "es": "El análisis ya terminó o se canceló"
   },
-  "Анализ: {v0:.1f} с · {v1} проверок · ": {
-    "en": "Analysis: {v0:.1f} s · {v1} checks · ",
-    "es": "Análisis: {v0:.1f} s · {v1} comprobaciones · "
+  "Анализ: {v0} · {v1} проверок · ": {
+    "en": "Analysis: {v0} · {v1} checks · ",
+    "es": "Análisis: {v0} · {v1} comprobaciones · "
   },
   "Анализировать": {
     "en": "Analyze",
@@ -154,6 +154,10 @@
   "Аудиослужба не отвечает; устройства не получены": {
     "en": "Audio service is not responding; devices could not be listed",
     "es": "El servicio de audio no responde; no se pudieron listar los dispositivos"
+  },
+  "Без имени": {
+    "en": "Unnamed",
+    "es": "Sin nombre"
   },
   "Без оценки": {
     "en": "No rating",
@@ -1747,6 +1751,10 @@
     "en": "The diagnostics path matches the source video",
     "es": "La ruta de diagnóstico coincide con el vídeo original"
   },
+  "Разрешите доступ к микрофону в настройках системы или добавьте текстовую заметку.": {
+    "en": "Allow microphone access in system settings or add a text note.",
+    "es": "Permita el acceso al micrófono en los ajustes del sistema o añada una nota escrita."
+  },
   "Разрыв PTS требует отдельной эпохи; отметки сохранены для уточнения": {
     "en": "A PTS discontinuity requires a separate epoch; marks saved for resolution",
     "es": "Una discontinuidad de PTS necesita otra época; marcas guardadas para su revisión"
@@ -2207,6 +2215,10 @@
     "en": "This section has not been checked yet",
     "es": "Este tramo aún no se ha comprobado"
   },
+  "Язык / Language / Idioma": {
+    "en": "Language / Idioma / Язык",
+    "es": "Idioma / Language / Язык"
+  },
   "в работе": {
     "en": "running",
     "es": "en curso"
@@ -2270,17 +2282,5 @@
   "✓ Экспорт завершён · {v0} из {v1}": {
     "en": "✓ Export complete · {v0} of {v1}",
     "es": "✓ Exportación completada · {v0} de {v1}"
-  },
-  "Язык / Language / Idioma": {
-    "en": "Language / Idioma / Язык",
-    "es": "Idioma / Language / Язык"
-  },
-  "Разрешите доступ к микрофону в настройках системы или добавьте текстовую заметку.": {
-    "en": "Allow microphone access in system settings or add a text note.",
-    "es": "Permita el acceso al micrófono en los ajustes del sistema o añada una nota escrita."
-  },
-  "Без имени": {
-    "en": "Unnamed",
-    "es": "Sin nombre"
   }
 }

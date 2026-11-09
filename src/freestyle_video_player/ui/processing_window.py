@@ -2,8 +2,6 @@
 
 from freestyle_video_player.application.i18n import tr
 
-import time
-
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox,
@@ -13,7 +11,7 @@ from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QDoubleSpin
 from freestyle_video_player.application.player import Phase
 from freestyle_video_player.application.processing import ProcessingCoordinator
 from freestyle_video_player.domain.processing import analysis_config, next_activity
-from freestyle_video_player.ui.clip_panel import timestamp
+from freestyle_video_player.ui.clip_panel import duration_text, timestamp
 from freestyle_video_player.ui.export_status import ExportStatusPanel
 
 from freestyle_video_player.ui.localized_widgets import QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout, QLabel, QPushButton, QWidget
@@ -145,7 +143,6 @@ class ProcessingWindowMixin:
         self._analysis_dialog = None
         self._roi_request = None
         self._auto_fast = False
-        self._auto_hold_until = 0
         if not enabled:
             return
         menu = self.menuBar().addMenu(tr("Автопропуск"))
@@ -191,7 +188,6 @@ class ProcessingWindowMixin:
         self.image_loader.loaded.connect(self.roi_image_loaded)
 
     def processing_manual_transport(self, *args):
-        self._auto_hold_until = time.monotonic() + 2
         self.restore_activity_speed()
 
     def restore_activity_speed(self):
@@ -349,7 +345,7 @@ class ProcessingWindowMixin:
                 self._analysis_config = event["value"]
             elif kind == "analysis":
                 value = event["value"]
-                self.processing_label.setText(tr('Анализ: {v0:.1f} с · {v1} проверок · ').format(v0=value['covered_until'], v1=value['sample_count']) +
+                self.processing_label.setText(tr('Анализ: {v0} · {v1} проверок · ').format(v0=duration_text(value['covered_until']), v1=value['sample_count']) +
                                              {"complete": tr("готово"), "running": tr("в работе"), "cancelled": tr("отменён"), "error": tr("ошибка")}.get(value["state"], value["state"]) +
                                              tr(' · срабатываний: {v0}, неизвестных: {v1}').format(v0=value['positive_count'], v1=value['unknown_count']))
                 first = value.get("first_positive")
@@ -367,7 +363,9 @@ class ProcessingWindowMixin:
         self.processing_cancel.setEnabled(busy and not self._clip_closing)
         self.refresh_export_controls()
         self.analysis_action.setEnabled(bool(self.clip_feature.snapshot) and not busy and not suspended and not self._clip_closing)
-        self.apply_activity_navigation(suspended)
+        # STT keeps the heavy processing worker paused, while navigation over
+        # already committed coverage can resume with the video immediately.
+        self.apply_activity_navigation(bool(self.voice and (self.voice.busy or self._voice_pending)))
 
     def apply_activity_navigation(self, suspended=False):
         run, controller = self.processing.analysis, self.controller
@@ -388,7 +386,7 @@ class ProcessingWindowMixin:
             reason = tr("Пауза автопропуска: завершите фрагмент")
         elif self.clip_feature.pending_user:
             reason = tr("Пауза автопропуска: сохраняем изменения")
-        elif self.slider.isSliderDown() or time.monotonic() < self._auto_hold_until:
+        elif self.slider.isSliderDown():
             reason = tr("Пауза после ручного управления")
         elif not self.clip_feature.source_valid:
             reason = tr("Исходник изменился")
@@ -396,7 +394,7 @@ class ProcessingWindowMixin:
             reason = tr("Ожидаем видеодвижок")
         elif not controller.state.desired_playing:
             reason = tr("На паузе — включите воспроизведение")
-        elif controller.state.phase != Phase.PLAYING:
+        elif controller.state.phase != Phase.PLAYING or controller.state.properties.get("_restart_position_ready") is False:
             reason = tr("Переход по видео…")
         elif not run["start"] <= position < run["covered_until"]:
             reason = tr("Этот участок ещё не проверен")
