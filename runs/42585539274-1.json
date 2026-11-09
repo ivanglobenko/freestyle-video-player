@@ -5,7 +5,7 @@
   "attempt": 1,
   "source_sha": "32ec98848aa64cc44bf4db1e1b41e58c486273a1",
   "phase": "observed",
-  "updated_at": "2026-11-09T08:25:32.870665+00:00",
+  "updated_at": "2026-11-09T08:26:06.338105+00:00",
   "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42585539274",
   "build_conclusion": "in_progress",
   "job_results": {
@@ -209,17 +209,17 @@
         },
         {
           "name": "Run actions/download-artifact@v7",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Install native Linux build dependencies",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Install native macOS video engine",
-          "status": "pending",
+          "status": "in_progress",
           "conclusion": null
         },
         {
@@ -442,32 +442,32 @@
         },
         {
           "name": "Install native Linux build dependencies",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Install native macOS video engine",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Fetch pinned Windows runtime archive",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Prepare pinned Windows video engine and runtime",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Install Inno Setup if needed",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Run source tests on this OS",
-          "status": "pending",
+          "status": "in_progress",
           "conclusion": null
         },
         {
