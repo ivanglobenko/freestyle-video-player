@@ -5,13 +5,17 @@
   "attempt": 1,
   "source_sha": "a2d48ccaa040fbe71009f26a66e7cfe6b722947b",
   "phase": "observed",
-  "updated_at": "2026-11-09T08:30:00.653849+00:00",
+  "updated_at": "2026-11-09T08:30:34.463153+00:00",
   "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42586263255",
   "build_conclusion": "in_progress",
   "job_results": {
     "models": "success",
     "report-start": "success",
-    "tests": null
+    "tests": "success",
+    "installers (macos-x64, macos-15-intel)": null,
+    "installers (linux-x64, ubuntu-24.04)": null,
+    "installers (windows-x64, windows-2022)": null,
+    "installers (macos-arm64, macos-15)": null
   },
   "jobs": [
     {
@@ -120,8 +124,8 @@
     {
       "id": 129056727446,
       "name": "tests",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42586263255/job/129056727446",
       "steps": [
         {
@@ -151,11 +155,472 @@
         },
         {
           "name": "Run python -m pytest -q",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m pip check",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v7",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 129057171623,
+      "name": "installers (macos-x64, macos-15-intel)",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42586263255/job/129057171623",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v7",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m pip install '.[dev]'",
           "status": "in_progress",
           "conclusion": null
         },
         {
-          "name": "Run python -m pip check",
+          "name": "Run actions/download-artifact@v7",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Install native Linux build dependencies",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Install native macOS video engine",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Fetch pinned Windows runtime archive",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Prepare pinned Windows video engine and runtime",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Install Inno Setup if needed",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Run source tests on this OS",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Build Windows installer and verify bundled runtimes",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Build macOS app and DMG and verify bundled runtimes",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Build Linux archive and deb and verify bundled runtimes",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Test Windows install, offline startup and uninstall data preservation",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Test extracted Linux installer",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Test mounted macOS distribution",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/setup-python@v7",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "pending",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "id": 129057171656,
+      "name": "installers (linux-x64, ubuntu-24.04)",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42586263255/job/129057171656",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v7",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m pip install '.[dev]'",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "Run actions/download-artifact@v7",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Install native Linux build dependencies",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Install native macOS video engine",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Fetch pinned Windows runtime archive",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Prepare pinned Windows video engine and runtime",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Install Inno Setup if needed",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Run source tests on this OS",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Build Windows installer and verify bundled runtimes",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Build macOS app and DMG and verify bundled runtimes",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Build Linux archive and deb and verify bundled runtimes",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Test Windows install, offline startup and uninstall data preservation",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Test extracted Linux installer",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Test mounted macOS distribution",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/setup-python@v7",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "pending",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "id": 129057171753,
+      "name": "installers (windows-x64, windows-2022)",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42586263255/job/129057171753",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v7",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m pip install '.[dev]'",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "Run actions/download-artifact@v7",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Install native Linux build dependencies",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Install native macOS video engine",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Fetch pinned Windows runtime archive",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Prepare pinned Windows video engine and runtime",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Install Inno Setup if needed",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Run source tests on this OS",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Build Windows installer and verify bundled runtimes",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Build macOS app and DMG and verify bundled runtimes",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Build Linux archive and deb and verify bundled runtimes",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Test Windows install, offline startup and uninstall data preservation",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Test extracted Linux installer",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Test mounted macOS distribution",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/setup-python@v7",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "pending",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "id": 129057171871,
+      "name": "installers (macos-arm64, macos-15)",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42586263255/job/129057171871",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v7",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m pip install '.[dev]'",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "Run actions/download-artifact@v7",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Install native Linux build dependencies",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Install native macOS video engine",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Fetch pinned Windows runtime archive",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Prepare pinned Windows video engine and runtime",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Install Inno Setup if needed",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Run source tests on this OS",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Build Windows installer and verify bundled runtimes",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Build macOS app and DMG and verify bundled runtimes",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Build Linux archive and deb and verify bundled runtimes",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Test Windows install, offline startup and uninstall data preservation",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Test extracted Linux installer",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Test mounted macOS distribution",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
           "status": "pending",
           "conclusion": null
         },
