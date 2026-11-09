@@ -5,7 +5,7 @@
   "attempt": 1,
   "source_sha": "a2d48ccaa040fbe71009f26a66e7cfe6b722947b",
   "phase": "observed",
-  "updated_at": "2026-11-09T08:34:27.110452+00:00",
+  "updated_at": "2026-11-09T08:36:03.281626+00:00",
   "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42586263255",
   "build_conclusion": "in_progress",
   "job_results": {
@@ -596,27 +596,27 @@
         },
         {
           "name": "Build macOS app and DMG and verify bundled runtimes",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Build Linux archive and deb and verify bundled runtimes",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Test Windows install, offline startup and uninstall data preservation",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Test extracted Linux installer",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Test mounted macOS distribution",
-          "status": "pending",
+          "status": "in_progress",
           "conclusion": null
         },
         {
