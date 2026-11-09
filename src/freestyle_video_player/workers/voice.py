@@ -227,6 +227,9 @@ def voice_main(connection, cancel, initial):
                         capture.begin(message)
                     except Exception as error:
                         capture.stop("device_error")
+                        # Failed starts never resume playback. Do not retain an
+                        # old mute intent until a much later worker shutdown.
+                        capture.output_mute = None
                         send(connection, {"kind": "capture_error", "note_id": message["note"]["id"], "message": str(error)})
                 elif operation == "stop":
                     capture.stop(message.get("reason", "manual"))

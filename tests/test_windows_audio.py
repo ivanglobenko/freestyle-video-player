@@ -50,6 +50,35 @@ def test_disconnected_old_profile_does_not_prevent_restoring_new_output():
     assert devices.writes == ["new"]
 
 
+def test_failed_microphone_start_restores_before_error_without_retaining_old_mute(monkeypatch):
+    from collections import deque
+    from types import SimpleNamespace
+    from PySide6 import QtCore, QtMultimedia
+    from freestyle_video_player.adapters import windows_audio
+    from freestyle_video_player.application import worker_service
+    from freestyle_video_player.workers.voice import voice_main
+
+    order = []
+    snapshot = OutputMuteSnapshot(((0, "headphones"),))
+    monkeypatch.setattr(windows_audio, "remember_output_mute", lambda: snapshot)
+    monkeypatch.setattr(windows_audio, "restore_output_mute", lambda value: order.append(("restore", value)))
+    monkeypatch.setattr(QtMultimedia, "QMediaDevices", SimpleNamespace(
+        audioInputs=lambda: [], defaultAudioInput=lambda: SimpleNamespace(isNull=lambda: True)))
+    messages = deque([{"op": "begin", "note": {"id": "note"}}, {"op": "close"}])
+    connection = SimpleNamespace(poll=lambda: bool(messages))
+    monkeypatch.setattr(worker_service, "receive", lambda connection: messages.popleft())
+    monkeypatch.setattr(worker_service, "send", lambda connection, value: order.append(("send", value)))
+    callbacks = []
+    monkeypatch.setattr(QtCore, "QCoreApplication", lambda args: SimpleNamespace(
+        exec=lambda: callbacks[0](), quit=lambda: None))
+    monkeypatch.setattr(QtCore, "QTimer", lambda: SimpleNamespace(
+        timeout=SimpleNamespace(connect=callbacks.append), start=lambda interval: None))
+    voice_main(connection, SimpleNamespace(is_set=lambda: False), {})
+    assert order[0] == ("restore", snapshot)
+    assert order[1][0] == "send" and order[1][1]["kind"] == "capture_error"
+    assert all(item == ("restore", None) for item in order[2:])
+
+
 @pytest.mark.skipif(os.name != "nt", reason="Windows Core Audio COM ABI")
 def test_windows_master_mute_api_can_read_native_endpoints_without_writing():
     # Hosted runners may have no output. All other COM failures are regressions.
