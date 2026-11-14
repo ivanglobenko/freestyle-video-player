@@ -4,21 +4,21 @@
   "run_id": 43570942682,
   "attempt": 1,
   "source_sha": "66660b87fecd84efd5a22b87dacbad1a213b1053",
-  "phase": "started",
-  "updated_at": "2026-11-14T07:24:31.703910+00:00",
+  "phase": "finished",
+  "updated_at": "2026-11-14T07:25:52.614078+00:00",
   "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43570942682",
-  "build_conclusion": "in_progress",
+  "build_conclusion": "failure",
   "job_results": {
-    "tests": null,
-    "models": null,
-    "installers": null
+    "tests": "success",
+    "models": "failure",
+    "installers": "skipped"
   },
   "jobs": [
     {
       "id": 132374975554,
       "name": "report-start",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43570942682/job/132374975554",
       "steps": [
         {
@@ -33,21 +33,26 @@
         },
         {
           "name": "Record workflow start for SSH access",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Post Run actions/checkout@v6",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
         }
       ]
     },
     {
       "id": 132374975742,
       "name": "models",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43570942682/job/132374975742",
       "steps": [
         {
@@ -72,46 +77,52 @@
         },
         {
           "name": "Prepare pinned multilingual Whisper",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Install isolated model converter",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Check detector hashes",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Run actions/upload-artifact@v6",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "failure"
         },
         {
           "name": "Post Run actions/cache@v5",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Post Run actions/setup-python@v7",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Post Run actions/checkout@v6",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
         }
-      ]
+      ],
+      "log_tail": "from torch==2.7.0+cpu)\n2026-11-14T07:24:45.9165834Z   Downloading filelock-4.2.4-py3-none-any.whl.metadata (2.0 kB)\n2026-11-14T07:24:45.9491807Z Collecting typing-extensions>=4.10.0 (from torch==2.7.0+cpu)\n2026-11-14T07:24:45.9561816Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)\n2026-11-14T07:24:45.9803410Z Collecting setuptools (from torch==2.7.0+cpu)\n2026-11-14T07:24:45.9906181Z   Downloading https://download.pytorch.org/whl/setuptools-78.1.0-py3-none-any.whl.metadata (6.6 kB)\n2026-11-14T07:24:46.0235190Z Collecting sympy>=1.13.3 (from torch==2.7.0+cpu)\n2026-11-14T07:24:46.0304657Z   Downloading sympy-1.14.0-py3-none-any.whl.metadata (12 kB)\n2026-11-14T07:24:46.1347663Z Collecting networkx (from torch==2.7.0+cpu)\n2026-11-14T07:24:46.1418989Z   Downloading networkx-3.7-py3-none-any.whl.metadata (6.7 kB)\n2026-11-14T07:24:46.2226309Z Collecting jinja2 (from torch==2.7.0+cpu)\n2026-11-14T07:24:46.2332560Z   Downloading https://download.pytorch.org/whl/jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)\n2026-11-14T07:24:46.2604589Z Collecting fsspec (from torch==2.7.0+cpu)\n2026-11-14T07:24:46.2676770Z   Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)\n2026-11-14T07:24:46.6286576Z Collecting numpy (from torchvision==0.22.0+cpu)\n2026-11-14T07:24:46.6367132Z   Downloading numpy-2.5.4-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)\n2026-11-14T07:24:46.8692027Z Collecting pillow!=8.3.*,>=5.3.0 (from torchvision==0.22.0+cpu)\n2026-11-14T07:24:46.8769923Z   Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)\n2026-11-14T07:24:46.9025014Z Collecting mpmath<1.4,>=1.1.0 (from sympy>=1.13.3->torch==2.7.0+cpu)\n2026-11-14T07:24:46.9091551Z   Downloading mpmath-1.3.0-py3-none-any.whl.metadata (8.6 kB)\n2026-11-14T07:24:46.9341391Z Collecting MarkupSafe>=2.0 (from jinja2->torch==2.7.0+cpu)\n2026-11-14T07:24:46.9447329Z   Downloading https://download.pytorch.org/whl/markupsafe-3.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)\n2026-11-14T07:24:46.9674661Z Downloading https://download-r2.pytorch.org/whl/cpu/torch-2.7.0%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl (175.8 MB)\n2026-11-14T07:24:51.9355651Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 175.8/175.8 MB 35.4 MB/s eta 0:00:00\n2026-11-14T07:24:51.9598831Z Downloading https://download-r2.pytorch.org/whl/cpu/torchvision-0.22.0%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl (2.0 MB)\n2026-11-14T07:24:52.0620905Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 17.8 MB/s eta 0:00:00\n2026-11-14T07:24:52.0697297Z Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)\n2026-11-14T07:24:52.1914672Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 65.2 MB/s eta 0:00:00\n2026-11-14T07:24:52.2015529Z Downloading sympy-1.14.0-py3-none-any.whl (6.3 MB)\n2026-11-14T07:24:52.3016196Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.3/6.3 MB 62.1 MB/s eta 0:00:00\n2026-11-14T07:24:52.3090606Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)\n2026-11-14T07:24:52.3205729Z Downloading filelock-4.2.4-py3-none-any.whl (162 kB)\n2026-11-14T07:24:52.3299782Z Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)\n2026-11-14T07:24:52.3481523Z Downloading https://download.pytorch.org/whl/jinja2-3.1.6-py3-none-any.whl (134 kB)\n2026-11-14T07:24:52.3570619Z Downloading networkx-3.7-py3-none-any.whl (2.1 MB)\n2026-11-14T07:24:52.3827629Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.1/2.1 MB 79.2 MB/s eta 0:00:00\n2026-11-14T07:24:52.3911506Z Downloading numpy-2.5.4-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.7 MB)\n2026-11-14T07:24:52.5924983Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.7/16.7 MB 82.7 MB/s eta 0:00:00\n2026-11-14T07:24:52.6038684Z Downloading https://download.pytorch.org/whl/setuptools-78.1.0-py3-none-any.whl (1.3 MB)\n2026-11-14T07:24:52.6188973Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 81.4 MB/s eta 0:00:00\n2026-11-14T07:24:52.6302694Z Downloading https://download.pytorch.org/whl/markupsafe-3.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)\n2026-11-14T07:24:52.6527141Z Downloading mpmath-1.3.0-py3-none-any.whl (536 kB)\n2026-11-14T07:24:52.6572547Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 536.2/536.2 kB 112.4 MB/s eta 0:00:00\n2026-11-14T07:24:52.9699865Z Installing collected packages: mpmath, typing-extensions, sympy, setuptools, pillow, numpy, networkx, MarkupSafe, fsspec, filelock, jinja2, torch, torchvision\n2026-11-14T07:25:12.0036338Z Successfully installed MarkupSafe-3.0.3 filelock-4.2.4 fsspec-2026.9.0 jinja2-3.1.6 mpmath-1.3.0 networkx-3.7 numpy-2.5.4 pillow-13.0.0 setuptools-78.1.0 sympy-1.14.0 torch-2.7.0+cpu torchvision-0.22.0+cpu typing-extensions-4.16.0\n2026-11-14T07:25:12.7049737Z Collecting ultralytics==8.3.146\n2026-11-14T07:25:12.7491143Z   Downloading ultralytics-8.3.146-py3-none-any.whl.metadata (37 kB)\n2026-11-14T07:25:12.8057192Z Collecting onnx==1.17.0\n2026-11-14T07:25:12.8129650Z   Downloading onnx-1.17.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (16 kB)\n2026-11-14T07:25:12.9591931Z Collecting numpy==2.2.6\n2026-11-14T07:25:12.9661316Z   Downloading numpy-2.2.6-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (62 kB)\n2026-11-14T07:25:13.0183526Z Collecting opencv-python==4.11.0.86\n2026-11-14T07:25:13.0259502Z   Downloading opencv_python-4.11.0.86-cp37-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (20 kB)\n2026-11-14T07:25:13.1230690Z Collecting matplotlib>=3.3.0 (from ultralytics==8.3.146)\n2026-11-14T07:25:13.1305362Z   Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (80 kB)\n2026-11-14T07:25:13.1482620Z Requirement already satisfied: pillow>=7.1.2 in ./.model-venv/lib/python3.12/site-packages (from ultralytics==8.3.146) (13.0.0)\n2026-11-14T07:25:13.1725297Z Collecting pyyaml>=5.3.1 (from ultralytics==8.3.146)\n2026-11-14T07:25:13.1794227Z   Downloading pyyaml-6.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.4 kB)\n2026-11-14T07:25:13.2030376Z Collecting requests>=2.23.0 (from ultralytics==8.3.146)\n2026-11-14T07:25:13.2099762Z   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)\n2026-11-14T07:25:13.2954541Z Collecting scipy>=1.4.1 (from ultralytics==8.3.146)\n2026-11-14T07:25:13.3023990Z   Downloading scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (62 kB)\n2026-11-14T07:25:13.3161861Z Requirement already satisfied: torch>=1.8.0 in ./.model-venv/lib/python3.12/site-packages (from ultralytics==8.3.146) (2.7.0+cpu)\n2026-11-14T07:25:13.3165956Z Requirement already satisfied: torchvision>=0.9.0 in ./.model-venv/lib/python3.12/site-packages (from ultralytics==8.3.146) (0.22.0+cpu)\n2026-11-14T07:25:13.3424099Z Collecting tqdm>=4.64.0 (from ultralytics==8.3.146)\n2026-11-14T07:25:13.3493079Z   Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)\n2026-11-14T07:25:13.4161599Z Collecting psutil (from ultralytics==8.3.146)\n2026-11-14T07:25:13.4232180Z   Downloading psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl.metadata (22 kB)\n2026-11-14T07:25:13.4421243Z Collecting py-cpuinfo (from ultralytics==8.3.146)\n2026-11-14T07:25:13.4489357Z   Downloading py_cpuinfo-9.0.0-py3-none-any.whl.metadata (794 bytes)\n2026-11-14T07:25:13.5388534Z Collecting pandas>=1.1.4 (from ultralytics==8.3.146)\n2026-11-14T07:25:13.5463976Z   Downloading pandas-3.1.1-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (16 kB)\n2026-11-14T07:25:13.5736620Z Collecting ultralytics-thop>=2.0.0 (from ultralytics==8.3.146)\n2026-11-14T07:25:13.5831189Z   Downloading ultralytics_thop-2.2.5-py3-none-any.whl.metadata (14 kB)\n2026-11-14T07:25:13.7342930Z Collecting protobuf>=3.20.2 (from onnx==1.17.0)\n2026-11-14T07:25:13.7415283Z   Downloading protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl.metadata (595 bytes)\n2026-11-14T07:25:13.8828277Z Collecting contourpy>=1.0.1 (from matplotlib>=3.3.0->ultralytics==8.3.146)\n2026-11-14T07:25:13.8899412Z   Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)\n2026-11-14T07:25:13.9055552Z Collecting cycler>=0.10 (from matplotlib>=3.3.0->ultralytics==8.3.146)\n2026-11-14T07:25:13.9123733Z   Downloading cycler-0.12.1-py3-none-any.whl.metadata (3.8 kB)\n2026-11-14T07:25:14.0289469Z Collecting fonttools>=4.28.2 (from matplotlib>=3.3.0->ultralytics==8.3.146)\n2026-11-14T07:25:14.0361997Z   Downloading fonttools-4.68.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (139 kB)\n2026-11-14T07:25:14.0935277Z Collecting kiwisolver>=1.3.1 (from matplotlib>=3.3.0->ultralytics==8.3.146)\n2026-11-14T07:25:14.1003955Z   Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)\n2026-11-14T07:25:14.1325596Z Collecting packaging>=20.0 (from matplotlib>=3.3.0->ultralytics==8.3.146)\n2026-11-14T07:25:14.1393866Z   Downloading packaging-26.3-py3-none-any.whl.metadata (3.5 kB)\n2026-11-14T07:25:14.1628094Z Collecting pyparsing>=3 (from matplotlib>=3.3.0->ultralytics==8.3.146)\n2026-11-14T07:25:14.1697947Z   Downloading pyparsing-3.3.3-py3-none-any.whl.metadata (5.9 kB)\n2026-11-14T07:25:14.1865052Z Collecting python-dateutil>=2.7 (from matplotlib>=3.3.0->ultralytics==8.3.146)\n2026-11-14T07:25:14.1934205Z   Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)\n2026-11-14T07:25:14.3252174Z Collecting charset_normalizer<4,>=2 (from requests>=2.23.0->ultralytics==8.3.146)\n2026-11-14T07:25:14.3323692Z   Downloading charset_normalizer-3.5.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (46 kB)\n2026-11-14T07:25:14.3517843Z Collecting idna<4,>=2.5 (from requests>=2.23.0->ultralytics==8.3.146)\n2026-11-14T07:25:14.3585321Z   Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)\n2026-11-14T07:25:14.3839120Z Collecting urllib3<3,>=1.26 (from requests>=2.23.0->ultralytics==8.3.146)\n2026-11-14T07:25:14.3908221Z   Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)\n2026-11-14T07:25:14.4113671Z Collecting certifi>=2023.5.7 (from requests>=2.23.0->ultralytics==8.3.146)\n2026-11-14T07:25:14.4183465Z   Downloading certifi-2026.10.23-py3-none-any.whl.metadata (2.5 kB)\n2026-11-14T07:25:14.4388893Z Requirement already satisfied: filelock in ./.model-venv/lib/python3.12/site-packages (from torch>=1.8.0->ultralytics==8.3.146) (4.2.4)\n2026-11-14T07:25:14.4392767Z Requirement already satisfied: typing-extensions>=4.10.0 in ./.model-venv/lib/python3.12/site-packages (from torch>=1.8.0->ultralytics==8.3.146) (4.16.0)\n2026-11-14T07:25:14.4397817Z Requirement already satisfied: setuptools in ./.model-venv/lib/python3.12/site-packages (from torch>=1.8.0->ultralytics==8.3.146) (78.1.0)\n2026-11-14T07:25:14.4401715Z Requirement already satisfied: sympy>=1.13.3 in ./.model-venv/lib/python3.12/site-packages (from torch>=1.8.0->ultralytics==8.3.146) (1.14.0)\n2026-11-14T07:25:14.4404995Z Requirement already satisfied: networkx in ./.model-venv/lib/python3.12/site-packages (from torch>=1.8.0->ultralytics==8.3.146) (3.7)\n2026-11-14T07:25:14.4408141Z Requirement already satisfied: jinja2 in ./.model-venv/lib/python3.12/site-packages (from torch>=1.8.0->ultralytics==8.3.146) (3.1.6)\n2026-11-14T07:25:14.4417906Z Requirement already satisfied: fsspec in ./.model-venv/lib/python3.12/site-packages (from torch>=1.8.0->ultralytics==8.3.146) (2026.9.0)\n2026-11-14T07:25:14.4668765Z Collecting tzdata (from python-dateutil>=2.7->matplotlib>=3.3.0->ultralytics==8.3.146)\n2026-11-14T07:25:14.4736825Z   Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)\n2026-11-14T07:25:14.4780122Z Requirement already satisfied: mpmath<1.4,>=1.1.0 in ./.model-venv/lib/python3.12/site-packages (from sympy>=1.13.3->torch>=1.8.0->ultralytics==8.3.146) (1.3.0)\n2026-11-14T07:25:14.4870845Z Requirement already satisfied: MarkupSafe>=2.0 in ./.model-venv/lib/python3.12/site-packages (from jinja2->torch>=1.8.0->ultralytics==8.3.146) (3.0.3)\n2026-11-14T07:25:14.5866422Z Downloading ultralytics-8.3.146-py3-none-any.whl (1.0 MB)\n2026-11-14T07:25:14.6087862Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.0/1.0 MB 40.0 MB/s eta 0:00:00\n2026-11-14T07:25:14.6230681Z Downloading onnx-1.17.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (16.0 MB)\n2026-11-14T07:25:14.8008257Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.0/16.0 MB 90.6 MB/s eta 0:00:00\n2026-11-14T07:25:14.8083924Z Downloading numpy-2.2.6-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (16.5 MB)\n2026-11-14T07:25:15.0070048Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.5/16.5 MB 83.1 MB/s eta 0:00:00\n2026-11-14T07:25:15.0143561Z Downloading opencv_python-4.11.0.86-cp37-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (63.0 MB)\n2026-11-14T07:25:16.1078589Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 63.0/63.0 MB 57.5 MB/s eta 0:00:00\n2026-11-14T07:25:16.1152812Z Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (9.9 MB)\n2026-11-14T07:25:16.3318264Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.9/9.9 MB 45.2 MB/s eta 0:00:00\n2026-11-14T07:25:16.3382620Z Downloading pandas-3.1.1-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (12.0 MB)\n2026-11-14T07:25:17.1308711Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.0/12.0 MB 14.9 MB/s eta 0:00:00\n2026-11-14T07:25:17.2022677Z Downloading protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl (343 kB)\n2026-11-14T07:25:17.5503937Z Downloading pyyaml-6.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (807 kB)\n2026-11-14T07:25:17.5548356Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 807.9/807.9 kB 202.6 MB/s eta 0:00:00\n2026-11-14T07:25:17.5617590Z Downloading requests-2.34.2-py3-none-any.whl (73 kB)\n2026-11-14T07:25:17.5706528Z Downloading scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.3 MB)\n2026-11-14T07:25:18.6447834Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.3/35.3 MB 32.7 MB/s eta 0:00:00\n2026-11-14T07:25:18.6518017Z Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)\n2026-11-14T07:25:18.6601626Z Downloading ultralytics_thop-2.2.5-py3-none-any.whl (32 kB)\n2026-11-14T07:25:18.6684435Z Downloading psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl (155 kB)\n2026-11-14T07:25:18.6769661Z Downloading py_cpuinfo-9.0.0-py3-none-any.whl (22 kB)\n2026-11-14T07:25:18.6854536Z Downloading certifi-2026.10.23-py3-none-any.whl (135 kB)\n2026-11-14T07:25:18.6940388Z Downloading charset_normalizer-3.5.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (257 kB)\n2026-11-14T07:25:18.7032799Z Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (383 kB)\n2026-11-14T07:25:18.7130970Z Downloading cycler-0.12.1-py3-none-any.whl (8.3 kB)\n2026-11-14T07:25:18.7218187Z Downloading fonttools-4.68.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (5.4 MB)\n2026-11-14T07:25:18.7838076Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.4/5.4 MB 89.1 MB/s eta 0:00:00\n2026-11-14T07:25:18.7910175Z Downloading idna-3.20-py3-none-any.whl (69 kB)\n2026-11-14T07:25:18.7998938Z Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.5 MB)\n2026-11-14T07:25:18.8121936Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 118.0 MB/s eta 0:00:00\n2026-11-14T07:25:18.8191648Z Downloading packaging-26.3-py3-none-any.whl (129 kB)\n2026-11-14T07:25:18.8280129Z Downloading pyparsing-3.3.3-py3-none-any.whl (126 kB)\n2026-11-14T07:25:18.8366369Z Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)\n2026-11-14T07:25:18.8453860Z Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)\n2026-11-14T07:25:18.8542287Z Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)\n2026-11-14T07:25:19.1565407Z Installing collected packages: py-cpuinfo, urllib3, tzdata, tqdm, pyyaml, pyparsing, psutil, protobuf, packaging, numpy, kiwisolver, idna, fonttools, cycler, charset_normalizer, certifi, scipy, requests, python-dateutil, opencv-python, onnx, contourpy, ultralytics-thop, pandas, matplotlib, ultralytics\n2026-11-14T07:25:19.7014510Z   Attempting uninstall: numpy\n2026-11-14T07:25:19.7024263Z     Found existing installation: numpy 2.5.4\n2026-11-14T07:25:19.7353850Z     Uninstalling numpy-2.5.4:\n2026-11-14T07:25:19.7420343Z       Successfully uninstalled numpy-2.5.4\n2026-11-14T07:25:37.1168997Z Successfully installed certifi-2026.10.23 charset_normalizer-3.5.2 contourpy-1.4.0 cycler-0.12.1 fonttools-4.68.0 idna-3.20 kiwisolver-1.5.1 matplotlib-3.11.2 numpy-2.2.6 onnx-1.17.0 opencv-python-4.11.0.86 packaging-26.3 pandas-3.1.1 protobuf-7.36.2 psutil-7.2.2 py-cpuinfo-9.0.0 pyparsing-3.3.3 python-dateutil-4.0.0 pyyaml-6.0.3 requests-2.34.2 scipy-1.18.1 tqdm-4.70.1 tzdata-2026.6 ultralytics-8.3.146 ultralytics-thop-2.2.5 urllib3-2.8.0\n2026-11-14T07:25:37.2020883Z \n2026-11-14T07:25:37.2034047Z [notice] A new release of pip is available: 25.0.1 -> 26.3\n2026-11-14T07:25:37.2053852Z [notice] To update, run: python -m pip install --upgrade pip\n2026-11-14T07:25:39.6944728Z Creating new Ultralytics Settings v0.0.6 file ✅ \n2026-11-14T07:25:39.6945503Z View Ultralytics Settings with 'yolo settings' or at 'models/weights/yolo11s-seg/preparation/settings.json'\n2026-11-14T07:25:39.6946632Z Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/quickstart/#ultralytics-settings.\n2026-11-14T07:25:40.9871093Z Ultralytics 8.3.146 🚀 Python-3.12.16 torch-2.7.0+cpu CPU (AMD EPYC 9V74 80-Core Processor)\n2026-11-14T07:25:41.2272533Z YOLO11s-seg summary (fused): 113 layers, 10,097,776 parameters, 0 gradients, 33.0 GFLOPs\n2026-11-14T07:25:42.1128362Z \n2026-11-14T07:25:42.1130589Z \u001b[34m\u001b[1mPyTorch:\u001b[0m starting from '/home/runner/work/freestyle-video-player/freestyle-video-player/models/weights/yolo11s-seg/fvp-detector-ymbwy4e4/yolo11s-seg.pt' with input shape (1, 3, 640, 640) BCHW and output shape(s) ((1, 116, 8400), (1, 32, 160, 160)) (19.7 MB)\n2026-11-14T07:25:42.1336141Z \n2026-11-14T07:25:42.1337412Z \u001b[34m\u001b[1mONNX:\u001b[0m starting export with onnx 1.17.0 opset 17...\n2026-11-14T07:25:43.5596110Z \u001b[34m\u001b[1mONNX:\u001b[0m export success ✅ 1.4s, saved as '/home/runner/work/freestyle-video-player/freestyle-video-player/models/weights/yolo11s-seg/fvp-detector-ymbwy4e4/yolo11s-seg.onnx' (38.8 MB)\n2026-11-14T07:25:43.5604228Z \n2026-11-14T07:25:43.5614314Z Export complete (2.6s)\n2026-11-14T07:25:43.5616145Z Results saved to \u001b[1m/home/runner/work/freestyle-video-player/freestyle-video-player/models/weights/yolo11s-seg/fvp-detector-ymbwy4e4\u001b[0m\n2026-11-14T07:25:43.5617969Z Predict:         yolo predict task=segment model=/home/runner/work/freestyle-video-player/freestyle-video-player/models/weights/yolo11s-seg/fvp-detector-ymbwy4e4/yolo11s-seg.onnx imgsz=640  \n2026-11-14T07:25:43.5619995Z Validate:        yolo val task=segment model=/home/runner/work/freestyle-video-player/freestyle-video-player/models/weights/yolo11s-seg/fvp-detector-ymbwy4e4/yolo11s-seg.onnx imgsz=640 data=/ultralytics/ultralytics/cfg/datasets/coco.yaml  \n2026-11-14T07:25:43.5621466Z Visualize:       https://netron.app\n2026-11-14T07:25:43.6495742Z models/weights/yolo11s-seg/manifest.json\n2026-11-14T07:25:44.0480018Z ##[group]Run python tools/prepare_detector_model.py --output models/weights/yolo11s-seg\n2026-11-14T07:25:44.0480828Z \u001b[36;1mpython tools/prepare_detector_model.py --output models/weights/yolo11s-seg\u001b[0m\n2026-11-14T07:25:44.0507089Z shell: /usr/bin/bash -e {0}\n2026-11-14T07:25:44.0507411Z env:\n2026-11-14T07:25:44.0507747Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-11-14T07:25:44.0508336Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig\n2026-11-14T07:25:44.0508859Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-11-14T07:25:44.0509314Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-11-14T07:25:44.0509785Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-11-14T07:25:44.0510263Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib\n2026-11-14T07:25:44.0510666Z ##[endgroup]\n2026-11-14T07:25:44.1440009Z models/weights/yolo11s-seg/model.onnx\n2026-11-14T07:25:44.1617249Z ##[group]Run actions/upload-artifact@v6\n2026-11-14T07:25:44.1617622Z with:\n2026-11-14T07:25:44.1617876Z   name: offline-models\n2026-11-14T07:25:44.1618171Z   path: models/weights\n2026-11-14T07:25:44.1618452Z   compression-level: 0\n2026-11-14T07:25:44.1618739Z   retention-days: 1\n2026-11-14T07:25:44.1619009Z   if-no-files-found: error\n2026-11-14T07:25:44.1619303Z   overwrite: false\n2026-11-14T07:25:44.1619777Z   include-hidden-files: false\n2026-11-14T07:25:44.1620081Z env:\n2026-11-14T07:25:44.1620407Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-11-14T07:25:44.1620960Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig\n2026-11-14T07:25:44.1621500Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-11-14T07:25:44.1621994Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-11-14T07:25:44.1622493Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-11-14T07:25:44.1623027Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib\n2026-11-14T07:25:44.1623617Z ##[endgroup]\n2026-11-14T07:25:44.3201008Z With the provided path, there will be 12 files uploaded\n2026-11-14T07:25:44.3201976Z Artifact name is valid!\n2026-11-14T07:25:44.3202435Z Root directory input is valid!\n2026-11-14T07:25:44.5811588Z ##[error]Failed to CreateArtifact: Artifact storage quota has been hit. Unable to upload any new artifacts. Usage is recalculated every 6-12 hours.\nMore info on storage limits: https://docs.github.com/en/billing/managing-billing-for-github-actions/about-billing-for-github-actions#calculating-minute-and-storage-spending\n2026-11-14T07:25:44.6032098Z Post job cleanup.\n2026-11-14T07:25:44.6873120Z [command]/usr/bin/git version\n2026-11-14T07:25:44.6937264Z git version 2.56.1\n2026-11-14T07:25:44.6995596Z Temporarily overriding HOME='/home/runner/work/_temp/7de2d3e5-361e-4a26-a0a0-84b790241b77' before making global git config changes\n2026-11-14T07:25:44.6997426Z Adding repository directory to the temporary git global config as a safe directory\n2026-11-14T07:25:44.7000025Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/freestyle-video-player/freestyle-video-player\n2026-11-14T07:25:44.7074490Z Removing SSH command configuration\n2026-11-14T07:25:44.7085347Z [command]/usr/bin/git config --local --name-only --get-regexp core\\.sshCommand\n2026-11-14T07:25:44.7154427Z [command]/usr/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'core\\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\"\n2026-11-14T07:25:44.7565080Z Removing HTTP extra header\n2026-11-14T07:25:44.7566103Z [command]/usr/bin/git config --local --name-only --get-regexp http\\.https\\:\\/\\/github\\.com\\/\\.extraheader\n2026-11-14T07:25:44.7642393Z [command]/usr/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'http\\.https\\:\\/\\/github\\.com\\/\\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\"\n2026-11-14T07:25:44.8052976Z Removing includeIf entries pointing to credentials config files\n2026-11-14T07:25:44.8093965Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\\.gitdir:\n2026-11-14T07:25:44.8174594Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url\n2026-11-14T07:25:44.8653630Z Cleaning up orphan processes\n"
     },
     {
       "id": 132374975760,
       "name": "tests",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43570942682/job/132374975760",
       "steps": [
         {
@@ -131,26 +142,60 @@
         },
         {
           "name": "Install Qt runtime dependencies for offscreen tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m pip install '.[dev]'",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m pytest -q",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m pip check",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v7",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 132375326906,
+      "name": "report-finish",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43570942682/job/132375326906",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
           "status": "in_progress",
           "conclusion": null
         },
         {
-          "name": "Run python -m pip install '.[dev]'",
-          "status": "pending",
-          "conclusion": null
-        },
-        {
-          "name": "Run python -m pytest -q",
-          "status": "pending",
-          "conclusion": null
-        },
-        {
-          "name": "Run python -m pip check",
-          "status": "pending",
-          "conclusion": null
-        },
-        {
-          "name": "Post Run actions/setup-python@v7",
+          "name": "Record results and failed-job diagnostics for SSH access",
           "status": "pending",
           "conclusion": null
         },
@@ -160,6 +205,14 @@
           "conclusion": null
         }
       ]
+    },
+    {
+      "id": 132375327377,
+      "name": "installers",
+      "status": "completed",
+      "conclusion": "skipped",
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43570942682/job/132375327377",
+      "steps": []
     }
   ],
   "artifacts": []
