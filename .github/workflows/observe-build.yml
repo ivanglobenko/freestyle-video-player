@@ -34,6 +34,7 @@ jobs:
 
           reports.REPORT_BRANCH = 'build-observations'
           client = reports.GitHub(os.environ['GITHUB_REPOSITORY'], os.environ['GH_TOKEN'])
+          caches = client.entries('/actions/caches', 'actions_caches')
           inventory = client.entries('/actions/artifacts', 'artifacts')
           inventory = [{key: item.get(key) for key in ('id', 'name', 'size_in_bytes', 'expired', 'created_at', 'expires_at', 'workflow_run')} for item in inventory]
           previous = None
@@ -47,6 +48,7 @@ jobs:
                       context = {'repository': client.repository, 'run_id': run['id'],
                                  'attempt': run['run_attempt'], 'source_sha': run['head_sha']}
                       report = reports.collect(client, context, 'observed', {})
+                      report['cache_inventory'] = caches
                       report['artifact_inventory'] = inventory
                       report['build_conclusion'] = run.get('conclusion') or run['status']
                       report['job_results'] = {job['name']: job['conclusion'] for job in report['jobs']}
