@@ -5,7 +5,7 @@
   "attempt": 1,
   "source_sha": "cef5646bf1c75ad4e69f916b9744a549ff8211db",
   "phase": "observed",
-  "updated_at": "2026-11-14T07:45:31.472418+00:00",
+  "updated_at": "2026-11-14T07:45:47.255947+00:00",
   "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43571852159",
   "build_conclusion": "in_progress",
   "job_results": {
@@ -695,6 +695,951 @@
     }
   ],
   "artifacts": [],
+  "related_runs": [
+    {
+      "schema_version": 1,
+      "repository": "ivanglobenko/freestyle-video-player",
+      "run_id": 43571339958,
+      "attempt": 1,
+      "source_sha": "4c8e6a910fd5e308c6da88512982b7e574e0541c",
+      "phase": "observed",
+      "updated_at": "2026-11-14T07:45:49.446275+00:00",
+      "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43571339958",
+      "build_conclusion": "failure",
+      "job_results": {
+        "tests": null,
+        "models": null,
+        "installers": null
+      },
+      "jobs": [
+        {
+          "id": 132376218449,
+          "name": "report-start",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43571339958/job/132376218449",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v6",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Record workflow start for SSH access",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v6",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 132376218568,
+          "name": "models",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43571339958/job/132376218568",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v6",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v7",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/cache@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Prepare pinned multilingual Whisper",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install isolated model converter",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check detector hashes",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/cache@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v7",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v6",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 132376218621,
+          "name": "tests",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43571339958/job/132376218621",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v6",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v7",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install Qt runtime dependencies for offscreen tests",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run python -m pip install '.[dev]'",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run python -m pytest -q",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run python -m pip check",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v7",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v6",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 132376630426,
+          "name": "installers (linux-x64, ubuntu-24.04)",
+          "status": "completed",
+          "conclusion": "failure",
+          "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43571339958/job/132376630426",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v6",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v7",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run python -m pip install '.[dev]'",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/cache/restore@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install native Linux build dependencies",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install native macOS video engine",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Fetch pinned Windows runtime archive",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Prepare pinned Windows video engine and runtime",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Install Inno Setup if needed",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Run source tests on this OS",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build Windows installer and verify bundled runtimes",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Build macOS app and DMG and verify bundled runtimes",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Build Linux archive and deb and verify bundled runtimes",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Test Windows install, offline startup and uninstall data preservation",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Test extracted Linux installer",
+              "status": "completed",
+              "conclusion": "failure"
+            },
+            {
+              "name": "Test mounted macOS distribution",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Run actions/upload-artifact@v6",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Run actions/upload-artifact@v6",
+              "status": "completed",
+              "conclusion": "failure"
+            },
+            {
+              "name": "Post Run actions/setup-python@v7",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Post Run actions/checkout@v6",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ],
+          "log_tail": "FO: Initializing module dependency graph...\n2026-11-14T07:33:47.7072903Z 556 INFO: Initializing module graph hook caches...\n2026-11-14T07:33:47.7160582Z 565 INFO: Analyzing modules for base_library.zip ...\n2026-11-14T07:33:48.4014113Z 1249 INFO: Processing standard module hook 'hook-heapq.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:33:48.5261537Z 1374 INFO: Processing standard module hook 'hook-encodings.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:33:50.1782525Z 3027 INFO: Processing standard module hook 'hook-math.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:33:50.6809784Z 3529 INFO: Processing standard module hook 'hook-pickle.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:33:52.9394890Z 5788 INFO: Caching module dependency graph...\n2026-11-14T07:33:52.9804220Z 5829 INFO: Analyzing /home/runner/work/freestyle-video-player/freestyle-video-player/src/freestyle_video_player/__main__.py\n2026-11-14T07:33:53.0615273Z 5910 INFO: Processing standard module hook 'hook-multiprocessing.util.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:33:53.2996915Z 6148 INFO: Processing standard module hook 'hook-xml.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:33:53.5887440Z 6437 INFO: Processing standard module hook 'hook-_ctypes.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:33:53.6437488Z 6492 INFO: Processing standard module hook 'hook-platform.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:33:53.8018604Z 6650 INFO: Processing standard module hook 'hook-numpy.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:33:54.0914111Z 6940 INFO: Processing pre-safe-import-module hook 'hook-typing_extensions.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks/pre_safe_import_module'\n2026-11-14T07:33:54.0921389Z 6941 INFO: SetuptoolsInfo: initializing cached setuptools info...\n2026-11-14T07:33:55.3613092Z 8210 INFO: Processing standard module hook 'hook-sysconfig.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:33:56.1800581Z 9028 INFO: Processing standard module hook 'hook-webbrowser.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:33:57.5235148Z 10372 INFO: Processing standard module hook 'hook-difflib.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:33:57.9747420Z 10823 INFO: Processing standard module hook 'hook-psutil.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/_pyinstaller_hooks_contrib/stdhooks'\n2026-11-14T07:33:58.6054960Z 11454 INFO: Processing standard module hook 'hook-onnxruntime.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/_pyinstaller_hooks_contrib/stdhooks'\n2026-11-14T07:33:58.6595470Z 11508 INFO: Processing pre-safe-import-module hook 'hook-tensorflow.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/_pyinstaller_hooks_contrib/pre_safe_import_module'\n2026-11-14T07:33:58.6666887Z 11515 INFO: Processing standard module hook 'hook-av.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/_pyinstaller_hooks_contrib/stdhooks'\n2026-11-14T07:33:59.1102078Z 11959 INFO: Processing standard module hook 'hook-PIL.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:33:59.2179128Z 12066 INFO: Processing standard module hook 'hook-PIL.Image.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:33:59.4758811Z 12324 INFO: Processing standard module hook 'hook-xml.etree.cElementTree.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:33:59.6584732Z 12507 INFO: Processing standard module hook 'hook-PIL.ImageFilter.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:34:00.2447007Z 13093 INFO: Processing pre-safe-import-module hook 'hook-importlib_resources.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks/pre_safe_import_module'\n2026-11-14T07:34:00.4961905Z 13345 INFO: Processing standard module hook 'hook-anyio.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/_pyinstaller_hooks_contrib/stdhooks'\n2026-11-14T07:34:01.5796114Z 14428 INFO: Processing pre-safe-import-module hook 'hook-backports.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks/pre_safe_import_module'\n2026-11-14T07:34:01.5798933Z 14428 INFO: Setuptools: 'backports' appears to be a full setuptools-vendored copy - creating alias to 'setuptools._vendor.backports'!\n2026-11-14T07:34:01.5857465Z 14434 INFO: Processing standard module hook 'hook-setuptools.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:34:01.5975702Z 14446 INFO: Processing pre-safe-import-module hook 'hook-distutils.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks/pre_safe_import_module'\n2026-11-14T07:34:01.6234602Z 14472 INFO: Processing pre-safe-import-module hook 'hook-jaraco.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks/pre_safe_import_module'\n2026-11-14T07:34:01.6237122Z 14472 INFO: Setuptools: 'jaraco' appears to be a full setuptools-vendored copy - creating alias to 'setuptools._vendor.jaraco'!\n2026-11-14T07:34:01.6341996Z 14483 INFO: Processing pre-safe-import-module hook 'hook-more_itertools.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks/pre_safe_import_module'\n2026-11-14T07:34:01.6345266Z 14483 INFO: Setuptools: 'more_itertools' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.more_itertools'!\n2026-11-14T07:34:01.7917764Z 14640 INFO: Processing standard module hook 'hook-_osx_support.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:34:01.8063281Z 14655 INFO: Processing pre-safe-import-module hook 'hook-packaging.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks/pre_safe_import_module'\n2026-11-14T07:34:02.1571586Z 15006 INFO: Processing standard module hook 'hook-setuptools._vendor.jaraco.text.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:34:02.7288517Z 15577 INFO: Processing pre-safe-import-module hook 'hook-tomli.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks/pre_safe_import_module'\n2026-11-14T07:34:02.7291135Z 15577 INFO: Setuptools: 'tomli' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.tomli'!\n2026-11-14T07:34:03.3748662Z 16223 INFO: Processing pre-safe-import-module hook 'hook-wheel.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks/pre_safe_import_module'\n2026-11-14T07:34:03.3751131Z 16223 INFO: Setuptools: 'wheel' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.wheel'!\n2026-11-14T07:34:03.8265137Z 16675 INFO: Processing standard module hook 'hook-pygments.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:34:04.7672410Z 17615 INFO: Processing standard module hook 'hook-sqlite3.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:34:06.6040052Z 19452 INFO: Processing standard module hook 'hook-fsspec.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/_pyinstaller_hooks_contrib/stdhooks'\n2026-11-14T07:34:07.2538844Z 20102 INFO: Processing standard module hook 'hook-PySide6.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:34:07.3860341Z 20234 INFO: Processing standard module hook 'hook-shiboken6.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:34:07.5640720Z 20412 INFO: Processing standard module hook 'hook-PySide6.QtNetwork.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:34:08.5701275Z 21418 INFO: Processing standard module hook 'hook-PySide6.QtCore.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:34:08.8457714Z 21694 INFO: Processing standard module hook 'hook-PySide6.QtMultimedia.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:34:09.8487662Z 22697 INFO: Processing standard module hook 'hook-PySide6.QtGui.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:34:11.4474435Z 24296 INFO: Processing standard module hook 'hook-PySide6.QtWidgets.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:34:12.1139677Z 24962 INFO: Processing standard module hook 'hook-PySide6.QtOpenGLWidgets.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:34:12.3911762Z 25240 INFO: Analyzing hidden import 'PySide6.QtSvg'\n2026-11-14T07:34:12.4001129Z 25249 INFO: Processing standard module hook 'hook-PySide6.QtSvg.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:34:12.5445113Z 25392 INFO: Processing module hooks (post-graph stage)...\n2026-11-14T07:34:15.9758209Z 28824 INFO: Processing standard module hook 'hook-PIL.SpiderImagePlugin.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:34:17.9272399Z 30776 INFO: Processing standard module hook 'hook-PySide6.QtOpenGL.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:34:18.1745584Z 31023 INFO: Processing standard module hook 'hook-PySide6.QtDBus.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:34:18.4186540Z 31267 INFO: Processing standard module hook 'hook-PySide6.QtConcurrent.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:34:18.5574225Z 31406 INFO: Processing standard module hook 'hook-PySide6.QtMultimediaWidgets.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:34:18.7232646Z 31572 INFO: Performing binary vs. data reclassification (315 entries)\n2026-11-14T07:34:19.0722160Z 31921 INFO: Looking for ctypes DLLs\n2026-11-14T07:34:19.2529236Z 32101 WARNING: Library ntdll required via ctypes not found\n2026-11-14T07:34:19.3254288Z 32174 INFO: Analyzing run-time hooks ...\n2026-11-14T07:34:19.3337441Z 32182 INFO: Including run-time hook 'pyi_rth_inspect.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks/rthooks'\n2026-11-14T07:34:19.3368815Z 32185 INFO: Including run-time hook 'pyi_rth_pyside6.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks/rthooks'\n2026-11-14T07:34:19.3389003Z 32187 INFO: Processing pre-find-module-path hook 'hook-_pyi_rth_utils.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks/pre_find_module_path'\n2026-11-14T07:34:19.3401243Z 32189 INFO: Processing standard module hook 'hook-_pyi_rth_utils.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:34:19.3428042Z 32191 INFO: Including run-time hook 'pyi_rth_pkgutil.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks/rthooks'\n2026-11-14T07:34:19.3448936Z 32193 INFO: Including run-time hook 'pyi_rth_setuptools.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks/rthooks'\n2026-11-14T07:34:19.3461726Z 32195 INFO: Including run-time hook 'pyi_rth_multiprocessing.py' from '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/hooks/rthooks'\n2026-11-14T07:34:19.3819067Z 32230 INFO: Creating base_library.zip...\n2026-11-14T07:34:19.4027769Z 32251 INFO: Looking for dynamic libraries\n2026-11-14T07:34:24.4919809Z 37340 WARNING: Library not found: could not resolve 'libtiff.so.5', dependency of '/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PySide6/Qt/plugins/imageformats/libqtiff.so'.\n2026-11-14T07:34:24.5605413Z 37409 INFO: Warnings written to /home/runner/work/freestyle-video-player/freestyle-video-player/artifacts/build-linux/pyinstaller/player/warn-player.txt\n2026-11-14T07:34:24.6411065Z 37489 INFO: Graph cross-reference written to /home/runner/work/freestyle-video-player/freestyle-video-player/artifacts/build-linux/pyinstaller/player/xref-player.html\n2026-11-14T07:34:24.6923850Z 37540 INFO: checking PYZ\n2026-11-14T07:34:24.6933581Z 37540 INFO: Building PYZ because PYZ-00.toc is non existent\n2026-11-14T07:34:24.6944025Z 37540 INFO: Building PYZ (ZlibArchive) /home/runner/work/freestyle-video-player/freestyle-video-player/artifacts/build-linux/pyinstaller/player/PYZ-00.pyz\n2026-11-14T07:34:25.7715123Z 38620 INFO: Building PYZ (ZlibArchive) /home/runner/work/freestyle-video-player/freestyle-video-player/artifacts/build-linux/pyinstaller/player/PYZ-00.pyz completed successfully.\n2026-11-14T07:34:25.8042981Z 38653 INFO: checking PKG\n2026-11-14T07:34:25.8044131Z 38653 INFO: Building PKG because PKG-00.toc is non existent\n2026-11-14T07:34:25.8045176Z 38653 INFO: Building PKG (CArchive) FreestyleVideoPlayer.pkg\n2026-11-14T07:34:25.8254503Z 38674 INFO: Building PKG (CArchive) FreestyleVideoPlayer.pkg completed successfully.\n2026-11-14T07:34:25.8262136Z 38675 INFO: Bootloader /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PyInstaller/bootloader/Linux-64bit-intel/run\n2026-11-14T07:34:25.8263958Z 38675 INFO: checking EXE\n2026-11-14T07:34:25.8264765Z 38675 INFO: Building EXE because EXE-00.toc is non existent\n2026-11-14T07:34:25.8265591Z 38675 INFO: Building EXE from EXE-00.toc\n2026-11-14T07:34:25.8267089Z 38675 INFO: Copying bootloader EXE to /home/runner/work/freestyle-video-player/freestyle-video-player/artifacts/build-linux/pyinstaller/player/FreestyleVideoPlayer\n2026-11-14T07:34:25.8268895Z 38675 INFO: Appending PKG archive to custom ELF section in EXE\n2026-11-14T07:34:25.8736311Z 38722 INFO: Building EXE from EXE-00.toc completed successfully.\n2026-11-14T07:34:25.8831401Z 38732 INFO: checking COLLECT\n2026-11-14T07:34:25.8832341Z 38732 INFO: Building COLLECT because COLLECT-00.toc is non existent\n2026-11-14T07:34:25.8833611Z 38732 INFO: Building COLLECT COLLECT-00.toc\n2026-11-14T07:34:35.9444681Z 48793 INFO: Building COLLECT COLLECT-00.toc completed successfully.\n2026-11-14T07:34:35.9574738Z 48806 INFO: Build complete! The results are available in: /home/runner/work/freestyle-video-player/freestyle-video-player/artifacts/build-linux/bundle\n2026-11-14T07:37:24.9441811Z dpkg-deb: building package 'freestyle-video-player' in '/home/runner/work/freestyle-video-player/freestyle-video-player/dist/release/freestyle-video-player_0.8.0_amd64.deb'.\n2026-11-14T07:43:38.8059070Z ##[group]Run dpkg-deb -x dist/release/*.deb artifacts/installed-linux\n2026-11-14T07:43:38.8061899Z \u001b[36;1mdpkg-deb -x dist/release/*.deb artifacts/installed-linux\u001b[0m\n2026-11-14T07:43:38.8063488Z \u001b[36;1martifacts/installed-linux/opt/freestyle-video-player/FreestyleVideoPlayer --self-test dist/release/installed-linux-self-test.json\u001b[0m\n2026-11-14T07:43:38.8065605Z \u001b[36;1mxvfb-run -a python tools/run_native_probe.py --executable artifacts/installed-linux/opt/freestyle-video-player/FreestyleVideoPlayer --report dist/release/native-linux-probe.json\u001b[0m\n2026-11-14T07:43:38.8068124Z \u001b[36;1mxvfb-run -a python tools/run_native_probe.py --executable artifacts/installed-linux/opt/freestyle-video-player/FreestyleVideoPlayer --report dist/release/native-linux-multicam.json --multicam\u001b[0m\n2026-11-14T07:43:38.8172436Z shell: /usr/bin/bash -e {0}\n2026-11-14T07:43:38.8173330Z env:\n2026-11-14T07:43:38.8173760Z   QT_QPA_PLATFORM: offscreen\n2026-11-14T07:43:38.8174216Z   HF_HUB_OFFLINE: 1\n2026-11-14T07:43:38.8174732Z   TRANSFORMERS_OFFLINE: 1\n2026-11-14T07:43:38.8175318Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-11-14T07:43:38.8176168Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig\n2026-11-14T07:43:38.8177222Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-11-14T07:43:38.8177989Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-11-14T07:43:38.8179696Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-11-14T07:43:38.8180511Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib\n2026-11-14T07:43:38.8181165Z ##[endgroup]\n2026-11-14T07:44:22.2032038Z libEGL warning: DRI3 error: Could not get DRI3 device\n2026-11-14T07:44:22.2033096Z libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering\n2026-11-14T07:44:23.6976005Z libEGL warning: DRI3 error: Could not get DRI3 device\n2026-11-14T07:44:23.6977068Z libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering\n2026-11-14T07:44:23.7250553Z Failed to open VDPAU backend libvdpau_nvidia.so: cannot open shared object file: No such file or directory\n2026-11-14T07:44:27.5964547Z Cannot load libcuda.so.1\n2026-11-14T07:44:27.6093711Z Cannot load libcuda.so.1\n2026-11-14T07:45:08.9281842Z Traceback (most recent call last):\n2026-11-14T07:45:08.9313314Z   File \"/home/runner/work/freestyle-video-player/freestyle-video-player/tools/run_native_probe.py\", line 61, in <module>\n2026-11-14T07:45:08.9314487Z     main()\n2026-11-14T07:45:08.9316091Z   File \"/home/runner/work/freestyle-video-player/freestyle-video-player/tools/run_native_probe.py\", line 50, in main\n2026-11-14T07:45:08.9317926Z     subprocess.run([str(args.executable.resolve()), *map(str, media_files), \"--probe-multicam\" if args.multicam else \"--probe\", \"--hwdec\", \"no\",\n2026-11-14T07:45:08.9319590Z   File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/subprocess.py\", line 571, in run\n2026-11-14T07:45:08.9320634Z     raise CalledProcessError(retcode, process.args,\n2026-11-14T07:45:08.9326151Z subprocess.CalledProcessError: Command '['/home/runner/work/freestyle-video-player/freestyle-video-player/artifacts/installed-linux/opt/freestyle-video-player/FreestyleVideoPlayer', '/tmp/freestyle-native-probe-1z8khc5o/native-video-0.mp4', '/tmp/freestyle-native-probe-1z8khc5o/native-video-1.mp4', '/tmp/freestyle-native-probe-1z8khc5o/native-video-2.mp4', '/tmp/freestyle-native-probe-1z8khc5o/native-video-3.mp4', '--probe-multicam', '--hwdec', 'no', '--diagnostics', '/home/runner/work/freestyle-video-player/freestyle-video-player/dist/release/native-linux-multicam.json', '--data-dir', '/tmp/freestyle-native-probe-1z8khc5o/profile']' returned non-zero exit status 2.\n2026-11-14T07:45:08.9706921Z ##[error]Process completed with exit code 1.\n2026-11-14T07:45:08.9827920Z ##[group]Run actions/upload-artifact@v6\n2026-11-14T07:45:08.9828281Z with:\n2026-11-14T07:45:08.9828519Z   name: build-failure-linux-x64\n2026-11-14T07:45:08.9829200Z   path: dist/release/*.json\ndist/release/*.png\nartifacts/build-*/build-inventory.json\nartifacts/build-*/pyinstaller/player/warn-*.txt\n\n2026-11-14T07:45:08.9829912Z   retention-days: 7\n2026-11-14T07:45:08.9830166Z   if-no-files-found: warn\n2026-11-14T07:45:08.9830434Z   compression-level: 6\n2026-11-14T07:45:08.9830681Z   overwrite: false\n2026-11-14T07:45:08.9830927Z   include-hidden-files: false\n2026-11-14T07:45:08.9831204Z env:\n2026-11-14T07:45:08.9831429Z   QT_QPA_PLATFORM: offscreen\n2026-11-14T07:45:08.9831700Z   HF_HUB_OFFLINE: 1\n2026-11-14T07:45:08.9831966Z   TRANSFORMERS_OFFLINE: 1\n2026-11-14T07:45:08.9832301Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-11-14T07:45:08.9833544Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig\n2026-11-14T07:45:08.9834117Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-11-14T07:45:08.9834573Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-11-14T07:45:08.9835026Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-11-14T07:45:08.9835666Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib\n2026-11-14T07:45:08.9836057Z ##[endgroup]\n2026-11-14T07:45:09.2376174Z Multiple search paths detected. Calculating the least common ancestor of all paths\n2026-11-14T07:45:09.2379000Z The least common ancestor is /home/runner/work/freestyle-video-player/freestyle-video-player. This will be the root directory of the artifact\n2026-11-14T07:45:09.2381433Z With the provided path, there will be 11 files uploaded\n2026-11-14T07:45:09.2382634Z Artifact name is valid!\n2026-11-14T07:45:09.2383530Z Root directory input is valid!\n2026-11-14T07:45:09.4898077Z ##[error]Failed to CreateArtifact: Artifact storage quota has been hit. Unable to upload any new artifacts. Usage is recalculated every 6-12 hours.\nMore info on storage limits: https://docs.github.com/en/billing/managing-billing-for-github-actions/about-billing-for-github-actions#calculating-minute-and-storage-spending\n2026-11-14T07:45:09.5115133Z Post job cleanup.\n2026-11-14T07:45:09.6455515Z [command]/usr/bin/git version\n2026-11-14T07:45:09.6555441Z git version 2.56.1\n2026-11-14T07:45:09.6709106Z Temporarily overriding HOME='/home/runner/work/_temp/8fe9e5ff-abfc-4f98-9490-0a29582b85f6' before making global git config changes\n2026-11-14T07:45:09.6743740Z Adding repository directory to the temporary git global config as a safe directory\n2026-11-14T07:45:09.6779007Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/freestyle-video-player/freestyle-video-player\n2026-11-14T07:45:09.6913683Z Removing SSH command configuration\n2026-11-14T07:45:09.6944175Z [command]/usr/bin/git config --local --name-only --get-regexp core\\.sshCommand\n2026-11-14T07:45:09.7044023Z [command]/usr/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'core\\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\"\n2026-11-14T07:45:09.7553683Z Removing HTTP extra header\n2026-11-14T07:45:09.7555623Z [command]/usr/bin/git config --local --name-only --get-regexp http\\.https\\:\\/\\/github\\.com\\/\\.extraheader\n2026-11-14T07:45:09.7635531Z [command]/usr/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'http\\.https\\:\\/\\/github\\.com\\/\\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\"\n2026-11-14T07:45:09.8147299Z Removing includeIf entries pointing to credentials config files\n2026-11-14T07:45:09.8153009Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\\.gitdir:\n2026-11-14T07:45:09.8236429Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url\n2026-11-14T07:45:09.8758019Z Cleaning up orphan processes\n"
+        },
+        {
+          "id": 132376630444,
+          "name": "installers (windows-x64, windows-2022)",
+          "status": "completed",
+          "conclusion": "failure",
+          "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43571339958/job/132376630444",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v6",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v7",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run python -m pip install '.[dev]'",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/cache/restore@v5",
+              "status": "completed",
+              "conclusion": "failure"
+            },
+            {
+              "name": "Install native Linux build dependencies",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Install native macOS video engine",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Fetch pinned Windows runtime archive",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Prepare pinned Windows video engine and runtime",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Install Inno Setup if needed",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Run source tests on this OS",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Build Windows installer and verify bundled runtimes",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Build macOS app and DMG and verify bundled runtimes",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Build Linux archive and deb and verify bundled runtimes",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Test Windows install, offline startup and uninstall data preservation",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Test extracted Linux installer",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Test mounted macOS distribution",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Run actions/upload-artifact@v6",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Run actions/upload-artifact@v6",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v7",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Post Run actions/checkout@v6",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ],
+          "log_tail": "11-14T07:31:57.3653894Z   Preparing metadata (pyproject.toml): finished with status 'done'\r\n2026-11-14T07:31:57.6137541Z Collecting PySide6-Essentials==6.10.3 (from freestyle-video-player==0.8.0)\r\n2026-11-14T07:31:57.7948587Z   Downloading pyside6_essentials-6.10.3-cp39-abi3-win_amd64.whl.metadata (3.9 kB)\r\n2026-11-14T07:31:57.8874828Z Collecting PySide6-Addons==6.10.3 (from freestyle-video-player==0.8.0)\r\n2026-11-14T07:31:57.9005317Z   Downloading pyside6_addons-6.10.3-cp39-abi3-win_amd64.whl.metadata (4.2 kB)\r\n2026-11-14T07:31:58.0391938Z Collecting psutil==7.2.2 (from freestyle-video-player==0.8.0)\r\n2026-11-14T07:31:58.0513634Z   Downloading psutil-7.2.2-cp37-abi3-win_amd64.whl.metadata (22 kB)\r\n2026-11-14T07:31:58.2090549Z Collecting av==19.0.2 (from freestyle-video-player==0.8.0)\r\n2026-11-14T07:31:58.2220775Z   Downloading av-19.0.2-cp312-abi3-win_amd64.whl.metadata (5.1 kB)\r\n2026-11-14T07:31:58.4597802Z Collecting Pillow==13.0.0 (from freestyle-video-player==0.8.0)\r\n2026-11-14T07:31:58.4724914Z   Downloading pillow-13.0.0-cp312-cp312-win_amd64.whl.metadata (9.3 kB)\r\n2026-11-14T07:31:58.5282045Z Collecting faster-whisper==1.2.1 (from freestyle-video-player==0.8.0)\r\n2026-11-14T07:31:58.5413070Z   Downloading faster_whisper-1.2.1-py3-none-any.whl.metadata (16 kB)\r\n2026-11-14T07:31:58.6613672Z Collecting onnxruntime==1.23.2 (from freestyle-video-player==0.8.0)\r\n2026-11-14T07:31:58.6742053Z   Downloading onnxruntime-1.23.2-cp312-cp312-win_amd64.whl.metadata (5.3 kB)\r\n2026-11-14T07:31:58.8108549Z Collecting ctranslate2==4.8.5 (from freestyle-video-player==0.8.0)\r\n2026-11-14T07:31:58.8238935Z   Downloading ctranslate2-4.8.5-cp312-cp312-win_amd64.whl.metadata (11 kB)\r\n2026-11-14T07:31:59.0757488Z Collecting numpy==2.5.4 (from freestyle-video-player==0.8.0)\r\n2026-11-14T07:31:59.0873620Z   Downloading numpy-2.5.4-cp312-cp312-win_amd64.whl.metadata (6.6 kB)\r\n2026-11-14T07:31:59.2713691Z Collecting tokenizers==0.23.3 (from freestyle-video-player==0.8.0)\r\n2026-11-14T07:31:59.2847715Z   Downloading tokenizers-0.23.3-cp310-abi3-win_amd64.whl.metadata (10 kB)\r\n2026-11-14T07:31:59.4124592Z Collecting huggingface-hub==2.4.0 (from freestyle-video-player==0.8.0)\r\n2026-11-14T07:31:59.4314764Z   Downloading huggingface_hub-2.4.0-py3-none-any.whl.metadata (16 kB)\r\n2026-11-14T07:31:59.5328723Z Collecting pytest==9.2.0 (from freestyle-video-player==0.8.0)\r\n2026-11-14T07:31:59.5441217Z   Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)\r\n2026-11-14T07:31:59.6095600Z Collecting build==1.6.1 (from freestyle-video-player==0.8.0)\r\n2026-11-14T07:31:59.6214313Z   Downloading build-1.6.1-py3-none-any.whl.metadata (5.6 kB)\r\n2026-11-14T07:31:59.7240752Z Collecting pyinstaller==6.22.3 (from freestyle-video-player==0.8.0)\r\n2026-11-14T07:31:59.7360726Z   Downloading pyinstaller-6.22.3-py3-none-win_amd64.whl.metadata (8.5 kB)\r\n2026-11-14T07:31:59.7581446Z Requirement already satisfied: packaging>=24.0 in C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages (from build==1.6.1->freestyle-video-player==0.8.0) (26.3)\r\n2026-11-14T07:31:59.7881211Z Collecting pyproject_hooks (from build==1.6.1->freestyle-video-player==0.8.0)\r\n2026-11-14T07:31:59.7998196Z   Downloading pyproject_hooks-1.3.3-py3-none-any.whl.metadata (1.3 kB)\r\n2026-11-14T07:31:59.8189424Z Requirement already satisfied: colorama in C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages (from build==1.6.1->freestyle-video-player==0.8.0) (0.4.6)\r\n2026-11-14T07:31:59.8850441Z Collecting pyyaml<7,>=5.3 (from ctranslate2==4.8.5->freestyle-video-player==0.8.0)\r\n2026-11-14T07:31:59.8970486Z   Downloading pyyaml-6.0.3-cp312-cp312-win_amd64.whl.metadata (2.4 kB)\r\n2026-11-14T07:31:59.9726581Z Collecting tqdm (from faster-whisper==1.2.1->freestyle-video-player==0.8.0)\r\n2026-11-14T07:31:59.9858193Z   Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)\r\n2026-11-14T07:32:00.0797704Z Collecting coloredlogs (from onnxruntime==1.23.2->freestyle-video-player==0.8.0)\r\n2026-11-14T07:32:00.0914155Z   Downloading coloredlogs-15.0.1-py2.py3-none-any.whl.metadata (12 kB)\r\n2026-11-14T07:32:00.1466854Z Collecting flatbuffers (from onnxruntime==1.23.2->freestyle-video-player==0.8.0)\r\n2026-11-14T07:32:00.1582243Z   Downloading flatbuffers-25.12.19-py2.py3-none-any.whl.metadata (1.0 kB)\r\n2026-11-14T07:32:00.4117241Z Collecting protobuf (from onnxruntime==1.23.2->freestyle-video-player==0.8.0)\r\n2026-11-14T07:32:00.4355419Z   Downloading protobuf-7.36.2-cp310-abi3-win_amd64.whl.metadata (595 bytes)\r\n2026-11-14T07:32:00.5016292Z Collecting sympy (from onnxruntime==1.23.2->freestyle-video-player==0.8.0)\r\n2026-11-14T07:32:00.5148450Z   Downloading sympy-1.14.0-py3-none-any.whl.metadata (12 kB)\r\n2026-11-14T07:32:00.5379112Z Requirement already satisfied: click<9.0.0,>=8.4.2 in C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages (from huggingface-hub==2.4.0->freestyle-video-player==0.8.0) (8.5.1)\r\n2026-11-14T07:32:00.5384222Z Requirement already satisfied: filelock>=3.10.0 in C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages (from huggingface-hub==2.4.0->freestyle-video-player==0.8.0) (4.2.10)\r\n2026-11-14T07:32:00.5922133Z Collecting fsspec>=2023.5.0 (from huggingface-hub==2.4.0->freestyle-video-player==0.8.0)\r\n2026-11-14T07:32:00.6039864Z   Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)\r\n2026-11-14T07:32:00.7016642Z Collecting hf-xet<2.0.0,>=1.6.0 (from huggingface-hub==2.4.0->freestyle-video-player==0.8.0)\r\n2026-11-14T07:32:00.7166466Z   Downloading hf_xet-1.8.0-cp38-abi3-win_amd64.whl.metadata (4.9 kB)\r\n2026-11-14T07:32:00.7713118Z Collecting httpx2<3,>=2.0.0 (from huggingface-hub==2.4.0->freestyle-video-player==0.8.0)\r\n2026-11-14T07:32:00.7873319Z   Downloading httpx2-2.16.0-py3-none-any.whl.metadata (10 kB)\r\n2026-11-14T07:32:00.8785485Z Collecting typing-extensions>=4.1.0 (from huggingface-hub==2.4.0->freestyle-video-player==0.8.0)\r\n2026-11-14T07:32:00.8926594Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)\r\n2026-11-14T07:32:00.9674657Z Collecting altgraph (from pyinstaller==6.22.3->freestyle-video-player==0.8.0)\r\n2026-11-14T07:32:00.9792367Z   Downloading altgraph-0.17.5-py2.py3-none-any.whl.metadata (7.5 kB)\r\n2026-11-14T07:32:01.0360433Z Collecting pefile>=2022.5.30 (from pyinstaller==6.22.3->freestyle-video-player==0.8.0)\r\n2026-11-14T07:32:01.0512258Z   Downloading pefile-2024.8.26-py3-none-any.whl.metadata (1.4 kB)\r\n2026-11-14T07:32:01.1186783Z Collecting pyinstaller-hooks-contrib>=2026.7 (from pyinstaller==6.22.3->freestyle-video-player==0.8.0)\r\n2026-11-14T07:32:01.1308959Z   Downloading pyinstaller_hooks_contrib-2026.10-py3-none-any.whl.metadata (16 kB)\r\n2026-11-14T07:32:01.1832864Z Collecting pywin32-ctypes>=0.2.1 (from pyinstaller==6.22.3->freestyle-video-player==0.8.0)\r\n2026-11-14T07:32:01.2030126Z   Downloading pywin32_ctypes-0.2.3-py3-none-any.whl.metadata (3.9 kB)\r\n2026-11-14T07:32:01.2994656Z Collecting setuptools>=42.0.0 (from pyinstaller==6.22.3->freestyle-video-player==0.8.0)\r\n2026-11-14T07:32:01.3021932Z   Using cached setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)\r\n2026-11-14T07:32:01.3627060Z Collecting shiboken6==6.10.3 (from PySide6-Addons==6.10.3->freestyle-video-player==0.8.0)\r\n2026-11-14T07:32:01.3836396Z   Downloading shiboken6-6.10.3-cp39-abi3-win_amd64.whl.metadata (2.6 kB)\r\n2026-11-14T07:32:01.4733772Z Collecting iniconfig>=2 (from pytest==9.2.0->freestyle-video-player==0.8.0)\r\n2026-11-14T07:32:01.4897603Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)\r\n2026-11-14T07:32:01.5471332Z Collecting pluggy<2,>=1.6 (from pytest==9.2.0->freestyle-video-player==0.8.0)\r\n2026-11-14T07:32:01.5587118Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)\r\n2026-11-14T07:32:01.6279447Z Collecting pygments>=2.15 (from pytest==9.2.0->freestyle-video-player==0.8.0)\r\n2026-11-14T07:32:01.6400530Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)\r\n2026-11-14T07:32:01.7180992Z Collecting anyio>=4.10 (from httpx2<3,>=2.0.0->huggingface-hub==2.4.0->freestyle-video-player==0.8.0)\r\n2026-11-14T07:32:01.7365430Z   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)\r\n2026-11-14T07:32:01.7852162Z Collecting httpcore2==2.16.0 (from httpx2<3,>=2.0.0->huggingface-hub==2.4.0->freestyle-video-player==0.8.0)\r\n2026-11-14T07:32:01.7969395Z   Downloading httpcore2-2.16.0-py3-none-any.whl.metadata (27 kB)\r\n2026-11-14T07:32:01.8567639Z Collecting idna>=3.18 (from httpx2<3,>=2.0.0->huggingface-hub==2.4.0->freestyle-video-player==0.8.0)\r\n2026-11-14T07:32:01.8687430Z   Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)\r\n2026-11-14T07:32:01.9210104Z Collecting truststore>=0.10 (from httpx2<3,>=2.0.0->huggingface-hub==2.4.0->freestyle-video-player==0.8.0)\r\n2026-11-14T07:32:01.9324810Z   Downloading truststore-0.10.5-py3-none-any.whl.metadata (4.5 kB)\r\n2026-11-14T07:32:02.0022109Z Collecting h11>=0.16 (from httpcore2==2.16.0->httpx2<3,>=2.0.0->huggingface-hub==2.4.0->freestyle-video-player==0.8.0)\r\n2026-11-14T07:32:02.0135270Z   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)\r\n2026-11-14T07:32:02.1021850Z Collecting humanfriendly>=9.1 (from coloredlogs->onnxruntime==1.23.2->freestyle-video-player==0.8.0)\r\n2026-11-14T07:32:02.1136630Z   Downloading humanfriendly-10.0-py2.py3-none-any.whl.metadata (9.2 kB)\r\n2026-11-14T07:32:02.1680980Z Collecting pyreadline3 (from humanfriendly>=9.1->coloredlogs->onnxruntime==1.23.2->freestyle-video-player==0.8.0)\r\n2026-11-14T07:32:02.1837586Z   Downloading pyreadline3-3.5.6-py3-none-any.whl.metadata (4.7 kB)\r\n2026-11-14T07:32:02.2746112Z Collecting mpmath<1.4,>=1.1.0 (from sympy->onnxruntime==1.23.2->freestyle-video-player==0.8.0)\r\n2026-11-14T07:32:02.2906294Z   Downloading mpmath-1.3.0-py3-none-any.whl.metadata (8.6 kB)\r\n2026-11-14T07:32:02.3510073Z Downloading av-19.0.2-cp312-abi3-win_amd64.whl (28.2 MB)\r\n2026-11-14T07:32:02.7249668Z    ---------------------------------------- 28.2/28.2 MB 74.4 MB/s  0:00:00\r\n2026-11-14T07:32:02.7366214Z Downloading build-1.6.1-py3-none-any.whl (31 kB)\r\n2026-11-14T07:32:02.7775776Z Downloading ctranslate2-4.8.5-cp312-cp312-win_amd64.whl (20.4 MB)\r\n2026-11-14T07:32:02.9830146Z    ---------------------------------------- 20.4/20.4 MB 98.8 MB/s  0:00:00\r\n2026-11-14T07:32:02.9979867Z Downloading faster_whisper-1.2.1-py3-none-any.whl (1.1 MB)\r\n2026-11-14T07:32:03.0401907Z    ---------------------------------------- 1.1/1.1 MB 18.2 MB/s  0:00:00\r\n2026-11-14T07:32:03.0537973Z Downloading onnxruntime-1.23.2-cp312-cp312-win_amd64.whl (13.5 MB)\r\n2026-11-14T07:32:03.1785642Z    ---------------------------------------- 13.5/13.5 MB 121.2 MB/s  0:00:00\r\n2026-11-14T07:32:03.1927506Z Downloading tokenizers-0.23.3-cp310-abi3-win_amd64.whl (2.9 MB)\r\n2026-11-14T07:32:03.2417808Z    ---------------------------------------- 2.9/2.9 MB 81.6 MB/s  0:00:00\r\n2026-11-14T07:32:03.2532951Z Downloading huggingface_hub-2.4.0-py3-none-any.whl (857 kB)\r\n2026-11-14T07:32:03.2878495Z    ---------------------------------------- 857.0/857.0 kB 19.2 MB/s  0:00:00\r\n2026-11-14T07:32:03.3034142Z Downloading numpy-2.5.4-cp312-cp312-win_amd64.whl (12.6 MB)\r\n2026-11-14T07:32:03.4296504Z    ---------------------------------------- 12.6/12.6 MB 112.9 MB/s  0:00:00\r\n2026-11-14T07:32:03.4418001Z Downloading pillow-13.0.0-cp312-cp312-win_amd64.whl (7.3 MB)\r\n2026-11-14T07:32:03.5057937Z    ---------------------------------------- 7.3/7.3 MB 89.9 MB/s  0:00:00\r\n2026-11-14T07:32:03.5177069Z Downloading psutil-7.2.2-cp37-abi3-win_amd64.whl (137 kB)\r\n2026-11-14T07:32:03.5769759Z Downloading pyinstaller-6.22.3-py3-none-win_amd64.whl (1.5 MB)\r\n2026-11-14T07:32:03.6274239Z    ---------------------------------------- 1.5/1.5 MB 25.4 MB/s  0:00:00\r\n2026-11-14T07:32:03.6398366Z Downloading pyside6_addons-6.10.3-cp39-abi3-win_amd64.whl (164.7 MB)\r\n2026-11-14T07:32:06.8294265Z    ---------------------------------------- 164.7/164.7 MB 51.6 MB/s  0:00:03\r\n2026-11-14T07:32:06.8424628Z Downloading pyside6_essentials-6.10.3-cp39-abi3-win_amd64.whl (74.6 MB)\r\n2026-11-14T07:32:08.0710727Z    ---------------------------------------- 74.6/74.6 MB 61.0 MB/s  0:00:01\r\n2026-11-14T07:32:08.0829687Z Downloading pytest-9.2.0-py3-none-any.whl (411 kB)\r\n2026-11-14T07:32:08.1159311Z Downloading shiboken6-6.10.3-cp39-abi3-win_amd64.whl (1.2 MB)\r\n2026-11-14T07:32:08.1593056Z    ---------------------------------------- 1.2/1.2 MB 20.9 MB/s  0:00:00\r\n2026-11-14T07:32:08.1733878Z Downloading hf_xet-1.8.0-cp38-abi3-win_amd64.whl (3.9 MB)\r\n2026-11-14T07:32:08.2144867Z    ---------------------------------------- 3.9/3.9 MB 117.7 MB/s  0:00:00\r\n2026-11-14T07:32:08.2297792Z Downloading httpx2-2.16.0-py3-none-any.whl (97 kB)\r\n2026-11-14T07:32:08.2573333Z Downloading httpcore2-2.16.0-py3-none-any.whl (85 kB)\r\n2026-11-14T07:32:08.2884173Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)\r\n2026-11-14T07:32:08.3169036Z Downloading pyyaml-6.0.3-cp312-cp312-win_amd64.whl (154 kB)\r\n2026-11-14T07:32:08.3428481Z Downloading anyio-4.16.0-py3-none-any.whl (134 kB)\r\n2026-11-14T07:32:08.3797701Z Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)\r\n2026-11-14T07:32:08.4218844Z Downloading h11-0.16.0-py3-none-any.whl (37 kB)\r\n2026-11-14T07:32:08.4530949Z Downloading idna-3.20-py3-none-any.whl (69 kB)\r\n2026-11-14T07:32:08.4849778Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)\r\n2026-11-14T07:32:08.5163406Z Downloading pefile-2024.8.26-py3-none-any.whl (74 kB)\r\n2026-11-14T07:32:08.5456639Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)\r\n2026-11-14T07:32:08.5744301Z    ---------------------------------------- 1.3/1.3 MB 61.8 MB/s  0:00:00\r\n2026-11-14T07:32:08.5876201Z Downloading pyinstaller_hooks_contrib-2026.10-py3-none-any.whl (463 kB)\r\n2026-11-14T07:32:08.6176330Z Downloading pywin32_ctypes-0.2.3-py3-none-any.whl (30 kB)\r\n2026-11-14T07:32:08.6360464Z Using cached setuptools-84.2.1-py3-none-any.whl (876 kB)\r\n2026-11-14T07:32:08.6486809Z Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)\r\n2026-11-14T07:32:08.6818047Z Downloading truststore-0.10.5-py3-none-any.whl (19 kB)\r\n2026-11-14T07:32:08.7093928Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)\r\n2026-11-14T07:32:08.7343110Z Downloading altgraph-0.17.5-py2.py3-none-any.whl (21 kB)\r\n2026-11-14T07:32:08.7625457Z Downloading coloredlogs-15.0.1-py2.py3-none-any.whl (46 kB)\r\n2026-11-14T07:32:08.7935659Z Downloading humanfriendly-10.0-py2.py3-none-any.whl (86 kB)\r\n2026-11-14T07:32:08.8208875Z Downloading flatbuffers-25.12.19-py2.py3-none-any.whl (26 kB)\r\n2026-11-14T07:32:08.8478242Z Downloading protobuf-7.36.2-cp310-abi3-win_amd64.whl (456 kB)\r\n2026-11-14T07:32:08.8823572Z Downloading pyproject_hooks-1.3.3-py3-none-any.whl (10 kB)\r\n2026-11-14T07:32:08.9078210Z Downloading pyreadline3-3.5.6-py3-none-any.whl (85 kB)\r\n2026-11-14T07:32:08.9380052Z Downloading sympy-1.14.0-py3-none-any.whl (6.3 MB)\r\n2026-11-14T07:32:08.9863785Z    ---------------------------------------- 6.3/6.3 MB 128.5 MB/s  0:00:00\r\n2026-11-14T07:32:08.9979535Z Downloading mpmath-1.3.0-py3-none-any.whl (536 kB)\r\n2026-11-14T07:32:09.0202295Z    ---------------------------------------- 536.2/536.2 kB 17.1 MB/s  0:00:00\r\n2026-11-14T07:32:09.5405967Z Building wheels for collected packages: freestyle-video-player\r\n2026-11-14T07:32:09.5444625Z   Building wheel for freestyle-video-player (pyproject.toml): started\r\n2026-11-14T07:32:10.0411816Z   Building wheel for freestyle-video-player (pyproject.toml): finished with status 'done'\r\n2026-11-14T07:32:10.0447665Z   Created wheel for freestyle-video-player: filename=freestyle_video_player-0.8.0-py3-none-any.whl size=221948 sha256=ea9afd1c6d2739b8b045a9594b0cbb30f4b4d0389ae2c470d56694d085b6cc10\r\n2026-11-14T07:32:10.0450216Z   Stored in directory: C:\\Users\\runneradmin\\AppData\\Local\\Temp\\pip-ephem-wheel-cache-f917sdft\\wheels\\ee\\fb\\0e\\70acc9d63991658a22e1b60696008b659ff2fbcec01c58f80d\r\n2026-11-14T07:32:10.0484005Z Successfully built freestyle-video-player\r\n2026-11-14T07:32:10.1951367Z Installing collected packages: mpmath, flatbuffers, altgraph, typing-extensions, truststore, tqdm, sympy, shiboken6, setuptools, pyyaml, pywin32-ctypes, pyreadline3, pyproject_hooks, pyinstaller-hooks-contrib, pygments, psutil, protobuf, pluggy, Pillow, pefile, numpy, iniconfig, idna, hf-xet, h11, fsspec, av, pytest, PySide6-Essentials, pyinstaller, humanfriendly, httpcore2, ctranslate2, build, anyio, PySide6-Addons, httpx2, coloredlogs, onnxruntime, huggingface-hub, tokenizers, faster-whisper, freestyle-video-player\r\n2026-11-14T07:32:56.1603059Z \r\n2026-11-14T07:32:56.1652056Z Successfully installed Pillow-13.0.0 PySide6-Addons-6.10.3 PySide6-Essentials-6.10.3 altgraph-0.17.5 anyio-4.16.0 av-19.0.2 build-1.6.1 coloredlogs-15.0.1 ctranslate2-4.8.5 faster-whisper-1.2.1 flatbuffers-25.12.19 freestyle-video-player-0.8.0 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.0 httpcore2-2.16.0 httpx2-2.16.0 huggingface-hub-2.4.0 humanfriendly-10.0 idna-3.20 iniconfig-2.3.1 mpmath-1.3.0 numpy-2.5.4 onnxruntime-1.23.2 pefile-2024.8.26 pluggy-1.7.0 protobuf-7.36.2 psutil-7.2.2 pygments-2.21.0 pyinstaller-6.22.3 pyinstaller-hooks-contrib-2026.10 pyproject_hooks-1.3.3 pyreadline3-3.5.6 pytest-9.2.0 pywin32-ctypes-0.2.3 pyyaml-6.0.3 setuptools-84.2.1 shiboken6-6.10.3 sympy-1.14.0 tokenizers-0.23.3 tqdm-4.70.1 truststore-0.10.5 typing-extensions-4.16.0\r\n2026-11-14T07:32:56.7619515Z ##[group]Run actions/cache/restore@v5\r\n2026-11-14T07:32:56.7619882Z with:\r\n2026-11-14T07:32:56.7620064Z   path: models/weights\r\n2026-11-14T07:32:56.7620477Z   key: offline-models-v2-2ac795e2a5b05925ee4c590b9076f207e48aa5f484b01e120086e44525c1f305\r\n2026-11-14T07:32:56.7620956Z   enableCrossOsArchive: true\r\n2026-11-14T07:32:56.7621205Z   fail-on-cache-miss: true\r\n2026-11-14T07:32:56.7621410Z   lookup-only: false\r\n2026-11-14T07:32:56.7621599Z env:\r\n2026-11-14T07:32:56.7621767Z   QT_QPA_PLATFORM: offscreen\r\n2026-11-14T07:32:56.7621975Z   HF_HUB_OFFLINE: 1\r\n2026-11-14T07:32:56.7622156Z   TRANSFORMERS_OFFLINE: 1\r\n2026-11-14T07:32:56.7622450Z   pythonLocation: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-14T07:32:56.7622897Z   PKG_CONFIG_PATH: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64/lib/pkgconfig\r\n2026-11-14T07:32:56.7623330Z   Python_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-14T07:32:56.7623771Z   Python2_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-14T07:32:56.7624170Z   Python3_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-14T07:32:56.7624501Z ##[endgroup]\r\n2026-11-14T07:32:57.6013573Z ##[error]Failed to restore cache entry. Exiting as fail-on-cache-miss is set. Input key: offline-models-v2-2ac795e2a5b05925ee4c590b9076f207e48aa5f484b01e120086e44525c1f305\r\n2026-11-14T07:32:57.6303085Z ##[group]Run actions/upload-artifact@v6\r\n2026-11-14T07:32:57.6303533Z with:\r\n2026-11-14T07:32:57.6303799Z   name: build-failure-windows-x64\r\n2026-11-14T07:32:57.6304819Z   path: dist/release/*.json\ndist/release/*.png\nartifacts/build-*/build-inventory.json\nartifacts/build-*/pyinstaller/player/warn-*.txt\n\r\n2026-11-14T07:32:57.6305765Z   retention-days: 7\r\n2026-11-14T07:32:57.6306077Z   if-no-files-found: warn\r\n2026-11-14T07:32:57.6306423Z   compression-level: 6\r\n2026-11-14T07:32:57.6306747Z   overwrite: false\r\n2026-11-14T07:32:57.6307069Z   include-hidden-files: false\r\n2026-11-14T07:32:57.6307424Z env:\r\n2026-11-14T07:32:57.6307694Z   QT_QPA_PLATFORM: offscreen\r\n2026-11-14T07:32:57.6308042Z   HF_HUB_OFFLINE: 1\r\n2026-11-14T07:32:57.6308348Z   TRANSFORMERS_OFFLINE: 1\r\n2026-11-14T07:32:57.6308842Z   pythonLocation: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-14T07:32:57.6309622Z   PKG_CONFIG_PATH: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64/lib/pkgconfig\r\n2026-11-14T07:32:57.6310450Z   Python_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-14T07:32:57.6311143Z   Python2_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-14T07:32:57.6311828Z   Python3_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-14T07:32:57.6312365Z ##[endgroup]\r\n2026-11-14T07:32:57.9152814Z Multiple search paths detected. Calculating the least common ancestor of all paths\r\n2026-11-14T07:32:57.9155349Z The least common ancestor is D:\\a\\freestyle-video-player\\freestyle-video-player. This will be the root directory of the artifact\r\n2026-11-14T07:32:57.9162382Z ##[warning]No files were found with the provided path: dist/release/*.json\ndist/release/*.png\nartifacts/build-*/build-inventory.json\nartifacts/build-*/pyinstaller/player/warn-*.txt. No artifacts will be uploaded.\r\n2026-11-14T07:32:57.9496077Z Post job cleanup.\r\n2026-11-14T07:32:58.2271601Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" version\r\n2026-11-14T07:32:58.2749879Z git version 2.56.1.windows.1\r\n2026-11-14T07:32:58.3071028Z Temporarily overriding HOME='D:\\a\\_temp\\df4b9e83-4283-4102-a839-380ac6a07738' before making global git config changes\r\n2026-11-14T07:32:58.3072525Z Adding repository directory to the temporary git global config as a safe directory\r\n2026-11-14T07:32:58.3074616Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --global --add safe.directory D:\\a\\freestyle-video-player\\freestyle-video-player\r\n2026-11-14T07:32:58.3504189Z Removing SSH command configuration\r\n2026-11-14T07:32:58.3581399Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --name-only --get-regexp core\\.sshCommand\r\n2026-11-14T07:32:58.3932689Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" submodule foreach --recursive \"sh -c \\\"git config --local --name-only --get-regexp 'core\\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\\\"\"\r\n2026-11-14T07:32:59.2534629Z Removing HTTP extra header\r\n2026-11-14T07:32:59.2558648Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --name-only --get-regexp http\\.https\\:\\/\\/github\\.com\\/\\.extraheader\r\n2026-11-14T07:32:59.3486507Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" submodule foreach --recursive \"sh -c \\\"git config --local --name-only --get-regexp 'http\\.https\\:\\/\\/github\\.com\\/\\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\\\"\"\r\n2026-11-14T07:33:00.0285412Z Removing includeIf entries pointing to credentials config files\r\n2026-11-14T07:33:00.0288534Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --name-only --get-regexp ^includeIf\\.gitdir:\r\n2026-11-14T07:33:00.0628533Z includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/.git.path\r\n2026-11-14T07:33:00.0643483Z includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/.git/worktrees/*.path\r\n2026-11-14T07:33:00.0716173Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --get-all includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/.git.path\r\n2026-11-14T07:33:00.1055398Z D:\\a\\_temp\\git-credentials-06ee6efd-5c84-4e44-8967-c9e69eff2485.config\r\n2026-11-14T07:33:00.1139477Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --unset includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/.git.path D:\\a\\_temp\\git-credentials-06ee6efd-5c84-4e44-8967-c9e69eff2485.config\r\n2026-11-14T07:33:00.1606884Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --get-all includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/.git/worktrees/*.path\r\n2026-11-14T07:33:00.1952779Z D:\\a\\_temp\\git-credentials-06ee6efd-5c84-4e44-8967-c9e69eff2485.config\r\n2026-11-14T07:33:00.2042961Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --unset includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/.git/worktrees/*.path D:\\a\\_temp\\git-credentials-06ee6efd-5c84-4e44-8967-c9e69eff2485.config\r\n2026-11-14T07:33:00.2462715Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" submodule foreach --recursive \"git config --local --show-origin --name-only --get-regexp remote.origin.url\"\r\n2026-11-14T07:33:00.8425942Z Removing credentials config 'D:\\a\\_temp\\git-credentials-06ee6efd-5c84-4e44-8967-c9e69eff2485.config'\r\n2026-11-14T07:33:00.8568909Z Cleaning up orphan processes\r\n"
+        },
+        {
+          "id": 132376630525,
+          "name": "installers (macos-arm64, macos-15)",
+          "status": "completed",
+          "conclusion": "failure",
+          "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43571339958/job/132376630525",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v6",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v7",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run python -m pip install '.[dev]'",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/cache/restore@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install native Linux build dependencies",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Install native macOS video engine",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Fetch pinned Windows runtime archive",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Prepare pinned Windows video engine and runtime",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Install Inno Setup if needed",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Run source tests on this OS",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build Windows installer and verify bundled runtimes",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Build macOS app and DMG and verify bundled runtimes",
+              "status": "completed",
+              "conclusion": "failure"
+            },
+            {
+              "name": "Build Linux archive and deb and verify bundled runtimes",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Test Windows install, offline startup and uninstall data preservation",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Test extracted Linux installer",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Test mounted macOS distribution",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Run actions/upload-artifact@v6",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Run actions/upload-artifact@v6",
+              "status": "completed",
+              "conclusion": "failure"
+            },
+            {
+              "name": "Post Run actions/setup-python@v7",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Post Run actions/checkout@v6",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ],
+          "log_tail": "26-11-14T07:35:23.5533900Z 890 INFO: checking Analysis\n2026-11-14T07:35:23.5534810Z 890 INFO: Building Analysis because Analysis-00.toc is non existent\n2026-11-14T07:35:23.5535480Z 890 INFO: Looking for Python shared library...\n2026-11-14T07:35:23.7395550Z 1077 INFO: Using Python shared library: /Library/Frameworks/Python.framework/Versions/3.12/Python\n2026-11-14T07:35:23.7396470Z 1077 INFO: Running Analysis Analysis-00.toc\n2026-11-14T07:35:23.7397090Z 1077 INFO: Target bytecode optimization level: 0\n2026-11-14T07:35:23.7397580Z 1077 INFO: Initializing module dependency graph...\n2026-11-14T07:35:23.8446870Z 1182 INFO: Initializing module graph hook caches...\n2026-11-14T07:35:23.8877980Z 1225 INFO: Analyzing modules for base_library.zip ...\n2026-11-14T07:35:24.8472510Z 2184 INFO: Processing standard module hook 'hook-heapq.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:24.9690390Z 2306 INFO: Processing standard module hook 'hook-encodings.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:26.2845190Z 3621 INFO: Processing standard module hook 'hook-math.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:26.4883700Z 3825 INFO: Processing standard module hook 'hook-pickle.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:27.9639420Z 5301 INFO: Caching module dependency graph...\n2026-11-14T07:35:27.9977510Z 5335 INFO: Analyzing /Users/runner/work/freestyle-video-player/freestyle-video-player/src/freestyle_video_player/__main__.py\n2026-11-14T07:35:28.0488310Z 5386 INFO: Processing standard module hook 'hook-multiprocessing.util.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:28.1598870Z 5497 INFO: Processing standard module hook 'hook-xml.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:28.3723600Z 5710 INFO: Processing standard module hook 'hook-_ctypes.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:28.4222310Z 5759 INFO: Processing standard module hook 'hook-platform.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:28.5578790Z 5895 INFO: Processing standard module hook 'hook-numpy.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:28.8902270Z 6227 INFO: Processing pre-safe-import-module hook 'hook-typing_extensions.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/pre_safe_import_module'\n2026-11-14T07:35:28.8929200Z 6230 INFO: SetuptoolsInfo: initializing cached setuptools info...\n2026-11-14T07:35:30.1452670Z 7482 INFO: Processing standard module hook 'hook-sysconfig.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:30.1572920Z 7495 INFO: Processing standard module hook 'hook-_osx_support.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:30.5187560Z 7856 INFO: Processing standard module hook 'hook-webbrowser.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:31.5614390Z 8899 INFO: Processing standard module hook 'hook-difflib.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:31.8759960Z 9213 INFO: Processing standard module hook 'hook-psutil.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/_pyinstaller_hooks_contrib/stdhooks'\n2026-11-14T07:35:32.3053320Z 9643 INFO: Processing standard module hook 'hook-onnxruntime.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/_pyinstaller_hooks_contrib/stdhooks'\n2026-11-14T07:35:32.3589080Z 9696 INFO: Processing pre-safe-import-module hook 'hook-tensorflow.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/_pyinstaller_hooks_contrib/pre_safe_import_module'\n2026-11-14T07:35:32.3652180Z 9703 INFO: Processing standard module hook 'hook-av.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/_pyinstaller_hooks_contrib/stdhooks'\n2026-11-14T07:35:33.0270770Z 10364 INFO: Processing pre-safe-import-module hook 'hook-importlib_resources.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/pre_safe_import_module'\n2026-11-14T07:35:33.2382510Z 10576 INFO: Processing standard module hook 'hook-anyio.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/_pyinstaller_hooks_contrib/stdhooks'\n2026-11-14T07:35:34.1889610Z 11526 INFO: Processing pre-safe-import-module hook 'hook-backports.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/pre_safe_import_module'\n2026-11-14T07:35:34.1900640Z 11527 INFO: Setuptools: 'backports' appears to be a full setuptools-vendored copy - creating alias to 'setuptools._vendor.backports'!\n2026-11-14T07:35:34.1940620Z 11531 INFO: Processing standard module hook 'hook-setuptools.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:34.2033150Z 11541 INFO: Processing pre-safe-import-module hook 'hook-distutils.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/pre_safe_import_module'\n2026-11-14T07:35:34.2292620Z 11566 INFO: Processing pre-safe-import-module hook 'hook-jaraco.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/pre_safe_import_module'\n2026-11-14T07:35:34.2297950Z 11567 INFO: Setuptools: 'jaraco' appears to be a full setuptools-vendored copy - creating alias to 'setuptools._vendor.jaraco'!\n2026-11-14T07:35:34.2368020Z 11574 INFO: Processing pre-safe-import-module hook 'hook-more_itertools.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/pre_safe_import_module'\n2026-11-14T07:35:34.2379160Z 11575 INFO: Setuptools: 'more_itertools' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.more_itertools'!\n2026-11-14T07:35:34.3645750Z 11702 INFO: Processing pre-safe-import-module hook 'hook-packaging.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/pre_safe_import_module'\n2026-11-14T07:35:34.5756980Z 11913 INFO: Processing standard module hook 'hook-setuptools._vendor.jaraco.text.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:35.0390750Z 12376 INFO: Processing pre-safe-import-module hook 'hook-tomli.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/pre_safe_import_module'\n2026-11-14T07:35:35.0403000Z 12378 INFO: Setuptools: 'tomli' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.tomli'!\n2026-11-14T07:35:35.5920830Z 12929 INFO: Processing pre-safe-import-module hook 'hook-wheel.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/pre_safe_import_module'\n2026-11-14T07:35:35.5926020Z 12930 INFO: Setuptools: 'wheel' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.wheel'!\n2026-11-14T07:35:35.9362660Z 13273 INFO: Processing standard module hook 'hook-pygments.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:37.1474000Z 14485 INFO: Processing standard module hook 'hook-sqlite3.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:38.2077930Z 15545 INFO: Processing standard module hook 'hook-PIL.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:38.3043080Z 15641 INFO: Processing standard module hook 'hook-PIL.Image.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:38.5642810Z 15901 INFO: Processing standard module hook 'hook-xml.etree.cElementTree.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:38.6984950Z 16035 INFO: Processing standard module hook 'hook-PIL.ImageFilter.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:39.4194830Z 16757 INFO: Processing standard module hook 'hook-fsspec.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/_pyinstaller_hooks_contrib/stdhooks'\n2026-11-14T07:35:40.3683170Z 17705 INFO: Processing standard module hook 'hook-PySide6.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:40.3854610Z 17723 INFO: Processing standard module hook 'hook-shiboken6.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:40.6255880Z 17963 INFO: Processing standard module hook 'hook-PySide6.QtNetwork.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:41.9284930Z 19265 INFO: Processing standard module hook 'hook-PySide6.QtCore.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:42.2765540Z 19614 INFO: Processing standard module hook 'hook-PySide6.QtMultimedia.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:43.1702870Z 20508 INFO: Processing standard module hook 'hook-PySide6.QtGui.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:44.4685940Z 21806 INFO: Processing standard module hook 'hook-PySide6.QtWidgets.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:45.1095840Z 22447 INFO: Processing standard module hook 'hook-PySide6.QtOpenGLWidgets.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:45.4175990Z 22755 INFO: Analyzing hidden import 'PySide6.QtSvg'\n2026-11-14T07:35:45.4233810Z 22761 INFO: Processing standard module hook 'hook-PySide6.QtSvg.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:45.5640040Z 22901 INFO: Processing module hooks (post-graph stage)...\n2026-11-14T07:35:46.0330860Z 23370 INFO: Processing standard module hook 'hook-PySide6.QtConcurrent.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:46.1899300Z 23527 INFO: Processing standard module hook 'hook-PySide6.QtMultimediaWidgets.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:46.6693250Z 24006 INFO: Processing standard module hook 'hook-PIL.SpiderImagePlugin.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:48.3967320Z 25734 INFO: Processing standard module hook 'hook-PySide6.QtOpenGL.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:48.8729890Z 26210 INFO: Processing standard module hook 'hook-PySide6.QtDBus.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:50.9741980Z 28311 INFO: Performing binary vs. data reclassification (286 entries)\n2026-11-14T07:35:51.1936450Z 28531 INFO: Looking for ctypes DLLs\n2026-11-14T07:35:51.2309450Z 28568 WARNING: Library ntdll required via ctypes not found\n2026-11-14T07:35:51.2749820Z 28612 INFO: Analyzing run-time hooks ...\n2026-11-14T07:35:51.2805490Z 28618 INFO: Including run-time hook 'pyi_rth_inspect.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/rthooks'\n2026-11-14T07:35:51.2839160Z 28620 INFO: Including run-time hook 'pyi_rth_pyside6.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/rthooks'\n2026-11-14T07:35:51.2850460Z 28622 INFO: Processing pre-find-module-path hook 'hook-_pyi_rth_utils.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/pre_find_module_path'\n2026-11-14T07:35:51.2875330Z 28625 INFO: Processing standard module hook 'hook-_pyi_rth_utils.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:35:51.2902660Z 28628 INFO: Including run-time hook 'pyi_rth_pkgutil.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/rthooks'\n2026-11-14T07:35:51.2925180Z 28630 INFO: Including run-time hook 'pyi_rth_setuptools.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/rthooks'\n2026-11-14T07:35:51.2937140Z 28631 INFO: Including run-time hook 'pyi_rth_multiprocessing.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/rthooks'\n2026-11-14T07:35:51.3206520Z 28658 INFO: Creating base_library.zip...\n2026-11-14T07:35:51.3356200Z 28673 INFO: Looking for dynamic libraries\n2026-11-14T07:35:53.9791750Z 31316 INFO: Warnings written to /Users/runner/work/freestyle-video-player/freestyle-video-player/artifacts/build-macos/pyinstaller/player/warn-player.txt\n2026-11-14T07:35:54.0443680Z 31382 INFO: Graph cross-reference written to /Users/runner/work/freestyle-video-player/freestyle-video-player/artifacts/build-macos/pyinstaller/player/xref-player.html\n2026-11-14T07:35:54.7114850Z 32049 INFO: checking PYZ\n2026-11-14T07:35:54.7117760Z 32049 INFO: Building PYZ because PYZ-00.toc is non existent\n2026-11-14T07:35:54.7120380Z 32049 INFO: Building PYZ (ZlibArchive) /Users/runner/work/freestyle-video-player/freestyle-video-player/artifacts/build-macos/pyinstaller/player/PYZ-00.pyz\n2026-11-14T07:35:56.1751970Z 33506 INFO: Building PYZ (ZlibArchive) /Users/runner/work/freestyle-video-player/freestyle-video-player/artifacts/build-macos/pyinstaller/player/PYZ-00.pyz completed successfully.\n2026-11-14T07:35:56.2025570Z 33536 INFO: EXE target arch: arm64\n2026-11-14T07:35:56.2034080Z 33536 INFO: Code signing identity: None\n2026-11-14T07:35:56.2060140Z 33540 INFO: checking PKG\n2026-11-14T07:35:56.2067240Z 33540 INFO: Building PKG because PKG-00.toc is non existent\n2026-11-14T07:35:56.2095260Z 33540 INFO: Building PKG (CArchive) FreestyleVideoPlayer.pkg\n2026-11-14T07:35:56.2440740Z 33581 INFO: Building PKG (CArchive) FreestyleVideoPlayer.pkg completed successfully.\n2026-11-14T07:35:56.2477160Z 33582 INFO: Bootloader /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/bootloader/Darwin-64bit/runw\n2026-11-14T07:35:56.2593630Z 33582 INFO: checking EXE\n2026-11-14T07:35:56.2653660Z 33582 INFO: Building EXE because EXE-00.toc is non existent\n2026-11-14T07:35:56.2661610Z 33582 INFO: Building EXE from EXE-00.toc\n2026-11-14T07:35:56.2665310Z 33582 INFO: Copying bootloader EXE to /Users/runner/work/freestyle-video-player/freestyle-video-player/artifacts/build-macos/pyinstaller/player/FreestyleVideoPlayer\n2026-11-14T07:35:56.2667210Z 33584 INFO: Converting EXE to target arch (arm64)\n2026-11-14T07:35:58.5867690Z 35920 INFO: Removing signature(s) from EXE\n2026-11-14T07:35:58.6178100Z 35955 INFO: Modifying Mach-O image UUID(s) in EXE\n2026-11-14T07:35:58.6415290Z 35978 INFO: Appending PKG archive to EXE\n2026-11-14T07:35:58.6506980Z 35988 INFO: Fixing EXE headers for code signing\n2026-11-14T07:35:58.6816600Z 36019 INFO: Rewriting the executable's macOS SDK version (26.2.0) to match the SDK version of the Python library (12.1.0) in order to avoid inconsistent behavior and potential UI issues in the frozen application.\n2026-11-14T07:35:58.6854270Z 36023 INFO: Re-signing the EXE\n2026-11-14T07:35:58.7448420Z 36082 INFO: Building EXE from EXE-00.toc completed successfully.\n2026-11-14T07:35:58.7595190Z 36097 INFO: checking COLLECT\n2026-11-14T07:35:58.7598420Z 36097 INFO: Building COLLECT because COLLECT-00.toc is non existent\n2026-11-14T07:35:58.7600040Z 36097 INFO: Building COLLECT COLLECT-00.toc\n2026-11-14T07:36:20.8612620Z 58196 INFO: Building COLLECT COLLECT-00.toc completed successfully.\n2026-11-14T07:36:20.8770700Z 58213 INFO: checking BUNDLE\n2026-11-14T07:36:20.8771730Z 58213 INFO: Building BUNDLE because BUNDLE-00.toc is non existent\n2026-11-14T07:36:20.8774100Z 58213 INFO: Building BUNDLE BUNDLE-00.toc\n2026-11-14T07:36:31.3839630Z 68721 INFO: Signing the BUNDLE...\n2026-11-14T07:36:35.5429750Z 72879 INFO: Building BUNDLE BUNDLE-00.toc completed successfully.\n2026-11-14T07:36:35.5563310Z 72893 INFO: Build complete! The results are available in: /Users/runner/work/freestyle-video-player/freestyle-video-player/artifacts/build-macos/bundle\n2026-11-14T07:37:15.5337980Z /Users/runner/work/freestyle-video-player/freestyle-video-player/artifacts/build-macos/bundle/FreestyleVideoPlayer.app: replacing existing signature\n2026-11-14T07:37:51.7756220Z hdiutil: create failed - Resource busy\n2026-11-14T07:37:51.7803770Z Traceback (most recent call last):\n2026-11-14T07:37:51.7847420Z   File \"/Users/runner/work/freestyle-video-player/freestyle-video-player/tools/build_release.py\", line 239, in <module>\n2026-11-14T07:37:51.8124500Z     main()\n2026-11-14T07:37:51.8132380Z   File \"/Users/runner/work/freestyle-video-player/freestyle-video-player/tools/build_release.py\", line 228, in main\n2026-11-14T07:37:51.8134480Z     macos_dmg(app, output, work, args.codesign_identity)\n2026-11-14T07:37:51.8136310Z   File \"/Users/runner/work/freestyle-video-player/freestyle-video-player/tools/build_release.py\", line 136, in macos_dmg\n2026-11-14T07:37:51.8138450Z     subprocess.run([\"hdiutil\", \"create\", \"-volname\", \"Freestyle Video Player\", \"-srcfolder\", str(staging),\n2026-11-14T07:37:51.8140890Z   File \"/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/subprocess.py\", line 571, in run\n2026-11-14T07:37:51.8849890Z     raise CalledProcessError(retcode, process.args,\n2026-11-14T07:37:51.8853960Z subprocess.CalledProcessError: Command '['hdiutil', 'create', '-volname', 'Freestyle Video Player', '-srcfolder', '/Users/runner/work/freestyle-video-player/freestyle-video-player/artifacts/build-macos/dmg', '-ov', '-format', 'UDZO', '/Users/runner/work/freestyle-video-player/freestyle-video-player/dist/release/FreestyleVideoPlayer-0.8.0-macos-arm64.dmg']' returned non-zero exit status 1.\n2026-11-14T07:37:51.9614060Z ##[error]Process completed with exit code 1.\n2026-11-14T07:37:52.3169220Z ##[group]Run actions/upload-artifact@v6\n2026-11-14T07:37:52.3169750Z with:\n2026-11-14T07:37:52.3170030Z   name: build-failure-macos-arm64\n2026-11-14T07:37:52.3170620Z   path: dist/release/*.json\ndist/release/*.png\nartifacts/build-*/build-inventory.json\nartifacts/build-*/pyinstaller/player/warn-*.txt\n\n2026-11-14T07:37:52.3808980Z   retention-days: 7\n2026-11-14T07:37:52.3809260Z   if-no-files-found: warn\n2026-11-14T07:37:52.3809540Z   compression-level: 6\n2026-11-14T07:37:52.3809750Z   overwrite: false\n2026-11-14T07:37:52.3810000Z   include-hidden-files: false\n2026-11-14T07:37:52.3810220Z env:\n2026-11-14T07:37:52.3810470Z   QT_QPA_PLATFORM: offscreen\n2026-11-14T07:37:52.3810720Z   HF_HUB_OFFLINE: 1\n2026-11-14T07:37:52.3810950Z   TRANSFORMERS_OFFLINE: 1\n2026-11-14T07:37:52.3811380Z   pythonLocation: /Users/runner/hostedtoolcache/Python/3.12.10/arm64\n2026-11-14T07:37:52.3811850Z   PKG_CONFIG_PATH: /Users/runner/hostedtoolcache/Python/3.12.10/arm64/lib/pkgconfig\n2026-11-14T07:37:52.3812750Z   Python_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.12.10/arm64\n2026-11-14T07:37:52.3813210Z   Python2_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.12.10/arm64\n2026-11-14T07:37:52.3813710Z   Python3_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.12.10/arm64\n2026-11-14T07:37:52.3814080Z ##[endgroup]\n2026-11-14T07:37:54.7710330Z Multiple search paths detected. Calculating the least common ancestor of all paths\n2026-11-14T07:37:54.7712690Z The least common ancestor is /Users/runner/work/freestyle-video-player/freestyle-video-player. This will be the root directory of the artifact\n2026-11-14T07:37:54.7713430Z With the provided path, there will be 3 files uploaded\n2026-11-14T07:37:54.7714890Z Artifact name is valid!\n2026-11-14T07:37:54.7715320Z Root directory input is valid!\n2026-11-14T07:37:55.0162480Z ##[error]Failed to CreateArtifact: Artifact storage quota has been hit. Unable to upload any new artifacts. Usage is recalculated every 6-12 hours.\nMore info on storage limits: https://docs.github.com/en/billing/managing-billing-for-github-actions/about-billing-for-github-actions#calculating-minute-and-storage-spending\n2026-11-14T07:37:55.0332100Z Post job cleanup.\n2026-11-14T07:37:55.1737720Z [command]/opt/homebrew/bin/git version\n2026-11-14T07:37:55.1978490Z git version 2.56.0\n2026-11-14T07:37:55.2001740Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/3518db77-fa93-47c9-aa80-6b7b8d8c7b89/.gitconfig'\n2026-11-14T07:37:55.2011250Z Temporarily overriding HOME='/Users/runner/work/_temp/3518db77-fa93-47c9-aa80-6b7b8d8c7b89' before making global git config changes\n2026-11-14T07:37:55.2015960Z Adding repository directory to the temporary git global config as a safe directory\n2026-11-14T07:37:55.2016640Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/freestyle-video-player/freestyle-video-player\n2026-11-14T07:37:55.2139300Z Removing SSH command configuration\n2026-11-14T07:37:55.2146580Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\\.sshCommand\n2026-11-14T07:37:55.2225310Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'core\\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\"\n2026-11-14T07:37:55.3398650Z Removing HTTP extra header\n2026-11-14T07:37:55.3402970Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\\.https\\:\\/\\/github\\.com\\/\\.extraheader\n2026-11-14T07:37:55.3465660Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'http\\.https\\:\\/\\/github\\.com\\/\\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\"\n2026-11-14T07:37:55.4602050Z Removing includeIf entries pointing to credentials config files\n2026-11-14T07:37:55.4602590Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\\.gitdir:\n2026-11-14T07:37:55.4603560Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url\n2026-11-14T07:37:55.6863520Z Cleaning up orphan processes\n2026-11-14T07:37:55.8070710Z Terminate orphan process: pid (10489) (diskimages-help)\n"
+        },
+        {
+          "id": 132376630546,
+          "name": "installers (macos-x64, macos-15-intel)",
+          "status": "completed",
+          "conclusion": "failure",
+          "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43571339958/job/132376630546",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v6",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v7",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run python -m pip install '.[dev]'",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/cache/restore@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install native Linux build dependencies",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Install native macOS video engine",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Fetch pinned Windows runtime archive",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Prepare pinned Windows video engine and runtime",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Install Inno Setup if needed",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Run source tests on this OS",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build Windows installer and verify bundled runtimes",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Build macOS app and DMG and verify bundled runtimes",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build Linux archive and deb and verify bundled runtimes",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Test Windows install, offline startup and uninstall data preservation",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Test extracted Linux installer",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Test mounted macOS distribution",
+              "status": "completed",
+              "conclusion": "failure"
+            },
+            {
+              "name": "Run actions/upload-artifact@v6",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Run actions/upload-artifact@v6",
+              "status": "completed",
+              "conclusion": "failure"
+            },
+            {
+              "name": "Post Run actions/setup-python@v7",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Post Run actions/checkout@v6",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ],
+          "log_tail": "from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/pre_safe_import_module'\n2026-11-14T07:37:15.6263240Z 33949 INFO: Processing standard module hook 'hook-setuptools._vendor.jaraco.text.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:37:16.9438530Z 35266 INFO: Processing pre-safe-import-module hook 'hook-tomli.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/pre_safe_import_module'\n2026-11-14T07:37:16.9452430Z 35267 INFO: Setuptools: 'tomli' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.tomli'!\n2026-11-14T07:37:18.4390700Z 36756 INFO: Processing pre-safe-import-module hook 'hook-wheel.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/pre_safe_import_module'\n2026-11-14T07:37:18.4422200Z 36756 INFO: Setuptools: 'wheel' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.wheel'!\n2026-11-14T07:37:19.7740430Z 38085 INFO: Processing standard module hook 'hook-pygments.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:37:22.4852560Z 40805 INFO: Processing standard module hook 'hook-sqlite3.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:37:27.2911940Z 45614 INFO: Processing standard module hook 'hook-fsspec.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/_pyinstaller_hooks_contrib/stdhooks'\n2026-11-14T07:37:29.0408940Z 47359 INFO: Processing standard module hook 'hook-PySide6.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:37:29.0462850Z 47363 INFO: Processing standard module hook 'hook-shiboken6.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:37:29.6404850Z 47963 INFO: Processing standard module hook 'hook-PySide6.QtNetwork.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:37:32.6941500Z 51014 INFO: Processing standard module hook 'hook-PySide6.QtCore.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:37:33.6258090Z 51948 INFO: Processing standard module hook 'hook-PySide6.QtMultimedia.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:37:36.4056280Z 54728 INFO: Processing standard module hook 'hook-PySide6.QtGui.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:37:39.9453730Z 58267 INFO: Processing standard module hook 'hook-PySide6.QtWidgets.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:37:41.8294170Z 60152 INFO: Processing standard module hook 'hook-PySide6.QtOpenGLWidgets.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:37:42.4881650Z 60810 INFO: Analyzing hidden import 'PySide6.QtSvg'\n2026-11-14T07:37:42.5271350Z 60834 INFO: Processing standard module hook 'hook-PySide6.QtSvg.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:37:42.8233630Z 61146 INFO: Processing module hooks (post-graph stage)...\n2026-11-14T07:37:44.9465280Z 63269 INFO: Processing standard module hook 'hook-PySide6.QtConcurrent.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:37:45.3005960Z 63623 INFO: Processing standard module hook 'hook-PySide6.QtMultimediaWidgets.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:37:46.4708280Z 64787 INFO: Processing standard module hook 'hook-PIL.SpiderImagePlugin.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:37:52.1366040Z 70439 INFO: Processing standard module hook 'hook-PySide6.QtOpenGL.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:37:52.7685870Z 71091 INFO: Processing standard module hook 'hook-PySide6.QtDBus.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:37:59.4013250Z 77566 INFO: Performing binary vs. data reclassification (287 entries)\n2026-11-14T07:37:59.8854460Z 78207 INFO: Looking for ctypes DLLs\n2026-11-14T07:38:00.0527780Z 78374 WARNING: Library ntdll required via ctypes not found\n2026-11-14T07:38:00.2382650Z 78561 INFO: Analyzing run-time hooks ...\n2026-11-14T07:38:00.2559490Z 78576 INFO: Including run-time hook 'pyi_rth_inspect.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/rthooks'\n2026-11-14T07:38:00.2639060Z 78581 INFO: Including run-time hook 'pyi_rth_pyside6.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/rthooks'\n2026-11-14T07:38:00.2696450Z 78587 INFO: Processing pre-find-module-path hook 'hook-_pyi_rth_utils.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/pre_find_module_path'\n2026-11-14T07:38:00.2754060Z 78589 INFO: Processing standard module hook 'hook-_pyi_rth_utils.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks'\n2026-11-14T07:38:00.2757800Z 78594 INFO: Including run-time hook 'pyi_rth_pkgutil.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/rthooks'\n2026-11-14T07:38:00.2817840Z 78599 INFO: Including run-time hook 'pyi_rth_setuptools.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/rthooks'\n2026-11-14T07:38:00.2880870Z 78602 INFO: Including run-time hook 'pyi_rth_multiprocessing.py' from '/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/hooks/rthooks'\n2026-11-14T07:38:00.3764770Z 78696 INFO: Creating base_library.zip...\n2026-11-14T07:38:00.4431710Z 78761 INFO: Looking for dynamic libraries\n2026-11-14T07:38:06.9174580Z 85240 INFO: Warnings written to /Users/runner/work/freestyle-video-player/freestyle-video-player/artifacts/build-macos/pyinstaller/player/warn-player.txt\n2026-11-14T07:38:07.1686910Z 85491 INFO: Graph cross-reference written to /Users/runner/work/freestyle-video-player/freestyle-video-player/artifacts/build-macos/pyinstaller/player/xref-player.html\n2026-11-14T07:38:08.9707010Z 87293 INFO: checking PYZ\n2026-11-14T07:38:08.9751130Z 87293 INFO: Building PYZ because PYZ-00.toc is non existent\n2026-11-14T07:38:08.9775560Z 87293 INFO: Building PYZ (ZlibArchive) /Users/runner/work/freestyle-video-player/freestyle-video-player/artifacts/build-macos/pyinstaller/player/PYZ-00.pyz\n2026-11-14T07:38:10.8390780Z 89161 INFO: Building PYZ (ZlibArchive) /Users/runner/work/freestyle-video-player/freestyle-video-player/artifacts/build-macos/pyinstaller/player/PYZ-00.pyz completed successfully.\n2026-11-14T07:38:10.9182300Z 89240 INFO: EXE target arch: x86_64\n2026-11-14T07:38:10.9203070Z 89240 INFO: Code signing identity: None\n2026-11-14T07:38:10.9342930Z 89255 INFO: checking PKG\n2026-11-14T07:38:10.9400120Z 89255 INFO: Building PKG because PKG-00.toc is non existent\n2026-11-14T07:38:10.9436950Z 89255 INFO: Building PKG (CArchive) FreestyleVideoPlayer.pkg\n2026-11-14T07:38:10.9753510Z 89297 INFO: Building PKG (CArchive) FreestyleVideoPlayer.pkg completed successfully.\n2026-11-14T07:38:10.9768320Z 89299 INFO: Bootloader /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/PyInstaller/bootloader/Darwin-64bit/runw\n2026-11-14T07:38:10.9777990Z 89299 INFO: checking EXE\n2026-11-14T07:38:10.9784840Z 89300 INFO: Building EXE because EXE-00.toc is non existent\n2026-11-14T07:38:10.9792120Z 89300 INFO: Building EXE from EXE-00.toc\n2026-11-14T07:38:10.9797480Z 89300 INFO: Copying bootloader EXE to /Users/runner/work/freestyle-video-player/freestyle-video-player/artifacts/build-macos/pyinstaller/player/FreestyleVideoPlayer\n2026-11-14T07:38:10.9806110Z 89301 INFO: Converting EXE to target arch (x86_64)\n2026-11-14T07:38:12.7336120Z 91056 INFO: Removing signature(s) from EXE\n2026-11-14T07:38:12.7800150Z 91103 INFO: Modifying Mach-O image UUID(s) in EXE\n2026-11-14T07:38:12.8494780Z 91136 INFO: Appending PKG archive to EXE\n2026-11-14T07:38:12.8497720Z 91151 INFO: Fixing EXE headers for code signing\n2026-11-14T07:38:12.8735210Z 91183 INFO: Rewriting the executable's macOS SDK version (26.2.0) to match the SDK version of the Python library (12.1.0) in order to avoid inconsistent behavior and potential UI issues in the frozen application.\n2026-11-14T07:38:12.8738330Z 91188 INFO: Re-signing the EXE\n2026-11-14T07:38:13.0277020Z 91350 INFO: Building EXE from EXE-00.toc completed successfully.\n2026-11-14T07:38:13.0563030Z 91379 INFO: checking COLLECT\n2026-11-14T07:38:13.0567840Z 91379 INFO: Building COLLECT because COLLECT-00.toc is non existent\n2026-11-14T07:38:13.0569380Z 91380 INFO: Building COLLECT COLLECT-00.toc\n2026-11-14T07:39:11.1234100Z 149446 INFO: Building COLLECT COLLECT-00.toc completed successfully.\n2026-11-14T07:39:11.1656180Z 149488 INFO: checking BUNDLE\n2026-11-14T07:39:11.1657230Z 149488 INFO: Building BUNDLE because BUNDLE-00.toc is non existent\n2026-11-14T07:39:11.1658420Z 149489 INFO: Building BUNDLE BUNDLE-00.toc\n2026-11-14T07:39:51.7138130Z 190034 INFO: Signing the BUNDLE...\n2026-11-14T07:40:01.1370930Z 199459 INFO: Building BUNDLE BUNDLE-00.toc completed successfully.\n2026-11-14T07:40:01.1821770Z 199500 INFO: Build complete! The results are available in: /Users/runner/work/freestyle-video-player/freestyle-video-player/artifacts/build-macos/bundle\n2026-11-14T07:40:03.0232660Z objc[10266]: Class AVFFrameReceiver is implemented in both /Users/runner/work/freestyle-video-player/freestyle-video-player/artifacts/build-macos/bundle/FreestyleVideoPlayer.app/Contents/Frameworks/libavdevice.63.dylib (0x10ffb83b0) and /Users/runner/work/freestyle-video-player/freestyle-video-player/artifacts/build-macos/bundle/FreestyleVideoPlayer.app/Contents/Frameworks/av/__dot__dylibs/libavdevice.63.1.102.dylib (0x1147417a8). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.\n2026-11-14T07:40:03.0243720Z objc[10266]: Class AVFAudioReceiver is implemented in both /Users/runner/work/freestyle-video-player/freestyle-video-player/artifacts/build-macos/bundle/FreestyleVideoPlayer.app/Contents/Frameworks/libavdevice.63.dylib (0x10ffb8400) and /Users/runner/work/freestyle-video-player/freestyle-video-player/artifacts/build-macos/bundle/FreestyleVideoPlayer.app/Contents/Frameworks/av/__dot__dylibs/libavdevice.63.1.102.dylib (0x1147417f8). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.\n2026-11-14T07:41:12.0182150Z /Users/runner/work/freestyle-video-player/freestyle-video-player/artifacts/build-macos/bundle/FreestyleVideoPlayer.app: replacing existing signature\n2026-11-14T07:42:48.4169900Z created: /Users/runner/work/freestyle-video-player/freestyle-video-player/dist/release/FreestyleVideoPlayer-0.8.0-macos-x86_64.dmg\n2026-11-14T07:42:51.1664150Z ##[group]Run hdiutil attach -nobrowse -readonly -mountpoint \"$RUNNER_TEMP/freestyle-dmg\" dist/release/*.dmg\n2026-11-14T07:42:51.1669610Z \u001b[36;1mhdiutil attach -nobrowse -readonly -mountpoint \"$RUNNER_TEMP/freestyle-dmg\" dist/release/*.dmg\u001b[0m\n2026-11-14T07:42:51.1675110Z \u001b[36;1m\"$RUNNER_TEMP/freestyle-dmg/FreestyleVideoPlayer.app/Contents/MacOS/FreestyleVideoPlayer\" --self-test \"$GITHUB_WORKSPACE/dist/release/installed-macos-self-test.json\"\u001b[0m\n2026-11-14T07:42:51.1682400Z \u001b[36;1mpython tools/run_native_probe.py --executable \"$RUNNER_TEMP/freestyle-dmg/FreestyleVideoPlayer.app/Contents/MacOS/FreestyleVideoPlayer\" --report dist/release/native-macos-probe.json\u001b[0m\n2026-11-14T07:42:51.1694890Z \u001b[36;1mpython tools/run_native_probe.py --executable \"$RUNNER_TEMP/freestyle-dmg/FreestyleVideoPlayer.app/Contents/MacOS/FreestyleVideoPlayer\" --report dist/release/native-macos-multicam.json --multicam\u001b[0m\n2026-11-14T07:42:51.1700870Z \u001b[36;1mhdiutil detach \"$RUNNER_TEMP/freestyle-dmg\"\u001b[0m\n2026-11-14T07:42:51.2753570Z shell: /bin/bash -e {0}\n2026-11-14T07:42:51.2756150Z env:\n2026-11-14T07:42:51.2769570Z   QT_QPA_PLATFORM: offscreen\n2026-11-14T07:42:51.2779970Z   HF_HUB_OFFLINE: 1\n2026-11-14T07:42:51.2785370Z   TRANSFORMERS_OFFLINE: 1\n2026-11-14T07:42:51.2788230Z   pythonLocation: /Users/runner/hostedtoolcache/Python/3.12.10/x64\n2026-11-14T07:42:51.2790330Z   PKG_CONFIG_PATH: /Users/runner/hostedtoolcache/Python/3.12.10/x64/lib/pkgconfig\n2026-11-14T07:42:51.2792240Z   Python_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.12.10/x64\n2026-11-14T07:42:51.2794180Z   Python2_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.12.10/x64\n2026-11-14T07:42:51.2803800Z   Python3_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.12.10/x64\n2026-11-14T07:42:51.2813520Z ##[endgroup]\n2026-11-14T07:42:51.5985580Z Checksumming Protective Master Boot Record (MBR : 0)…\n2026-11-14T07:42:51.5994030Z Protective Master Boot Record (MBR :: verified   CRC32 $153F1138\n2026-11-14T07:42:51.5996600Z Checksumming GPT Header (Primary GPT Header : 1)…\n2026-11-14T07:42:51.6003330Z  GPT Header (Primary GPT Header : 1): verified   CRC32 $1D122EC9\n2026-11-14T07:42:51.6005980Z Checksumming GPT Partition Data (Primary GPT Table : 2)…\n2026-11-14T07:42:51.6020430Z GPT Partition Data (Primary GPT Tabl: verified   CRC32 $8A58014D\n2026-11-14T07:42:51.6022930Z Checksumming  (Apple_Free : 3)…\n2026-11-14T07:42:52.0715820Z                     (Apple_Free : 3): verified   CRC32 $00000000\n2026-11-14T07:42:52.0718190Z Checksumming disk image (Apple_APFS : 4)…\n2026-11-14T07:42:55.6092300Z          disk image (Apple_APFS : 4): verified   CRC32 $338AE8B9\n2026-11-14T07:42:55.6093670Z Checksumming  (Apple_Free : 5)…\n2026-11-14T07:42:55.6101270Z                     (Apple_Free : 5): verified   CRC32 $00000000\n2026-11-14T07:42:55.6104100Z Checksumming GPT Partition Data (Backup GPT Table : 6)…\n2026-11-14T07:42:55.6113000Z GPT Partition Data (Backup GPT Table: verified   CRC32 $8A58014D\n2026-11-14T07:42:55.6115570Z Checksumming GPT Header (Backup GPT Header : 7)…\n2026-11-14T07:42:56.0088630Z   GPT Header (Backup GPT Header : 7): verified   CRC32 $8AE08CD2\n2026-11-14T07:42:56.0112960Z verified   CRC32 $E1F68B88\n2026-11-14T07:42:56.6061340Z /dev/disk2          \tGUID_partition_scheme          \t\n2026-11-14T07:42:56.6271360Z /dev/disk2s1        \tApple_APFS                     \t\n2026-11-14T07:42:56.6274110Z /dev/disk3          \tEF57347C-0000-11AA-AA11-0030654\t\n2026-11-14T07:42:56.6276500Z /dev/disk3s1        \t41504653-0000-11AA-AA11-0030654\t/Users/runner/work/_temp/freestyle-dmg\n2026-11-14T07:42:59.5728250Z objc[12582]: Class AVFFrameReceiver is implemented in both /Users/runner/work/_temp/freestyle-dmg/FreestyleVideoPlayer.app/Contents/Frameworks/libavdevice.63.dylib (0x104d2f3b0) and /Users/runner/work/_temp/freestyle-dmg/FreestyleVideoPlayer.app/Contents/Frameworks/av/__dot__dylibs/libavdevice.63.1.102.dylib (0x1094b87a8). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.\n2026-11-14T07:42:59.5736700Z objc[12582]: Class AVFAudioReceiver is implemented in both /Users/runner/work/_temp/freestyle-dmg/FreestyleVideoPlayer.app/Contents/Frameworks/libavdevice.63.dylib (0x104d2f400) and /Users/runner/work/_temp/freestyle-dmg/FreestyleVideoPlayer.app/Contents/Frameworks/av/__dot__dylibs/libavdevice.63.1.102.dylib (0x1094b87f8). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.\n2026-11-14T07:43:40.3437750Z qt.qpa.fonts: Populating font family aliases took 172 ms. Replace uses of missing font family \"Segoe UI\" with one that exists to avoid this cost. \n2026-11-14T07:43:59.2499040Z 2026-11-14 07:43:59.249 FreestyleVideoPlayer[13209:46921] not in fullscreen state\n2026-11-14T07:44:08.1276480Z qt.qpa.fonts: Populating font family aliases took 156 ms. Replace uses of missing font family \"Segoe UI\" with one that exists to avoid this cost. \n2026-11-14T07:44:09.0289120Z qt.qpa.window: Window position QRect(-30,33 1240x860) outside any known screen, using primary screen\n2026-11-14T07:44:09.0693040Z qt.qpa.window: Window position QRect(-30,33 1240x860) outside any known screen, using primary screen\n2026-11-14T07:44:09.8133330Z objc[13687]: Class AVFFrameReceiver is implemented in both /Users/runner/work/_temp/freestyle-dmg/FreestyleVideoPlayer.app/Contents/Frameworks/libavdevice.63.dylib (0x12fac13b0) and /Users/runner/work/_temp/freestyle-dmg/FreestyleVideoPlayer.app/Contents/Frameworks/av/__dot__dylibs/libavdevice.63.1.102.dylib (0x137fec7a8). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.\n2026-11-14T07:44:09.8150030Z objc[13687]: Class AVFAudioReceiver is implemented in both /Users/runner/work/_temp/freestyle-dmg/FreestyleVideoPlayer.app/Contents/Frameworks/libavdevice.63.dylib (0x12fac1400) and /Users/runner/work/_temp/freestyle-dmg/FreestyleVideoPlayer.app/Contents/Frameworks/av/__dot__dylibs/libavdevice.63.1.102.dylib (0x137fec7f8). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.\n2026-11-14T07:44:53.7775890Z Traceback (most recent call last):\n2026-11-14T07:44:53.7935530Z   File \"/Users/runner/work/freestyle-video-player/freestyle-video-player/tools/run_native_probe.py\", line 61, in <module>\n2026-11-14T07:44:53.7937800Z     main()\n2026-11-14T07:44:53.7939240Z   File \"/Users/runner/work/freestyle-video-player/freestyle-video-player/tools/run_native_probe.py\", line 50, in main\n2026-11-14T07:44:53.7941370Z     subprocess.run([str(args.executable.resolve()), *map(str, media_files), \"--probe-multicam\" if args.multicam else \"--probe\", \"--hwdec\", \"no\",\n2026-11-14T07:44:53.7943290Z   File \"/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/subprocess.py\", line 571, in run\n2026-11-14T07:44:53.7944590Z     raise CalledProcessError(retcode, process.args,\n2026-11-14T07:44:53.7951490Z subprocess.CalledProcessError: Command '['/Users/runner/work/_temp/freestyle-dmg/FreestyleVideoPlayer.app/Contents/MacOS/FreestyleVideoPlayer', '/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/freestyle-native-probe-ugmn8f2b/native-video-0.mp4', '/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/freestyle-native-probe-ugmn8f2b/native-video-1.mp4', '/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/freestyle-native-probe-ugmn8f2b/native-video-2.mp4', '/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/freestyle-native-probe-ugmn8f2b/native-video-3.mp4', '--probe-multicam', '--hwdec', 'no', '--diagnostics', '/Users/runner/work/freestyle-video-player/freestyle-video-player/dist/release/native-macos-multicam.json', '--data-dir', '/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/freestyle-native-probe-ugmn8f2b/profile']' returned non-zero exit status 2.\n2026-11-14T07:44:53.8168770Z ##[error]Process completed with exit code 1.\n2026-11-14T07:44:53.8480700Z ##[group]Run actions/upload-artifact@v6\n2026-11-14T07:44:53.8481420Z with:\n2026-11-14T07:44:53.8481850Z   name: build-failure-macos-x64\n2026-11-14T07:44:53.8482990Z   path: dist/release/*.json\ndist/release/*.png\nartifacts/build-*/build-inventory.json\nartifacts/build-*/pyinstaller/player/warn-*.txt\n\n2026-11-14T07:44:53.8484190Z   retention-days: 7\n2026-11-14T07:44:53.8484600Z   if-no-files-found: warn\n2026-11-14T07:44:53.8485240Z   compression-level: 6\n2026-11-14T07:44:53.8485690Z   overwrite: false\n2026-11-14T07:44:53.8486120Z   include-hidden-files: false\n2026-11-14T07:44:53.8486590Z env:\n2026-11-14T07:44:53.8486990Z   QT_QPA_PLATFORM: offscreen\n2026-11-14T07:44:53.8487460Z   HF_HUB_OFFLINE: 1\n2026-11-14T07:44:53.8487880Z   TRANSFORMERS_OFFLINE: 1\n2026-11-14T07:44:53.8488530Z   pythonLocation: /Users/runner/hostedtoolcache/Python/3.12.10/x64\n2026-11-14T07:44:53.8489640Z   PKG_CONFIG_PATH: /Users/runner/hostedtoolcache/Python/3.12.10/x64/lib/pkgconfig\n2026-11-14T07:44:53.8490680Z   Python_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.12.10/x64\n2026-11-14T07:44:53.8491660Z   Python2_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.12.10/x64\n2026-11-14T07:44:53.8492530Z   Python3_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.12.10/x64\n2026-11-14T07:44:53.8493190Z ##[endgroup]\n2026-11-14T07:44:54.6433690Z Multiple search paths detected. Calculating the least common ancestor of all paths\n2026-11-14T07:44:54.6436360Z The least common ancestor is /Users/runner/work/freestyle-video-player/freestyle-video-player. This will be the root directory of the artifact\n2026-11-14T07:44:54.6437840Z With the provided path, there will be 11 files uploaded\n2026-11-14T07:44:54.6442170Z Artifact name is valid!\n2026-11-14T07:44:54.6442710Z Root directory input is valid!\n2026-11-14T07:44:54.7158150Z ##[error]Failed to CreateArtifact: Artifact storage quota has been hit. Unable to upload any new artifacts. Usage is recalculated every 6-12 hours.\nMore info on storage limits: https://docs.github.com/en/billing/managing-billing-for-github-actions/about-billing-for-github-actions#calculating-minute-and-storage-spending\n2026-11-14T07:44:54.7517790Z Post job cleanup.\n2026-11-14T07:44:54.9032850Z [command]/usr/local/bin/git version\n2026-11-14T07:44:54.9259990Z git version 2.55.0\n2026-11-14T07:44:54.9304640Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/cfb4ac0d-33cf-4500-a13f-34f0cbe590cc/.gitconfig'\n2026-11-14T07:44:54.9721760Z Temporarily overriding HOME='/Users/runner/work/_temp/cfb4ac0d-33cf-4500-a13f-34f0cbe590cc' before making global git config changes\n2026-11-14T07:44:54.9724580Z Adding repository directory to the temporary git global config as a safe directory\n2026-11-14T07:44:54.9732400Z [command]/usr/local/bin/git config --global --add safe.directory /Users/runner/work/freestyle-video-player/freestyle-video-player\n2026-11-14T07:44:54.9886620Z Removing SSH command configuration\n2026-11-14T07:44:54.9895800Z [command]/usr/local/bin/git config --local --name-only --get-regexp core\\.sshCommand\n2026-11-14T07:44:55.0007570Z [command]/usr/local/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'core\\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\"\n2026-11-14T07:44:55.1693680Z Removing HTTP extra header\n2026-11-14T07:44:55.1744450Z [command]/usr/local/bin/git config --local --name-only --get-regexp http\\.https\\:\\/\\/github\\.com\\/\\.extraheader\n2026-11-14T07:44:55.1820740Z [command]/usr/local/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'http\\.https\\:\\/\\/github\\.com\\/\\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\"\n2026-11-14T07:44:55.3030050Z Removing includeIf entries pointing to credentials config files\n2026-11-14T07:44:55.3037640Z [command]/usr/local/bin/git config --local --name-only --get-regexp ^includeIf\\.gitdir:\n2026-11-14T07:44:55.3136120Z [command]/usr/local/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url\n2026-11-14T07:44:55.4916370Z Cleaning up orphan processes\n2026-11-14T07:44:55.7122300Z Terminate orphan process: pid (12474) (diskimages-help)\n"
+        },
+        {
+          "id": 132379864546,
+          "name": "report-finish",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43571339958/job/132379864546",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v6",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Record results and failed-job diagnostics for SSH access",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v6",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ],
+      "artifacts": []
+    },
+    {
+      "schema_version": 1,
+      "repository": "ivanglobenko/freestyle-video-player",
+      "run_id": 43570942682,
+      "attempt": 1,
+      "source_sha": "66660b87fecd84efd5a22b87dacbad1a213b1053",
+      "phase": "observed",
+      "updated_at": "2026-11-14T07:45:52.985494+00:00",
+      "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43570942682",
+      "build_conclusion": "failure",
+      "job_results": {
+        "tests": null,
+        "models": null,
+        "installers": null
+      },
+      "jobs": [
+        {
+          "id": 132374975554,
+          "name": "report-start",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43570942682/job/132374975554",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v6",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Record workflow start for SSH access",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v6",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 132374975742,
+          "name": "models",
+          "status": "completed",
+          "conclusion": "failure",
+          "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43570942682/job/132374975742",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v6",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v7",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/cache@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Prepare pinned multilingual Whisper",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install isolated model converter",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check detector hashes",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@v6",
+              "status": "completed",
+              "conclusion": "failure"
+            },
+            {
+              "name": "Post Run actions/cache@v5",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Post Run actions/setup-python@v7",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Post Run actions/checkout@v6",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ],
+          "log_tail": "from torch==2.7.0+cpu)\n2026-11-14T07:24:45.9165834Z   Downloading filelock-4.2.4-py3-none-any.whl.metadata (2.0 kB)\n2026-11-14T07:24:45.9491807Z Collecting typing-extensions>=4.10.0 (from torch==2.7.0+cpu)\n2026-11-14T07:24:45.9561816Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)\n2026-11-14T07:24:45.9803410Z Collecting setuptools (from torch==2.7.0+cpu)\n2026-11-14T07:24:45.9906181Z   Downloading https://download.pytorch.org/whl/setuptools-78.1.0-py3-none-any.whl.metadata (6.6 kB)\n2026-11-14T07:24:46.0235190Z Collecting sympy>=1.13.3 (from torch==2.7.0+cpu)\n2026-11-14T07:24:46.0304657Z   Downloading sympy-1.14.0-py3-none-any.whl.metadata (12 kB)\n2026-11-14T07:24:46.1347663Z Collecting networkx (from torch==2.7.0+cpu)\n2026-11-14T07:24:46.1418989Z   Downloading networkx-3.7-py3-none-any.whl.metadata (6.7 kB)\n2026-11-14T07:24:46.2226309Z Collecting jinja2 (from torch==2.7.0+cpu)\n2026-11-14T07:24:46.2332560Z   Downloading https://download.pytorch.org/whl/jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)\n2026-11-14T07:24:46.2604589Z Collecting fsspec (from torch==2.7.0+cpu)\n2026-11-14T07:24:46.2676770Z   Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)\n2026-11-14T07:24:46.6286576Z Collecting numpy (from torchvision==0.22.0+cpu)\n2026-11-14T07:24:46.6367132Z   Downloading numpy-2.5.4-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)\n2026-11-14T07:24:46.8692027Z Collecting pillow!=8.3.*,>=5.3.0 (from torchvision==0.22.0+cpu)\n2026-11-14T07:24:46.8769923Z   Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)\n2026-11-14T07:24:46.9025014Z Collecting mpmath<1.4,>=1.1.0 (from sympy>=1.13.3->torch==2.7.0+cpu)\n2026-11-14T07:24:46.9091551Z   Downloading mpmath-1.3.0-py3-none-any.whl.metadata (8.6 kB)\n2026-11-14T07:24:46.9341391Z Collecting MarkupSafe>=2.0 (from jinja2->torch==2.7.0+cpu)\n2026-11-14T07:24:46.9447329Z   Downloading https://download.pytorch.org/whl/markupsafe-3.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)\n2026-11-14T07:24:46.9674661Z Downloading https://download-r2.pytorch.org/whl/cpu/torch-2.7.0%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl (175.8 MB)\n2026-11-14T07:24:51.9355651Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 175.8/175.8 MB 35.4 MB/s eta 0:00:00\n2026-11-14T07:24:51.9598831Z Downloading https://download-r2.pytorch.org/whl/cpu/torchvision-0.22.0%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl (2.0 MB)\n2026-11-14T07:24:52.0620905Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 17.8 MB/s eta 0:00:00\n2026-11-14T07:24:52.0697297Z Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)\n2026-11-14T07:24:52.1914672Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 65.2 MB/s eta 0:00:00\n2026-11-14T07:24:52.2015529Z Downloading sympy-1.14.0-py3-none-any.whl (6.3 MB)\n2026-11-14T07:24:52.3016196Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.3/6.3 MB 62.1 MB/s eta 0:00:00\n2026-11-14T07:24:52.3090606Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)\n2026-11-14T07:24:52.3205729Z Downloading filelock-4.2.4-py3-none-any.whl (162 kB)\n2026-11-14T07:24:52.3299782Z Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)\n2026-11-14T07:24:52.3481523Z Downloading https://download.pytorch.org/whl/jinja2-3.1.6-py3-none-any.whl (134 kB)\n2026-11-14T07:24:52.3570619Z Downloading networkx-3.7-py3-none-any.whl (2.1 MB)\n2026-11-14T07:24:52.3827629Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.1/2.1 MB 79.2 MB/s eta 0:00:00\n2026-11-14T07:24:52.3911506Z Downloading numpy-2.5.4-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.7 MB)\n2026-11-14T07:24:52.5924983Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.7/16.7 MB 82.7 MB/s eta 0:00:00\n2026-11-14T07:24:52.6038684Z Downloading https://download.pytorch.org/whl/setuptools-78.1.0-py3-none-any.whl (1.3 MB)\n2026-11-14T07:24:52.6188973Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 81.4 MB/s eta 0:00:00\n2026-11-14T07:24:52.6302694Z Downloading https://download.pytorch.org/whl/markupsafe-3.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)\n2026-11-14T07:24:52.6527141Z Downloading mpmath-1.3.0-py3-none-any.whl (536 kB)\n2026-11-14T07:24:52.6572547Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 536.2/536.2 kB 112.4 MB/s eta 0:00:00\n2026-11-14T07:24:52.9699865Z Installing collected packages: mpmath, typing-extensions, sympy, setuptools, pillow, numpy, networkx, MarkupSafe, fsspec, filelock, jinja2, torch, torchvision\n2026-11-14T07:25:12.0036338Z Successfully installed MarkupSafe-3.0.3 filelock-4.2.4 fsspec-2026.9.0 jinja2-3.1.6 mpmath-1.3.0 networkx-3.7 numpy-2.5.4 pillow-13.0.0 setuptools-78.1.0 sympy-1.14.0 torch-2.7.0+cpu torchvision-0.22.0+cpu typing-extensions-4.16.0\n2026-11-14T07:25:12.7049737Z Collecting ultralytics==8.3.146\n2026-11-14T07:25:12.7491143Z   Downloading ultralytics-8.3.146-py3-none-any.whl.metadata (37 kB)\n2026-11-14T07:25:12.8057192Z Collecting onnx==1.17.0\n2026-11-14T07:25:12.8129650Z   Downloading onnx-1.17.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (16 kB)\n2026-11-14T07:25:12.9591931Z Collecting numpy==2.2.6\n2026-11-14T07:25:12.9661316Z   Downloading numpy-2.2.6-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (62 kB)\n2026-11-14T07:25:13.0183526Z Collecting opencv-python==4.11.0.86\n2026-11-14T07:25:13.0259502Z   Downloading opencv_python-4.11.0.86-cp37-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (20 kB)\n2026-11-14T07:25:13.1230690Z Collecting matplotlib>=3.3.0 (from ultralytics==8.3.146)\n2026-11-14T07:25:13.1305362Z   Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (80 kB)\n2026-11-14T07:25:13.1482620Z Requirement already satisfied: pillow>=7.1.2 in ./.model-venv/lib/python3.12/site-packages (from ultralytics==8.3.146) (13.0.0)\n2026-11-14T07:25:13.1725297Z Collecting pyyaml>=5.3.1 (from ultralytics==8.3.146)\n2026-11-14T07:25:13.1794227Z   Downloading pyyaml-6.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.4 kB)\n2026-11-14T07:25:13.2030376Z Collecting requests>=2.23.0 (from ultralytics==8.3.146)\n2026-11-14T07:25:13.2099762Z   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)\n2026-11-14T07:25:13.2954541Z Collecting scipy>=1.4.1 (from ultralytics==8.3.146)\n2026-11-14T07:25:13.3023990Z   Downloading scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (62 kB)\n2026-11-14T07:25:13.3161861Z Requirement already satisfied: torch>=1.8.0 in ./.model-venv/lib/python3.12/site-packages (from ultralytics==8.3.146) (2.7.0+cpu)\n2026-11-14T07:25:13.3165956Z Requirement already satisfied: torchvision>=0.9.0 in ./.model-venv/lib/python3.12/site-packages (from ultralytics==8.3.146) (0.22.0+cpu)\n2026-11-14T07:25:13.3424099Z Collecting tqdm>=4.64.0 (from ultralytics==8.3.146)\n2026-11-14T07:25:13.3493079Z   Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)\n2026-11-14T07:25:13.4161599Z Collecting psutil (from ultralytics==8.3.146)\n2026-11-14T07:25:13.4232180Z   Downloading psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl.metadata (22 kB)\n2026-11-14T07:25:13.4421243Z Collecting py-cpuinfo (from ultralytics==8.3.146)\n2026-11-14T07:25:13.4489357Z   Downloading py_cpuinfo-9.0.0-py3-none-any.whl.metadata (794 bytes)\n2026-11-14T07:25:13.5388534Z Collecting pandas>=1.1.4 (from ultralytics==8.3.146)\n2026-11-14T07:25:13.5463976Z   Downloading pandas-3.1.1-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (16 kB)\n2026-11-14T07:25:13.5736620Z Collecting ultralytics-thop>=2.0.0 (from ultralytics==8.3.146)\n2026-11-14T07:25:13.5831189Z   Downloading ultralytics_thop-2.2.5-py3-none-any.whl.metadata (14 kB)\n2026-11-14T07:25:13.7342930Z Collecting protobuf>=3.20.2 (from onnx==1.17.0)\n2026-11-14T07:25:13.7415283Z   Downloading protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl.metadata (595 bytes)\n2026-11-14T07:25:13.8828277Z Collecting contourpy>=1.0.1 (from matplotlib>=3.3.0->ultralytics==8.3.146)\n2026-11-14T07:25:13.8899412Z   Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)\n2026-11-14T07:25:13.9055552Z Collecting cycler>=0.10 (from matplotlib>=3.3.0->ultralytics==8.3.146)\n2026-11-14T07:25:13.9123733Z   Downloading cycler-0.12.1-py3-none-any.whl.metadata (3.8 kB)\n2026-11-14T07:25:14.0289469Z Collecting fonttools>=4.28.2 (from matplotlib>=3.3.0->ultralytics==8.3.146)\n2026-11-14T07:25:14.0361997Z   Downloading fonttools-4.68.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (139 kB)\n2026-11-14T07:25:14.0935277Z Collecting kiwisolver>=1.3.1 (from matplotlib>=3.3.0->ultralytics==8.3.146)\n2026-11-14T07:25:14.1003955Z   Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)\n2026-11-14T07:25:14.1325596Z Collecting packaging>=20.0 (from matplotlib>=3.3.0->ultralytics==8.3.146)\n2026-11-14T07:25:14.1393866Z   Downloading packaging-26.3-py3-none-any.whl.metadata (3.5 kB)\n2026-11-14T07:25:14.1628094Z Collecting pyparsing>=3 (from matplotlib>=3.3.0->ultralytics==8.3.146)\n2026-11-14T07:25:14.1697947Z   Downloading pyparsing-3.3.3-py3-none-any.whl.metadata (5.9 kB)\n2026-11-14T07:25:14.1865052Z Collecting python-dateutil>=2.7 (from matplotlib>=3.3.0->ultralytics==8.3.146)\n2026-11-14T07:25:14.1934205Z   Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)\n2026-11-14T07:25:14.3252174Z Collecting charset_normalizer<4,>=2 (from requests>=2.23.0->ultralytics==8.3.146)\n2026-11-14T07:25:14.3323692Z   Downloading charset_normalizer-3.5.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (46 kB)\n2026-11-14T07:25:14.3517843Z Collecting idna<4,>=2.5 (from requests>=2.23.0->ultralytics==8.3.146)\n2026-11-14T07:25:14.3585321Z   Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)\n2026-11-14T07:25:14.3839120Z Collecting urllib3<3,>=1.26 (from requests>=2.23.0->ultralytics==8.3.146)\n2026-11-14T07:25:14.3908221Z   Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)\n2026-11-14T07:25:14.4113671Z Collecting certifi>=2023.5.7 (from requests>=2.23.0->ultralytics==8.3.146)\n2026-11-14T07:25:14.4183465Z   Downloading certifi-2026.10.23-py3-none-any.whl.metadata (2.5 kB)\n2026-11-14T07:25:14.4388893Z Requirement already satisfied: filelock in ./.model-venv/lib/python3.12/site-packages (from torch>=1.8.0->ultralytics==8.3.146) (4.2.4)\n2026-11-14T07:25:14.4392767Z Requirement already satisfied: typing-extensions>=4.10.0 in ./.model-venv/lib/python3.12/site-packages (from torch>=1.8.0->ultralytics==8.3.146) (4.16.0)\n2026-11-14T07:25:14.4397817Z Requirement already satisfied: setuptools in ./.model-venv/lib/python3.12/site-packages (from torch>=1.8.0->ultralytics==8.3.146) (78.1.0)\n2026-11-14T07:25:14.4401715Z Requirement already satisfied: sympy>=1.13.3 in ./.model-venv/lib/python3.12/site-packages (from torch>=1.8.0->ultralytics==8.3.146) (1.14.0)\n2026-11-14T07:25:14.4404995Z Requirement already satisfied: networkx in ./.model-venv/lib/python3.12/site-packages (from torch>=1.8.0->ultralytics==8.3.146) (3.7)\n2026-11-14T07:25:14.4408141Z Requirement already satisfied: jinja2 in ./.model-venv/lib/python3.12/site-packages (from torch>=1.8.0->ultralytics==8.3.146) (3.1.6)\n2026-11-14T07:25:14.4417906Z Requirement already satisfied: fsspec in ./.model-venv/lib/python3.12/site-packages (from torch>=1.8.0->ultralytics==8.3.146) (2026.9.0)\n2026-11-14T07:25:14.4668765Z Collecting tzdata (from python-dateutil>=2.7->matplotlib>=3.3.0->ultralytics==8.3.146)\n2026-11-14T07:25:14.4736825Z   Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)\n2026-11-14T07:25:14.4780122Z Requirement already satisfied: mpmath<1.4,>=1.1.0 in ./.model-venv/lib/python3.12/site-packages (from sympy>=1.13.3->torch>=1.8.0->ultralytics==8.3.146) (1.3.0)\n2026-11-14T07:25:14.4870845Z Requirement already satisfied: MarkupSafe>=2.0 in ./.model-venv/lib/python3.12/site-packages (from jinja2->torch>=1.8.0->ultralytics==8.3.146) (3.0.3)\n2026-11-14T07:25:14.5866422Z Downloading ultralytics-8.3.146-py3-none-any.whl (1.0 MB)\n2026-11-14T07:25:14.6087862Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.0/1.0 MB 40.0 MB/s eta 0:00:00\n2026-11-14T07:25:14.6230681Z Downloading onnx-1.17.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (16.0 MB)\n2026-11-14T07:25:14.8008257Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.0/16.0 MB 90.6 MB/s eta 0:00:00\n2026-11-14T07:25:14.8083924Z Downloading numpy-2.2.6-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (16.5 MB)\n2026-11-14T07:25:15.0070048Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.5/16.5 MB 83.1 MB/s eta 0:00:00\n2026-11-14T07:25:15.0143561Z Downloading opencv_python-4.11.0.86-cp37-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (63.0 MB)\n2026-11-14T07:25:16.1078589Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 63.0/63.0 MB 57.5 MB/s eta 0:00:00\n2026-11-14T07:25:16.1152812Z Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (9.9 MB)\n2026-11-14T07:25:16.3318264Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.9/9.9 MB 45.2 MB/s eta 0:00:00\n2026-11-14T07:25:16.3382620Z Downloading pandas-3.1.1-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (12.0 MB)\n2026-11-14T07:25:17.1308711Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.0/12.0 MB 14.9 MB/s eta 0:00:00\n2026-11-14T07:25:17.2022677Z Downloading protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl (343 kB)\n2026-11-14T07:25:17.5503937Z Downloading pyyaml-6.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (807 kB)\n2026-11-14T07:25:17.5548356Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 807.9/807.9 kB 202.6 MB/s eta 0:00:00\n2026-11-14T07:25:17.5617590Z Downloading requests-2.34.2-py3-none-any.whl (73 kB)\n2026-11-14T07:25:17.5706528Z Downloading scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.3 MB)\n2026-11-14T07:25:18.6447834Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.3/35.3 MB 32.7 MB/s eta 0:00:00\n2026-11-14T07:25:18.6518017Z Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)\n2026-11-14T07:25:18.6601626Z Downloading ultralytics_thop-2.2.5-py3-none-any.whl (32 kB)\n2026-11-14T07:25:18.6684435Z Downloading psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl (155 kB)\n2026-11-14T07:25:18.6769661Z Downloading py_cpuinfo-9.0.0-py3-none-any.whl (22 kB)\n2026-11-14T07:25:18.6854536Z Downloading certifi-2026.10.23-py3-none-any.whl (135 kB)\n2026-11-14T07:25:18.6940388Z Downloading charset_normalizer-3.5.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (257 kB)\n2026-11-14T07:25:18.7032799Z Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (383 kB)\n2026-11-14T07:25:18.7130970Z Downloading cycler-0.12.1-py3-none-any.whl (8.3 kB)\n2026-11-14T07:25:18.7218187Z Downloading fonttools-4.68.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (5.4 MB)\n2026-11-14T07:25:18.7838076Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.4/5.4 MB 89.1 MB/s eta 0:00:00\n2026-11-14T07:25:18.7910175Z Downloading idna-3.20-py3-none-any.whl (69 kB)\n2026-11-14T07:25:18.7998938Z Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.5 MB)\n2026-11-14T07:25:18.8121936Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 118.0 MB/s eta 0:00:00\n2026-11-14T07:25:18.8191648Z Downloading packaging-26.3-py3-none-any.whl (129 kB)\n2026-11-14T07:25:18.8280129Z Downloading pyparsing-3.3.3-py3-none-any.whl (126 kB)\n2026-11-14T07:25:18.8366369Z Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)\n2026-11-14T07:25:18.8453860Z Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)\n2026-11-14T07:25:18.8542287Z Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)\n2026-11-14T07:25:19.1565407Z Installing collected packages: py-cpuinfo, urllib3, tzdata, tqdm, pyyaml, pyparsing, psutil, protobuf, packaging, numpy, kiwisolver, idna, fonttools, cycler, charset_normalizer, certifi, scipy, requests, python-dateutil, opencv-python, onnx, contourpy, ultralytics-thop, pandas, matplotlib, ultralytics\n2026-11-14T07:25:19.7014510Z   Attempting uninstall: numpy\n2026-11-14T07:25:19.7024263Z     Found existing installation: numpy 2.5.4\n2026-11-14T07:25:19.7353850Z     Uninstalling numpy-2.5.4:\n2026-11-14T07:25:19.7420343Z       Successfully uninstalled numpy-2.5.4\n2026-11-14T07:25:37.1168997Z Successfully installed certifi-2026.10.23 charset_normalizer-3.5.2 contourpy-1.4.0 cycler-0.12.1 fonttools-4.68.0 idna-3.20 kiwisolver-1.5.1 matplotlib-3.11.2 numpy-2.2.6 onnx-1.17.0 opencv-python-4.11.0.86 packaging-26.3 pandas-3.1.1 protobuf-7.36.2 psutil-7.2.2 py-cpuinfo-9.0.0 pyparsing-3.3.3 python-dateutil-4.0.0 pyyaml-6.0.3 requests-2.34.2 scipy-1.18.1 tqdm-4.70.1 tzdata-2026.6 ultralytics-8.3.146 ultralytics-thop-2.2.5 urllib3-2.8.0\n2026-11-14T07:25:37.2020883Z \n2026-11-14T07:25:37.2034047Z [notice] A new release of pip is available: 25.0.1 -> 26.3\n2026-11-14T07:25:37.2053852Z [notice] To update, run: python -m pip install --upgrade pip\n2026-11-14T07:25:39.6944728Z Creating new Ultralytics Settings v0.0.6 file ✅ \n2026-11-14T07:25:39.6945503Z View Ultralytics Settings with 'yolo settings' or at 'models/weights/yolo11s-seg/preparation/settings.json'\n2026-11-14T07:25:39.6946632Z Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/quickstart/#ultralytics-settings.\n2026-11-14T07:25:40.9871093Z Ultralytics 8.3.146 🚀 Python-3.12.16 torch-2.7.0+cpu CPU (AMD EPYC 9V74 80-Core Processor)\n2026-11-14T07:25:41.2272533Z YOLO11s-seg summary (fused): 113 layers, 10,097,776 parameters, 0 gradients, 33.0 GFLOPs\n2026-11-14T07:25:42.1128362Z \n2026-11-14T07:25:42.1130589Z \u001b[34m\u001b[1mPyTorch:\u001b[0m starting from '/home/runner/work/freestyle-video-player/freestyle-video-player/models/weights/yolo11s-seg/fvp-detector-ymbwy4e4/yolo11s-seg.pt' with input shape (1, 3, 640, 640) BCHW and output shape(s) ((1, 116, 8400), (1, 32, 160, 160)) (19.7 MB)\n2026-11-14T07:25:42.1336141Z \n2026-11-14T07:25:42.1337412Z \u001b[34m\u001b[1mONNX:\u001b[0m starting export with onnx 1.17.0 opset 17...\n2026-11-14T07:25:43.5596110Z \u001b[34m\u001b[1mONNX:\u001b[0m export success ✅ 1.4s, saved as '/home/runner/work/freestyle-video-player/freestyle-video-player/models/weights/yolo11s-seg/fvp-detector-ymbwy4e4/yolo11s-seg.onnx' (38.8 MB)\n2026-11-14T07:25:43.5604228Z \n2026-11-14T07:25:43.5614314Z Export complete (2.6s)\n2026-11-14T07:25:43.5616145Z Results saved to \u001b[1m/home/runner/work/freestyle-video-player/freestyle-video-player/models/weights/yolo11s-seg/fvp-detector-ymbwy4e4\u001b[0m\n2026-11-14T07:25:43.5617969Z Predict:         yolo predict task=segment model=/home/runner/work/freestyle-video-player/freestyle-video-player/models/weights/yolo11s-seg/fvp-detector-ymbwy4e4/yolo11s-seg.onnx imgsz=640  \n2026-11-14T07:25:43.5619995Z Validate:        yolo val task=segment model=/home/runner/work/freestyle-video-player/freestyle-video-player/models/weights/yolo11s-seg/fvp-detector-ymbwy4e4/yolo11s-seg.onnx imgsz=640 data=/ultralytics/ultralytics/cfg/datasets/coco.yaml  \n2026-11-14T07:25:43.5621466Z Visualize:       https://netron.app\n2026-11-14T07:25:43.6495742Z models/weights/yolo11s-seg/manifest.json\n2026-11-14T07:25:44.0480018Z ##[group]Run python tools/prepare_detector_model.py --output models/weights/yolo11s-seg\n2026-11-14T07:25:44.0480828Z \u001b[36;1mpython tools/prepare_detector_model.py --output models/weights/yolo11s-seg\u001b[0m\n2026-11-14T07:25:44.0507089Z shell: /usr/bin/bash -e {0}\n2026-11-14T07:25:44.0507411Z env:\n2026-11-14T07:25:44.0507747Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-11-14T07:25:44.0508336Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig\n2026-11-14T07:25:44.0508859Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-11-14T07:25:44.0509314Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-11-14T07:25:44.0509785Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-11-14T07:25:44.0510263Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib\n2026-11-14T07:25:44.0510666Z ##[endgroup]\n2026-11-14T07:25:44.1440009Z models/weights/yolo11s-seg/model.onnx\n2026-11-14T07:25:44.1617249Z ##[group]Run actions/upload-artifact@v6\n2026-11-14T07:25:44.1617622Z with:\n2026-11-14T07:25:44.1617876Z   name: offline-models\n2026-11-14T07:25:44.1618171Z   path: models/weights\n2026-11-14T07:25:44.1618452Z   compression-level: 0\n2026-11-14T07:25:44.1618739Z   retention-days: 1\n2026-11-14T07:25:44.1619009Z   if-no-files-found: error\n2026-11-14T07:25:44.1619303Z   overwrite: false\n2026-11-14T07:25:44.1619777Z   include-hidden-files: false\n2026-11-14T07:25:44.1620081Z env:\n2026-11-14T07:25:44.1620407Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-11-14T07:25:44.1620960Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig\n2026-11-14T07:25:44.1621500Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-11-14T07:25:44.1621994Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-11-14T07:25:44.1622493Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-11-14T07:25:44.1623027Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib\n2026-11-14T07:25:44.1623617Z ##[endgroup]\n2026-11-14T07:25:44.3201008Z With the provided path, there will be 12 files uploaded\n2026-11-14T07:25:44.3201976Z Artifact name is valid!\n2026-11-14T07:25:44.3202435Z Root directory input is valid!\n2026-11-14T07:25:44.5811588Z ##[error]Failed to CreateArtifact: Artifact storage quota has been hit. Unable to upload any new artifacts. Usage is recalculated every 6-12 hours.\nMore info on storage limits: https://docs.github.com/en/billing/managing-billing-for-github-actions/about-billing-for-github-actions#calculating-minute-and-storage-spending\n2026-11-14T07:25:44.6032098Z Post job cleanup.\n2026-11-14T07:25:44.6873120Z [command]/usr/bin/git version\n2026-11-14T07:25:44.6937264Z git version 2.56.1\n2026-11-14T07:25:44.6995596Z Temporarily overriding HOME='/home/runner/work/_temp/7de2d3e5-361e-4a26-a0a0-84b790241b77' before making global git config changes\n2026-11-14T07:25:44.6997426Z Adding repository directory to the temporary git global config as a safe directory\n2026-11-14T07:25:44.7000025Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/freestyle-video-player/freestyle-video-player\n2026-11-14T07:25:44.7074490Z Removing SSH command configuration\n2026-11-14T07:25:44.7085347Z [command]/usr/bin/git config --local --name-only --get-regexp core\\.sshCommand\n2026-11-14T07:25:44.7154427Z [command]/usr/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'core\\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\"\n2026-11-14T07:25:44.7565080Z Removing HTTP extra header\n2026-11-14T07:25:44.7566103Z [command]/usr/bin/git config --local --name-only --get-regexp http\\.https\\:\\/\\/github\\.com\\/\\.extraheader\n2026-11-14T07:25:44.7642393Z [command]/usr/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'http\\.https\\:\\/\\/github\\.com\\/\\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\"\n2026-11-14T07:25:44.8052976Z Removing includeIf entries pointing to credentials config files\n2026-11-14T07:25:44.8093965Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\\.gitdir:\n2026-11-14T07:25:44.8174594Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url\n2026-11-14T07:25:44.8653630Z Cleaning up orphan processes\n"
+        },
+        {
+          "id": 132374975760,
+          "name": "tests",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43570942682/job/132374975760",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v6",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v7",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install Qt runtime dependencies for offscreen tests",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run python -m pip install '.[dev]'",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run python -m pytest -q",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run python -m pip check",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v7",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v6",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 132375326906,
+          "name": "report-finish",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43570942682/job/132375326906",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v6",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Record results and failed-job diagnostics for SSH access",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v6",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 132375327377,
+          "name": "installers",
+          "status": "completed",
+          "conclusion": "skipped",
+          "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43570942682/job/132375327377",
+          "steps": []
+        }
+      ],
+      "artifacts": []
+    }
+  ],
+  "cache_inventory": [
+    {
+      "id": 10515078313,
+      "ref": "refs/heads/build/offline-0.8.0",
+      "key": "offline-models-v2-db2b30dec99e88b82c8093c241ed47c209943d603d2ff60bcedaea38b7c4f350",
+      "version": "b2a03d9d788bfb60ba055e4d0d55003e5606f06108c6d1d69cde390bb2026426",
+      "last_accessed_at": "2026-11-14T07:39:04.177968Z",
+      "created_at": "2026-11-14T07:31:17.124523Z",
+      "size_in_bytes": 481780726
+    },
+    {
+      "id": 10222069581,
+      "ref": "refs/heads/build/offline-0.7.1",
+      "key": "offline-models-v1-db2b30dec99e88b82c8093c241ed47c209943d603d2ff60bcedaea38b7c4f350",
+      "version": "b2a03d9d788bfb60ba055e4d0d55003e5606f06108c6d1d69cde390bb2026426",
+      "last_accessed_at": "2026-11-09T08:29:09.116342Z",
+      "created_at": "2026-11-09T08:24:26.997651Z",
+      "size_in_bytes": 481777949
+    },
+    {
+      "id": 10192150062,
+      "ref": "refs/heads/build/offline-0.7.0",
+      "key": "offline-models-v1-db2b30dec99e88b82c8093c241ed47c209943d603d2ff60bcedaea38b7c4f350",
+      "version": "b2a03d9d788bfb60ba055e4d0d55003e5606f06108c6d1d69cde390bb2026426",
+      "last_accessed_at": "2026-11-08T18:02:43.481782Z",
+      "created_at": "2026-11-08T13:12:08.290667Z",
+      "size_in_bytes": 481777965
+    }
+  ],
   "artifact_inventory": [
     {
       "id": 13660285125,
@@ -712,51 +1657,6 @@
       }
     },
     {
-      "id": 13660250542,
-      "name": "FreestyleVideoPlayer-linux-x64",
-      "size_in_bytes": 1517935343,
-      "expired": false,
-      "created_at": "2026-11-09T08:41:01Z",
-      "expires_at": "2026-11-16T08:40:47Z",
-      "workflow_run": {
-        "id": 42586030770,
-        "repository_id": 1449453701,
-        "head_repository_id": 1449453701,
-        "head_branch": "build/offline-0.7.1",
-        "head_sha": "2cb95b767812138ab425d99e4d29c3ae4f553346"
-      }
-    },
-    {
-      "id": 13660175182,
-      "name": "FreestyleVideoPlayer-windows-x64",
-      "size_in_bytes": 609676580,
-      "expired": false,
-      "created_at": "2026-11-09T08:37:44Z",
-      "expires_at": "2026-11-16T08:37:36Z",
-      "workflow_run": {
-        "id": 42586030770,
-        "repository_id": 1449453701,
-        "head_repository_id": 1449453701,
-        "head_branch": "build/offline-0.7.1",
-        "head_sha": "2cb95b767812138ab425d99e4d29c3ae4f553346"
-      }
-    },
-    {
-      "id": 13659891301,
-      "name": "build-failure-macos-arm64",
-      "size_in_bytes": 15572,
-      "expired": false,
-      "created_at": "2026-11-09T08:36:05Z",
-      "expires_at": "2026-11-16T08:36:03Z",
-      "workflow_run": {
-        "id": 42586030770,
-        "repository_id": 1449453701,
-        "head_repository_id": 1449453701,
-        "head_branch": "build/offline-0.7.1",
-        "head_sha": "2cb95b767812138ab425d99e4d29c3ae4f553346"
-      }
-    },
-    {
       "id": 13659529121,
       "name": "FreestyleVideoPlayer-windows-x64",
       "size_in_bytes": 609674754,
@@ -769,36 +1669,6 @@
         "head_repository_id": 1449453701,
         "head_branch": "build/offline-0.7.1",
         "head_sha": "a2d48ccaa040fbe71009f26a66e7cfe6b722947b"
-      }
-    },
-    {
-      "id": 13659368417,
-      "name": "FreestyleVideoPlayer-macos-x64",
-      "size_in_bytes": 662660506,
-      "expired": false,
-      "created_at": "2026-11-09T08:43:18Z",
-      "expires_at": "2026-11-16T08:43:03Z",
-      "workflow_run": {
-        "id": 42586030770,
-        "repository_id": 1449453701,
-        "head_repository_id": 1449453701,
-        "head_branch": "build/offline-0.7.1",
-        "head_sha": "2cb95b767812138ab425d99e4d29c3ae4f553346"
-      }
-    },
-    {
-      "id": 13659341958,
-      "name": "build-failure-macos-arm64",
-      "size_in_bytes": 16514,
-      "expired": false,
-      "created_at": "2026-11-09T08:29:42Z",
-      "expires_at": "2026-11-16T08:29:41Z",
-      "workflow_run": {
-        "id": 42585539274,
-        "repository_id": 1449453701,
-        "head_repository_id": 1449453701,
-        "head_branch": "build/offline-0.7.1",
-        "head_sha": "32ec98848aa64cc44bf4db1e1b41e58c486273a1"
       }
     },
     {
@@ -829,216 +1699,6 @@
         "head_repository_id": 1449453701,
         "head_branch": "build/offline-0.7.1",
         "head_sha": "a2d48ccaa040fbe71009f26a66e7cfe6b722947b"
-      }
-    },
-    {
-      "id": 13658629973,
-      "name": "FreestyleVideoPlayer-macos-x64",
-      "size_in_bytes": 663580307,
-      "expired": false,
-      "created_at": "2026-11-09T08:40:39Z",
-      "expires_at": "2026-11-16T08:40:25Z",
-      "workflow_run": {
-        "id": 42585539274,
-        "repository_id": 1449453701,
-        "head_repository_id": 1449453701,
-        "head_branch": "build/offline-0.7.1",
-        "head_sha": "32ec98848aa64cc44bf4db1e1b41e58c486273a1"
-      }
-    },
-    {
-      "id": 13628855950,
-      "name": "FreestyleVideoPlayer-macos-x64",
-      "size_in_bytes": 663481633,
-      "expired": false,
-      "created_at": "2026-11-08T18:10:55Z",
-      "expires_at": "2026-11-15T18:10:42Z",
-      "workflow_run": {
-        "id": 42507954954,
-        "repository_id": 1449453701,
-        "head_repository_id": 1449453701,
-        "head_branch": "build/offline-0.7.0",
-        "head_sha": "e8aae05e7c2c15798ecf1f1184d939754f711397"
-      }
-    },
-    {
-      "id": 13628806184,
-      "name": "FreestyleVideoPlayer-macos-arm64",
-      "size_in_bytes": 622386656,
-      "expired": false,
-      "created_at": "2026-11-08T18:10:35Z",
-      "expires_at": "2026-11-15T18:10:26Z",
-      "workflow_run": {
-        "id": 42507954954,
-        "repository_id": 1449453701,
-        "head_repository_id": 1449453701,
-        "head_branch": "build/offline-0.7.0",
-        "head_sha": "e8aae05e7c2c15798ecf1f1184d939754f711397"
-      }
-    },
-    {
-      "id": 13628597810,
-      "name": "FreestyleVideoPlayer-linux-x64",
-      "size_in_bytes": 1517943053,
-      "expired": false,
-      "created_at": "2026-11-08T18:15:11Z",
-      "expires_at": "2026-11-15T18:15:02Z",
-      "workflow_run": {
-        "id": 42507954954,
-        "repository_id": 1449453701,
-        "head_repository_id": 1449453701,
-        "head_branch": "build/offline-0.7.0",
-        "head_sha": "e8aae05e7c2c15798ecf1f1184d939754f711397"
-      }
-    },
-    {
-      "id": 13628360683,
-      "name": "FreestyleVideoPlayer-linux-x64",
-      "size_in_bytes": 1517945103,
-      "expired": false,
-      "created_at": "2026-11-08T18:02:49Z",
-      "expires_at": "2026-11-15T18:02:39Z",
-      "workflow_run": {
-        "id": 42507133262,
-        "repository_id": 1449453701,
-        "head_repository_id": 1449453701,
-        "head_branch": "build/offline-0.7.0",
-        "head_sha": "36af785a60e4d1280acf6196c2846aa76eeaf184"
-      }
-    },
-    {
-      "id": 13628326589,
-      "name": "FreestyleVideoPlayer-macos-x64",
-      "size_in_bytes": 662439793,
-      "expired": false,
-      "created_at": "2026-11-08T18:02:39Z",
-      "expires_at": "2026-11-15T18:02:29Z",
-      "workflow_run": {
-        "id": 42507133262,
-        "repository_id": 1449453701,
-        "head_repository_id": 1449453701,
-        "head_branch": "build/offline-0.7.0",
-        "head_sha": "36af785a60e4d1280acf6196c2846aa76eeaf184"
-      }
-    },
-    {
-      "id": 13628302190,
-      "name": "FreestyleVideoPlayer-windows-x64",
-      "size_in_bytes": 609643930,
-      "expired": false,
-      "created_at": "2026-11-08T18:13:26Z",
-      "expires_at": "2026-11-15T18:13:22Z",
-      "workflow_run": {
-        "id": 42507954954,
-        "repository_id": 1449453701,
-        "head_repository_id": 1449453701,
-        "head_branch": "build/offline-0.7.0",
-        "head_sha": "e8aae05e7c2c15798ecf1f1184d939754f711397"
-      }
-    },
-    {
-      "id": 13627638187,
-      "name": "FreestyleVideoPlayer-macos-arm64",
-      "size_in_bytes": 622890558,
-      "expired": false,
-      "created_at": "2026-11-08T18:00:06Z",
-      "expires_at": "2026-11-15T17:59:59Z",
-      "workflow_run": {
-        "id": 42507133262,
-        "repository_id": 1449453701,
-        "head_repository_id": 1449453701,
-        "head_branch": "build/offline-0.7.0",
-        "head_sha": "36af785a60e4d1280acf6196c2846aa76eeaf184"
-      }
-    },
-    {
-      "id": 13626500122,
-      "name": "FreestyleVideoPlayer-macos-x64",
-      "size_in_bytes": 662413918,
-      "expired": false,
-      "created_at": "2026-11-08T16:53:17Z",
-      "expires_at": "2026-11-15T16:53:05Z",
-      "workflow_run": {
-        "id": 42501261028,
-        "repository_id": 1449453701,
-        "head_repository_id": 1449453701,
-        "head_branch": "build/offline-0.7.0",
-        "head_sha": "1843aa2b63a99e95eba7a48a6802d9dc551222e7"
-      }
-    },
-    {
-      "id": 13625852113,
-      "name": "FreestyleVideoPlayer-macos-arm64",
-      "size_in_bytes": 622835989,
-      "expired": false,
-      "created_at": "2026-11-08T16:49:49Z",
-      "expires_at": "2026-11-15T16:49:42Z",
-      "workflow_run": {
-        "id": 42501261028,
-        "repository_id": 1449453701,
-        "head_repository_id": 1449453701,
-        "head_branch": "build/offline-0.7.0",
-        "head_sha": "1843aa2b63a99e95eba7a48a6802d9dc551222e7"
-      }
-    },
-    {
-      "id": 13625164109,
-      "name": "FreestyleVideoPlayer-linux-x64",
-      "size_in_bytes": 1517945101,
-      "expired": false,
-      "created_at": "2026-11-08T16:55:03Z",
-      "expires_at": "2026-11-15T16:54:54Z",
-      "workflow_run": {
-        "id": 42501261028,
-        "repository_id": 1449453701,
-        "head_repository_id": 1449453701,
-        "head_branch": "build/offline-0.7.0",
-        "head_sha": "1843aa2b63a99e95eba7a48a6802d9dc551222e7"
-      }
-    },
-    {
-      "id": 13618832633,
-      "name": "build-failure-macos-x64",
-      "size_in_bytes": 1054,
-      "expired": false,
-      "created_at": "2026-11-08T13:19:52Z",
-      "expires_at": "2026-11-15T13:19:51Z",
-      "workflow_run": {
-        "id": 42483977612,
-        "repository_id": 1449453701,
-        "head_repository_id": 1449453701,
-        "head_branch": "build/offline-0.7.0",
-        "head_sha": "28591d9ee619734da32cd7ce5d6d405f44f5279b"
-      }
-    },
-    {
-      "id": 13618548115,
-      "name": "build-failure-macos-arm64",
-      "size_in_bytes": 1050,
-      "expired": false,
-      "created_at": "2026-11-08T13:18:53Z",
-      "expires_at": "2026-11-15T13:18:52Z",
-      "workflow_run": {
-        "id": 42483977612,
-        "repository_id": 1449453701,
-        "head_repository_id": 1449453701,
-        "head_branch": "build/offline-0.7.0",
-        "head_sha": "28591d9ee619734da32cd7ce5d6d405f44f5279b"
-      }
-    },
-    {
-      "id": 13618454726,
-      "name": "FreestyleVideoPlayer-linux-x64",
-      "size_in_bytes": 1517948766,
-      "expired": false,
-      "created_at": "2026-11-08T13:27:26Z",
-      "expires_at": "2026-11-15T13:27:14Z",
-      "workflow_run": {
-        "id": 42483977612,
-        "repository_id": 1449453701,
-        "head_repository_id": 1449453701,
-        "head_branch": "build/offline-0.7.0",
-        "head_sha": "28591d9ee619734da32cd7ce5d6d405f44f5279b"
       }
     }
   ]
