@@ -46,6 +46,8 @@ jobs:
   models:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    outputs:
+      cache-key: ${{ steps.model-key.outputs.value }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -53,11 +55,16 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+      - name: Compute model cache key once for every OS
+        id: model-key
+        env:
+          FVP_MODEL_CACHE_KEY: offline-models-v2-${{ hashFiles('tools/prepare_speech_model.py', 'tools/prepare_detector_model.py') }}
+        run: echo "value=$FVP_MODEL_CACHE_KEY" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v5
         id: models
         with:
           path: models/weights
-          key: offline-models-v2-${{ hashFiles('tools/prepare_speech_model.py', 'tools/prepare_detector_model.py') }}
+          key: ${{ steps.model-key.outputs.value }}
           enableCrossOsArchive: true
       - name: Prepare pinned multilingual Whisper
         run: python tools/prepare_speech_model.py --output models/weights/whisper-small
@@ -102,7 +109,7 @@ jobs:
       - uses: actions/cache/restore@v5
         with:
           path: models/weights
-          key: offline-models-v2-${{ hashFiles('tools/prepare_speech_model.py', 'tools/prepare_detector_model.py') }}
+          key: ${{ needs.models.outputs.cache-key }}
           enableCrossOsArchive: true
           fail-on-cache-miss: true
       - name: Install native Linux build dependencies
@@ -179,6 +186,8 @@ jobs:
           python tools/run_native_probe.py --executable "$RUNNER_TEMP/freestyle-dmg/FreestyleVideoPlayer.app/Contents/MacOS/FreestyleVideoPlayer" --report dist/release/native-macos-multicam.json --multicam
           hdiutil detach "$RUNNER_TEMP/freestyle-dmg"
       - uses: actions/upload-artifact@v6
+        id: installers-upload
+        continue-on-error: true
         if: success()
         with:
           name: FreestyleVideoPlayer-${{ matrix.id }}
@@ -186,6 +195,16 @@ jobs:
           compression-level: 0
           retention-days: 7
           if-no-files-found: error
+      - name: Preserve verified installers if artifact storage is unavailable
+        if: steps.installers-upload.outcome == 'failure'
+        uses: actions/cache/save@v5
+        with:
+          path: dist/release
+          key: verified-installers-${{ github.sha }}-${{ matrix.id }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Report installer upload failure
+        if: steps.installers-upload.outcome == 'failure'
+        shell: bash
+        run: exit 1
       - uses: actions/upload-artifact@v6
         if: failure()
         with:
