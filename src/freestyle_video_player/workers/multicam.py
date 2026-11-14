@@ -21,6 +21,11 @@ def probe_recording(path):
         if stream.duration is not None:
             start = stream.start_time * stream.time_base if stream.start_time is not None else origin
             duration = start + stream.duration * stream.time_base - origin
+        elif "mpegts" in container.format.name.split(",") and container.duration is not None:
+            # TS can expose elapsed duration only at container level and zero
+            # decoded-frame durations. Its large PTS origin is not footage.
+            # Do not decode thousands of frames to rediscover this header.
+            duration = Fraction(container.duration, av.time_base)
         else:
             # Matroska's reported duration can include a nonzero PTS origin.
             # Confirm the tail instead of treating that offset as extra footage.
@@ -55,16 +60,21 @@ def multicam_probe_main(connection, cancel, initial):
                 paths = list(dict.fromkeys(str(Path(path).absolute()) for path in message["paths"]))
                 if not 1 <= len(paths) <= 1000:
                     raise ValueError(tr("Добавьте от 1 до 1000 частей для каждой камеры"))
-                items = []
-                for path in paths:
+                items, errors = [], []
+                for index, path in enumerate(paths):
                     if cancel.is_set():
                         return
-                    items.append(probe_recording(path))
+                    send(connection, {"kind": "camera_probe_started", "token": message["token"],
+                                      "path": path, "index": index + 1, "count": len(paths)})
+                    try:
+                        items.append(probe_recording(path))
+                    except Exception as error:
+                        errors.append({"path": path, "message": str(error)})
                 if all(item["recorded_at"] is not None for item in items):
                     items.sort(key=lambda item: (item["recorded_at"], natural_name(Path(item["path"]).name)))
                 else:
                     items.sort(key=lambda item: natural_name(Path(item["path"]).name))
-                send(connection, {"kind": "camera_files", "token": message["token"], "items": items})
+                send(connection, {"kind": "camera_files", "token": message["token"], "items": items, "errors": errors})
             except Exception as error:
                 send(connection, {"kind": "camera_error", "token": message["token"], "message": str(error)})
     except (OSError, EOFError):

@@ -839,6 +839,14 @@
     "en": "Camera {v0}",
     "es": "Cámara {v0}"
   },
+  "Камера {v0}: не удалось прочитать «{v1}»: {v2}": {
+    "en": "Camera {v0}: could not read “{v1}”: {v2}",
+    "es": "Cámara {v0}: no se pudo leer «{v1}»: {v2}"
+  },
+  "Камера {v0}: читаем «{v1}» ({v2}/{v3})": {
+    "en": "Camera {v0}: reading “{v1}” ({v2}/{v3})",
+    "es": "Cámara {v0}: leyendo «{v1}» ({v2}/{v3})"
+  },
   "Каталог staging указывает за пределы выбранной папки": {
     "en": "The staging directory points outside the selected folder",
     "es": "El directorio temporal apunta fuera de la carpeta seleccionada"
@@ -1491,6 +1499,10 @@
     "en": "The worker is closed",
     "es": "El proceso está cerrado"
   },
+  "Обработчик чтения не ответил за 60 секунд. Нажмите «Повторить чтение» или выберите другой файл.": {
+    "en": "The reader did not respond for 60 seconds. Click “Retry reading” or choose a different file.",
+    "es": "El lector no respondió durante 60 segundos. Pulse «Reintentar lectura» o elija otro archivo."
+  },
   "Общая заметка для обоих ракурсов": {
     "en": "One shared note for both angles",
     "es": "Una nota común para ambos ángulos"
@@ -1667,6 +1679,10 @@
     "en": "Library error: {v0}",
     "es": "Error de biblioteca: {v0}"
   },
+  "Ошибка чтения": {
+    "en": "Read error",
+    "es": "Error de lectura"
+  },
   "Ошибка экспорта": {
     "en": "Export error",
     "es": "Error de exportación"
@@ -1758,6 +1774,10 @@
   "Повторить сохранение аудио": {
     "en": "Retry saving audio",
     "es": "Reintentar guardar audio"
+  },
+  "Повторить чтение": {
+    "en": "Retry reading",
+    "es": "Reintentar lectura"
   },
   "Повторные или разрывные PTS требуют отдельного профиля экспорта": {
     "en": "Duplicate or discontinuous PTS require a separate export profile",
@@ -2398,6 +2418,10 @@
   "Читаем даты записей и готовим очередь…": {
     "en": "Reading recording dates and preparing the queue…",
     "es": "Leyendo las fechas y preparando la cola…"
+  },
+  "Чтение…": {
+    "en": "Reading…",
+    "es": "Leyendo…"
   },
   "ШАГ {v0} ИЗ {v1}": {
     "en": "STEP {v0} OF {v1}",
