@@ -2,6 +2,12 @@ name: Build offline installers
 
 on:
   workflow_dispatch:
+    inputs:
+      platforms:
+        type: choice
+        default: all
+        options: [all, linux]
+        description: Platforms to validate
   push:
     branches:
       - 'build/offline-*'
@@ -10,6 +16,28 @@ permissions:
   contents: read
 
 jobs:
+  platforms:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.select.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: select
+        env:
+          FVP_TARGET_MODE: ${{ inputs.platforms || 'all' }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          targets = json.loads(Path('.github/installer-targets.json').read_text(encoding='utf-8'))
+          if os.environ['FVP_TARGET_MODE'] == 'linux' or os.environ['GITHUB_REF_NAME'].startswith('build/offline-linux-'):
+              targets = [target for target in targets if target['id'] == 'linux-x64']
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+              output.write('matrix=' + json.dumps(targets) + '\n')
+          PY
   report-start:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -79,19 +107,11 @@ jobs:
         run: python tools/prepare_detector_model.py --output models/weights/yolo11s-seg
 
   installers:
-    needs: [tests, models]
+    needs: [platforms, tests, models]
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - id: windows-x64
-            os: windows-2022
-          - id: macos-arm64
-            os: macos-15
-          - id: macos-x64
-            os: macos-15-intel
-          - id: linux-x64
-            os: ubuntu-24.04
+        include: ${{ fromJSON(needs.platforms.outputs.matrix) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     env:
@@ -140,6 +160,30 @@ jobs:
           }
       - name: Run source tests on this OS
         run: python -m pytest -q
+      - name: Test native Linux source before packaging
+        if: runner.os == 'Linux'
+        env:
+          FVP_MPV_LIBRARY: /usr/lib/x86_64-linux-gnu/libmpv.so.2
+        run: |
+          xvfb-run -a python tools/run_native_probe.py --source --report dist/release/source-linux-probe.json
+          xvfb-run -a python tools/run_native_probe.py --source --multicam --report dist/release/source-linux-multicam.json
+      - name: Test native macOS source before packaging
+        if: runner.os == 'macOS'
+        run: |
+          export FVP_MPV_LIBRARY="$(brew --prefix mpv)/lib/libmpv.2.dylib"
+          python tools/run_native_probe.py --source --report dist/release/source-macos-probe.json
+          python tools/run_native_probe.py --source --multicam --report dist/release/source-macos-multicam.json
+      - name: Test native Windows source before packaging
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $engines = @(Get-ChildItem artifacts/windows-native/native -File | Where-Object { $_.Name -in @('mpv-2.dll', 'libmpv-2.dll') })
+          if ($engines.Count -ne 1) { throw 'Expected exactly one native video engine DLL' }
+          $env:FVP_MPV_LIBRARY = $engines[0].FullName
+          python tools/run_native_probe.py --source --report dist/release/source-windows-probe.json
+          if ($LASTEXITCODE -ne 0) { throw 'Source Windows playback probe failed' }
+          python tools/run_native_probe.py --source --multicam --report dist/release/source-windows-multicam.json
+          if ($LASTEXITCODE -ne 0) { throw 'Source Windows two-camera probe failed' }
       - name: Build Windows installer and verify bundled runtimes
         if: runner.os == 'Windows'
         run: python tools/build_release.py --native artifacts/windows-native/native --work artifacts/build-windows --output dist/release

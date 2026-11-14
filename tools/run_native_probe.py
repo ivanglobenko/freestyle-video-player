@@ -11,7 +11,9 @@ import tempfile
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--executable", type=Path, required=True)
+    target = parser.add_mutually_exclusive_group(required=True)
+    target.add_argument("--executable", type=Path)
+    target.add_argument("--source", action="store_true", help="Run the current Python package before building an installer")
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--multicam", action="store_true")
     args = parser.parse_args()
@@ -48,7 +50,8 @@ def main():
         before = {path: hashlib.sha256(path.read_bytes()).hexdigest() for path in media_files}
         env = {**os.environ, "QT_QPA_PLATFORM": "cocoa" if sys.platform == "darwin" else "windows" if sys.platform == "win32" else "xcb"}
         args.report.unlink(missing_ok=True)
-        completed = subprocess.run([str(args.executable.resolve()), *map(str, media_files), "--probe-multicam" if args.multicam else "--probe", "--hwdec", "no",
+        command = [sys.executable, "-m", "freestyle_video_player"] if args.source else [str(args.executable.resolve())]
+        completed = subprocess.run([*command, *map(str, media_files), "--probe-multicam" if args.multicam else "--probe", "--hwdec", "no",
                         "--diagnostics", str(args.report.resolve()), "--data-dir", str(folder / "profile")],
                        env=env, cwd=folder, timeout=240, check=False)
         if args.report.is_file():

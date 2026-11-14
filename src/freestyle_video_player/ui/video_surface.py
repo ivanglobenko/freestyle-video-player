@@ -46,18 +46,6 @@ class VideoSurface(QOpenGLWidget):
             try:
                 context = QOpenGLContext.currentContext()
                 functions = context.functions()
-                # Qt's painter/compositor can leave stencil and pixel upload
-                # state behind. libmpv's interop contract requires GL defaults.
-                for capability in (0x0B90, 0x0C11, 0x0BE2, 0x0B71, 0x0B44):
-                    functions.glDisable(capability)
-                functions.glColorMask(True, True, True, True)
-                functions.glPixelStorei(0x0CF5, 4)  # GL_UNPACK_ALIGNMENT
-                if not context.isOpenGLES() or context.format().majorVersion() >= 3:
-                    for parameter in (0x0CF2, 0x0CF3, 0x0CF4):
-                        functions.glPixelStorei(parameter, 0)
-                    functions.glBindBuffer(0x88EC, 0)  # GL_PIXEL_UNPACK_BUFFER
-                functions.glUseProgram(0)
-                functions.glActiveTexture(0x84C0)  # GL_TEXTURE0
                 scale = self.devicePixelRatioF()
                 framebuffer = self.defaultFramebufferObject()
                 self.renderer.render(framebuffer, round(self.width() * scale), round(self.height() * scale))
