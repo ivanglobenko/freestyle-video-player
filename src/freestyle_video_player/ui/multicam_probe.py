@@ -33,7 +33,7 @@ class MulticamProbe(QObject):
             ("manual_frame_alignment", self.save_alignment, self.settled),
             ("common_play", self.play, lambda: self.window.controller.position > self.play_start + .3 and
              all(c.state.properties.get("pause") is False for c in self.window.controller.controllers)),
-            ("common_pause", lambda: self.window.pause(), lambda: all(c.state.properties.get("pause") is True for c in self.window.controller.controllers)),
+            ("common_pause", self.pause, self.paused),
             ("seek_across_camera_parts", lambda: self.window.seek(self.first_duration + 1.2),
              lambda: self.settled() and self.window.controller.indices == [1, 1]),
             ("confirmed_camera_alignment", self.alignment_proof, lambda: True),
@@ -93,6 +93,23 @@ class MulticamProbe(QObject):
     def play(self):
         self.play_start = self.window.controller.position
         self.window.toggle_play()
+
+    def pause(self):
+        self.window.pause()
+        self.pause_observed = False
+
+    def paused(self):
+        if not self.settled():
+            return False
+        if not self.pause_observed:
+            # A part reload clears the controller's property snapshot, while
+            # mpv only announces changed values. Ask for an initial snapshot
+            # after the load barrier before asserting actual engine pause.
+            for camera, port in enumerate(self.window.ports):
+                port._check(port._lib.mpv_observe_property(port._handle, 6000 + camera, b"pause", 3))
+            self.pause_observed = True
+            return False
+        return all(c.state.properties.get("pause") is True for c in self.window.controller.controllers)
 
     def manual_previews(self):
         self.window.controller.begin_alignment()
@@ -259,5 +276,8 @@ class MulticamProbe(QObject):
         self.report_dir.mkdir(parents=True, exist_ok=True)
         if self.window and self.window.controller:
             self.result["camera_logs"] = list(self.window.controller.logs)
+            self.result["camera_states"] = [{"phase": c.state.phase.value, "position": c.state.position,
+                "desired_playing": c.state.desired_playing, "properties": dict(c.state.properties)}
+                for c in self.window.controller.controllers]
         (self.report_dir / "multicam-progress.json").write_text(
             json.dumps({**self.result, "current_step": current}, ensure_ascii=False, indent=2), encoding="utf-8")

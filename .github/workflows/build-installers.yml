@@ -57,7 +57,8 @@ jobs:
         id: models
         with:
           path: models/weights
-          key: offline-models-v1-${{ hashFiles('tools/prepare_speech_model.py', 'tools/prepare_detector_model.py') }}
+          key: offline-models-v2-${{ hashFiles('tools/prepare_speech_model.py', 'tools/prepare_detector_model.py') }}
+          enableCrossOsArchive: true
       - name: Prepare pinned multilingual Whisper
         run: python tools/prepare_speech_model.py --output models/weights/whisper-small
       - name: Install isolated model converter
@@ -69,13 +70,6 @@ jobs:
           .model-venv/bin/python tools/prepare_detector_model.py --output models/weights/yolo11s-seg
       - name: Check detector hashes
         run: python tools/prepare_detector_model.py --output models/weights/yolo11s-seg
-      - uses: actions/upload-artifact@v6
-        with:
-          name: offline-models
-          path: models/weights
-          compression-level: 0
-          retention-days: 1
-          if-no-files-found: error
 
   installers:
     needs: [tests, models]
@@ -105,10 +99,12 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install '.[dev]'
-      - uses: actions/download-artifact@v7
+      - uses: actions/cache/restore@v5
         with:
-          name: offline-models
           path: models/weights
+          key: offline-models-v2-${{ hashFiles('tools/prepare_speech_model.py', 'tools/prepare_detector_model.py') }}
+          enableCrossOsArchive: true
+          fail-on-cache-miss: true
       - name: Install native Linux build dependencies
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libmpv2 libegl1 libopengl0 libgl1 libpulse0 libxcb-cursor0 libxkbcommon-x11-0 libxcb-icccm4 libxcb-keysyms1 libxcb-xkb1 xvfb xauth libgl1-mesa-dri
