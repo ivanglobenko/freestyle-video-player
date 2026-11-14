@@ -1,0 +1,21 @@
+name: Delete nineteen owner-approved obsolete artifacts
+on:
+  push:
+    branches: ['ci/cleanup-artifacts-080']
+permissions:
+  contents: read
+jobs:
+  cleanup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Delete exact approved IDs and verify preserved installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/cleanup_approved_artifacts.py
