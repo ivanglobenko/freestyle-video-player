@@ -5,7 +5,7 @@
   "attempt": 1,
   "source_sha": "cef5646bf1c75ad4e69f916b9744a549ff8211db",
   "phase": "observed",
-  "updated_at": "2026-11-14T07:45:12.215289+00:00",
+  "updated_at": "2026-11-14T07:45:27.325288+00:00",
   "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43571852159",
   "build_conclusion": "in_progress",
   "job_results": {
@@ -694,96 +694,5 @@
       ]
     }
   ],
-  "artifacts": [],
-  "cache_inventory": [
-    {
-      "id": 10515078313,
-      "ref": "refs/heads/build/offline-0.8.0",
-      "key": "offline-models-v2-db2b30dec99e88b82c8093c241ed47c209943d603d2ff60bcedaea38b7c4f350",
-      "version": "b2a03d9d788bfb60ba055e4d0d55003e5606f06108c6d1d69cde390bb2026426",
-      "last_accessed_at": "2026-11-14T07:33:06.221629Z",
-      "created_at": "2026-11-14T07:31:17.124523Z",
-      "size_in_bytes": 481780726
-    },
-    {
-      "id": 10222069581,
-      "ref": "refs/heads/build/offline-0.7.1",
-      "key": "offline-models-v1-db2b30dec99e88b82c8093c241ed47c209943d603d2ff60bcedaea38b7c4f350",
-      "version": "b2a03d9d788bfb60ba055e4d0d55003e5606f06108c6d1d69cde390bb2026426",
-      "last_accessed_at": "2026-11-09T08:29:09.116342Z",
-      "created_at": "2026-11-09T08:24:26.997651Z",
-      "size_in_bytes": 481777949
-    },
-    {
-      "id": 10192150062,
-      "ref": "refs/heads/build/offline-0.7.0",
-      "key": "offline-models-v1-db2b30dec99e88b82c8093c241ed47c209943d603d2ff60bcedaea38b7c4f350",
-      "version": "b2a03d9d788bfb60ba055e4d0d55003e5606f06108c6d1d69cde390bb2026426",
-      "last_accessed_at": "2026-11-08T18:02:43.481782Z",
-      "created_at": "2026-11-08T13:12:08.290667Z",
-      "size_in_bytes": 481777965
-    }
-  ],
-  "artifact_inventory": [
-    {
-      "id": 13660285125,
-      "name": "FreestyleVideoPlayer-linux-x64",
-      "size_in_bytes": 1517938148,
-      "expired": false,
-      "created_at": "2026-11-09T08:40:36Z",
-      "expires_at": "2026-11-16T08:40:23Z",
-      "workflow_run": {
-        "id": 42586263255,
-        "repository_id": 1449453701,
-        "head_repository_id": 1449453701,
-        "head_branch": "build/offline-0.7.1",
-        "head_sha": "a2d48ccaa040fbe71009f26a66e7cfe6b722947b"
-      }
-    },
-    {
-      "id": 13659529121,
-      "name": "FreestyleVideoPlayer-windows-x64",
-      "size_in_bytes": 609674754,
-      "expired": false,
-      "created_at": "2026-11-09T08:39:29Z",
-      "expires_at": "2026-11-16T08:39:24Z",
-      "workflow_run": {
-        "id": 42586263255,
-        "repository_id": 1449453701,
-        "head_repository_id": 1449453701,
-        "head_branch": "build/offline-0.7.1",
-        "head_sha": "a2d48ccaa040fbe71009f26a66e7cfe6b722947b"
-      }
-    },
-    {
-      "id": 13659288884,
-      "name": "FreestyleVideoPlayer-macos-x64",
-      "size_in_bytes": 662817041,
-      "expired": false,
-      "created_at": "2026-11-09T08:39:39Z",
-      "expires_at": "2026-11-16T08:39:26Z",
-      "workflow_run": {
-        "id": 42586263255,
-        "repository_id": 1449453701,
-        "head_repository_id": 1449453701,
-        "head_branch": "build/offline-0.7.1",
-        "head_sha": "a2d48ccaa040fbe71009f26a66e7cfe6b722947b"
-      }
-    },
-    {
-      "id": 13659233529,
-      "name": "FreestyleVideoPlayer-macos-arm64",
-      "size_in_bytes": 622490804,
-      "expired": false,
-      "created_at": "2026-11-09T08:36:55Z",
-      "expires_at": "2026-11-16T08:36:47Z",
-      "workflow_run": {
-        "id": 42586263255,
-        "repository_id": 1449453701,
-        "head_repository_id": 1449453701,
-        "head_branch": "build/offline-0.7.1",
-        "head_sha": "a2d48ccaa040fbe71009f26a66e7cfe6b722947b"
-      }
-    }
-  ]
+  "artifacts": []
 }
