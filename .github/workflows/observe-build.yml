@@ -20,6 +20,7 @@ jobs:
     permissions:
       contents: write
       actions: read
+      checks: read
     steps:
       - uses: actions/checkout@v6
         with:
@@ -53,6 +54,12 @@ jobs:
                                  'attempt': run['run_attempt'], 'source_sha': run['head_sha']}
                       report = reports.collect(client, context, 'observed', {})
                       report['related_runs'] = [reports.collect(client, {'repository': client.repository, 'run_id': older['id'], 'attempt': older['run_attempt'], 'source_sha': older['head_sha']}, 'observed', {}) for older in runs[1:]]
+                      for diagnostic in [report] + report['related_runs']:
+                          for job in diagnostic['jobs']:
+                              if job['conclusion'] == 'failure' and not job['steps']:
+                                  raw_job = client.request('/actions/jobs/' + str(job['id']))
+                                  check_id = raw_job['check_run_url'].rsplit('/', 1)[1]
+                                  job['annotations'] = client.request('/check-runs/' + check_id + '/annotations')
                       report['cache_inventory'] = caches
                       report['artifact_inventory'] = inventory
                       report['build_conclusion'] = run.get('conclusion') or run['status']
