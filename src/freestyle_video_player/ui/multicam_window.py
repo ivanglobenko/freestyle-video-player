@@ -411,7 +411,8 @@ class MulticamWindow(QMainWindow):
         try:
             cut_spans(self.controller.project, begin, end)
             playing = self.controller.playing
-            self.pause()
+            if self.auto_voice.isChecked():
+                self.pause()
             self.submit(("cut", self.controller.epoch, playing), "create_multicam_cut", self.project["id"], self.controller.project, begin, end)
         except (RuntimeError, OSError, ValueError) as error:
             self.statusBar().showMessage(str(error))

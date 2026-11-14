@@ -8,6 +8,7 @@ Seleccione **Ajustes → Idioma / Language / Язык → Español**. La selecci
 4. **Notas → Ajustes de notas…** permite elegir los campos obligatorios y un nombre por defecto. Desactive ambos campos obligatorios para exportar sin dictado.
 5. **Salto automático → Región y análisis…** analiza la grabación. Seleccione **Siguiente kayakista** e inicie la reproducción para omitir los tramos vacíos. Por defecto se comprueba cada dos segundos. El progreso usa HH:MM:SS; los saltos se reanudan al confirmar la nueva posición tras un desplazamiento manual. Revise los resultados: la espuma puede causar errores de detección.
 6. Seleccione fragmentos con Ctrl/Mayús y pulse **Exportar selección…**. Elija una carpeta y siga la tarjeta de progreso. Pulse **Abrir carpeta** cuando termine.
+7. En 0.8, abra **Dos cámaras…** y cree una sesión. Añada el archivo o las partes ordenadas de cada cámara. La hora de grabación proporciona la alineación inicial; puede corregirla buscando el mismo instante en ambas cámaras. La reproducción y los límites del fragmento son comunes; la exportación crea dos MP4 separados con una nota compartida. En pantalla completa, arrastre el título de la segunda cámara y cambie su tamaño desde la esquina inferior. La sesión conserva la alineación, las partes y la posición del segundo vídeo. [Instrucciones detalladas](MULTICAM.md).
 
 Repita la guía en **Ayuda → Primeros pasos…**. Los atajos se pueden personalizar.
 

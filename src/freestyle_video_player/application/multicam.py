@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 from collections import deque
+from pathlib import Path
 import time
 
 from freestyle_video_player.application.player import Phase
@@ -93,7 +94,7 @@ class MulticamController:
         controller = self.controllers[camera]
         part = self.project["tracks"][camera]["parts"][index]
         path = part["path"]
-        if str(controller.state.path) != path:
+        if controller.state.path != Path(path).absolute():
             controller.open(path)
             self._needs_seek[camera] = True
         self.indices[camera] = index

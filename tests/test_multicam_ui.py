@@ -192,6 +192,20 @@ def camera_window(qapp, tmp_path):
 
 
 @pytest.mark.qt
+def test_paired_cut_keeps_playing_when_automatic_voice_is_disabled(qapp, camera_window, authored_media, tmp_path):
+    owner, window, players = camera_window
+    window.auto_voice.setChecked(False)
+    window.save_project(real_project(authored_media, tmp_path))
+    pump(qapp, owner, lambda: window.project is not None and not window.pending)
+    settle(window.controller, players[1:])
+    window.controller.play()
+    window.create_cut([1, 4], [3, 4])
+    pump(qapp, owner, lambda: window.cuts.count() == 1 and not window.pending)
+    assert window.controller.playing
+    assert len(window.project["cuts"][0]["spans"]) == 2
+
+
+@pytest.mark.qt
 def test_failed_new_camera_session_keeps_reviewable_values_for_retry(qapp, camera_window, authored_media, tmp_path):
     owner, window, players = camera_window
     def fail(stage):

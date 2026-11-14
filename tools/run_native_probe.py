@@ -47,14 +47,35 @@ def main():
                     container.mux(packet)
         before = {path: hashlib.sha256(path.read_bytes()).hexdigest() for path in media_files}
         env = {**os.environ, "QT_QPA_PLATFORM": "cocoa" if sys.platform == "darwin" else "windows" if sys.platform == "win32" else "xcb"}
-        subprocess.run([str(args.executable.resolve()), *map(str, media_files), "--probe-multicam" if args.multicam else "--probe", "--hwdec", "no",
+        args.report.unlink(missing_ok=True)
+        completed = subprocess.run([str(args.executable.resolve()), *map(str, media_files), "--probe-multicam" if args.multicam else "--probe", "--hwdec", "no",
                         "--diagnostics", str(args.report.resolve()), "--data-dir", str(folder / "profile")],
-                       env=env, cwd=folder, timeout=240, check=True)
-        report = json.loads(args.report.read_text(encoding="utf-8"))
-        if not report.get("probe", {}).get("passed"):
-            raise RuntimeError("Native playback probe failed")
+                       env=env, cwd=folder, timeout=240, check=False)
+        if args.report.is_file():
+            report = json.loads(args.report.read_text(encoding="utf-8"))
+        else:
+            report = {}
+        proof = report.get("probe", {})
+        results = proof.get("results", [])
+        if completed.returncode or not proof.get("passed"):
+            progress_file = args.report.parent / "multicam-progress.json"
+            if not results and args.multicam and progress_file.is_file():
+                results = [json.loads(progress_file.read_text(encoding="utf-8"))]
+            evidence = [{key: result.get(key) for key in ("kind", "current_step", "last_pixel_check", "framebuffers",
+                "camera_states", "visuals")} for result in results]
+            print(json.dumps({"native_failure_evidence": evidence, "exit_code": completed.returncode}), flush=True)
+            failures = [step for result in results for step in result.get("steps", []) if not step.get("passed")]
+            raise RuntimeError("Native playback probe failed: " + json.dumps(failures, ensure_ascii=False))
+        if args.multicam and (len(results) != 1 or results[0].get("kind") != "two-camera-installed-probe"
+                or len(results[0].get("steps", [])) != 26 or not all(step.get("passed") for step in results[0]["steps"])
+                or len(results[0].get("exported_videos", [])) != 2):
+            raise RuntimeError("Incomplete two-camera acceptance report")
         if before != {path: hashlib.sha256(path.read_bytes()).hexdigest() for path in media_files}:
             raise RuntimeError("Native probe changed a source recording")
+        print(json.dumps({"native_probe": "two-camera" if args.multicam else "single-camera", "passed": True,
+                          "step_counts": [len(result.get("steps", [])) for result in results],
+                          "confirmed_positions": [result.get("confirmed_positions") for result in results],
+                          "sources_unchanged": True}), flush=True)
 
 
 if __name__ == "__main__":

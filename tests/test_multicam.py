@@ -112,7 +112,7 @@ def test_atomic_pair_crosses_parts_exports_two_videos_and_survives_reopen(author
             manifest = json.loads(Path(result["metadata_path"]).read_text(encoding="utf-8"))
             assert manifest["pair"]["id"] == cut["id"] and manifest["note"]["fields"]["athlete"] == "Иван"
             assert manifest["verification"]["video_pts_verified"]
-            timeline = json.loads((Path(result["metadata_path"]).parent / manifest["assets"]["frame_times"]).read_text())
+            timeline = json.loads((Path(result["metadata_path"]).parent / manifest["assets"]["frame_times"]).read_text(encoding="utf-8"))
             assert len(timeline["parts"]) == 2
         assert originals == {p: file_sha(p) for p in originals}
         # A later alignment change does not alter the cut/export snapshots.
@@ -222,8 +222,8 @@ def test_two_camera_export_preserves_vfr_source_frames_and_common_duration(autho
         cut = repository.create_multicam_cut(project["id"], project, F(1, 2), F(3, 2))
         for plan in repository.prepare_multicam_export([cut["id"]], tmp_path / "exports"):
             result = export_clip(plan)
-            meta = json.loads(Path(result["metadata_path"]).read_text())
-            frames = json.loads((Path(result["metadata_path"]).parent / meta["assets"]["frame_times"]).read_text())
+            meta = json.loads(Path(result["metadata_path"]).read_text(encoding="utf-8"))
+            frames = json.loads((Path(result["metadata_path"]).parent / meta["assets"]["frame_times"]).read_text(encoding="utf-8"))
             source = frames["parts"][0]
             selected = set(source["resolved"]["pts"])
             expected = []

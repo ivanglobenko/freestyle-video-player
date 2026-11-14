@@ -8,6 +8,7 @@ Select **Settings → Language / Idioma / Язык → English**. The selection 
 4. **Notes → Note settings…** controls required trick/description fields and a default name. Make both fields optional to export without dictation.
 5. **Auto-skip → Region and analysis…** analyzes the recording. Select **Next kayaker** and start playback to skip empty sections. Default: one check every two seconds. Progress uses HH:MM:SS; skipping resumes once a manual seek reaches its new position. Review detection results; whitewater can cause false detections.
 6. Select clips with Ctrl/Shift and click **Export selected…**. Choose a folder and follow the progress card. Use **Open folder** when the export completes.
+7. In 0.8, open **Two cameras…** and create a session. Add each camera's file or ordered parts. Recording timestamps provide initial alignment; find a matching moment on both cameras to adjust it manually. Playback and clip boundaries are shared; export creates two separate MP4s with one shared note. In fullscreen, drag the second camera's title and resize its lower corner. Sessions retain alignment, parts and PiP settings. [Detailed instructions](MULTICAM.md).
 
 Repeat the guided tour from **Help → Getting started…**. Shortcuts can be customized.
 
