@@ -26,16 +26,16 @@ def main():
         import hashlib
         media_files = []
         for file_index in range(4 if args.multicam else 1):
-            media = folder / f"native-video-{file_index}.mp4"
+            media = folder / (f"Камера {file_index // 2 + 1} часть {file_index % 2 + 1}.mp4" if args.multicam else f"native-video-{file_index}.mp4")
             media_files.append(media)
             with av.open(str(media), "w") as container:
                 if args.multicam:
                     camera, part = divmod(file_index, 2)
                     container.metadata["creation_time"] = (datetime(2020, 1, 2, tzinfo=timezone.utc)
-                        + timedelta(seconds=part * 2 + camera)).isoformat()
+                        + timedelta(seconds=part * 4 + camera)).isoformat()
                 stream = container.add_stream("libx264", rate=25)
                 stream.width, stream.height, stream.pix_fmt = 320, 180, "yuv420p"
-                for index in range(50 if args.multicam else 250):
+                for index in range(100 if args.multicam else 250):
                     pixels = np.zeros((180, 320, 3), dtype=np.uint8)
                     if args.multicam:
                         pixels[:, :] = (180, 12, 12) if camera == 0 else (12, 180, 12)

@@ -8,9 +8,8 @@ import time
 
 from PySide6.QtCore import QObject, QPoint, QTimer
 
-from freestyle_video_player.domain.multicam import automatic_offset, camera_time, seconds, track_from_recordings
+from freestyle_video_player.domain.multicam import automatic_offset, camera_time, seconds
 from freestyle_video_player.ui.probe import PlayerProbe
-from freestyle_video_player.workers.multicam import probe_recording
 
 
 class MulticamProbe(QObject):
@@ -27,7 +26,7 @@ class MulticamProbe(QObject):
         self.steps = [
             ("library_ready", lambda: None, lambda: owner.clip_feature.ready),
             ("open_two_engines", owner.open_multicam, lambda: self.window is not None and self.window.controller is not None),
-            ("camera_parts_and_creation_times", self.prepare, lambda: self.settled()),
+            ("camera_parts_and_creation_times", self.prepare, self.preparation_ready),
             ("normal_side_by_side_pixels", lambda: None, lambda: self.capture("side-by-side", strict=False)),
             ("independent_frame_previews", self.manual_previews, self.alignment_ready),
             ("manual_frame_alignment", self.save_alignment, self.settled),
@@ -78,14 +77,36 @@ class MulticamProbe(QObject):
                 port.request_log_messages("v")
             else:
                 port._lib.mpv_request_log_messages(port._handle, b"v")
-        tracks = [track_from_recordings([probe_recording(path) for path in self.paths[index:index + 2]]) for index in (0, 2)]
+        self.prepared = False
+        self.window.files(True)
+        dialog = self.window.files_dialog
+        dialog.name.setText("Native two-camera fixture")
+        for camera in range(2):
+            dialog.add_paths(camera, self.paths[camera * 2:camera * 2 + 2])
+        self.native_ids = self.surface_ids()
+
+    def preparation_ready(self):
+        dialog = self.window.files_dialog
+        if dialog:
+            if dialog.pending:
+                return False
+            if not dialog.ready():
+                raise RuntimeError(dialog.status.text())
+            dialog.save()
+            return False
+        if not self.window.project or self.window.pending:
+            return False
+        if self.prepared:
+            return self.settled()
+        tracks = self.window.project["tracks"]
         self.first_duration = float(seconds(tracks[0]["parts"][0]["duration"]))
         offset = automatic_offset(tracks)
         if seconds(offset) != 1:
             raise ValueError("Synthetic camera creation-time offset was not recovered")
         self.result["creation_time_offset"] = offset
-        self.window.save_project({"name": "Native two-camera fixture", "tracks": tracks, "offset": offset, "position": [3, 2]})
-        self.native_ids = self.surface_ids()
+        self.window.seek(1.5)
+        self.prepared = True
+        return False
 
     def surface_ids(self):
         return [None if hasattr(card.surface, "attach_player") else int(card.surface.winId()) for card in self.window.stage.cards]
