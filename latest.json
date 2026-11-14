@@ -5,7 +5,7 @@
   "attempt": 1,
   "source_sha": "92483579356caa757ce0fe5ff9c70cdff9366240",
   "phase": "observed",
-  "updated_at": "2026-11-14T07:56:23.400310+00:00",
+  "updated_at": "2026-11-14T07:57:05.933073+00:00",
   "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43572805323",
   "build_conclusion": "in_progress",
   "job_results": {
@@ -341,7 +341,7 @@
       "attempt": 1,
       "source_sha": "cef5646bf1c75ad4e69f916b9744a549ff8211db",
       "phase": "observed",
-      "updated_at": "2026-11-14T07:56:25.847766+00:00",
+      "updated_at": "2026-11-14T07:57:08.447469+00:00",
       "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43571852159",
       "build_conclusion": "failure",
       "job_results": {
@@ -1081,7 +1081,7 @@
       "attempt": 1,
       "source_sha": "4c8e6a910fd5e308c6da88512982b7e574e0541c",
       "phase": "observed",
-      "updated_at": "2026-11-14T07:56:29.326332+00:00",
+      "updated_at": "2026-11-14T07:57:12.269580+00:00",
       "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43571339958",
       "build_conclusion": "failure",
       "job_results": {
