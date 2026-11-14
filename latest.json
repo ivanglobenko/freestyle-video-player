@@ -5,14 +5,14 @@
   "attempt": 1,
   "source_sha": "cef5646bf1c75ad4e69f916b9744a549ff8211db",
   "phase": "observed",
-  "updated_at": "2026-11-14T07:40:22.721697+00:00",
+  "updated_at": "2026-11-14T07:40:37.719955+00:00",
   "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43571852159",
   "build_conclusion": "in_progress",
   "job_results": {
     "report-start": "success",
     "models": "success",
     "tests": "success",
-    "installers (windows-x64, windows-2022)": null,
+    "installers (windows-x64, windows-2022)": "failure",
     "installers (macos-x64, macos-15-intel)": null,
     "installers (macos-arm64, macos-15)": null,
     "installers (linux-x64, ubuntu-24.04)": null
@@ -183,8 +183,8 @@
     {
       "id": 132378080264,
       "name": "installers (windows-x64, windows-2022)",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43571852159/job/132378080264",
       "steps": [
         {
@@ -239,75 +239,81 @@
         },
         {
           "name": "Run source tests on this OS",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "failure"
         },
         {
           "name": "Build Windows installer and verify bundled runtimes",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Build macOS app and DMG and verify bundled runtimes",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Build Linux archive and deb and verify bundled runtimes",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Test Windows install, offline startup and uninstall data preservation",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Test extracted Linux installer",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Test mounted macOS distribution",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Run actions/upload-artifact@v6",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Preserve verified installers if artifact storage is unavailable",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Report installer upload failure",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Run actions/upload-artifact@v6",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Post Fetch pinned Windows runtime archive",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Post Run actions/setup-python@v7",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Post Run actions/checkout@v6",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
         }
-      ]
+      ],
+      "log_tail": "26-11-14T07:40:29.3483246Z E       UnicodeDecodeError: 'charmap' codec can't decode byte 0x81 in position 3464: character maps to <undefined>\r\n2026-11-14T07:40:29.3483913Z \r\n2026-11-14T07:40:29.3484310Z C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\encodings\\cp1252.py:23: UnicodeDecodeError\r\n2026-11-14T07:40:29.3485254Z _ test_two_camera_export_preserves_vfr_source_frames_and_common_duration[offset_lossless.mkv] _\r\n2026-11-14T07:40:29.3485834Z \r\n2026-11-14T07:40:29.3486444Z authored_media = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/pytest-0/m2-authored0/media')\r\n2026-11-14T07:40:29.3487863Z tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/pytest-0/test_two_camera_export_preserv1')\r\n2026-11-14T07:40:29.3488783Z source_name = 'offset_lossless.mkv'\r\n2026-11-14T07:40:29.3489052Z \r\n2026-11-14T07:40:29.3489536Z     @pytest.mark.parametrize(\"source_name\", [\"vfr_lossless.mkv\", \"offset_lossless.mkv\", \"cfr60_bframes.mp4\"])\r\n2026-11-14T07:40:29.3490730Z     def test_two_camera_export_preserves_vfr_source_frames_and_common_duration(authored_media, tmp_path, source_name):\r\n2026-11-14T07:40:29.3491727Z         from freestyle_video_player.adapters.library import Library\r\n2026-11-14T07:40:29.3492386Z         from freestyle_video_player.adapters.export import export_clip\r\n2026-11-14T07:40:29.3493103Z         from freestyle_video_player.workers.multicam import probe_recording\r\n2026-11-14T07:40:29.3493740Z         from verify_frame_oracle import read_picture_id\r\n2026-11-14T07:40:29.3494175Z         tracks = []\r\n2026-11-14T07:40:29.3494481Z         for camera in (\"a\", \"b\"):\r\n2026-11-14T07:40:29.3494921Z             path = tmp_path / f\"{camera}{Path(source_name).suffix}\"\r\n2026-11-14T07:40:29.3495505Z             shutil.copyfile(authored_media / source_name, path)\r\n2026-11-14T07:40:29.3496141Z             tracks.append(track_from_recordings([probe_recording(path)]))\r\n2026-11-14T07:40:29.3496714Z         repository = Library(tmp_path / \"Library\")\r\n2026-11-14T07:40:29.3497137Z         try:\r\n2026-11-14T07:40:29.3498054Z             repository.save_note_settings({\"require_trick\": False, \"require_description\": False, \"default_athlete\": \"\\u0411\\u0435\\u0437 \\u0438\\u043c\\u0435\\u043d\\u0438\"})\r\n2026-11-14T07:40:29.3499321Z             project = repository.save_multicam_project({\"tracks\": tracks, \"offset\": [1, 10]})\r\n2026-11-14T07:40:29.3500239Z             cut = repository.create_multicam_cut(project[\"id\"], project, F(1, 2), F(3, 2))\r\n2026-11-14T07:40:29.3501105Z             for plan in repository.prepare_multicam_export([cut[\"id\"]], tmp_path / \"exports\"):\r\n2026-11-14T07:40:29.3501796Z                 result = export_clip(plan)\r\n2026-11-14T07:40:29.3502307Z >               meta = json.loads(Path(result[\"metadata_path\"]).read_text())\r\n2026-11-14T07:40:29.3503691Z                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n2026-11-14T07:40:29.3504051Z \r\n2026-11-14T07:40:29.3504184Z tests\\test_multicam.py:225: \r\n2026-11-14T07:40:29.3504645Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n2026-11-14T07:40:29.3505323Z C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\pathlib.py:1028: in read_text\r\n2026-11-14T07:40:29.3505890Z     return f.read()\r\n2026-11-14T07:40:29.3506161Z            ^^^^^^^^\r\n2026-11-14T07:40:29.3506507Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n2026-11-14T07:40:29.3506855Z \r\n2026-11-14T07:40:29.3507146Z self = <encodings.cp1252.IncrementalDecoder object at 0x0000017DE5B53C50>\r\n2026-11-14T07:40:29.3508660Z input = b'{\\r\\n  \"schema_version\": 1,\\r\\n  \"kind\": \"freestyle-video-player-export\",\\r\\n  \"job_id\": \"52fb3faac3d14508ba9c02f121...  ]\\r\\n            }\\r\\n          ],\\r\\n          \"recorded_at\": null\\r\\n        }\\r\\n      ]\\r\\n    }\\r\\n  }\\r\\n}\\r\\n'\r\n2026-11-14T07:40:29.3510228Z final = True\r\n2026-11-14T07:40:29.3510399Z \r\n2026-11-14T07:40:29.3510532Z     def decode(self, input, final=False):\r\n2026-11-14T07:40:29.3511084Z >       return codecs.charmap_decode(input,self.errors,decoding_table)[0]\r\n2026-11-14T07:40:29.3511717Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n2026-11-14T07:40:29.3512585Z E       UnicodeDecodeError: 'charmap' codec can't decode byte 0x81 in position 3466: character maps to <undefined>\r\n2026-11-14T07:40:29.3513281Z \r\n2026-11-14T07:40:29.3513690Z C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\encodings\\cp1252.py:23: UnicodeDecodeError\r\n2026-11-14T07:40:29.3514754Z _ test_two_camera_export_preserves_vfr_source_frames_and_common_duration[cfr60_bframes.mp4] _\r\n2026-11-14T07:40:29.3515400Z \r\n2026-11-14T07:40:29.3516050Z authored_media = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/pytest-0/m2-authored0/media')\r\n2026-11-14T07:40:29.3517526Z tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/pytest-0/test_two_camera_export_preserv2')\r\n2026-11-14T07:40:29.3518470Z source_name = 'cfr60_bframes.mp4'\r\n2026-11-14T07:40:29.3518717Z \r\n2026-11-14T07:40:29.3519192Z     @pytest.mark.parametrize(\"source_name\", [\"vfr_lossless.mkv\", \"offset_lossless.mkv\", \"cfr60_bframes.mp4\"])\r\n2026-11-14T07:40:29.3520391Z     def test_two_camera_export_preserves_vfr_source_frames_and_common_duration(authored_media, tmp_path, source_name):\r\n2026-11-14T07:40:29.3521309Z         from freestyle_video_player.adapters.library import Library\r\n2026-11-14T07:40:29.3521952Z         from freestyle_video_player.adapters.export import export_clip\r\n2026-11-14T07:40:29.3522658Z         from freestyle_video_player.workers.multicam import probe_recording\r\n2026-11-14T07:40:29.3523285Z         from verify_frame_oracle import read_picture_id\r\n2026-11-14T07:40:29.3523719Z         tracks = []\r\n2026-11-14T07:40:29.3524021Z         for camera in (\"a\", \"b\"):\r\n2026-11-14T07:40:29.3524467Z             path = tmp_path / f\"{camera}{Path(source_name).suffix}\"\r\n2026-11-14T07:40:29.3525000Z             shutil.copyfile(authored_media / source_name, path)\r\n2026-11-14T07:40:29.3525574Z             tracks.append(track_from_recordings([probe_recording(path)]))\r\n2026-11-14T07:40:29.3526135Z         repository = Library(tmp_path / \"Library\")\r\n2026-11-14T07:40:29.3526535Z         try:\r\n2026-11-14T07:40:29.3527404Z             repository.save_note_settings({\"require_trick\": False, \"require_description\": False, \"default_athlete\": \"\\u0411\\u0435\\u0437 \\u0438\\u043c\\u0435\\u043d\\u0438\"})\r\n2026-11-14T07:40:29.3528637Z             project = repository.save_multicam_project({\"tracks\": tracks, \"offset\": [1, 10]})\r\n2026-11-14T07:40:29.3529457Z             cut = repository.create_multicam_cut(project[\"id\"], project, F(1, 2), F(3, 2))\r\n2026-11-14T07:40:29.3530309Z             for plan in repository.prepare_multicam_export([cut[\"id\"]], tmp_path / \"exports\"):\r\n2026-11-14T07:40:29.3530961Z                 result = export_clip(plan)\r\n2026-11-14T07:40:29.3531612Z >               meta = json.loads(Path(result[\"metadata_path\"]).read_text())\r\n2026-11-14T07:40:29.3532184Z                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n2026-11-14T07:40:29.3532514Z \r\n2026-11-14T07:40:29.3532644Z tests\\test_multicam.py:225: \r\n2026-11-14T07:40:29.3533046Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n2026-11-14T07:40:29.3533716Z C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\pathlib.py:1028: in read_text\r\n2026-11-14T07:40:29.3534297Z     return f.read()\r\n2026-11-14T07:40:29.3534563Z            ^^^^^^^^\r\n2026-11-14T07:40:29.3534906Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n2026-11-14T07:40:29.3535254Z \r\n2026-11-14T07:40:29.4408069Z self = <encodings.cp1252.IncrementalDecoder object at 0x0000017DE5B91550>\r\n2026-11-14T07:40:29.4411070Z input = b'{\\r\\n  \"schema_version\": 1,\\r\\n  \"kind\": \"freestyle-video-player-export\",\\r\\n  \"job_id\": \"3913101281f245da8d6ed1427f...  ]\\r\\n            }\\r\\n          ],\\r\\n          \"recorded_at\": null\\r\\n        }\\r\\n      ]\\r\\n    }\\r\\n  }\\r\\n}\\r\\n'\r\n2026-11-14T07:40:29.4413399Z final = True\r\n2026-11-14T07:40:29.4413759Z \r\n2026-11-14T07:40:29.4414067Z     def decode(self, input, final=False):\r\n2026-11-14T07:40:29.4415186Z >       return codecs.charmap_decode(input,self.errors,decoding_table)[0]\r\n2026-11-14T07:40:29.4416299Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n2026-11-14T07:40:29.4417884Z E       UnicodeDecodeError: 'charmap' codec can't decode byte 0x81 in position 3464: character maps to <undefined>\r\n2026-11-14T07:40:29.4418972Z \r\n2026-11-14T07:40:29.4419543Z C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\encodings\\cp1252.py:23: UnicodeDecodeError\r\n2026-11-14T07:40:29.4420721Z _ test_common_clock_stops_at_camera_load_and_seek_barriers_without_queued_storms _\r\n2026-11-14T07:40:29.4421370Z \r\n2026-11-14T07:40:29.4421899Z     def test_common_clock_stops_at_camera_load_and_seek_barriers_without_queued_storms():\r\n2026-11-14T07:40:29.4422747Z         now = [10.]\r\n2026-11-14T07:40:29.4423403Z         ports = [FakePlayer(), FakePlayer()]\r\n2026-11-14T07:40:29.4424376Z         controller = MulticamController([PlayerController(port) for port in ports], clock=lambda: now[0])\r\n2026-11-14T07:40:29.4544259Z         controller.set_project(project())\r\n2026-11-14T07:40:29.4545022Z >       settle(controller, ports)\r\n2026-11-14T07:40:29.4545418Z \r\n2026-11-14T07:40:29.4545660Z tests\\test_multicam_ui.py:33: \r\n2026-11-14T07:40:29.4546224Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n2026-11-14T07:40:29.4546696Z \r\n2026-11-14T07:40:29.4547505Z controller = <freestyle_video_player.application.multicam.MulticamController object at 0x0000017DE5B91F70>\r\n2026-11-14T07:40:29.4548805Z ports = [<conftest.FakePlayer object at 0x0000017DE5B92ED0>, <conftest.FakePlayer object at 0x0000017DE5B92F30>]\r\n2026-11-14T07:40:29.4549642Z \r\n2026-11-14T07:40:29.4549894Z     def settle(controller, ports):\r\n2026-11-14T07:40:29.4550421Z         for _ in range(12):\r\n2026-11-14T07:40:29.4550890Z             controller.tick()\r\n2026-11-14T07:40:29.4551488Z             for player, port in zip(controller.controllers, ports):\r\n2026-11-14T07:40:29.4552132Z                 state = player.state\r\n2026-11-14T07:40:29.4552688Z                 if state.phase == Phase.LOADING:\r\n2026-11-14T07:40:29.4553300Z                     port.ready(state.generation, duration=30)\r\n2026-11-14T07:40:29.4553985Z                 elif state.phase == Phase.SEEKING:\r\n2026-11-14T07:40:29.4554909Z                     port.events += [PlayerEvent(\"property\", state.generation, (\"time-pos\", player._seek_target)),\r\n2026-11-14T07:40:29.4555853Z                                     PlayerEvent(\"restarted\", state.generation, True)]\r\n2026-11-14T07:40:29.4556682Z             if not controller.waiting and not any(port.events for port in ports):\r\n2026-11-14T07:40:29.4557338Z                 return\r\n2026-11-14T07:40:29.4557917Z >       raise AssertionError(\"Two-camera barrier did not settle\")\r\n2026-11-14T07:40:29.4559256Z E       AssertionError: Two-camera barrier did not settle\r\n2026-11-14T07:40:29.4559743Z \r\n2026-11-14T07:40:29.4560025Z tests\\test_multicam_ui.py:25: AssertionError\r\n2026-11-14T07:40:29.4560811Z _ test_manual_alignment_maps_matching_frames_and_cancel_restores_previous_mapping _\r\n2026-11-14T07:40:29.4561497Z \r\n2026-11-14T07:40:29.4561990Z     def test_manual_alignment_maps_matching_frames_and_cancel_restores_previous_mapping():\r\n2026-11-14T07:40:29.4562805Z         ports = [FakePlayer(), FakePlayer()]\r\n2026-11-14T07:40:29.4563514Z         controller = MulticamController([PlayerController(port) for port in ports])\r\n2026-11-14T07:40:29.4564260Z         controller.set_project(project())\r\n2026-11-14T07:40:29.4564741Z >       settle(controller, ports)\r\n2026-11-14T07:40:29.4566870Z \r\n2026-11-14T07:40:29.4567108Z tests\\test_multicam_ui.py:64: \r\n2026-11-14T07:40:29.4567647Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n2026-11-14T07:40:29.4568100Z \r\n2026-11-14T07:40:29.4568758Z controller = <freestyle_video_player.application.multicam.MulticamController object at 0x0000017DE5B91FD0>\r\n2026-11-14T07:40:29.4570039Z ports = [<conftest.FakePlayer object at 0x0000017DE5B91490>, <conftest.FakePlayer object at 0x0000017DE5B92330>]\r\n2026-11-14T07:40:29.4570790Z \r\n2026-11-14T07:40:29.4571035Z     def settle(controller, ports):\r\n2026-11-14T07:40:29.4571526Z         for _ in range(12):\r\n2026-11-14T07:40:29.4571976Z             controller.tick()\r\n2026-11-14T07:40:29.4572520Z             for player, port in zip(controller.controllers, ports):\r\n2026-11-14T07:40:29.4573109Z                 state = player.state\r\n2026-11-14T07:40:29.4573597Z                 if state.phase == Phase.LOADING:\r\n2026-11-14T07:40:29.4574154Z                     port.ready(state.generation, duration=30)\r\n2026-11-14T07:40:29.4574744Z                 elif state.phase == Phase.SEEKING:\r\n2026-11-14T07:40:29.4575657Z                     port.events += [PlayerEvent(\"property\", state.generation, (\"time-pos\", player._seek_target)),\r\n2026-11-14T07:40:29.4576650Z                                     PlayerEvent(\"restarted\", state.generation, True)]\r\n2026-11-14T07:40:29.4577454Z             if not controller.waiting and not any(port.events for port in ports):\r\n2026-11-14T07:40:29.4578163Z                 return\r\n2026-11-14T07:40:29.4578757Z >       raise AssertionError(\"Two-camera barrier did not settle\")\r\n2026-11-14T07:40:29.4579467Z E       AssertionError: Two-camera barrier did not settle\r\n2026-11-14T07:40:29.4579926Z \r\n2026-11-14T07:40:29.4580196Z tests\\test_multicam_ui.py:25: AssertionError\r\n2026-11-14T07:40:29.4580813Z =========================== short test summary info ===========================\r\n2026-11-14T07:40:29.4582727Z FAILED tests/test_multicam.py::test_two_camera_export_preserves_vfr_source_frames_and_common_duration[vfr_lossless.mkv] - UnicodeDecodeError: 'charmap' codec can't decode byte 0x81 in position 3464: character maps to <undefined>\r\n2026-11-14T07:40:29.4585345Z FAILED tests/test_multicam.py::test_two_camera_export_preserves_vfr_source_frames_and_common_duration[offset_lossless.mkv] - UnicodeDecodeError: 'charmap' codec can't decode byte 0x81 in position 3466: character maps to <undefined>\r\n2026-11-14T07:40:29.4588056Z FAILED tests/test_multicam.py::test_two_camera_export_preserves_vfr_source_frames_and_common_duration[cfr60_bframes.mp4] - UnicodeDecodeError: 'charmap' codec can't decode byte 0x81 in position 3464: character maps to <undefined>\r\n2026-11-14T07:40:29.4590357Z FAILED tests/test_multicam_ui.py::test_common_clock_stops_at_camera_load_and_seek_barriers_without_queued_storms - AssertionError: Two-camera barrier did not settle\r\n2026-11-14T07:40:29.4592237Z FAILED tests/test_multicam_ui.py::test_manual_alignment_maps_matching_frames_and_cancel_restores_previous_mapping - AssertionError: Two-camera barrier did not settle\r\n2026-11-14T07:40:29.4593497Z 5 failed, 205 passed, 1 skipped in 83.58s (0:01:23)\r\n2026-11-14T07:40:29.8287718Z ##[error]Process completed with exit code 1.\r\n2026-11-14T07:40:29.8550932Z ##[group]Run actions/upload-artifact@v6\r\n2026-11-14T07:40:29.8551313Z with:\r\n2026-11-14T07:40:29.8551538Z   name: build-failure-windows-x64\r\n2026-11-14T07:40:29.8552183Z   path: dist/release/*.json\ndist/release/*.png\nartifacts/build-*/build-inventory.json\nartifacts/build-*/pyinstaller/player/warn-*.txt\n\r\n2026-11-14T07:40:29.8552806Z   retention-days: 7\r\n2026-11-14T07:40:29.8553011Z   if-no-files-found: warn\r\n2026-11-14T07:40:29.8553240Z   compression-level: 6\r\n2026-11-14T07:40:29.8553457Z   overwrite: false\r\n2026-11-14T07:40:29.8553666Z   include-hidden-files: false\r\n2026-11-14T07:40:29.8553888Z env:\r\n2026-11-14T07:40:29.8554063Z   QT_QPA_PLATFORM: offscreen\r\n2026-11-14T07:40:29.8554288Z   HF_HUB_OFFLINE: 1\r\n2026-11-14T07:40:29.8554732Z   TRANSFORMERS_OFFLINE: 1\r\n2026-11-14T07:40:29.8555051Z   pythonLocation: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-14T07:40:29.8555520Z   PKG_CONFIG_PATH: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64/lib/pkgconfig\r\n2026-11-14T07:40:29.8556013Z   Python_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-14T07:40:29.8556445Z   Python2_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-14T07:40:29.8556845Z   Python3_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-11-14T07:40:29.8557170Z ##[endgroup]\r\n2026-11-14T07:40:30.0620857Z Multiple search paths detected. Calculating the least common ancestor of all paths\r\n2026-11-14T07:40:30.0673168Z The least common ancestor is D:\\a\\freestyle-video-player\\freestyle-video-player. This will be the root directory of the artifact\r\n2026-11-14T07:40:30.0690509Z ##[warning]No files were found with the provided path: dist/release/*.json\ndist/release/*.png\nartifacts/build-*/build-inventory.json\nartifacts/build-*/pyinstaller/player/warn-*.txt. No artifacts will be uploaded.\r\n2026-11-14T07:40:30.0983314Z Post job cleanup.\r\n2026-11-14T07:40:30.3330685Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" version\r\n2026-11-14T07:40:30.3640663Z git version 2.56.1.windows.1\r\n2026-11-14T07:40:30.3730927Z Temporarily overriding HOME='D:\\a\\_temp\\94e34f13-d3d1-43ae-9b74-814de0e3d4c4' before making global git config changes\r\n2026-11-14T07:40:30.3733874Z Adding repository directory to the temporary git global config as a safe directory\r\n2026-11-14T07:40:30.3738760Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --global --add safe.directory D:\\a\\freestyle-video-player\\freestyle-video-player\\artifacts\\windows-runtime\r\n2026-11-14T07:40:30.4080566Z Removing SSH command configuration\r\n2026-11-14T07:40:30.4101717Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --name-only --get-regexp core\\.sshCommand\r\n2026-11-14T07:40:30.4458651Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" submodule foreach --recursive \"sh -c \\\"git config --local --name-only --get-regexp 'core\\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\\\"\"\r\n2026-11-14T07:40:31.0814213Z Removing HTTP extra header\r\n2026-11-14T07:40:31.0827833Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --name-only --get-regexp http\\.https\\:\\/\\/github\\.com\\/\\.extraheader\r\n2026-11-14T07:40:31.1160869Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" submodule foreach --recursive \"sh -c \\\"git config --local --name-only --get-regexp 'http\\.https\\:\\/\\/github\\.com\\/\\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\\\"\"\r\n2026-11-14T07:40:31.6606607Z Removing includeIf entries pointing to credentials config files\r\n2026-11-14T07:40:31.6619884Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --name-only --get-regexp ^includeIf\\.gitdir:\r\n2026-11-14T07:40:31.6902737Z includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/artifacts/windows-runtime/.git.path\r\n2026-11-14T07:40:31.6905221Z includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/artifacts/windows-runtime/.git/worktrees/*.path\r\n2026-11-14T07:40:31.6945196Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --get-all includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/artifacts/windows-runtime/.git.path\r\n2026-11-14T07:40:31.7233193Z D:\\a\\_temp\\git-credentials-15ab21f3-1a5f-4b93-8477-6a28129de233.config\r\n2026-11-14T07:40:31.7280765Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --unset includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/artifacts/windows-runtime/.git.path D:\\a\\_temp\\git-credentials-15ab21f3-1a5f-4b93-8477-6a28129de233.config\r\n2026-11-14T07:40:31.7608333Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --get-all includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/artifacts/windows-runtime/.git/worktrees/*.path\r\n2026-11-14T07:40:31.7889821Z D:\\a\\_temp\\git-credentials-15ab21f3-1a5f-4b93-8477-6a28129de233.config\r\n2026-11-14T07:40:31.7929924Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --unset includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/artifacts/windows-runtime/.git/worktrees/*.path D:\\a\\_temp\\git-credentials-15ab21f3-1a5f-4b93-8477-6a28129de233.config\r\n2026-11-14T07:40:31.8274284Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" submodule foreach --recursive \"git config --local --show-origin --name-only --get-regexp remote.origin.url\"\r\n2026-11-14T07:40:32.3937540Z Removing credentials config 'D:\\a\\_temp\\git-credentials-15ab21f3-1a5f-4b93-8477-6a28129de233.config'\r\n2026-11-14T07:40:32.4383809Z Post job cleanup.\r\n2026-11-14T07:40:32.7002938Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" version\r\n2026-11-14T07:40:32.7322030Z git version 2.56.1.windows.1\r\n2026-11-14T07:40:32.7408080Z Temporarily overriding HOME='D:\\a\\_temp\\b7f1936a-521a-4e80-aeb1-c0463f3dd771' before making global git config changes\r\n2026-11-14T07:40:32.7409676Z Adding repository directory to the temporary git global config as a safe directory\r\n2026-11-14T07:40:32.7421442Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --global --add safe.directory D:\\a\\freestyle-video-player\\freestyle-video-player\r\n2026-11-14T07:40:32.7859136Z Removing SSH command configuration\r\n2026-11-14T07:40:32.7874931Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --name-only --get-regexp core\\.sshCommand\r\n2026-11-14T07:40:32.8215209Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" submodule foreach --recursive \"sh -c \\\"git config --local --name-only --get-regexp 'core\\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\\\"\"\r\n2026-11-14T07:40:33.3660734Z Removing HTTP extra header\r\n2026-11-14T07:40:33.3673391Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --name-only --get-regexp http\\.https\\:\\/\\/github\\.com\\/\\.extraheader\r\n2026-11-14T07:40:33.4001990Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" submodule foreach --recursive \"sh -c \\\"git config --local --name-only --get-regexp 'http\\.https\\:\\/\\/github\\.com\\/\\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\\\"\"\r\n2026-11-14T07:40:33.9108445Z Removing includeIf entries pointing to credentials config files\r\n2026-11-14T07:40:33.9122960Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --name-only --get-regexp ^includeIf\\.gitdir:\r\n2026-11-14T07:40:33.9403685Z includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/.git.path\r\n2026-11-14T07:40:33.9405448Z includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/.git/worktrees/*.path\r\n2026-11-14T07:40:33.9445146Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --get-all includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/.git.path\r\n2026-11-14T07:40:33.9722104Z D:\\a\\_temp\\git-credentials-3fbc0262-533a-45c1-8b22-824f28495814.config\r\n2026-11-14T07:40:33.9765592Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --unset includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/.git.path D:\\a\\_temp\\git-credentials-3fbc0262-533a-45c1-8b22-824f28495814.config\r\n2026-11-14T07:40:34.0088743Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --get-all includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/.git/worktrees/*.path\r\n2026-11-14T07:40:34.0370396Z D:\\a\\_temp\\git-credentials-3fbc0262-533a-45c1-8b22-824f28495814.config\r\n2026-11-14T07:40:34.0410617Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --unset includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/.git/worktrees/*.path D:\\a\\_temp\\git-credentials-3fbc0262-533a-45c1-8b22-824f28495814.config\r\n2026-11-14T07:40:34.0739653Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" submodule foreach --recursive \"git config --local --show-origin --name-only --get-regexp remote.origin.url\"\r\n2026-11-14T07:40:34.5981931Z Removing credentials config 'D:\\a\\_temp\\git-credentials-3fbc0262-533a-45c1-8b22-824f28495814.config'\r\n2026-11-14T07:40:34.6226704Z Cleaning up orphan processes\r\n"
     },
     {
       "id": 132378080315,
@@ -492,17 +498,17 @@
         },
         {
           "name": "Run source tests on this OS",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Build Windows installer and verify bundled runtimes",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Build macOS app and DMG and verify bundled runtimes",
-          "status": "pending",
+          "status": "in_progress",
           "conclusion": null
         },
         {
@@ -682,5 +688,96 @@
       ]
     }
   ],
-  "artifacts": []
+  "artifacts": [],
+  "cache_inventory": [
+    {
+      "id": 10515078313,
+      "ref": "refs/heads/build/offline-0.8.0",
+      "key": "offline-models-v2-db2b30dec99e88b82c8093c241ed47c209943d603d2ff60bcedaea38b7c4f350",
+      "version": "b2a03d9d788bfb60ba055e4d0d55003e5606f06108c6d1d69cde390bb2026426",
+      "last_accessed_at": "2026-11-14T07:33:06.221629Z",
+      "created_at": "2026-11-14T07:31:17.124523Z",
+      "size_in_bytes": 481780726
+    },
+    {
+      "id": 10222069581,
+      "ref": "refs/heads/build/offline-0.7.1",
+      "key": "offline-models-v1-db2b30dec99e88b82c8093c241ed47c209943d603d2ff60bcedaea38b7c4f350",
+      "version": "b2a03d9d788bfb60ba055e4d0d55003e5606f06108c6d1d69cde390bb2026426",
+      "last_accessed_at": "2026-11-09T08:29:09.116342Z",
+      "created_at": "2026-11-09T08:24:26.997651Z",
+      "size_in_bytes": 481777949
+    },
+    {
+      "id": 10192150062,
+      "ref": "refs/heads/build/offline-0.7.0",
+      "key": "offline-models-v1-db2b30dec99e88b82c8093c241ed47c209943d603d2ff60bcedaea38b7c4f350",
+      "version": "b2a03d9d788bfb60ba055e4d0d55003e5606f06108c6d1d69cde390bb2026426",
+      "last_accessed_at": "2026-11-08T18:02:43.481782Z",
+      "created_at": "2026-11-08T13:12:08.290667Z",
+      "size_in_bytes": 481777965
+    }
+  ],
+  "artifact_inventory": [
+    {
+      "id": 13660285125,
+      "name": "FreestyleVideoPlayer-linux-x64",
+      "size_in_bytes": 1517938148,
+      "expired": false,
+      "created_at": "2026-11-09T08:40:36Z",
+      "expires_at": "2026-11-16T08:40:23Z",
+      "workflow_run": {
+        "id": 42586263255,
+        "repository_id": 1449453701,
+        "head_repository_id": 1449453701,
+        "head_branch": "build/offline-0.7.1",
+        "head_sha": "a2d48ccaa040fbe71009f26a66e7cfe6b722947b"
+      }
+    },
+    {
+      "id": 13659529121,
+      "name": "FreestyleVideoPlayer-windows-x64",
+      "size_in_bytes": 609674754,
+      "expired": false,
+      "created_at": "2026-11-09T08:39:29Z",
+      "expires_at": "2026-11-16T08:39:24Z",
+      "workflow_run": {
+        "id": 42586263255,
+        "repository_id": 1449453701,
+        "head_repository_id": 1449453701,
+        "head_branch": "build/offline-0.7.1",
+        "head_sha": "a2d48ccaa040fbe71009f26a66e7cfe6b722947b"
+      }
+    },
+    {
+      "id": 13659288884,
+      "name": "FreestyleVideoPlayer-macos-x64",
+      "size_in_bytes": 662817041,
+      "expired": false,
+      "created_at": "2026-11-09T08:39:39Z",
+      "expires_at": "2026-11-16T08:39:26Z",
+      "workflow_run": {
+        "id": 42586263255,
+        "repository_id": 1449453701,
+        "head_repository_id": 1449453701,
+        "head_branch": "build/offline-0.7.1",
+        "head_sha": "a2d48ccaa040fbe71009f26a66e7cfe6b722947b"
+      }
+    },
+    {
+      "id": 13659233529,
+      "name": "FreestyleVideoPlayer-macos-arm64",
+      "size_in_bytes": 622490804,
+      "expired": false,
+      "created_at": "2026-11-09T08:36:55Z",
+      "expires_at": "2026-11-16T08:36:47Z",
+      "workflow_run": {
+        "id": 42586263255,
+        "repository_id": 1449453701,
+        "head_repository_id": 1449453701,
+        "head_branch": "build/offline-0.7.1",
+        "head_sha": "a2d48ccaa040fbe71009f26a66e7cfe6b722947b"
+      }
+    }
+  ]
 }
