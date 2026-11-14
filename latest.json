@@ -5,7 +5,7 @@
   "attempt": 1,
   "source_sha": "92483579356caa757ce0fe5ff9c70cdff9366240",
   "phase": "observed",
-  "updated_at": "2026-11-14T07:51:42.655183+00:00",
+  "updated_at": "2026-11-14T07:52:31.674238+00:00",
   "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43572805323",
   "build_conclusion": "in_progress",
   "job_results": {
@@ -239,22 +239,22 @@
         },
         {
           "name": "Run source tests on this OS",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Build Windows installer and verify bundled runtimes",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Build macOS app and DMG and verify bundled runtimes",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Build Linux archive and deb and verify bundled runtimes",
-          "status": "pending",
+          "status": "in_progress",
           "conclusion": null
         },
         {
@@ -311,7 +311,21 @@
       "conclusion": "failure",
       "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43572805323/job/132381000420",
       "steps": [],
-      "log_error": "HTTPError"
+      "log_error": "HTTPError",
+      "annotations": [
+        {
+          "path": ".github",
+          "blob_href": "https://github.com/ivanglobenko/freestyle-video-player/blob/92483579356caa757ce0fe5ff9c70cdff9366240/.github",
+          "start_line": 1,
+          "start_column": null,
+          "end_line": 1,
+          "end_column": null,
+          "annotation_level": "failure",
+          "title": "",
+          "message": "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings",
+          "raw_details": ""
+        }
+      ]
     },
     {
       "id": 132381000428,
@@ -320,7 +334,33 @@
       "conclusion": "failure",
       "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43572805323/job/132381000428",
       "steps": [],
-      "log_error": "HTTPError"
+      "log_error": "HTTPError",
+      "annotations": [
+        {
+          "path": ".github",
+          "blob_href": "https://github.com/ivanglobenko/freestyle-video-player/blob/92483579356caa757ce0fe5ff9c70cdff9366240/.github",
+          "start_line": 1,
+          "start_column": null,
+          "end_line": 1,
+          "end_column": null,
+          "annotation_level": "failure",
+          "title": "",
+          "message": "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings",
+          "raw_details": ""
+        },
+        {
+          "path": ".github",
+          "blob_href": "https://github.com/ivanglobenko/freestyle-video-player/blob/92483579356caa757ce0fe5ff9c70cdff9366240/.github",
+          "start_line": 1,
+          "start_column": null,
+          "end_line": 1,
+          "end_column": null,
+          "annotation_level": "notice",
+          "title": "",
+          "message": "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.",
+          "raw_details": ""
+        }
+      ]
     },
     {
       "id": 132381000475,
@@ -329,7 +369,21 @@
       "conclusion": "failure",
       "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43572805323/job/132381000475",
       "steps": [],
-      "log_error": "HTTPError"
+      "log_error": "HTTPError",
+      "annotations": [
+        {
+          "path": ".github",
+          "blob_href": "https://github.com/ivanglobenko/freestyle-video-player/blob/92483579356caa757ce0fe5ff9c70cdff9366240/.github",
+          "start_line": 1,
+          "start_column": null,
+          "end_line": 1,
+          "end_column": null,
+          "annotation_level": "failure",
+          "title": "",
+          "message": "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings",
+          "raw_details": ""
+        }
+      ]
     }
   ],
   "artifacts": [],
@@ -341,7 +395,7 @@
       "attempt": 1,
       "source_sha": "cef5646bf1c75ad4e69f916b9744a549ff8211db",
       "phase": "observed",
-      "updated_at": "2026-11-14T07:51:45.089487+00:00",
+      "updated_at": "2026-11-14T07:52:33.555366+00:00",
       "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43571852159",
       "build_conclusion": "failure",
       "job_results": {
@@ -1081,7 +1135,7 @@
       "attempt": 1,
       "source_sha": "4c8e6a910fd5e308c6da88512982b7e574e0541c",
       "phase": "observed",
-      "updated_at": "2026-11-14T07:51:48.362876+00:00",
+      "updated_at": "2026-11-14T07:52:36.007264+00:00",
       "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43571339958",
       "build_conclusion": "failure",
       "job_results": {
@@ -1771,7 +1825,7 @@
       "ref": "refs/heads/build/offline-0.8.0",
       "key": "offline-models-v2-db2b30dec99e88b82c8093c241ed47c209943d603d2ff60bcedaea38b7c4f350",
       "version": "b2a03d9d788bfb60ba055e4d0d55003e5606f06108c6d1d69cde390bb2026426",
-      "last_accessed_at": "2026-11-14T07:39:04.177968Z",
+      "last_accessed_at": "2026-11-14T07:50:44.670174Z",
       "created_at": "2026-11-14T07:31:17.124523Z",
       "size_in_bytes": 481780726
     },
