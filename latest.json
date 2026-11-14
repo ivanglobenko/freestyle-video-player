@@ -5,7 +5,7 @@
   "attempt": 1,
   "source_sha": "cef5646bf1c75ad4e69f916b9744a549ff8211db",
   "phase": "observed",
-  "updated_at": "2026-11-14T07:43:14.873481+00:00",
+  "updated_at": "2026-11-14T07:43:52.291994+00:00",
   "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43571852159",
   "build_conclusion": "in_progress",
   "job_results": {
@@ -528,37 +528,37 @@
         },
         {
           "name": "Test mounted macOS distribution",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "failure"
         },
         {
           "name": "Run actions/upload-artifact@v6",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Preserve verified installers if artifact storage is unavailable",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Report installer upload failure",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Run actions/upload-artifact@v6",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "failure"
         },
         {
           "name": "Post Run actions/setup-python@v7",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Post Run actions/checkout@v6",
-          "status": "pending",
+          "status": "in_progress",
           "conclusion": null
         }
       ]
@@ -697,7 +697,7 @@
       "attempt": 1,
       "source_sha": "4c8e6a910fd5e308c6da88512982b7e574e0541c",
       "phase": "observed",
-      "updated_at": "2026-11-14T07:43:16.392889+00:00",
+      "updated_at": "2026-11-14T07:43:53.737834+00:00",
       "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43571339958",
       "build_conclusion": "failure",
       "job_results": {
@@ -937,17 +937,17 @@
             },
             {
               "name": "Build Linux archive and deb and verify bundled runtimes",
-              "status": "in_progress",
-              "conclusion": null
+              "status": "completed",
+              "conclusion": "success"
             },
             {
               "name": "Test Windows install, offline startup and uninstall data preservation",
-              "status": "pending",
-              "conclusion": null
+              "status": "completed",
+              "conclusion": "skipped"
             },
             {
               "name": "Test extracted Linux installer",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null
             },
             {
@@ -1341,7 +1341,7 @@
       "attempt": 1,
       "source_sha": "66660b87fecd84efd5a22b87dacbad1a213b1053",
       "phase": "observed",
-      "updated_at": "2026-11-14T07:43:18.487375+00:00",
+      "updated_at": "2026-11-14T07:43:55.857760+00:00",
       "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43570942682",
       "build_conclusion": "failure",
       "job_results": {
