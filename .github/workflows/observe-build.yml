@@ -47,7 +47,8 @@ jobs:
           errors = 0
           while time.monotonic() < deadline:
               try:
-                  runs = client.request('/actions/workflows/build-installers.yml/runs?branch=build%2Foffline-0.8.0&per_page=3')['workflow_runs']
+                  runs = client.request('/actions/workflows/build-installers.yml/runs?per_page=8')['workflow_runs']
+                  runs = [run for run in runs if run['head_branch'] in ('build/offline-0.8.0', 'build/offline-linux-0.8.0')][:3]
                   if runs:
                       run = runs[0]
                       context = {'repository': client.repository, 'run_id': run['id'],
