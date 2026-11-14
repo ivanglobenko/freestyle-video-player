@@ -6,6 +6,10 @@ on:
       - 'ci/observe-offline-*'
   workflow_dispatch:
 
+concurrency:
+  group: observe-offline-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -32,7 +36,7 @@ jobs:
           sys.path.insert(0, 'tools')
           import publish_ci_report as reports
 
-          reports.REPORT_BRANCH = 'build-observations'
+          reports.REPORT_BRANCH = 'build-observations-080'
           client = reports.GitHub(os.environ['GITHUB_REPOSITORY'], os.environ['GH_TOKEN'])
           caches = client.entries('/actions/caches', 'actions_caches')
           inventory = client.entries('/actions/artifacts', 'artifacts')
