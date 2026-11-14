@@ -64,7 +64,7 @@ class CameraCard(QFrame):
             self.setAttribute(Qt.WidgetAttribute.WA_DontCreateNativeAncestors)
         self.pages.addWidget(self.empty)
         self.pages.addWidget(self.surface)
-        if hasattr(self.surface, "attach_player"):
+        if getattr(self.surface, "uses_opengl", False):
             # Keep GL widgets in the visible hierarchy from the first show.
             # Qt 6.4+ can recreate a raster top-level window when its first
             # visible GL widget is added later, invalidating render contexts.

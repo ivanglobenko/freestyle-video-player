@@ -132,7 +132,8 @@ class MpvPlayer:
         "hwdec-current": 1, "video-codec": 1, "mpv-version": 1, "demuxer-start-time": 5,
     }
 
-    def __init__(self, window_id: int | None, library=None, hwdec="auto", headless=False):
+    def __init__(self, window_id: int | None, library=None, hwdec="auto", headless=False,
+                 software_rendering=False):
         if C.sizeof(C.c_void_p) != 8:
             raise BackendUnavailable(tr("Для прототипа нужен Python x64"))
         self.library_path = resolve_library(library)
@@ -163,6 +164,13 @@ class MpvPlayer:
                 "pause": "yes", "hwdec": hwdec, "audio-display": "no", "rebase-start-time": "yes",
                 "sub-auto": "no", "audio-file-auto": "no", "access-references": "no", "autoload-files": "no",
             }
+            if software_rendering:
+                # CPU presentation can still use hardware decoding with a
+                # copy back to RAM; unsupported devices fall back to software.
+                if hwdec == "auto":
+                    options["hwdec"] = "auto-copy"
+                options.update({"sws-scaler": "fast-bilinear", "sws-fast": "yes",
+                                "sws-allow-zimg": "no"})
             if headless:
                 options.update(vo="null", ao="null")
             elif self.requires_render:

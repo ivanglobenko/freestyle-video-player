@@ -25,7 +25,8 @@ class MulticamProbe(QObject):
         self.closed = False
         self.steps = [
             ("library_ready", lambda: None, lambda: owner.clip_feature.ready),
-            ("open_two_engines", owner.open_multicam, lambda: self.window is not None and self.window.controller is not None),
+            ("open_two_engines", owner.open_multicam, lambda: self.window is not None and self.window.controller is not None
+             and not self.window.pending),
             ("camera_parts_and_creation_times", self.prepare, self.preparation_ready),
             ("normal_side_by_side_pixels", lambda: None, lambda: self.capture("side-by-side", strict=False)),
             ("independent_frame_previews", self.manual_previews, self.alignment_ready),
@@ -297,6 +298,10 @@ class MulticamProbe(QObject):
         self.report_dir.mkdir(parents=True, exist_ok=True)
         if self.window and self.window.controller:
             self.result["camera_logs"] = list(self.window.controller.logs)
+            self.result["sync_metrics"] = self.window.controller.metrics
+            self.result["render_metrics"] = [card.surface.performance_metrics()
+                if hasattr(card.surface, "performance_metrics") else {"renderer": "native/opengl"}
+                for card in self.window.stage.cards]
             self.result["camera_states"] = [{"phase": c.state.phase.value, "position": c.state.position,
                 "desired_playing": c.state.desired_playing, "properties": dict(c.state.properties)}
                 for c in self.window.controller.controllers]

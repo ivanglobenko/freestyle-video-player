@@ -14,7 +14,7 @@ from freestyle_video_player.application.i18n import tr
 from freestyle_video_player.application.multicam import MulticamController
 from freestyle_video_player.application.player import Phase, PlayerController
 from freestyle_video_player.domain.clips import rational
-from freestyle_video_player.domain.multicam import bounds, clock_text, cut_spans, locate, seconds
+from freestyle_video_player.domain.multicam import bounds, clock_text, cut_spans, seconds
 from freestyle_video_player.ui.export_status import ExportStatusPanel
 from freestyle_video_player.ui.localized_widgets import (QCheckBox, QComboBox, QDoubleSpinBox,
     QLabel, QLineEdit, QMainWindow, QPushButton, QStatusBar, QWidget, bind_menu_bar)
@@ -44,6 +44,7 @@ class MulticamWindow(QMainWindow):
         self._failed_save = False
         self._unsaved_project = None
         self._last_checkpoint = 0.
+        self._last_panel_update = 0.
         self._last_click = None
         self._osd = {}
         self._undo_deleted = None
@@ -223,7 +224,8 @@ class MulticamWindow(QMainWindow):
             for card in self.stage.cards:
                 embedded = hasattr(card.surface, "attach_player")
                 factory = self.owner._factory
-                port = factory(None if embedded else int(card.surface.winId()), library=self.owner._library, hwdec=self.owner._hwdec)
+                port = factory(None if embedded else int(card.surface.winId()), library=self.owner._library,
+                               hwdec=self.owner._hwdec, **getattr(card.surface, "backend_options", {}))
                 self.ports.append(port)
                 controllers.append(PlayerController(port))
                 if embedded:
@@ -582,11 +584,11 @@ class MulticamWindow(QMainWindow):
                 # Map the native/GL surfaces before asking mpv to initialize a
                 # video output. A hidden OpenGL widget cannot initialize its
                 # renderer, and readiness would otherwise wait on visibility.
-                upper = float(bounds(self.controller.project)[1])
+                upper = self.controller.timeline_bounds[1]
                 sample = min(self.controller.position, upper - 1e-6)
                 for camera, card in enumerate(self.stage.cards):
                     target = (self.controller._preview[camera] if self.controller.aligning else
-                              locate(self.controller.project, camera, sample))
+                              self.controller.location(camera, sample))
                     card.display(target is not None, tr("На этом месте у камеры нет записи"))
                 for camera, event in self.controller.tick():
                     if event.kind == "video_double_click" and event.generation == self.controller.controllers[camera].state.generation:
@@ -596,9 +598,12 @@ class MulticamWindow(QMainWindow):
                             self.toggle_fullscreen()
                         self.statusBar().showMessage(event.value["message"])
                 at = self.controller.position
-                lower, upper = bounds(self.controller.project)
-                self.time.setText(f"{clock_text(at, True)} / {clock_text(upper)}")
-                if not self.slider.isSliderDown():
+                lower, upper = self.controller.timeline_bounds
+                update_panel = time.monotonic() - self._last_panel_update >= .1
+                if update_panel:
+                    self._last_panel_update = time.monotonic()
+                    self.time.setText(f"{clock_text(at, True)} / {clock_text(upper)}")
+                if update_panel and not self.slider.isSliderDown():
                     self.slider.setRange(round(float(lower) * 1000), round(float(upper) * 1000))
                     self.slider.setValue(round(at * 1000))
                 for camera, card in enumerate(self.stage.cards):
@@ -607,7 +612,8 @@ class MulticamWindow(QMainWindow):
                     if index is not None:
                         part = self.controller.project["tracks"][camera]["parts"][index]
                         text += f" · {index + 1}/{len(self.controller.project['tracks'][camera]['parts'])} · {Path(part['path']).name}"
-                    card.title.setText(text)
+                    if card.title.text() != text:
+                        card.title.setText(text)
                     card.display(self.controller.present[camera],
                         tr("Ожидаем видеодвижок") if self.controller.present[camera] else tr("На этом месте у камеры нет записи"))
                 if self.controller.error:

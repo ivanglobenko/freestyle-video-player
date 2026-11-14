@@ -1,5 +1,6 @@
 """Qt-owned rendering on Cocoa and Wayland; native embedding on Win32/X11."""
 
+import os
 import sys
 
 from PySide6.QtCore import Qt, Signal
@@ -11,6 +12,7 @@ from freestyle_video_player.ui.localized_widgets import QFrame
 
 
 class VideoSurface(QOpenGLWidget):
+    uses_opengl = True
     frame_requested = Signal()
     render_error = Signal(str)
 
@@ -65,6 +67,11 @@ class VideoSurface(QOpenGLWidget):
 
 def make_video_surface(composite=False):
     platform = QGuiApplication.platformName()
+    renderer = os.environ.get("FVP_MULTICAM_RENDERER", "auto") if composite else "auto"
+    if composite and (renderer == "software" or
+                      renderer == "auto" and sys.platform == "win32" and platform != "offscreen"):
+        from freestyle_video_player.ui.software_video_surface import SoftwareVideoSurface
+        return SoftwareVideoSurface()
     if platform == "wayland" or (sys.platform == "darwin" and platform != "offscreen") or (composite and sys.platform != "win32" and platform != "offscreen"):
         return VideoSurface()
     surface = QFrame()

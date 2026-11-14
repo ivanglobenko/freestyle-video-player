@@ -2,11 +2,13 @@
 
 from copy import deepcopy
 from collections import deque
+from bisect import bisect_right
+import math
 from pathlib import Path
 import time
 
 from freestyle_video_player.application.player import Phase
-from freestyle_video_player.domain.multicam import bounds, camera_time, locate, seconds, validate_project
+from freestyle_video_player.domain.multicam import bounds, locate, seconds, validate_project
 from freestyle_video_player.domain.clips import rational
 
 
@@ -28,21 +30,41 @@ class MulticamController:
         self.epoch = 0
         self.error = ""
         self.logs = deque(maxlen=80)
+        self._samples = [None, None]
+        self._recovering = set()
+        self._last_resync = [-math.inf, -math.inf]
+        self._drift_streak = [0, 0]
+        self._player_clock = False
+        self.metrics = {"hard_resyncs": [0, 0], "speed_corrections": [0, 0], "last_drift_s": [0., 0.]}
 
     @property
     def position(self):
-        return self._position + ((self.clock() - self._anchor) * self.speed if self._anchor is not None else 0.)
+        elapsed = max(0., self.clock() - self._anchor) if self._anchor is not None else 0.
+        if self._player_clock:
+            elapsed = min(elapsed, .2)
+        return self._position + elapsed * self.speed
 
     def _freeze(self, at=None):
         self._position = self.position if at is None else float(at)
         self._anchor = None
+        self._player_clock = False
         for controller in self.controllers:
             if controller.state.desired_playing:
                 controller.pause()
+            if controller.state.speed != self.speed:
+                controller.set_speed(self.speed)
 
     def set_project(self, value, at=None):
         self.pause()
         self.project = validate_project(value)
+        self.timeline_bounds = tuple(map(float, bounds(self.project)))
+        offsets = [0, seconds(self.project['offset'])]
+        self._starts = [[float(seconds(part['start']) + offsets[camera]) for part in track['parts']]
+                        for camera, track in enumerate(self.project['tracks'])]
+        self._ends = [[float(seconds(part['start']) + seconds(part['duration']) + offsets[camera])
+                       for part in track['parts']] for camera, track in enumerate(self.project['tracks'])]
+        self._durations = [[float(seconds(part["duration"])) for part in track["parts"]] for track in self.project["tracks"]]
+        self._paths = [[Path(part["path"]).absolute() for part in track["parts"]] for track in self.project["tracks"]]
         self.error = ""
         self.aligning = False
         self.indices = [None, None]
@@ -66,18 +88,21 @@ class MulticamController:
     def play(self):
         if self.project is None or self.aligning:
             return
-        if self.position >= float(bounds(self.project)[1]):
-            self.seek(0)
+        if self.position >= self.timeline_bounds[1]:
+            self.seek(self.timeline_bounds[0])
         self.playing = True
         self.error = ""
 
     def seek(self, value):
         if self.project is None:
             return
-        lower, upper = bounds(self.project)
-        target = min(float(upper), max(float(lower), float(value)))
+        lower, upper = self.timeline_bounds
+        target = min(upper, max(lower, float(value)))
         self._freeze(target)
         self._needs_seek = [True, True]
+        self._samples = [None, None]
+        self._recovering.clear()
+        self._drift_streak = [0, 0]
         self.epoch += 1
 
     def set_speed(self, value):
@@ -88,15 +113,89 @@ class MulticamController:
 
     def primary(self, camera):
         self.project["primary"] = camera
+        for controller in self.controllers:
+            if controller.state.speed != self.speed:
+                controller.set_speed(self.speed)
+        self._drift_streak = [0, 0]
         self._audio()
+
+    def location(self, camera, at):
+        """Fast playback lookup; exact saved cuts still use domain rationals."""
+        at = float(at)
+        index = bisect_right(self._starts[camera], at) - 1
+        if index < 0 or at >= self._ends[camera][index]:
+            return None
+        return index, at - self._starts[camera][index]
+
+    def _engine_time(self, camera, now):
+        controller, index = self.controllers[camera], self.indices[camera]
+        if index is None or not controller.can_control or controller.state.phase == Phase.SEEKING:
+            return None
+        duration = self._durations[camera][index]
+        sample = self._samples[camera]
+        if controller.state.phase == Phase.ENDED:
+            return self._ends[camera][index]
+        elif sample is not None and sample[2] == controller.state.generation:
+            local, when, generation = sample
+            if controller.state.desired_playing:
+                local += min(max(0., now - when), .2) * controller.state.speed
+        else:
+            return None
+        return min(self._ends[camera][index], self._starts[camera][index] + min(duration, max(0., local)))
+
+    def _reference(self, now):
+        for camera in (self.project.get("primary", 0), 1 - self.project.get("primary", 0)):
+            at = self._engine_time(camera, now)
+            if at is not None:
+                return camera, at
+        return None
+
+    def _follower_sync(self, now):
+        reference = self._reference(now)
+        if reference is None:
+            return
+        master, at = reference
+        for camera, controller in enumerate(self.controllers):
+            if camera == master:
+                if controller.state.speed != self.speed:
+                    controller.set_speed(self.speed)
+                continue
+            actual, target = self._engine_time(camera, now), self.location(camera, at)
+            if actual is None or target is None or camera in self._recovering:
+                continue
+            error = actual - at
+            self.metrics["last_drift_s"][camera] = error
+            tolerance, hard_limit = max(.06, self.speed * .025), max(.35, self.speed * .12)
+            if abs(error) <= tolerance:
+                self._drift_streak[camera] = 0
+                correction = self.speed
+            elif abs(error) < hard_limit:
+                self._drift_streak[camera] = 0
+                correction = max(.1, min(8., self.speed * (1.05 if error < 0 else .95)))
+            else:
+                self._drift_streak[camera] += 1
+                correction = self.speed
+                if self._drift_streak[camera] >= 2 and now - self._last_resync[camera] >= 2.:
+                    # Seek only the follower. The reference video and audio
+                    # keep running while the second engine catches up.
+                    controller.seek(target[1])
+                    controller.play()
+                    self._recovering.add(camera)
+                    self._last_resync[camera] = now
+                    self._drift_streak[camera] = 0
+                    self.metrics["hard_resyncs"][camera] += 1
+            if controller.state.speed != correction:
+                controller.set_speed(correction)
+                self.metrics["speed_corrections"][camera] += 1
 
     def _drive(self, camera, index, local):
         controller = self.controllers[camera]
-        part = self.project["tracks"][camera]["parts"][index]
-        path = part["path"]
-        if controller.state.path != Path(path).absolute():
+        path = self._paths[camera][index]
+        if controller.state.path != path:
             controller.open(path)
             self._needs_seek[camera] = True
+            self._samples[camera] = None
+            self._recovering.discard(camera)
         self.indices[camera] = index
         if controller.state.phase == Phase.ERROR:
             self.error = controller.state.error
@@ -109,15 +208,22 @@ class MulticamController:
             controller.seek(float(local))
             self._needs_seek[camera] = False
             return False
+        if camera in self._recovering and controller.state.phase != Phase.SEEKING:
+            self._recovering.discard(camera)
         return controller.state.phase != Phase.SEEKING and controller.state.properties.get("_restart_position_ready") is not False
 
     def tick(self):
         events = []
+        now = self.clock()
         for camera, controller in enumerate(self.controllers):
             for event in controller.poll():
                 events.append((camera, event))
                 if event.kind == "log":
                     self.logs.append({"camera": camera, **event.value})
+                elif event.kind == "property" and event.generation == controller.state.generation:
+                    name, value = event.value
+                    if name == "time-pos" and isinstance(value, (int, float)) and math.isfinite(value):
+                        self._samples[camera] = (float(value), now, event.generation)
         if self.project is None:
             return events
         if self.aligning:
@@ -126,8 +232,13 @@ class MulticamController:
                 if target is not None:
                     self._drive(camera, *target)
             return events
+        if self.playing and not self.waiting and self._anchor is not None:
+            reference = self._reference(now)
+            if reference is not None:
+                self._position, self._anchor = reference[1], now
+            self._player_clock = reference is not None
         at = self.position
-        lower, upper = map(float, bounds(self.project))
+        lower, upper = self.timeline_bounds
         if at >= upper:
             if self.playing or self._anchor is not None:
                 self.pause()
@@ -135,7 +246,7 @@ class MulticamController:
             at = upper
         # Keep the final frame visible at the exclusive timeline endpoint.
         sample = min(at, upper - 1e-6)
-        locations = [locate(self.project, index, sample) for index in range(2)]
+        locations = [self.location(index, sample) for index in range(2)]
         self.present = [location is not None for location in locations]
         ready = []
         for camera, target in enumerate(locations):
@@ -145,7 +256,8 @@ class MulticamController:
                 self.indices[camera] = None
                 ready.append(True)
             else:
-                ready.append(self._drive(camera, *target))
+                ready.append(self._drive(camera, *target) or (camera in self._recovering and
+                    self.controllers[camera].can_control and self.controllers[camera].state.phase == Phase.SEEKING))
         if self.error:
             self.pause()
             return events
@@ -154,21 +266,14 @@ class MulticamController:
             self._freeze(at)
             return events
         if self.playing:
-            now = self.clock()
             if now - self._last_drift >= .5:
                 self._last_drift = now
-                for camera, target in enumerate(locations):
-                    if target is not None and abs(self.controllers[camera].state.position - float(target[1])) > max(.12, self.speed * .04):
-                        self._needs_seek[camera] = True
-                if any(self._needs_seek[camera] for camera, target in enumerate(locations) if target is not None):
-                    self._freeze(at)
-                    self.waiting = True
-                    return events
+                self._follower_sync(now)
             if self._anchor is None:
                 self._position, self._anchor = at, now
             for camera, target in enumerate(locations):
                 controller = self.controllers[camera]
-                if target is not None and not controller.state.desired_playing:
+                if target is not None and camera not in self._recovering and not controller.state.desired_playing:
                     controller.play()
         else:
             self._freeze(at)
