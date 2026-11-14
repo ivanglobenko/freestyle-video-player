@@ -29,6 +29,7 @@ class OpenGLRenderer:
         signatures = {
             "mpv_render_context_create": (C.c_int, [C.POINTER(C.c_void_p), C.c_void_p, C.POINTER(Param)]),
             "mpv_render_context_set_update_callback": (None, [C.c_void_p, Update, C.c_void_p]),
+            "mpv_render_context_update": (C.c_uint64, [C.c_void_p]),
             "mpv_render_context_render": (C.c_int, [C.c_void_p, C.POINTER(Param)]),
             "mpv_render_context_free": (None, [C.c_void_p]),
         }
@@ -44,6 +45,7 @@ class OpenGLRenderer:
         self.lib.mpv_render_context_set_update_callback(self.handle, self.notify, None)
 
     def render(self, framebuffer, width, height):
+        self.lib.mpv_render_context_update(self.handle)
         fbo, flip, wait = Fbo(framebuffer, width, height, 0), C.c_int(1), C.c_int(0)
         params = (Param * 4)(Param(3, C.cast(C.pointer(fbo), C.c_void_p)),
                              Param(4, C.cast(C.pointer(flip), C.c_void_p)),

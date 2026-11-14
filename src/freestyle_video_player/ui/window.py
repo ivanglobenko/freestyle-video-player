@@ -164,6 +164,9 @@ QProgressBar::chunk { background: #59c9ad; border-radius: 2px; }
 QMenuBar { background: #141a22; color: #a9b6c6; }
 QMenu { background: #253140; color: #edf2f7; padding: 6px; }
 QMenu::item:selected { background: #334458; }
+QListWidget { background:#141a22; border:1px solid #344456; }
+QListWidget::item { padding:6px; }
+QListWidget::item:selected { background:#253b42; }
 QStatusBar { background: #10161e; color: #9cabbc; }
 QWidget[tourTarget="true"], QPushButton#primary[tourTarget="true"] { border: 2px solid #71d8c0; border-radius: 5px; }
 """
@@ -188,6 +191,7 @@ class PlayerWindow(OnboardingWindowMixin, FullscreenWindowMixin, ProcessingWindo
         self._was_maximized = False
         self._last_view = None
         self._shortcuts = []
+        self._multicam_window = None
         self.opened_sources = set()
         self.setup_fullscreen()
         self._build()
@@ -195,6 +199,12 @@ class PlayerWindow(OnboardingWindowMixin, FullscreenWindowMixin, ProcessingWindo
         self.setup_playlist(enable_clips)
         self.setup_voice(enable_clips, capture_factory)
         self.setup_processing(enable_clips)
+        self.multicam_button = QPushButton(tr("Две камеры…"))
+        self.multicam_button.setEnabled(enable_clips)
+        self.multicam_button.clicked.connect(self.open_multicam)
+        self.open_button.parentWidget().layout().insertWidget(self.open_button.parentWidget().layout().count() - 1, self.multicam_button)
+        if enable_clips:
+            self.menuBar().actions()[0].menu().addAction(tr("Две камеры…"), self.open_multicam)
         QApplication.instance().installEventFilter(self)
         try:
             self.bindings = normalize_shortcuts(self.store.load())
@@ -393,6 +403,24 @@ class PlayerWindow(OnboardingWindowMixin, FullscreenWindowMixin, ProcessingWindo
             tr("Видео (*.mp4 *.mov *.mts *.m2ts *.ts *.mkv *.avi *.webm *.m4v);;Все файлы (*)"))
         if paths:
             self.open_files(paths)
+
+    def open_multicam(self):
+        if not self.clip_feature or not self.clip_feature.ready or not self.controller:
+            self.statusBar().showMessage(tr("Дождитесь открытия библиотеки"))
+            return
+        if self._multicam_window:
+            self._multicam_window.show()
+            self._multicam_window.raise_()
+            self._multicam_window.activateWindow()
+            return
+        if self.voice.busy or self._voice_pending:
+            self.statusBar().showMessage(tr("Сначала завершите текущую голосовую заметку"))
+            return
+        from freestyle_video_player.ui.multicam_window import MulticamWindow
+        self.user_transport_changed()
+        self.controller.pause()
+        self._multicam_window = MulticamWindow(self)
+        self._multicam_window.show()
 
     def open_media(self, path, clip_bound=False, queued=False):
         if self.controller is None:
@@ -604,6 +632,11 @@ class PlayerWindow(OnboardingWindowMixin, FullscreenWindowMixin, ProcessingWindo
         self.media_info.setText("  ·  ".join(details) or tr("Обычный просмотр"))
 
     def closeEvent(self, event):
+        if self._multicam_window:
+            self._multicam_window._close_parent = True
+            if not self._multicam_window.close():
+                event.ignore()
+                return
         if self._onboarding_dialog:
             self._onboarding_dialog.reject()
         if self.close_clips(event):

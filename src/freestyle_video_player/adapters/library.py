@@ -24,10 +24,11 @@ from freestyle_video_player.adapters.frame_index import BinaryIndex
 from freestyle_video_player.domain.clips import rational, validate_bounds
 from freestyle_video_player.adapters.note_repository import NoteRepository
 from freestyle_video_player.adapters.processing_repository import ProcessingRepository
+from freestyle_video_player.adapters.multicam_repository import MulticamRepository
 
 
 APPLICATION_ID = 0x46565031
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 
 def now():
@@ -77,7 +78,7 @@ class LibraryLock:
         self.file.close()
 
 
-class Library(NoteRepository, ProcessingRepository):
+class Library(NoteRepository, ProcessingRepository, MulticamRepository):
     def __init__(self, root, fault=None):
         self.root = Path(root).absolute()
         self.root.mkdir(parents=True, exist_ok=True)
@@ -100,7 +101,7 @@ class Library(NoteRepository, ProcessingRepository):
             self.connection.execute("PRAGMA journal_mode=DELETE")
             self.connection.execute("PRAGMA synchronous=FULL")
             self.connection.execute("PRAGMA busy_timeout=3000")
-            migrations = [(1, "0001_core"), (2, "0002_notes"), (3, "0003_processing")]
+            migrations = [(1, "0001_core"), (2, "0002_notes"), (3, "0003_processing"), (4, "0004_multicam")]
             for number, name in migrations:
                 script = files("freestyle_video_player.adapters").joinpath(f"migrations/{name}.sql").read_text(encoding="utf-8")
                 checksum = hashlib.sha256(script.encode()).hexdigest()
@@ -430,6 +431,8 @@ class Library(NoteRepository, ProcessingRepository):
         return self.view(session["id"])
 
     def trim_clip(self, token, clip_id, expected_revision, bounds):
+        if self.connection.execute("SELECT 1 FROM multicam_cuts WHERE clip_id=?", (clip_id,)).fetchone():
+            raise ValueError(tr("Парный фрагмент сохранён для двух камер. Создайте новый диапазон в режиме двух камер"))
         session = self._session(token)
         clip = self._clip(clip_id)
         if clip["session_id"] != session["id"] or clip["current_revision"] != expected_revision or clip["deleted_at"]:

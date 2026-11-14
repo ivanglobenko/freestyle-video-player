@@ -59,13 +59,19 @@ class ProcessingCoordinator:
         self.submit("settings", "save_processing_settings", values)
 
     def export(self, clip_ids, root):
+        return self._export(clip_ids, root, "prepare_export", self.clips.token)
+
+    def export_multicam(self, cut_ids, root):
+        return self._export(cut_ids, root, "prepare_multicam_export")
+
+    def _export(self, clip_ids, root, operation, *prefix):
         if self.closing:
             return
         if self.export_busy:
             raise ValueError(tr("Экспорт уже идёт; дождитесь завершения или отмените его"))
         self.export_progress = ExportProgress(clip_ids, root)
         try:
-            return self.submit("exports", "prepare_export", self.clips.token, clip_ids, str(root))
+            return self.submit("exports", operation, *prefix, clip_ids, str(root))
         except (RuntimeError, ValueError, OSError) as error:
             self.export_progress.fail(str(error))
             raise

@@ -51,6 +51,10 @@ class ProcessingRepository:
             clip = self._clip(clip_id)
             if clip["session_id"] != session["id"] or clip["deleted_at"]:
                 raise ValueError(tr("Фрагмент отменён или относится к другой записи"))
+            paired = self.connection.execute("SELECT id FROM multicam_cuts WHERE clip_id=?", (clip_id,)).fetchone()
+            if paired:
+                plans.extend(self._multicam_plans(paired[0], export_root))
+                continue
             note = clip.get("note")
             note = self.note(note["id"]) if note else None
             fields = apply_note_defaults(note["fields"] if note else {}, settings)

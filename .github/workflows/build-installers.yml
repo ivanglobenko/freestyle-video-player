@@ -163,6 +163,8 @@ jobs:
           if ($result.ExitCode -ne 0) { throw 'Installed application self-test failed' }
           python tools/run_native_probe.py --executable "$destination/FreestyleVideoPlayer.exe" --report dist/release/native-windows-probe.json
           if ($LASTEXITCODE -ne 0) { throw 'Native Windows playback probe failed' }
+          python tools/run_native_probe.py --executable "$destination/FreestyleVideoPlayer.exe" --report dist/release/native-windows-multicam.json --multicam
+          if ($LASTEXITCODE -ne 0) { throw 'Native Windows two-camera probe failed' }
           $result = Start-Process -FilePath (Join-Path $destination 'unins000.exe') -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -Wait -PassThru
           if ($result.ExitCode -ne 0 -or -not (Test-Path $sentinel)) { throw 'Uninstall did not preserve library' }
       - name: Test extracted Linux installer
@@ -171,12 +173,14 @@ jobs:
           dpkg-deb -x dist/release/*.deb artifacts/installed-linux
           artifacts/installed-linux/opt/freestyle-video-player/FreestyleVideoPlayer --self-test dist/release/installed-linux-self-test.json
           xvfb-run -a python tools/run_native_probe.py --executable artifacts/installed-linux/opt/freestyle-video-player/FreestyleVideoPlayer --report dist/release/native-linux-probe.json
+          xvfb-run -a python tools/run_native_probe.py --executable artifacts/installed-linux/opt/freestyle-video-player/FreestyleVideoPlayer --report dist/release/native-linux-multicam.json --multicam
       - name: Test mounted macOS distribution
         if: runner.os == 'macOS'
         run: |
           hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/freestyle-dmg" dist/release/*.dmg
           "$RUNNER_TEMP/freestyle-dmg/FreestyleVideoPlayer.app/Contents/MacOS/FreestyleVideoPlayer" --self-test "$GITHUB_WORKSPACE/dist/release/installed-macos-self-test.json"
           python tools/run_native_probe.py --executable "$RUNNER_TEMP/freestyle-dmg/FreestyleVideoPlayer.app/Contents/MacOS/FreestyleVideoPlayer" --report dist/release/native-macos-probe.json
+          python tools/run_native_probe.py --executable "$RUNNER_TEMP/freestyle-dmg/FreestyleVideoPlayer.app/Contents/MacOS/FreestyleVideoPlayer" --report dist/release/native-macos-multicam.json --multicam
           hdiutil detach "$RUNNER_TEMP/freestyle-dmg"
       - uses: actions/upload-artifact@v6
         if: success()
@@ -192,6 +196,7 @@ jobs:
           name: build-failure-${{ matrix.id }}
           path: |
             dist/release/*.json
+            dist/release/*.png
             artifacts/build-*/build-inventory.json
             artifacts/build-*/pyinstaller/player/warn-*.txt
           retention-days: 7

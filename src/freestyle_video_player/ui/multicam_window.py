@@ -1,0 +1,672 @@
+"""Synchronized camera review sharing the app's library, notes and export queue."""
+
+from copy import deepcopy
+from pathlib import Path
+import time
+from uuid import uuid4
+
+from PySide6.QtCore import QEvent, Qt, QTimer
+from PySide6.QtGui import QKeySequence, QShortcut
+from PySide6.QtWidgets import (QApplication, QAbstractItemView, QAbstractSpinBox, QFileDialog,
+    QHBoxLayout, QListWidget, QListWidgetItem, QSlider, QVBoxLayout)
+
+from freestyle_video_player.application.i18n import tr
+from freestyle_video_player.application.multicam import MulticamController
+from freestyle_video_player.application.player import Phase, PlayerController
+from freestyle_video_player.domain.clips import rational
+from freestyle_video_player.domain.multicam import bounds, clock_text, cut_spans, locate, seconds
+from freestyle_video_player.ui.export_status import ExportStatusPanel
+from freestyle_video_player.ui.localized_widgets import (QCheckBox, QComboBox, QDoubleSpinBox,
+    QLabel, QLineEdit, QMainWindow, QPushButton, QStatusBar, QWidget, bind_menu_bar)
+from freestyle_video_player.ui.multicam_dialogs import CameraAlignmentDialog, CameraFilesDialog
+from freestyle_video_player.ui.multicam_stage import MulticamStage
+from freestyle_video_player.ui.voice_window import MicrophoneComboBox
+
+
+class MulticamWindow(QMainWindow):
+    def __init__(self, owner):
+        super().__init__(owner, Qt.WindowType.Window)
+        self.owner = owner
+        self.bindings = owner.bindings
+        self.identity = uuid4().hex
+        self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        self.setWindowTitle(tr("Две камеры — Freestyle Video Player"))
+        self.resize(1240, 860)
+        self.setMinimumSize(850, 620)
+        self.setStyleSheet(owner.styleSheet())
+        bind_menu_bar(self)
+        self.setStatusBar(QStatusBar(self))
+        self.project, self.controller = None, None
+        self.ports, self.pending, self.shortcuts = [], {}, []
+        self.files_dialog = self.alignment_dialog = None
+        self.draft = None
+        self._closed = self._closing = self._close_saved = self._close_parent = False
+        self._failed_save = False
+        self._unsaved_project = None
+        self._last_checkpoint = 0.
+        self._last_click = None
+        self._osd = {}
+        self._undo_deleted = None
+        self._build()
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.tick)
+        self.timer.start(20)
+        QTimer.singleShot(0, self.attach_backends)
+        self.submit("list", "multicam_projects")
+
+    def _build(self):
+        root = QWidget()
+        self.setCentralWidget(root)
+        layout = QVBoxLayout(root)
+        self.header = QWidget()
+        row = QHBoxLayout(self.header)
+        row.setContentsMargins(0, 0, 0, 0)
+        self.sessions = QComboBox()
+        self.sessions.setMinimumWidth(160)
+        self.sessions.activated.connect(lambda index: self.load_project(self.sessions.itemData(index)))
+        row.addWidget(self.sessions, 1)
+        for title, action in ((tr("Новая сессия…"), lambda: self.files(True)),
+                              (tr("Файлы камер…"), lambda: self.files(False)),
+                              (tr("Совместить камеры…"), self.alignment)):
+            button = QPushButton(title)
+            button.clicked.connect(action)
+            row.addWidget(button)
+        layout.addWidget(self.header)
+        self.stage = MulticamStage()
+        self.stage.double_clicked.connect(lambda: self.double_click("qt"))
+        self.stage.pip_changed.connect(self.pip_changed)
+        layout.addWidget(self.stage, 1)
+        self.transport = QWidget()
+        row = QHBoxLayout(self.transport)
+        row.setContentsMargins(0, 0, 0, 0)
+        for title, action in (("−3", lambda: self.seek_delta(-3)), (tr("Воспроизведение / пауза"), self.toggle_play),
+                              ("+3", lambda: self.seek_delta(3))):
+            button = QPushButton(title)
+            button.clicked.connect(action)
+            row.addWidget(button)
+        self.time = QLabel("00:00:00 / 00:00:00")
+        row.addWidget(self.time)
+        self.slider = QSlider(Qt.Orientation.Horizontal)
+        self.slider.setAccessibleName(tr("Общая шкала двух камер"))
+        self.slider.sliderPressed.connect(self.scrub_start)
+        self.slider.sliderReleased.connect(self.scrub_end)
+        row.addWidget(self.slider, 1)
+        self.speed = QComboBox()
+        for value in (.25, .5, 1., 1.5, 2., 4., 8.):
+            self.speed.addItem(f"{value:g}×", value)
+        self.speed.setCurrentIndex(2)
+        self.speed.activated.connect(lambda index: self.change_speed(self.speed.itemData(index)))
+        row.addWidget(self.speed)
+        full = QPushButton(tr("Полный экран"))
+        full.clicked.connect(self.toggle_fullscreen)
+        row.addWidget(full)
+        layout.addWidget(self.transport)
+        self.view_controls = QWidget()
+        row = QHBoxLayout(self.view_controls)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.addWidget(QLabel(tr("Основная камера и звук")))
+        self.primary = QComboBox()
+        for camera in range(2):
+            self.primary.addItem(tr("Камера {v0}").format(v0=camera + 1), camera)
+        self.primary.activated.connect(self.change_primary)
+        row.addWidget(self.primary)
+        row.addWidget(QLabel(tr("Размер второго видео")))
+        self.pip_size = QSlider(Qt.Orientation.Horizontal)
+        self.pip_size.setRange(15, 50)
+        self.pip_size.setValue(28)
+        self.pip_size.setMaximumWidth(140)
+        self.pip_size.valueChanged.connect(self.resize_pip)
+        self.pip_size.sliderReleased.connect(self.save_state)
+        row.addWidget(self.pip_size)
+        self.corner = QComboBox()
+        for label, position in ((tr("Справа сверху"), (1, 0)), (tr("Слева сверху"), (0, 0)),
+                                (tr("Справа снизу"), (1, 1)), (tr("Слева снизу"), (0, 1))):
+            self.corner.addItem(label, position)
+        self.corner.activated.connect(self.change_corner)
+        row.addWidget(self.corner)
+        self.sync_status = QLabel()
+        self.sync_status.setWordWrap(True)
+        row.addWidget(self.sync_status, 1)
+        layout.addWidget(self.view_controls)
+        self.clip_controls = QWidget()
+        row = QHBoxLayout(self.clip_controls)
+        row.setContentsMargins(0, 0, 0, 0)
+        self.in_button, self.out_button = QPushButton(tr("Начало")), QPushButton(tr("Конец"))
+        self.in_button.clicked.connect(self.mark_in)
+        self.out_button.clicked.connect(self.mark_out)
+        row.addWidget(self.in_button)
+        row.addWidget(self.out_button)
+        self.in_label = QLabel(tr("IN не задан"))
+        row.addWidget(self.in_label, 1)
+        self.retro = QDoubleSpinBox()
+        self.retro.setRange(1, 3600)
+        self.retro.setValue(self.owner.retro_seconds.value())
+        self.retro.setSuffix(" " + tr("с"))
+        row.addWidget(self.retro)
+        retro = QPushButton(tr("Сохранить последние"))
+        retro.clicked.connect(self.mark_retro)
+        row.addWidget(retro)
+        self.auto_voice = QCheckBox(tr("Голос после клипа"))
+        self.auto_voice.setChecked(self.owner.auto_voice.isChecked())
+        self.auto_voice.toggled.connect(self.owner.auto_voice.setChecked)
+        self.owner.auto_voice.toggled.connect(self.auto_voice.setChecked)
+        row.addWidget(self.auto_voice)
+        layout.addWidget(self.clip_controls)
+        self.cuts = QListWidget()
+        self.cuts.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
+        self.cuts.setMaximumHeight(130)
+        self.cuts.itemDoubleClicked.connect(self.review_cut)
+        layout.addWidget(self.cuts)
+        self.actions = QWidget()
+        row = QHBoxLayout(self.actions)
+        row.setContentsMargins(0, 0, 0, 0)
+        for label, callback in ((tr("Заметка…"), self.open_note), (tr("Записать голосовую заметку"), self.record_selected),
+                                (tr("Удалить фрагмент"), self.delete_selected), (tr("Отменить последнее"), self.undo),
+                                (tr("Экспортировать выбранные…"), self.export)):
+            button = QPushButton(label)
+            button.clicked.connect(callback)
+            row.addWidget(button)
+        layout.addWidget(self.actions)
+        self.voice_row = QWidget()
+        row = QHBoxLayout(self.voice_row)
+        row.setContentsMargins(0, 0, 0, 0)
+        self.microphone = MicrophoneComboBox()
+        self.microphone.addItem(tr("Микрофон по умолчанию"), "")
+        selected = self.owner.voice.config.get("device_id", "")
+        if selected:
+            self.microphone.addItem(self.owner.device_combo.currentText(), selected)
+            self.microphone.setCurrentIndex(1)
+        self.microphone.opening.connect(self.owner.request_microphones)
+        self.microphone.activated.connect(self.choose_microphone)
+        row.addWidget(self.microphone)
+        self.voice_status = QLabel(tr("Общая заметка для обоих ракурсов"))
+        self.voice_status.setWordWrap(True)
+        row.addWidget(self.voice_status, 1)
+        for label, callback in ((tr("Завершить запись"), lambda: self.owner.voice.stop()),
+                                (tr("Отменить запись"), lambda: self.owner.voice.stop("cancel")),
+                                (tr("Настройки заметок…"), self.owner.edit_note_settings)):
+            button = QPushButton(label)
+            button.clicked.connect(callback)
+            row.addWidget(button)
+        self.retry_save = QPushButton(tr("Повторить сохранение"))
+        self.retry_save.clicked.connect(self.retry_persistence)
+        self.retry_save.hide()
+        row.addWidget(self.retry_save)
+        layout.addWidget(self.voice_row)
+        self.export_panel = ExportStatusPanel(self)
+        self.export_panel.cancel_requested.connect(self.owner.processing.cancel_exports)
+        layout.addWidget(self.export_panel)
+        self.chrome = [self.header, self.transport, self.view_controls, self.clip_controls, self.cuts, self.actions, self.voice_row, self.export_panel]
+        callbacks = {"play_pause": self.toggle_play, "back": lambda: self.seek_delta(-3), "forward": lambda: self.seek_delta(3),
+            "fullscreen": self.toggle_fullscreen, "leave_fullscreen": lambda: self.toggle_fullscreen() if self.isFullScreen() else None,
+            "mark_in": self.mark_in, "mark_out": self.mark_out, "mark_toggle": self.mark_toggle,
+            "retro": self.mark_retro, "cancel_mark": self.cancel_mark, "undo": self.undo,
+            "voice_stop": lambda: self.owner.voice.stop(), "voice_cancel": lambda: self.owner.voice.stop("cancel"),
+            "voice_record": self.record_selected}
+        for action, callback in callbacks.items():
+            key = self.owner.bindings.get(action)
+            if not key:
+                continue
+            shortcut = QShortcut(QKeySequence(key), self)
+            shortcut.setAutoRepeat(False)
+            shortcut.activated.connect(lambda function=callback, name=action: self.shortcut(name, function))
+            self.shortcuts.append(shortcut)
+
+    def shortcut(self, name, function):
+        if isinstance(QApplication.focusWidget(), (QLineEdit, QComboBox, QAbstractSpinBox)) and name not in ("voice_stop", "voice_cancel"):
+            return
+        function()
+
+    def attach_backends(self):
+        try:
+            controllers = []
+            for card in self.stage.cards:
+                embedded = hasattr(card.surface, "attach_player")
+                factory = self.owner._factory
+                port = factory(None if embedded else int(card.surface.winId()), library=self.owner._library, hwdec=self.owner._hwdec)
+                self.ports.append(port)
+                controllers.append(PlayerController(port))
+                if embedded:
+                    card.surface.render_error.connect(self.backend_error)
+                    card.surface.attach_player(port)
+            self.controller = MulticamController(controllers)
+            if self.project:
+                self.controller.set_project(self.project)
+        except (RuntimeError, OSError, AttributeError) as error:
+            self.backend_error(str(error))
+
+    def backend_error(self, message):
+        if self.controller:
+            self.controller.pause()
+            self.controller.error = message
+        self.statusBar().showMessage(message)
+
+    def submit(self, purpose, operation, *args):
+        request = self.owner.clip_feature.external(operation, *args)
+        self.pending[request] = purpose
+        return request
+
+    def consume(self, event):
+        if event.get("kind") != "repository" or event.get("id") not in self.pending:
+            return False
+        purpose = self.pending.pop(event["id"])
+        if "error" in event:
+            self.statusBar().showMessage(tr("Не сохранено: {v0}").format(v0=event["error"]))
+            if purpose in ("save", "state"):
+                self._failed_save = True
+                self.retry_save.show()
+            self._closing = self._close_saved = False
+            return True
+        value = event["result"]
+        if purpose == "list":
+            self.sessions.blockSignals(True)
+            self.sessions.clear()
+            for item in value["items"]:
+                self.sessions.addItem(item["name"], item["id"])
+            self.sessions.blockSignals(False)
+            if self.project is None and value["last"]:
+                self.load_project(value["last"])
+        elif purpose in ("load", "save"):
+            self.apply_project(value)
+            self.submit("list", "multicam_projects")
+            self._failed_save = False
+            self._unsaved_project = None
+            self.retry_save.hide()
+        elif purpose == "state":
+            self._failed_save = False
+            self.retry_save.hide()
+        elif isinstance(purpose, tuple) and purpose[0] == "cut":
+            self.project["cuts"].insert(0, value)
+            self.draft = None
+            self.refresh_cuts()
+            self.owner.clip_feature.refresh()
+            self.statusBar().showMessage(tr("Парный фрагмент сохранён: два ракурса, одна заметка"))
+            if self.auto_voice.isChecked() and self.controller.epoch == purpose[1] and not self._closing:
+                self.record_note(value, purpose[2])
+        elif purpose == "delete":
+            self.project["cuts"] = value["cuts"]
+            self.refresh_cuts()
+            self.owner.clip_feature.refresh()
+        if self._closing and not self.pending:
+            QTimer.singleShot(0, self.close)
+        return True
+
+    def apply_project(self, project):
+        self.project = project
+        self.draft = project.get("draft")
+        self.primary.setCurrentIndex(project.get("primary", 0))
+        self.pip_size.blockSignals(True)
+        self.pip_size.setValue(round(project["pip"]["width"] * 100))
+        self.pip_size.blockSignals(False)
+        self.stage.configure(project["primary"], project["pip"], self.isFullScreen())
+        if self.controller:
+            self.controller.set_project(project)
+        self.refresh_cuts()
+        self.sessions.setCurrentIndex(max(0, self.sessions.findData(project["id"])))
+        dated = all(track.get("recorded_at") is not None for track in project["tracks"])
+        self.sync_status.setText(tr("Сдвиг камеры 2: {v0}").format(v0=clock_text(project["offset"], True)) +
+            ("" if dated else " · " + tr("Проверьте совмещение вручную")))
+
+    def load_project(self, project_id):
+        if project_id and not self.pending and not self.owner.voice.busy:
+            self.pause()
+            self.save_state()
+            self.submit("load", "multicam_project", project_id)
+
+    def files(self, fresh=False):
+        if self.files_dialog or self.pending or self.owner.voice.busy:
+            return
+        self.pause()
+        self.files_dialog = CameraFilesDialog(None if fresh else self.project, self)
+        self.files_dialog.save_requested.connect(self.save_project)
+        self.files_dialog.finished.connect(lambda result: setattr(self, "files_dialog", None))
+        self.files_dialog.show()
+
+    def save_project(self, value):
+        self._unsaved_project = deepcopy(value)
+        self.submit("save", "save_multicam_project", value)
+
+    def retry_persistence(self):
+        if self._unsaved_project:
+            self.save_project(self._unsaved_project)
+        else:
+            self.save_state()
+
+    def alignment(self):
+        if not self.project or not self.controller or self.pending or self.owner.voice.busy or self.alignment_dialog:
+            return
+        self.pause()
+        self.alignment_dialog = CameraAlignmentDialog(self.controller, self)
+        self.alignment_dialog.aligned.connect(self.save_project)
+        self.alignment_dialog.finished.connect(lambda result: setattr(self, "alignment_dialog", None))
+        self.alignment_dialog.show()
+
+    def save_state(self):
+        if not self.project or not self.controller or self._closed or "state" in self.pending.values():
+            return
+        self.project.update(position=rational(seconds(self.controller.position)), draft=self.draft,
+                            primary=self.stage.primary, pip=dict(self.stage.pip))
+        if self._failed_save:
+            self.save_project(self.project)
+        else:
+            self.submit("state", "save_multicam_state", self.project["id"], {key: self.project[key] for key in ("position", "draft", "primary", "pip")})
+
+    def refresh_cuts(self):
+        selected = {item.data(Qt.ItemDataRole.UserRole)["id"] for item in self.cuts.selectedItems()}
+        self.cuts.clear()
+        for cut in self.project.get("cuts", []):
+            note = cut["clip"].get("note") or {}
+            fields = note.get("fields", {})
+            text = f"{clock_text(cut['begin'], True)} → {clock_text(cut['end'], True)} · " + str(tr("Два ракурса"))
+            if fields.get("athlete") or fields.get("trick"):
+                text += " · " + " / ".join(value for value in (fields.get("athlete"), fields.get("trick")) if value)
+            item = QListWidgetItem(text)
+            item.setData(Qt.ItemDataRole.UserRole, cut)
+            self.cuts.addItem(item)
+            if cut["id"] in selected:
+                item.setSelected(True)
+        if self.cuts.count() and not self.cuts.selectedItems():
+            self.cuts.setCurrentRow(0)
+
+    def selected_cut(self):
+        items = self.cuts.selectedItems()
+        return items[0].data(Qt.ItemDataRole.UserRole) if items else None
+
+    def review_cut(self, item):
+        cut = item.data(Qt.ItemDataRole.UserRole)
+        self.pause()
+        self.controller.set_project(cut["timeline"], seconds(cut["begin"]))
+        self.controller.primary(self.stage.primary)
+        self.statusBar().showMessage(tr("Просмотр сохранённого совмещения фрагмента"))
+
+    def mark_in(self):
+        if not self.can_mark():
+            return
+        self.draft = rational(seconds(self.controller.position))
+        self.save_state()
+
+    def cancel_mark(self):
+        self.draft = None
+        self.save_state()
+
+    def mark_toggle(self):
+        self.mark_in() if self.draft is None else self.mark_out()
+
+    def can_mark(self):
+        return bool(self.project and self.controller and not self.controller.aligning and not self.pending
+                    and not self._closing and not self.owner.voice.busy and not self.controller.error)
+
+    def mark_out(self):
+        if self.draft is not None:
+            self.create_cut(self.draft, rational(seconds(self.controller.position)))
+
+    def mark_retro(self):
+        if self.can_mark():
+            end = seconds(self.controller.position)
+            self.create_cut(rational(max(seconds(bounds(self.controller.project)[0]), end - seconds(self.retro.value()))), rational(end))
+
+    def create_cut(self, begin, end):
+        if not self.can_mark():
+            return
+        try:
+            cut_spans(self.controller.project, begin, end)
+            playing = self.controller.playing
+            self.pause()
+            self.submit(("cut", self.controller.epoch, playing), "create_multicam_cut", self.project["id"], self.controller.project, begin, end)
+        except (RuntimeError, OSError, ValueError) as error:
+            self.statusBar().showMessage(str(error))
+
+    def delete_selected(self):
+        cut = self.selected_cut()
+        if cut and self.can_mark():
+            self._undo_deleted = cut["id"]
+            self.submit("delete", "delete_multicam_cut", cut["id"], True)
+
+    def undo(self):
+        if not self.can_mark():
+            return
+        if self._undo_deleted:
+            cut_id, self._undo_deleted = self._undo_deleted, None
+            self.submit("delete", "delete_multicam_cut", cut_id, False)
+        elif self.project.get("cuts"):
+            self._undo_deleted = self.project["cuts"][0]["id"]
+            self.submit("delete", "delete_multicam_cut", self._undo_deleted, True)
+
+    def open_note(self):
+        cut = self.selected_cut()
+        if cut:
+            self.pause()
+            self.owner.open_note(cut["clip"])
+
+    def record_selected(self):
+        cut = self.selected_cut()
+        if cut and self.controller and not self.owner.voice.busy:
+            self.record_note(cut, self.controller.playing)
+
+    def record_note(self, cut, playing):
+        self.pause()
+        lease = {"generation": self.owner.controller.state.generation, "epoch": self.owner._voice_epoch,
+                 "playing": playing, "multicam": self.identity, "multicam_epoch": self.controller.epoch}
+        try:
+            self.owner.begin_voice(cut["clip"]["id"], lease)
+        except (RuntimeError, ValueError, OSError) as error:
+            self.voice_status.setText(str(error))
+
+    def consume_voice(self, event):
+        if event["kind"] in ("voice_state", "voice_message", "voice_error"):
+            self.voice_status.setText(event["message"])
+        elif event["kind"] == "devices":
+            self.microphone.apply_devices(event["devices"], self.owner.voice.config.get("device_id", ""))
+        elif event["kind"] == "note" and self.project:
+            for cut in self.project.get("cuts", []):
+                if event["note"]["clip_id"] == cut["clip"]["id"]:
+                    cut["clip"]["note"] = event["note"]
+            self.refresh_cuts()
+
+    def voice_resume(self, lease):
+        if (self.controller and lease.get("multicam") == self.identity and lease.get("multicam_epoch") == self.controller.epoch
+                and lease["playing"] and not self._closing):
+            self.controller.play()
+
+    def choose_microphone(self, index):
+        value = self.microphone.itemData(index)
+        combo = self.owner.device_combo
+        selected = combo.findData(value)
+        if selected < 0:
+            combo.addItem(self.microphone.itemText(index), value)
+            selected = combo.count() - 1
+        combo.setCurrentIndex(selected)
+        self.owner.save_voice_settings()
+
+    def export(self):
+        ids = [item.data(Qt.ItemDataRole.UserRole)["id"] for item in self.cuts.selectedItems()]
+        if not ids or self.owner.voice.busy:
+            return
+        folder = QFileDialog.getExistingDirectory(self, tr("Папка экспорта"), self.owner.processing.settings.get("export_root", ""))
+        if folder:
+            try:
+                self.owner.processing.export_multicam(ids, folder)
+            except (RuntimeError, ValueError, OSError) as error:
+                self.statusBar().showMessage(str(error))
+
+    def pause(self):
+        if self.controller:
+            self.controller.pause()
+        self.owner.user_transport_changed()
+
+    def toggle_play(self):
+        if not self.controller or not self.project or self.owner.voice.busy or self.controller.aligning:
+            return
+        self.owner.user_transport_changed()
+        if self.controller.playing:
+            self.controller.pause()
+        else:
+            self.controller.play()
+
+    def seek(self, at):
+        if self.controller and not self.controller.aligning:
+            self.owner.user_transport_changed()
+            self.controller.seek(at)
+
+    def seek_delta(self, delta):
+        if self.controller:
+            self.seek(self.controller.position + delta)
+
+    def scrub_start(self):
+        if self.controller:
+            self._scrub_playing = self.controller.playing
+            self.pause()
+
+    def scrub_end(self):
+        self.seek(self.slider.value() / 1000)
+        if self.controller and getattr(self, "_scrub_playing", False) and not self.owner.voice.busy:
+            self.controller.play()
+
+    def change_speed(self, value):
+        if self.controller:
+            self.owner.user_transport_changed()
+            self.controller.set_speed(value)
+
+    def change_primary(self, camera):
+        if self.project:
+            self.stage.configure(camera, self.stage.pip)
+            self.controller.primary(camera)
+            self.save_state()
+
+    def change_corner(self, index):
+        x, y = self.corner.itemData(index)
+        self.stage.pip.update(x=x, y=y)
+        self.stage.layout_cards()
+        self.save_state()
+
+    def resize_pip(self, value):
+        self.stage.pip["width"] = value / 100
+        self.stage.layout_cards()
+
+    def pip_changed(self, value):
+        self.pip_size.blockSignals(True)
+        self.pip_size.setValue(round(value["width"] * 100))
+        self.pip_size.blockSignals(False)
+        self.save_state()
+
+    def double_click(self, origin):
+        now = time.monotonic()
+        if self._last_click and self._last_click[1] != origin and now - self._last_click[0] < .25:
+            return
+        self._last_click = (now, origin)
+        self.toggle_fullscreen()
+
+    def toggle_fullscreen(self):
+        if self.isFullScreen():
+            self.showMaximized() if getattr(self, "_was_maximized", False) else self.showNormal()
+        else:
+            self._was_maximized = self.isMaximized()
+            self.showFullScreen()
+
+    def changeEvent(self, event):
+        super().changeEvent(event)
+        if event.type() == QEvent.Type.WindowStateChange and hasattr(self, "chrome"):
+            fullscreen = self.isFullScreen()
+            for widget in self.chrome:
+                widget.setVisible(not fullscreen and (widget is not self.export_panel or self.export_panel._last is not None))
+            self.statusBar().setVisible(not fullscreen)
+            self.centralWidget().layout().setContentsMargins(*(0, 0, 0, 0) if fullscreen else (9, 9, 9, 9))
+            self.stage.configure(self.stage.primary, self.stage.pip, fullscreen)
+
+    def tick(self):
+        if self._closed:
+            return
+        if self.controller and self.project:
+            try:
+                # Map the native/GL surfaces before asking mpv to initialize a
+                # video output. A hidden OpenGL widget cannot initialize its
+                # renderer, and readiness would otherwise wait on visibility.
+                upper = float(bounds(self.controller.project)[1])
+                sample = min(self.controller.position, upper - 1e-6)
+                for camera, card in enumerate(self.stage.cards):
+                    target = (self.controller._preview[camera] if self.controller.aligning else
+                              locate(self.controller.project, camera, sample))
+                    card.display(target is not None, tr("На этом месте у камеры нет записи"))
+                for camera, event in self.controller.tick():
+                    if event.kind == "video_double_click" and event.generation == self.controller.controllers[camera].state.generation:
+                        self.double_click("mpv")
+                    elif event.kind == "command_error" and event.value.get("kind") == "recording_status":
+                        if self.isFullScreen():
+                            self.toggle_fullscreen()
+                        self.statusBar().showMessage(event.value["message"])
+                at = self.controller.position
+                lower, upper = bounds(self.controller.project)
+                self.time.setText(f"{clock_text(at, True)} / {clock_text(upper)}")
+                if not self.slider.isSliderDown():
+                    self.slider.setRange(round(float(lower) * 1000), round(float(upper) * 1000))
+                    self.slider.setValue(round(at * 1000))
+                for camera, card in enumerate(self.stage.cards):
+                    index = self.controller.indices[camera]
+                    text = tr("Камера {v0}").format(v0=camera + 1)
+                    if index is not None:
+                        part = self.controller.project["tracks"][camera]["parts"][index]
+                        text += f" · {index + 1}/{len(self.controller.project['tracks'][camera]['parts'])} · {Path(part['path']).name}"
+                    card.title.setText(text)
+                    card.display(self.controller.present[camera],
+                        tr("Ожидаем видеодвижок") if self.controller.present[camera] else tr("На этом месте у камеры нет записи"))
+                if self.controller.error:
+                    self.statusBar().showMessage(self.controller.error)
+                self.recording_osd()
+            except (RuntimeError, ValueError, OSError) as error:
+                self.backend_error(str(error))
+        self.in_label.setText(tr("Начало: {v0}").format(v0=clock_text(self.draft, True)) if self.draft is not None else tr("IN не задан"))
+        self.in_button.setEnabled(self.can_mark())
+        self.out_button.setEnabled(self.can_mark() and self.draft is not None)
+        self.microphone.setEnabled(not self.owner.voice.busy)
+        progress = self.owner.processing.export_progress
+        if not self.isFullScreen():
+            self.export_panel.apply(progress.snapshot() if progress else None)
+        if self.project and time.monotonic() - self._last_checkpoint > 5 and not self._closing and not self.pending:
+            self._last_checkpoint = time.monotonic()
+            self.save_state()
+        if self._closing and not self.pending and not self.owner.voice.busy and not self._failed_save:
+            self.close()
+
+    def recording_osd(self):
+        lines = []
+        if self.draft is not None:
+            lines.append(str(tr("● Идёт запись фрагмента")))
+        if self.owner.voice.busy:
+            lines.append(str(tr("● Идёт запись аудио")) if self.owner.voice.state == "recording" else str(tr("Подготовка / сохранение аудио…")))
+        for camera, controller in enumerate(self.controller.controllers):
+            text = "\n".join(lines) if self.isFullScreen() and camera == self.stage.primary else ""
+            state = (controller.state.generation, text)
+            if self._osd.get(camera) != state:
+                controller.port.set_recording_status(text, controller.state.generation)
+                self._osd[camera] = state
+
+    def closeEvent(self, event):
+        if self._closed:
+            event.accept()
+            return
+        if self.owner.voice.busy:
+            self.owner.voice.stop("close")
+        if not self._closing:
+            self.pause()
+            self._closing = True
+            self._close_saved = False
+        if self.pending or self.owner.voice.busy:
+            event.ignore()
+            return
+        if not self._close_saved:
+            self.save_state()
+            self._close_saved = True
+        if self.pending or self.owner.voice.busy or self._failed_save:
+            event.ignore()
+            return
+        for dialog in (self.files_dialog, self.alignment_dialog):
+            if dialog:
+                dialog.reject()
+        self._closed = True
+        self.timer.stop()
+        for port in self.ports:
+            port.close()
+        self.owner._multicam_window = None
+        if self._close_parent:
+            QTimer.singleShot(0, self.owner.close)
+        event.accept()

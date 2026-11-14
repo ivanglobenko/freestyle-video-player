@@ -179,6 +179,14 @@
     "en": "The library is open in another instance. Close it to edit clips.",
     "es": "La biblioteca está abierta en otra instancia. Ciérrela para editar los fragmentos."
   },
+  "В выбранном диапазоне нет непрерывной записи обеих камер. Измените границы фрагмента": {
+    "en": "Both cameras must cover the entire selected range. Adjust the clip boundaries",
+    "es": "Ambas cámaras deben cubrir todo el intervalo seleccionado. Ajuste los límites del fragmento"
+  },
+  "В полном экране перетащите заголовок второго видео": {
+    "en": "In fullscreen, drag the second video by its title",
+    "es": "En pantalla completa, arrastre el segundo vídeo por su título"
+  },
   "В участке меняется временная база кадров": {
     "en": "The frame time base changes within this section",
     "es": "La base de tiempo de los fotogramas cambia en este tramo"
@@ -194,6 +202,10 @@
   "Варианты через запятую": {
     "en": "Pronunciations, separated by commas",
     "es": "Pronunciaciones separadas por comas"
+  },
+  "Введите время в формате ЧЧ:ММ:СС.ммм": {
+    "en": "Enter a time as HH:MM:SS.mmm",
+    "es": "Introduzca el tiempo en formato HH:MM:SS.mmm"
   },
   "Вернуть стандартные": {
     "en": "Restore defaults",
@@ -247,9 +259,25 @@
     "en": "Forward 3 seconds",
     "es": "Avanzar 3 segundos"
   },
+  "Времена кадров частей перекрываются или фрагмент слишком короткий": {
+    "en": "Frame times overlap between parts, or the clip is too short",
+    "es": "Los tiempos de los fotogramas se solapan entre partes o el fragmento es demasiado corto"
+  },
+  "Времена частей перекрываются. Проверьте порядок или включите последовательные части": {
+    "en": "Part times overlap. Check their order or enable consecutive parts",
+    "es": "Los tiempos de las partes se solapan. Compruebe el orden o active las partes consecutivas"
+  },
   "Временные отметки фрагмента сохранены. Миниатюра берётся около его начала.": {
     "en": "Clip timestamps saved. The thumbnail is taken near the start.",
     "es": "Marcas de tiempo guardadas. La miniatura se toma cerca del inicio."
+  },
+  "Время выходит за допустимый диапазон": {
+    "en": "Time is outside the supported range",
+    "es": "El tiempo está fuera del intervalo permitido"
+  },
+  "Время съёмки не найдено. Совместите камеры вручную по одному моменту.": {
+    "en": "Recording time is unavailable. Match the cameras manually at the same moment.",
+    "es": "No se encontró la hora de grabación. Alinee las cámaras manualmente en el mismo momento."
   },
   "Все файлы сохранены и проверены.": {
     "en": "All files saved and verified.",
@@ -270,6 +298,10 @@
   "Выберите модель через «Автопропуск → Выбрать модель…»": {
     "en": "Select a model via Auto-skip → Select model…",
     "es": "Seleccione un modelo en Salto automático → Seleccionar modelo…"
+  },
+  "Выберите основную камеру": {
+    "en": "Choose the main camera",
+    "es": "Seleccione la cámara principal"
   },
   "Выберите от 1 до 50 фрагментов": {
     "en": "Select between 1 and 50 clips",
@@ -294,6 +326,10 @@
   "Выберите фрагменты справа и нажмите «Экспортировать выбранные…».": {
     "en": "Select clips on the right and click “Export selected…”.",
     "es": "Seleccione fragmentos a la derecha y pulse «Exportar selección…»."
+  },
+  "Выберите части записи камеры": {
+    "en": "Select camera recording parts",
+    "es": "Seleccione las partes de la grabación de la cámara"
   },
   "Выберите, какие поля нужны для сохранения заметки и экспорта фрагментов.": {
     "en": "Choose which fields are required to save notes and export clips.",
@@ -427,6 +463,22 @@
     "en": "No more activity found",
     "es": "No se encontró más actividad"
   },
+  "Два ракурса": {
+    "en": "Two angles",
+    "es": "Dos ángulos"
+  },
+  "Две камеры": {
+    "en": "Two cameras",
+    "es": "Dos cámaras"
+  },
+  "Две камеры — Freestyle Video Player": {
+    "en": "Two cameras — Freestyle Video Player",
+    "es": "Dos cámaras — Freestyle Video Player"
+  },
+  "Две камеры…": {
+    "en": "Two cameras…",
+    "es": "Dos cámaras…"
+  },
   "Действие отменено": {
     "en": "Action undone",
     "es": "Acción deshecha"
@@ -455,6 +507,10 @@
     "en": "Analysis requires a local ONNX model. Preparation: docs/PROCESSING.md and tools/prepare_detector_model.py. Torch/Ultralytics are used only during preparation. Select the folder containing manifest.json in Auto-skip → Select model….\n\nPerson, boat and board detection can make mistakes in whitewater and with small figures. The player does not download models.",
     "es": "El análisis necesita un modelo ONNX local. Preparación: docs/PROCESSING.md y tools/prepare_detector_model.py. Torch/Ultralytics solo se usan al prepararlo. Seleccione la carpeta con manifest.json en Salto automático → Seleccionar modelo….\n\nLa detección de personas, barcos y tablas puede fallar con espuma o figuras pequeñas. El reproductor no descarga modelos."
   },
+  "Для записей с разрывами нужно время съёмки каждого файла": {
+    "en": "Recordings with gaps need a recording time for every file",
+    "es": "Las grabaciones con pausas necesitan la hora de grabación de cada archivo"
+  },
   "Для многоканального звука нужна указанная схема каналов": {
     "en": "Multichannel audio requires an explicit channel layout",
     "es": "El audio multicanal necesita una disposición de canales definida"
@@ -479,13 +535,29 @@
     "en": "Add trick",
     "es": "Añadir truco"
   },
+  "Добавить файлы…": {
+    "en": "Add files…",
+    "es": "Añadir archivos…"
+  },
   "Добавьте заметку": {
     "en": "Add a note",
     "es": "Añada una nota"
   },
+  "Добавьте записи камеры": {
+    "en": "Add camera recordings",
+    "es": "Añada las grabaciones de la cámara"
+  },
+  "Добавьте от 1 до 1000 частей для каждой камеры": {
+    "en": "Add between 1 and 1000 parts for each camera",
+    "es": "Añada entre 1 y 1000 partes por cámara"
+  },
   "Добавьте текстовую заметку": {
     "en": "Add a text note",
     "es": "Añadir nota de texto"
+  },
+  "Добавьте хотя бы один файл для каждой камеры": {
+    "en": "Add at least one file for each camera",
+    "es": "Añada al menos un archivo por cámara"
   },
   "Дождитесь завершения или отмените обработку": {
     "en": "Wait for processing to finish or cancel it",
@@ -606,6 +678,10 @@
   "Записать к выбранному клипу: {v0}\nЗавершить запись: {v1}    ·    Отменить: {v2}": {
     "en": "Record for selected clip: {v0}\nFinish recording: {v1}    ·    Cancel: {v2}",
     "es": "Grabar para la selección: {v0}\nFinalizar grabación: {v1}    ·    Cancelar: {v2}"
+  },
+  "Записи двух камер": {
+    "en": "Two-camera recordings",
+    "es": "Grabaciones de dos cámaras"
   },
   "Запись голоса…": {
     "en": "Recording voice…",
@@ -755,6 +831,14 @@
     "en": "How to prepare a model…",
     "es": "Cómo preparar un modelo…"
   },
+  "Камера 2 начинается позже на": {
+    "en": "Camera 2 starts later by",
+    "es": "La cámara 2 empieza después de"
+  },
+  "Камера {v0}": {
+    "en": "Camera {v0}",
+    "es": "Cámara {v0}"
+  },
   "Каталог staging указывает за пределы выбранной папки": {
     "en": "The staging directory points outside the selected folder",
     "es": "El directorio temporal apunta fuera de la carpeta seleccionada"
@@ -810,6 +894,10 @@
   "Конец": {
     "en": "End",
     "es": "Fin"
+  },
+  "Конец должен быть позже начала; фрагмент — не длиннее суток": {
+    "en": "The end must follow the start; a clip cannot exceed 24 hours",
+    "es": "El final debe ser posterior al inicio; el fragmento no puede superar 24 horas"
   },
   "Конец записи": {
     "en": "End of recording",
@@ -947,6 +1035,10 @@
     "en": "Paused — start playback",
     "es": "En pausa: inicie la reproducción"
   },
+  "На этом месте у камеры нет записи": {
+    "en": "This camera has no recording at this time",
+    "es": "Esta cámara no tiene grabación en este momento"
+  },
   "Нажмите «Начало», затем «Конец». Для уже увиденного момента нажмите «Сохранить последние»; рядом задаётся длительность. Фрагмент появится в панели справа.": {
     "en": "Click “Start”, then “End”. To keep a moment you just watched, click “Save last” and set the duration beside it. The clip appears in the panel on the right.",
     "es": "Pulse «Inicio» y después «Fin». Para guardar un momento que acaba de ver, pulse «Guardar últimos» e indique la duración al lado. El fragmento aparecerá en el panel derecho."
@@ -959,9 +1051,17 @@
     "en": "Back 3 seconds",
     "es": "Retroceder 3 segundos"
   },
+  "Название сессии": {
+    "en": "Session name",
+    "es": "Nombre de la sesión"
+  },
   "Названия и варианты произношения. Описание заметки не участвует в поиске трюка": {
     "en": "Trick names and pronunciations. Note descriptions are not used to identify tricks",
     "es": "Nombres y pronunciaciones. La descripción no se usa para identificar el truco"
+  },
+  "Найдите один и тот же момент на обеих камерах. Можно задать время или шагать по кадрам. Затем нажмите «Совместить текущие кадры».": {
+    "en": "Find the same moment on both cameras. Enter a time or step through frames, then click “Align current frames”.",
+    "es": "Busque el mismo momento en ambas cámaras. Introduzca un tiempo o avance por fotogramas y pulse «Alinear fotogramas actuales»."
   },
   "Найти исходник…": {
     "en": "Locate source…",
@@ -1067,6 +1167,10 @@
     "en": "Not saved: {v0}",
     "es": "No se guardó: {v0}"
   },
+  "Не удалось быстро подтвердить конец части записи": {
+    "en": "Could not confirm the recording part end with a short scan",
+    "es": "No se pudo confirmar el final de la parte con un análisis breve"
+  },
   "Не удалось загрузить libmpv: {v0}": {
     "en": "Could not load libmpv: {v0}",
     "es": "No se pudo cargar libmpv: {v0}"
@@ -1074,6 +1178,10 @@
   "Не удалось запустить видеодвижок": {
     "en": "Could not start the video engine",
     "es": "No se pudo iniciar el motor de vídeo"
+  },
+  "Не удалось определить длительность части записи": {
+    "en": "Could not determine the recording part duration",
+    "es": "No se pudo determinar la duración de la parte de la grabación"
   },
   "Не удалось открыть запись": {
     "en": "Could not open the recording",
@@ -1235,6 +1343,10 @@
     "en": "Invalid recording path",
     "es": "Ruta de grabación no válida"
   },
+  "Некорректный размер или положение второго видео": {
+    "en": "Invalid second video size or position",
+    "es": "Tamaño o posición del segundo vídeo no válidos"
+  },
   "Нельзя перезаписать исходник словарём": {
     "en": "Cannot overwrite the source with a dictionary",
     "es": "No se puede sobrescribir el original con un diccionario"
@@ -1307,6 +1419,10 @@
     "en": "No clips were exported.",
     "es": "No se exportó ningún fragmento."
   },
+  "Новая сессия…": {
+    "en": "New session…",
+    "es": "Nueva sesión…"
+  },
   "Новый декодер иначе восстановил кадры; сохранённые границы требуют проверки": {
     "en": "The new decoder recovered different frames; saved boundaries need checking",
     "es": "El nuevo decodificador recuperó fotogramas diferentes; revise los límites guardados"
@@ -1318,6 +1434,10 @@
   "Нужна подготовленная модель YOLO11 для поиска каякера": {
     "en": "A prepared YOLO11 model is required to detect kayakers",
     "es": "Se necesita un modelo YOLO11 preparado para detectar kayakistas"
+  },
+  "Нужны записи двух камер": {
+    "en": "Recordings from two cameras are required",
+    "es": "Se necesitan grabaciones de dos cámaras"
   },
   "Нужны локальные файлы": {
     "en": "Local files are required",
@@ -1371,6 +1491,14 @@
     "en": "The worker is closed",
     "es": "El proceso está cerrado"
   },
+  "Общая заметка для обоих ракурсов": {
+    "en": "One shared note for both angles",
+    "es": "Una nota común para ambos ángulos"
+  },
+  "Общая шкала двух камер": {
+    "en": "Shared two-camera timeline",
+    "es": "Línea de tiempo común de las dos cámaras"
+  },
   "Объединять паузы короче": {
     "en": "Merge gaps shorter than",
     "es": "Unir pausas inferiores a"
@@ -1418,6 +1546,10 @@
   "Определяем границы клипа…": {
     "en": "Resolving clip boundaries…",
     "es": "Determinando los límites del fragmento…"
+  },
+  "Основная камера и звук": {
+    "en": "Main camera and audio",
+    "es": "Cámara principal y audio"
   },
   "Откройте видео, чтобы перейти к просмотру": {
     "en": "Open a video to start watching",
@@ -1467,6 +1599,10 @@
     "en": "Open folder",
     "es": "Abrir carpeta"
   },
+  "Открыть сессию": {
+    "en": "Open session",
+    "es": "Abrir sesión"
+  },
   "Открыть: {v0}    ·    Пауза: {v1}\nПред. запись: {v2}    ·    След.: {v3}": {
     "en": "Open: {v0}    ·    Pause: {v1}\nPrevious recording: {v2}    ·    Next: {v3}",
     "es": "Abrir: {v0}    ·    Pausa: {v1}\nGrabación anterior: {v2}    ·    Siguiente: {v3}"
@@ -1486,6 +1622,10 @@
   "Отменить обработку": {
     "en": "Cancel processing",
     "es": "Cancelar proceso"
+  },
+  "Отменить последнее": {
+    "en": "Undo last action",
+    "es": "Deshacer última acción"
   },
   "Отменить последнее действие": {
     "en": "Undo last action",
@@ -1539,9 +1679,25 @@
     "en": "Exported clips folder",
     "es": "Carpeta de fragmentos exportados"
   },
+  "Папка экспорта": {
+    "en": "Export folder",
+    "es": "Carpeta de exportación"
+  },
   "Папка: ": {
     "en": "Folder: ",
     "es": "Carpeta: "
+  },
+  "Парный фрагмент не найден": {
+    "en": "Paired clip was not found",
+    "es": "No se encontró el fragmento de dos cámaras"
+  },
+  "Парный фрагмент сохранён для двух камер. Создайте новый диапазон в режиме двух камер": {
+    "en": "This clip belongs to two cameras. Create a new range in two-camera mode",
+    "es": "Este fragmento pertenece a dos cámaras. Cree un intervalo nuevo en el modo de dos cámaras"
+  },
+  "Парный фрагмент сохранён: два ракурса, одна заметка": {
+    "en": "Paired clip saved: two angles, one note",
+    "es": "Fragmento guardado: dos ángulos, una nota"
   },
   "Пауза": {
     "en": "Pause",
@@ -1579,6 +1735,10 @@
     "en": "Video engine queue overflow",
     "es": "Desbordamiento de la cola del motor de vídeo"
   },
+  "Перетащите файлы, чтобы изменить порядок. Для отдельных записей с паузами отключите последовательные части.": {
+    "en": "Drag files to reorder them. Turn off consecutive parts for separate recordings with pauses.",
+    "es": "Arrastre los archivos para cambiar el orden. Desactive las partes consecutivas para grabaciones separadas con pausas."
+  },
   "Переход к ": {
     "en": "Jumping to ",
     "es": "Saltando a "
@@ -1590,6 +1750,10 @@
   "Переход…": {
     "en": "Seeking…",
     "es": "Buscando posición…"
+  },
+  "Повторить сохранение": {
+    "en": "Retry saving",
+    "es": "Reintentar guardado"
   },
   "Повторить сохранение аудио": {
     "en": "Retry saving audio",
@@ -1606,6 +1770,10 @@
   "Повторяем сохранение аудио…": {
     "en": "Retrying audio save…",
     "es": "Reintentando guardar el audio…"
+  },
+  "Подготовка / сохранение аудио…": {
+    "en": "Preparing / saving audio…",
+    "es": "Preparando / guardando audio…"
   },
   "Подготовка микрофона…": {
     "en": "Preparing microphone…",
@@ -1631,6 +1799,10 @@
     "en": "Highlighted in the window: ",
     "es": "Resaltado en la ventana: "
   },
+  "Показать": {
+    "en": "Show",
+    "es": "Mostrar"
+  },
   "Полный экран": {
     "en": "Fullscreen",
     "es": "Pantalla completa"
@@ -1646,6 +1818,14 @@
   "Порог уверенности": {
     "en": "Confidence threshold",
     "es": "Umbral de confianza"
+  },
+  "Последовательные части без остановки камеры": {
+    "en": "Consecutive parts from an uninterrupted recording",
+    "es": "Partes consecutivas de una grabación sin pausas"
+  },
+  "Потяните для изменения размера второго видео": {
+    "en": "Drag to resize the second video",
+    "es": "Arrastre para cambiar el tamaño del segundo vídeo"
   },
   "Правый": {
     "en": "Right",
@@ -1695,6 +1875,14 @@
     "en": "Checks per second",
     "es": "Comprobaciones por segundo"
   },
+  "Проверьте порядок, длительность и дубликаты частей": {
+    "en": "Check the part order, durations and duplicate files",
+    "es": "Compruebe el orden, la duración y los archivos duplicados"
+  },
+  "Проверьте совмещение вручную": {
+    "en": "Check alignment manually",
+    "es": "Compruebe la alineación manualmente"
+  },
   "Проверьте сочетания": {
     "en": "Check shortcuts",
     "es": "Revise los atajos"
@@ -1723,6 +1911,10 @@
     "en": "Play original audio",
     "es": "Reproducir audio original"
   },
+  "Просмотр сохранённого совмещения фрагмента": {
+    "en": "Reviewing the clip’s saved alignment",
+    "es": "Revisando la alineación guardada del fragmento"
+  },
   "Протяните прямоугольник вокруг области катания. Детектор ищет человека, лодку или доску; ошибки на воде возможны. Начните с обычного просмотра.": {
     "en": "Drag a rectangle around the training area. The detector looks for a person, boat or board; water can cause mistakes. Start with normal playback.",
     "es": "Dibuje un rectángulo sobre la zona de entrenamiento. El detector busca personas, barcos o tablas; el agua puede causar errores. Empiece con la reproducción normal."
@@ -1750,6 +1942,10 @@
   "Путь диагностики совпадает с исходным видео": {
     "en": "The diagnostics path matches the source video",
     "es": "La ruta de diagnóstico coincide con el vídeo original"
+  },
+  "Размер второго видео": {
+    "en": "Second video size",
+    "es": "Tamaño del segundo vídeo"
   },
   "Разрешите доступ к микрофону в настройках системы или добавьте текстовую заметку.": {
     "en": "Allow microphone access in system settings or add a text note.",
@@ -1791,6 +1987,10 @@
     "en": "Transcribing voice note",
     "es": "Transcribiendo nota de voz"
   },
+  "Рассчитать сдвиг камер по времени съёмки": {
+    "en": "Calculate camera offset from recording times",
+    "es": "Calcular el desfase con las horas de grabación"
+  },
   "Расшифровка готова. Проверьте предложенные поля": {
     "en": "Transcript ready. Check the suggested fields",
     "es": "Transcripción lista. Revise los campos sugeridos"
@@ -1815,13 +2015,25 @@
     "en": "Clear clip start mark",
     "es": "Borrar marca de inicio"
   },
+  "Сдвиг камеры 2: {v0}": {
+    "en": "Camera 2 offset: {v0}",
+    "es": "Desfase de la cámara 2: {v0}"
+  },
   "Сессия восстановлена на паузе": {
     "en": "Session restored, paused",
     "es": "Sesión restaurada en pausa"
   },
+  "Сессия двух камер не найдена": {
+    "en": "Two-camera session was not found",
+    "es": "No se encontró la sesión de dos cámaras"
+  },
   "Сессия изменилась; повторите действие в текущем файле": {
     "en": "The session changed; repeat the action in the current file",
     "es": "La sesión cambió; repita la acción en el archivo actual"
+  },
+  "Сессия фрагмента изменилась. Выберите нужную сессию снова": {
+    "en": "The clip session changed. Select the intended session again",
+    "es": "La sesión del fragmento cambió. Vuelva a seleccionar la sesión correcta"
   },
   "Скорость": {
     "en": "Speed",
@@ -1834,6 +2046,14 @@
   "Скрыть результат экспорта": {
     "en": "Dismiss export result",
     "es": "Ocultar resultado de exportación"
+  },
+  "Слева сверху": {
+    "en": "Top left",
+    "es": "Arriba a la izquierda"
+  },
+  "Слева снизу": {
+    "en": "Bottom left",
+    "es": "Abajo a la izquierda"
   },
   "Слева — действие. Справа выберите поле и нажмите нужное сочетание.": {
     "en": "Actions are on the left. Select a field on the right and press the desired key combination.",
@@ -1918,6 +2138,18 @@
   "Сначала повторите сохранение предыдущего аудио через меню «Заметки»": {
     "en": "Retry saving the previous audio through the Notes menu first",
     "es": "Reintente guardar el audio anterior desde Notas"
+  },
+  "Совместить камеры": {
+    "en": "Align cameras",
+    "es": "Alinear cámaras"
+  },
+  "Совместить камеры…": {
+    "en": "Align cameras…",
+    "es": "Alinear cámaras…"
+  },
+  "Совместить текущие кадры": {
+    "en": "Align current frames",
+    "es": "Alinear fotogramas actuales"
   },
   "Содержимое исходника изменилось при совпавшем быстром отпечатке": {
     "en": "Source content changed despite a matching quick fingerprint",
@@ -2007,6 +2239,14 @@
     "en": "Shortcuts could not be applied: {v0}",
     "es": "No se pudieron aplicar los atajos: {v0}"
   },
+  "Справа сверху": {
+    "en": "Top right",
+    "es": "Arriba a la derecha"
+  },
+  "Справа снизу": {
+    "en": "Bottom right",
+    "es": "Abajo a la derecha"
+  },
   "Справка": {
     "en": "Help",
     "es": "Ayuda"
@@ -2051,6 +2291,14 @@
     "en": "A trick has no name",
     "es": "Un truco no tiene nombre"
   },
+  "Убрать выбранные": {
+    "en": "Remove selected",
+    "es": "Quitar seleccionados"
+  },
+  "Удалить фрагмент": {
+    "en": "Delete clip",
+    "es": "Eliminar fragmento"
+  },
   "Удачно": {
     "en": "Successful",
     "es": "Logrado"
@@ -2091,6 +2339,14 @@
     "en": "No file selected",
     "es": "Ningún archivo seleccionado"
   },
+  "Файлы готовы. Порядок частей можно изменить перетаскиванием.": {
+    "en": "Files are ready. Drag parts to change their order.",
+    "es": "Los archivos están listos. Arrastre las partes para cambiar su orden."
+  },
+  "Файлы камер…": {
+    "en": "Camera files…",
+    "es": "Archivos de las cámaras…"
+  },
   "Фиксируем результат в библиотеке…": {
     "en": "Recording result in the library…",
     "es": "Registrando el resultado en la biblioteca…"
@@ -2098,6 +2354,10 @@
   "Фоновая обработка · {v0} кадров": {
     "en": "Background processing · {v0} frames",
     "es": "Proceso en segundo plano · {v0} fotogramas"
+  },
+  "Фрагмент отменён": {
+    "en": "Clip was removed",
+    "es": "El fragmento se eliminó"
   },
   "Фрагмент отменён или относится к другой записи": {
     "en": "The clip was cancelled or belongs to another recording",
@@ -2131,6 +2391,10 @@
     "en": "Exported frame count or timestamps do not match",
     "es": "La cantidad o los tiempos de los fotogramas exportados no coinciden"
   },
+  "Читаем время съёмки и длительность частей…": {
+    "en": "Reading recording times and part durations…",
+    "es": "Leyendo horas de grabación y duraciones de las partes…"
+  },
   "Читаем даты записей и готовим очередь…": {
     "en": "Reading recording dates and preparing the queue…",
     "es": "Leyendo las fechas y preparando la cola…"
@@ -2138,6 +2402,10 @@
   "ШАГ {v0} ИЗ {v1}": {
     "en": "STEP {v0} OF {v1}",
     "es": "PASO {v0} DE {v1}"
+  },
+  "Шаг по кадрам": {
+    "en": "Frame step",
+    "es": "Avance por fotogramas"
   },
   "Экспорт": {
     "en": "Export",
@@ -2258,6 +2526,10 @@
   "распознаём заметку": {
     "en": "transcribing note",
     "es": "transcribiendo nota"
+  },
+  "с": {
+    "en": "s",
+    "es": "s"
   },
   "след.": {
     "en": "next",

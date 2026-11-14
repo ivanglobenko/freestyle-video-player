@@ -1,0 +1,263 @@
+"""Installed two-engine acceptance on synthetic camera parts, never user media."""
+
+from pathlib import Path
+from types import SimpleNamespace
+import json
+import sys
+import time
+
+from PySide6.QtCore import QObject, QPoint, QTimer
+
+from freestyle_video_player.domain.multicam import automatic_offset, camera_time, seconds, track_from_recordings
+from freestyle_video_player.ui.probe import PlayerProbe
+from freestyle_video_player.workers.multicam import probe_recording
+
+
+class MulticamProbe(QObject):
+    def __init__(self, owner, paths, finish, report_dir):
+        super().__init__(owner)
+        self.owner, self.finish = owner, finish
+        self.paths = list(paths)
+        self.report_dir = Path(report_dir)
+        self.result = {"passed": True, "steps": [], "visuals": [], "kind": "two-camera-installed-probe"}
+        self.current, self.deadline = None, 0
+        self.first_duration = None
+        self.saved_pip = None
+        self.closed = False
+        self.steps = [
+            ("library_ready", lambda: None, lambda: owner.clip_feature.ready),
+            ("open_two_engines", owner.open_multicam, lambda: self.window is not None and self.window.controller is not None),
+            ("camera_parts_and_creation_times", self.prepare, lambda: self.settled()),
+            ("normal_side_by_side_pixels", lambda: None, lambda: self.capture("side-by-side", strict=False)),
+            ("independent_frame_previews", self.manual_previews, self.alignment_ready),
+            ("manual_frame_alignment", self.save_alignment, self.settled),
+            ("common_play", self.play, lambda: self.window.controller.position > self.play_start + .3 and
+             all(c.state.properties.get("pause") is False for c in self.window.controller.controllers)),
+            ("common_pause", lambda: self.window.pause(), lambda: all(c.state.properties.get("pause") is True for c in self.window.controller.controllers)),
+            ("seek_across_camera_parts", lambda: self.window.seek(self.first_duration + 1.2),
+             lambda: self.settled() and self.window.controller.indices == [1, 1]),
+            ("confirmed_camera_alignment", self.alignment_proof, lambda: True),
+            ("fullscreen_pip_pixels", self.fullscreen, lambda: self.window.isFullScreen() and time.monotonic() - self.layout_at > .5),
+            ("move_resize_pip", self.pip, lambda: not self.window.pending and time.monotonic() - self.layout_at > .5),
+            ("resized_pip_pixels", lambda: self.capture("fullscreen-after-move"), lambda: True),
+            ("native_primary_double_click_leave", lambda: self.double_click(0),
+             lambda: not self.window.isFullScreen() and time.monotonic() - self.click_at >= .6),
+            ("native_secondary_double_click_enter", lambda: self.double_click(1),
+             lambda: self.window.isFullScreen() and time.monotonic() - self.click_at >= .6),
+            ("leave_fullscreen", lambda: self.window.toggle_fullscreen(), lambda: not self.window.isFullScreen()),
+            ("seek_cut_in", lambda: self.window.seek(self.first_duration - .4), self.settled),
+            ("paired_in", lambda: self.window.mark_in(), lambda: self.window.draft is not None and not self.window.pending),
+            ("seek_cut_out", lambda: self.window.seek(self.first_duration + 1.6), self.settled),
+            ("atomic_paired_out", lambda: self.window.mark_out(), lambda: bool(self.window.project.get("cuts")) and not self.window.pending),
+            ("optional_note_fields", self.note_settings, lambda: not self.window.pending),
+            ("spawn_two_camera_export", self.export, self.exported),
+            ("close_camera_session", lambda: self.window.close(), lambda: self.window is None),
+            ("restore_camera_session", owner.open_multicam, lambda: self.settled() and bool(self.window.project.get("cuts"))),
+            ("restored_pip_and_pair", self.restored, lambda: True),
+            ("close_restored_session", lambda: self.window.close(), lambda: self.window is None),
+        ]
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.tick)
+        self.timer.start(50)
+
+    @property
+    def window(self):
+        return self.owner._multicam_window
+
+    def settled(self):
+        window = self.window
+        return bool(window and window.project and window.controller and not window.pending and not window.controller.waiting
+                    and not any(window.controller._needs_seek)
+                    and all(window.controller.present) and all(c.can_control and c.state.phase.value != "seeking"
+                    for c in window.controller.controllers))
+
+    def prepare(self):
+        self.owner.auto_voice.setChecked(False)
+        for port in self.window.ports:
+            if hasattr(port, "request_log_messages"):
+                port.request_log_messages("v")
+            else:
+                port._lib.mpv_request_log_messages(port._handle, b"v")
+        tracks = [track_from_recordings([probe_recording(path) for path in self.paths[index:index + 2]]) for index in (0, 2)]
+        self.first_duration = float(seconds(tracks[0]["parts"][0]["duration"]))
+        offset = automatic_offset(tracks)
+        if seconds(offset) != 1:
+            raise ValueError("Synthetic camera creation-time offset was not recovered")
+        self.result["creation_time_offset"] = offset
+        self.window.save_project({"name": "Native two-camera fixture", "tracks": tracks, "offset": offset, "position": [3, 2]})
+        self.native_ids = self.surface_ids()
+
+    def surface_ids(self):
+        return [None if hasattr(card.surface, "attach_player") else int(card.surface.winId()) for card in self.window.stage.cards]
+
+    def play(self):
+        self.play_start = self.window.controller.position
+        self.window.toggle_play()
+
+    def manual_previews(self):
+        self.window.controller.begin_alignment()
+        self.window.controller.preview(0, 1.52)
+        self.window.controller.preview(1, .72)
+
+    def alignment_ready(self):
+        controller = self.window.controller
+        return (not any(controller._needs_seek) and all(controller.present)
+                and all(c.can_control and c.state.phase.value != "seeking" for c in controller.controllers))
+
+    def save_alignment(self):
+        value = self.window.controller.align_current()
+        if value is None or abs(float(seconds(value["offset"])) - .8) > .04:
+            raise ValueError("Native matching-frame alignment did not preserve the selected camera positions")
+        self.result["manual_frame_offset"] = value["offset"]
+        self.window.save_project(value)
+
+    def alignment_proof(self):
+        controller = self.window.controller
+        points = [float(camera_time(controller.project, index, controller.indices[index], c.state.position))
+                  for index, c in enumerate(controller.controllers)]
+        self.result["confirmed_positions"] = points
+        if abs(points[0] - points[1]) > .06:
+            raise ValueError("Paused camera frames differ by more than 60ms")
+
+    def capture(self, name, strict=True):
+        window = self.window
+        self.result["native_window_ids"] = {"before_load": self.native_ids,
+            "current": self.surface_ids(),
+            "attached": [getattr(port, "window_id", None) for port in window.ports]}
+        if sys.platform.startswith("linux"):
+            import subprocess
+            import shutil
+            if shutil.which("xwininfo"):
+                self.result["x11_windows"] = [subprocess.run(["xwininfo", "-all", "-tree", "-id", str(int(card.surface.winId()))],
+                    capture_output=True, text=True, timeout=3).stdout[-6000:] for card in window.stage.cards if not hasattr(card.surface, "attach_player")]
+        buffers = []
+        for camera, card in enumerate(window.stage.cards):
+            if hasattr(card.surface, "grabFramebuffer"):
+                framebuffer = card.surface.grabFramebuffer()
+                framebuffer.save(str(self.report_dir / f"multicam-{name}-camera{camera + 1}.png"))
+                color = framebuffer.pixelColor(framebuffer.width() // 2, framebuffer.height() // 2)
+                buffers.append({"camera": camera, "size": [framebuffer.width(), framebuffer.height()],
+                                "rgb": [color.red(), color.green(), color.blue()]})
+        self.result["framebuffers"] = buffers
+        screen = window.screen()
+        if sys.platform.startswith("linux"):
+            desktop = screen.grabWindow(0).toImage()
+            at = window.mapToGlobal(QPoint(0, 0)) - screen.geometry().topLeft()
+            scale = desktop.width() / screen.geometry().width()
+            image = desktop.copy(round(at.x() * scale), round(at.y() * scale),
+                                 round(window.width() * scale), round(window.height() * scale))
+        else:
+            image = screen.grabWindow(int(window.winId())).toImage()
+        if image.isNull():
+            raise RuntimeError("Could not capture the native camera window")
+        self.report_dir.mkdir(parents=True, exist_ok=True)
+        image.save(str(self.report_dir / f"multicam-{name}.png"))
+        measured = []
+        for camera, card in enumerate(window.stage.cards):
+            # The main sample stays away from the top-right PiP.
+            at = card.surface.mapTo(window, QPoint(round(card.surface.width() * (.25 if camera == window.stage.primary else .5)),
+                                                  round(card.surface.height() * (.7 if camera == window.stage.primary else .5))))
+            x, y = round(at.x() * image.width() / window.width()), round(at.y() * image.height() / window.height())
+            colors = [image.pixelColor(min(image.width() - 1, max(0, x + dx)), min(image.height() - 1, max(0, y + dy)))
+                      for dx in (-8, 0, 8) for dy in (-8, 0, 8)]
+            means = [sum(getattr(color, channel)() for color in colors) / len(colors) for channel in ("red", "green", "blue")]
+            measured.append(means)
+            wanted, other = (0, 1) if camera == 0 else (1, 0)
+            if means[wanted] < means[other] + 50:
+                self.result["last_pixel_check"] = {"name": name, "camera": camera, "rgb": means}
+                self.save_progress(self.current[0])
+                if strict:
+                    raise ValueError(f"Camera {camera + 1} is not visibly rendered in {name}: {means}")
+                return False
+        self.result["visuals"].append({"name": name, "camera_rgb": measured})
+        return True
+
+    def pip(self):
+        window = self.window
+        self.capture("fullscreen-before-move")
+        secondary = 1 - window.stage.primary
+        window.stage.drag(secondary, QPoint(-80, 90))
+        window.stage.resize_pip(secondary, QPoint(100, 0))
+        self.saved_pip = dict(window.stage.pip)
+        window.pip_changed(self.saved_pip)
+        self.layout_at = time.monotonic()
+        if self.native_ids != self.surface_ids():
+            raise ValueError("Native camera surfaces were recreated during PiP layout changes")
+
+    def fullscreen(self):
+        self.layout_at = time.monotonic()
+        self.window.toggle_fullscreen()
+
+    def double_click(self, camera):
+        self.click_at = time.monotonic()
+        subject = SimpleNamespace(window=SimpleNamespace(surface=self.window.stage.cards[camera].surface), file_result=self.result)
+        PlayerProbe.double_click_video(subject)
+
+    def note_settings(self):
+        self.window.submit("probe_settings", "save_note_settings", {"require_trick": False, "require_description": False,
+                                                                   "default_athlete": "Native camera probe"})
+
+    def export(self):
+        cut = self.window.project["cuts"][0]
+        if not all(len(spans) == 2 for spans in cut["spans"]):
+            raise ValueError("The synthetic paired cut did not cross both camera part boundaries")
+        self.owner.processing.export_multicam([cut["id"]], self.report_dir / "multicam-export")
+
+    def exported(self):
+        progress = self.owner.processing.export_progress
+        if progress and progress.state in ("error", "partial", "cancelled"):
+            raise ValueError("Paired export failed: " + "; ".join(map(str, progress.errors)))
+        if not progress or progress.state != "complete":
+            return False
+        if len(progress.paths) != 2 or not all(Path(path).is_file() for path in progress.paths):
+            raise ValueError("Paired export did not create two camera MP4s")
+        self.result["exported_videos"] = [Path(path).name for path in progress.paths]
+        return True
+
+    def restored(self):
+        if self.window.stage.pip != self.saved_pip or len(self.window.project["cuts"]) != 1:
+            raise ValueError("Camera session did not restore PiP settings and paired cut")
+
+    def tick(self):
+        if self.closed:
+            return
+        now = time.monotonic()
+        try:
+            window = self.window
+            if window and window.controller and window.controller.error:
+                raise RuntimeError(window.controller.error)
+            if self.current:
+                name, condition, started = self.current
+                if condition():
+                    self.result["steps"].append({"name": name, "passed": True, "elapsed_s": now - started})
+                    self.save_progress(name)
+                    self.current = None
+                elif now >= self.deadline:
+                    raise TimeoutError(name)
+                else:
+                    return
+            if not self.steps:
+                self.closed = True
+                self.timer.stop()
+                self.finish(True, [self.result])
+                return
+            name, action, condition = self.steps.pop(0)
+            self.current = (name, condition, now)
+            self.deadline = now + 40
+            self.save_progress(name)
+            action()
+        except (RuntimeError, OSError, ValueError, TimeoutError) as error:
+            name = self.current[0] if self.current else "probe"
+            self.result["passed"] = False
+            self.result["steps"].append({"name": name, "passed": False, "error": str(error)})
+            self.save_progress(name)
+            self.timer.stop()
+            self.closed = True
+            self.finish(False, [self.result])
+
+    def save_progress(self, current):
+        self.report_dir.mkdir(parents=True, exist_ok=True)
+        if self.window and self.window.controller:
+            self.result["camera_logs"] = list(self.window.controller.logs)
+        (self.report_dir / "multicam-progress.json").write_text(
+            json.dumps({**self.result, "current_step": current}, ensure_ascii=False, indent=2), encoding="utf-8")

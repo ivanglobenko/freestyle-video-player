@@ -271,7 +271,7 @@ class VoiceWindowMixin:
         if self._note_settings_dialog:
             self._note_settings_dialog.raise_()
             return
-        dialog = self._note_settings_dialog = NoteSettingsDialog(self.voice.note_settings, self)
+        dialog = self._note_settings_dialog = NoteSettingsDialog(self.voice.note_settings, getattr(self, "_multicam_window", None) or self)
         def save(values):
             try:
                 dialog.request = self.voice.save_note_settings(values)
@@ -305,6 +305,9 @@ class VoiceWindowMixin:
             return
         for event in self.voice.poll():
             kind = event["kind"]
+            multicam = getattr(self, "_multicam_window", None)
+            if multicam:
+                multicam.consume_voice(event)
             if self._note_dialog:
                 self._note_dialog.consume(event)
             if self._note_settings_dialog:
@@ -338,6 +341,10 @@ class VoiceWindowMixin:
                 self.voice_level.setValue(round(event["level"] * 100))
             elif kind == "resume":
                 lease = event["lease"]
+                if lease.get("multicam"):
+                    if multicam:
+                        multicam.voice_resume(lease)
+                    continue
                 if lease["playing"] and lease["epoch"] == self._voice_epoch and self.controller and self.controller.state.generation == lease["generation"] and not self._clip_closing:
                     if self.controller.state.properties.get("eof-reached"):
                         if self.playlist_index + 1 < len(self.playlist_items):
@@ -345,7 +352,7 @@ class VoiceWindowMixin:
                     else:
                         self.controller.play()
             elif kind == "note_open":
-                dialog = NoteDialog(event["note"], self.voice, self)
+                dialog = NoteDialog(event["note"], self.voice, multicam or self)
                 self._note_dialog = dialog
                 dialog.finished.connect(lambda result: setattr(self, "_note_dialog", None))
                 dialog.open()

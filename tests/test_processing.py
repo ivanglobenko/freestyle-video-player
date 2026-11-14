@@ -246,7 +246,8 @@ def test_v2_upgrade_rolls_back_processing_ddl_and_preserves_backup(tmp_path):
         assert backup.execute("PRAGMA user_version").fetchone()[0] == 2
     upgraded = Library(root)
     try:
-        assert upgraded.connection.execute("PRAGMA user_version").fetchone()[0] == 3
+        from freestyle_video_player.adapters.library import SCHEMA_VERSION
+        assert upgraded.connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
     finally:
         upgraded.close()
 

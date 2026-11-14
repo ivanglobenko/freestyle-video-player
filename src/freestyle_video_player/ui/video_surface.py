@@ -44,8 +44,24 @@ class VideoSurface(QOpenGLWidget):
     def paintGL(self):
         if self.renderer is not None:
             try:
+                context = QOpenGLContext.currentContext()
+                functions = context.functions()
+                # Qt's painter/compositor can leave stencil and pixel upload
+                # state behind. libmpv's interop contract requires GL defaults.
+                for capability in (0x0B90, 0x0C11, 0x0BE2, 0x0B71, 0x0B44):
+                    functions.glDisable(capability)
+                functions.glColorMask(True, True, True, True)
+                functions.glPixelStorei(0x0CF5, 4)  # GL_UNPACK_ALIGNMENT
+                if not context.isOpenGLES() or context.format().majorVersion() >= 3:
+                    for parameter in (0x0CF2, 0x0CF3, 0x0CF4):
+                        functions.glPixelStorei(parameter, 0)
+                    functions.glBindBuffer(0x88EC, 0)  # GL_PIXEL_UNPACK_BUFFER
+                functions.glUseProgram(0)
+                functions.glActiveTexture(0x84C0)  # GL_TEXTURE0
                 scale = self.devicePixelRatioF()
-                self.renderer.render(self.defaultFramebufferObject(), round(self.width() * scale), round(self.height() * scale))
+                framebuffer = self.defaultFramebufferObject()
+                self.renderer.render(framebuffer, round(self.width() * scale), round(self.height() * scale))
+                functions.glBindFramebuffer(0x8D40, framebuffer)
             except RuntimeError as error:
                 self.render_error.emit(str(error))
 
@@ -59,9 +75,9 @@ class VideoSurface(QOpenGLWidget):
             self.player._render_ready = False
 
 
-def make_video_surface():
+def make_video_surface(composite=False):
     platform = QGuiApplication.platformName()
-    if platform == "wayland" or (sys.platform == "darwin" and platform != "offscreen"):
+    if platform == "wayland" or (sys.platform == "darwin" and platform != "offscreen") or (composite and sys.platform != "win32" and platform != "offscreen"):
         return VideoSurface()
     surface = QFrame()
     surface.setAttribute(Qt.WidgetAttribute.WA_NativeWindow)

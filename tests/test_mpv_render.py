@@ -37,6 +37,7 @@ def test_render_abi_retains_callbacks_and_releases_context_before_player():
     library = type("Library", (), {})()
     library.mpv_render_context_create = Function(create)
     library.mpv_render_context_set_update_callback = Function(update)
+    library.mpv_render_context_update = Function(lambda handle: events.append("update") or 1)
     library.mpv_render_context_render = Function(render)
     library.mpv_render_context_free = Function(lambda handle: events.append("free"))
     library.mpv_terminate_destroy = lambda handle: events.append("destroy")
@@ -50,7 +51,7 @@ def test_render_abi_retains_callbacks_and_releases_context_before_player():
     player.close()
     player.close()
     renderer.close()
-    assert events == ["create", "render", "free", "destroy"]
+    assert events == ["create", "update", "render", "free", "destroy"]
     assert not callbacks[-1]
 
 

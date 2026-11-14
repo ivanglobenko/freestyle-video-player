@@ -58,6 +58,7 @@ class RepositoryService:
         critical = {"mark_in", "cancel_draft", "create_clip", "trim_clip", "undo", "save_shortcuts", "checkpoint",
                     "prepare_note", "finish_note", "fail_note", "edit_note", "save_voice_settings", "save_playlist", "import_dictionary", "save_dictionary",
                     "save_note_settings", "save_onboarding", "save_processing_settings", "save_analysis_config", "prepare_export", "export_result", "analysis_chunk", "end_analysis"}
+        critical.update({"save_multicam_project", "save_multicam_state", "create_multicam_cut", "delete_multicam_cut", "prepare_multicam_export"})
         before_close = [self.futures[key] for key, value in self.pending.items() if value[0] in critical]
 
         def finish():
