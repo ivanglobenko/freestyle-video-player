@@ -5,11 +5,11 @@
   "attempt": 1,
   "source_sha": "66660b87fecd84efd5a22b87dacbad1a213b1053",
   "phase": "observed",
-  "updated_at": "2026-11-14T07:24:32.354508+00:00",
+  "updated_at": "2026-11-14T07:25:06.529167+00:00",
   "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43570942682",
   "build_conclusion": "in_progress",
   "job_results": {
-    "report-start": null,
+    "report-start": "success",
     "models": null,
     "tests": null
   },
@@ -17,8 +17,8 @@
     {
       "id": 132374975554,
       "name": "report-start",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/43570942682/job/132374975554",
       "steps": [
         {
@@ -33,13 +33,18 @@
         },
         {
           "name": "Record workflow start for SSH access",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Post Run actions/checkout@v6",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
         }
       ]
     },
@@ -72,12 +77,12 @@
         },
         {
           "name": "Prepare pinned multilingual Whisper",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Install isolated model converter",
-          "status": "pending",
+          "status": "in_progress",
           "conclusion": null
         },
         {
@@ -131,12 +136,12 @@
         },
         {
           "name": "Install Qt runtime dependencies for offscreen tests",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Run python -m pip install '.[dev]'",
-          "status": "pending",
+          "status": "in_progress",
           "conclusion": null
         },
         {
