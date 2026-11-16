@@ -5,6 +5,7 @@ from pathlib import Path
 import time
 from uuid import uuid4
 
+from PySide6 import QtWidgets as NativeWidgets
 from PySide6.QtCore import QEvent, QPoint, Qt, QTimer
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (QApplication, QAbstractItemView, QAbstractSpinBox, QFileDialog,
@@ -55,6 +56,7 @@ class MulticamWindow(QMainWindow):
         self._last_activity_update = 0.
         self._undo_deleted = None
         self._build()
+        QApplication.instance().installEventFilter(self)
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.tick)
         self.timer.start(20)
@@ -119,7 +121,6 @@ class MulticamWindow(QMainWindow):
         row.addWidget(self.primary)
         self.secondary = QCheckBox(tr('Показывать второй ракурс'))
         self.secondary.setChecked(True)
-        self.secondary.setToolTip(tr('Ctrl+2 — показать или скрыть второй ракурс. Фрагменты сохраняются с обеих камер.'))
         self.secondary.toggled.connect(self.change_secondary)
         row.addWidget(QLabel(tr("Размер второго видео")))
         self.pip_size = QSlider(Qt.Orientation.Horizontal)
@@ -238,29 +239,83 @@ class MulticamWindow(QMainWindow):
         self.export_panel.cancel_requested.connect(self.owner.processing.cancel_exports)
         layout.addWidget(self.export_panel)
         self.chrome = [self.header, self.transport, self.view_controls, self.activity_panel, self.clip_controls, self.cuts, self.actions, self.voice_row, self.export_panel]
-        secondary_shortcut = QShortcut(QKeySequence('Ctrl+2'), self)
-        secondary_shortcut.setAutoRepeat(False)
-        secondary_shortcut.activated.connect(self.secondary.toggle)
-        self.shortcuts.append(secondary_shortcut)
-        callbacks = {"play_pause": self.toggle_play, "back": lambda: self.seek_delta(-3), "forward": lambda: self.seek_delta(3),
+        self.bind_shortcuts()
+
+    def bind_shortcuts(self):
+        for shortcut in self.shortcuts:
+            shortcut.setEnabled(False)
+            shortcut.deleteLater()
+        self.shortcuts = []
+        self.bindings = dict(self.owner.bindings)
+        self._shortcut_callbacks = {"play_pause": self.toggle_play, "back": lambda: self.seek_delta(-3), "forward": lambda: self.seek_delta(3),
             "fullscreen": self.toggle_fullscreen, "leave_fullscreen": lambda: self.toggle_fullscreen() if self.isFullScreen() else None,
             "mark_in": self.mark_in, "mark_out": self.mark_out, "mark_toggle": self.mark_toggle,
             "retro": self.mark_retro, "cancel_mark": self.cancel_mark, "undo": self.undo,
+            'retro_10': lambda: self.retro.setValue(10), 'retro_20': lambda: self.retro.setValue(20),
+            'retro_30': lambda: self.retro.setValue(30), 'toggle_secondary': self.secondary.toggle,
+            'open': self.files,
             "voice_stop": lambda: self.owner.voice.stop(), "voice_cancel": lambda: self.owner.voice.stop("cancel"),
             "voice_record": self.record_selected}
-        for action, callback in callbacks.items():
-            key = self.owner.bindings.get(action)
+        self._shortcut_keys = {}
+        for action, callback in self._shortcut_callbacks.items():
+            key = self.bindings.get(action)
             if not key:
                 continue
             shortcut = QShortcut(QKeySequence(key), self)
-            shortcut.setAutoRepeat(False)
+            shortcut.setAutoRepeat(action in ('back', 'forward'))
             shortcut.activated.connect(lambda function=callback, name=action: self.shortcut(name, function))
             self.shortcuts.append(shortcut)
+            self._shortcut_keys[QKeySequence(key).toString(QKeySequence.SequenceFormat.PortableText)] = action
+        key = self.bindings.get('toggle_secondary', '')
+        self.secondary.setToolTip(tr('Второй ракурс: {v0}. Фрагменты сохраняются с обеих камер.').format(v0=key or '—'))
+
+    @staticmethod
+    def shortcut_editor(widget):
+        # A closed, noneditable selector is a playback control. Text entry
+        # (including the line editor inside a spinbox) keeps its ordinary keys.
+        return (isinstance(widget, (NativeWidgets.QLineEdit, NativeWidgets.QTextEdit,
+                    NativeWidgets.QPlainTextEdit, NativeWidgets.QAbstractSpinBox))
+                or isinstance(widget, NativeWidgets.QComboBox) and widget.isEditable())
+
+    def editor_shortcut(self, name, key):
+        return ((name == 'fullscreen' and Qt.Key.Key_F1 <= key <= Qt.Key.Key_F35)
+                or name == 'leave_fullscreen' and self.isFullScreen()
+                or name in ('voice_stop', 'voice_cancel') and self.owner.voice.busy)
 
     def shortcut(self, name, function):
-        if isinstance(QApplication.focusWidget(), (QLineEdit, QComboBox, QAbstractSpinBox)) and name not in ("voice_stop", "voice_cancel"):
+        if self._closed:
             return
-        function()
+        widget = QApplication.focusWidget()
+        key = QKeySequence(self.bindings.get(name, ''))
+        code = key[0].key() if not key.isEmpty() else 0
+        if self.shortcut_editor(widget) and not self.editor_shortcut(name, code):
+            return
+        try:
+            function()
+        except (RuntimeError, ValueError, OSError) as error:
+            self.statusBar().showMessage(str(error))
+
+    def eventFilter(self, watched, event):
+        if (not self._closed and event.type() in (QEvent.Type.ShortcutOverride, QEvent.Type.KeyPress)
+                and isinstance(watched, NativeWidgets.QWidget) and watched.window() is self):
+            key = QKeySequence(event.keyCombination()).toString(QKeySequence.SequenceFormat.PortableText)
+            action = self._shortcut_keys.get(key)
+            editing = self.shortcut_editor(watched)
+            if editing and (not action or not self.editor_shortcut(action, event.key())):
+                if event.type() == QEvent.Type.ShortcutOverride:
+                    event.accept()
+                    return True
+                return False
+            if action:
+                # Claim the key before selectors, sliders and lists consume
+                # Space/arrows; perform the action only on its KeyPress.
+                if event.type() == QEvent.Type.ShortcutOverride:
+                    event.accept()
+                    return True
+                if not event.isAutoRepeat() or action in ('back', 'forward'):
+                    self.shortcut(action, self._shortcut_callbacks[action])
+                return True
+        return super().eventFilter(watched, event)
 
     def attach_backends(self):
         try:
@@ -737,6 +792,7 @@ class MulticamWindow(QMainWindow):
             self.statusBar().setVisible(not fullscreen)
             self.centralWidget().layout().setContentsMargins(*(0, 0, 0, 0) if fullscreen else (9, 9, 9, 9))
             self.stage.configure(self.stage.primary, self.stage.pip, fullscreen)
+            self.stage.cards[self.stage.primary].surface.setFocus(Qt.FocusReason.OtherFocusReason)
 
     def tick(self):
         if self._closed:
@@ -852,6 +908,7 @@ class MulticamWindow(QMainWindow):
             if dialog:
                 dialog.reject()
         self._closed = True
+        QApplication.instance().removeEventFilter(self)
         self.timer.stop()
         self.analysis.close()
         for port in self.ports:

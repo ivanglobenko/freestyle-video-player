@@ -303,6 +303,14 @@
     "en": "All files saved and verified.",
     "es": "Todos los archivos se han guardado y verificado."
   },
+  "Второй ракурс (две камеры)": {
+    "en": "Second view (two cameras)",
+    "es": "Segunda vista (dos cámaras)"
+  },
+  "Второй ракурс: {v0}. Фрагменты сохраняются с обеих камер.": {
+    "en": "Second view: {v0}. Clips are saved from both cameras.",
+    "es": "Segunda vista: {v0}. Los clips se guardan desde ambas cámaras."
+  },
   "Выберите «К следующему каякеру» под видео.": {
     "en": "Select “Next kayaker” below the video.",
     "es": "Seleccione «Siguiente kayakista» debajo del vídeo."

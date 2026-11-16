@@ -195,7 +195,7 @@ class ClipWindowMixin:
                 if should_restore:
                     self.restore_playlist(event.get("playlist"))
                 if event["shortcuts"] is not None:
-                    self.apply_clip_shortcuts(event["shortcuts"])
+                    self.apply_clip_shortcuts(event["shortcuts"], replace=True)
                 else:
                     feature.save_shortcuts(self.bindings)
                 snapshot = event["snapshot"]
@@ -312,10 +312,10 @@ class ClipWindowMixin:
                 feature.checkpoint(payload["position"], payload["speed"], payload["retro"])
         self.refresh_clip_controls()
 
-    def apply_clip_shortcuts(self, values):
+    def apply_clip_shortcuts(self, values, *, replace=False):
         from freestyle_video_player.ui.window import normalize_shortcuts
         try:
-            self.bindings = normalize_shortcuts({**self.bindings, **values})
+            self.bindings = normalize_shortcuts(values if replace else {**self.bindings, **values})
             self._bind_shortcuts()
         except ValueError as error:
             self.statusBar().showMessage(tr('Сочетания не применены: {v0}').format(v0=error))

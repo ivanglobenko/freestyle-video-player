@@ -59,6 +59,7 @@ class CameraCard(QFrame):
         self.empty.setWordWrap(True)
         self.empty.setStyleSheet("background:#090d12;")
         self.surface = make_video_surface(composite=True)
+        self.surface.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         if not hasattr(self.surface, "attach_player"):
             self.setAttribute(Qt.WidgetAttribute.WA_NativeWindow)
             self.setAttribute(Qt.WidgetAttribute.WA_DontCreateNativeAncestors)
@@ -113,6 +114,8 @@ class MulticamStage(QWidget):
         self.layout_cards()
 
     def eventFilter(self, watched, event):
+        if event.type() == QEvent.Type.MouseButtonPress and event.button() == Qt.MouseButton.LeftButton:
+            watched.setFocus(Qt.FocusReason.MouseFocusReason)
         if event.type() == QEvent.Type.MouseButtonDblClick and event.button() == Qt.MouseButton.LeftButton:
             self.double_clicked.emit()
             return True

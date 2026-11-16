@@ -15,6 +15,7 @@ DEFAULT_SHORTCUTS = {
     "retro_10": "Ctrl+1", "retro_20": "Ctrl+2", "retro_30": "Ctrl+3", "cancel_mark": "Shift+K",
     "voice_record": "V", "voice_stop": "F8", "voice_cancel": "Shift+F8",
     "next_file": "Ctrl+PgDown", "previous_file": "Ctrl+PgUp",
+    "toggle_secondary": "Ctrl+Shift+2",
 }
 
 
@@ -32,6 +33,10 @@ class SettingsStore:
         for action, key in data["shortcuts"].items():
             if action in values and isinstance(key, str):
                 values[action] = key
+        if 'toggle_secondary' not in data['shortcuts'] and any(
+                key.casefold() == DEFAULT_SHORTCUTS['toggle_secondary'].casefold()
+                for action, key in values.items() if action != 'toggle_secondary'):
+            values['toggle_secondary'] = ''
         return values
 
     def save(self, shortcuts: dict[str, str]):

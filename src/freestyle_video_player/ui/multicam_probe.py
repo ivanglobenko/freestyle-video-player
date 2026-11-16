@@ -6,7 +6,8 @@ import json
 import sys
 import time
 
-from PySide6.QtCore import QObject, QPoint, QTimer
+from PySide6.QtCore import QCoreApplication, QEvent, QObject, QPoint, Qt, QTimer
+from PySide6.QtGui import QKeyEvent
 
 from freestyle_video_player.domain.multicam import automatic_offset, camera_time, seconds
 from freestyle_video_player.ui.probe import PlayerProbe
@@ -34,6 +35,8 @@ class MulticamProbe(QObject):
             ("common_play", self.play, lambda: self.window.controller.position > self.play_start + .3 and
              all(c.state.properties.get("pause") is False for c in self.window.controller.controllers)),
             ("common_pause", self.pause, self.paused),
+            ('hotkey_seek_right', lambda: self.seek_key(Qt.Key.Key_Right, 3), self.seek_key_ready),
+            ('hotkey_seek_left', lambda: self.seek_key(Qt.Key.Key_Left, -3), self.seek_key_ready),
             ("seek_across_camera_parts", lambda: self.window.seek(self.first_duration + 1.2),
              lambda: self.settled() and self.window.controller.indices == [1, 1]),
             ("confirmed_camera_alignment", self.alignment_proof, lambda: True),
@@ -47,16 +50,20 @@ class MulticamProbe(QObject):
              lambda: not self.window.isFullScreen() and time.monotonic() - self.click_at >= .6),
             ("native_secondary_double_click_enter", lambda: self.double_click(1),
              lambda: self.window.isFullScreen() and time.monotonic() - self.click_at >= .6),
-            ("leave_fullscreen", lambda: self.window.toggle_fullscreen(), lambda: not self.window.isFullScreen()),
-            ('hide_secondary_preview', lambda: self.window.secondary.setChecked(False),
+            ("leave_fullscreen", lambda: self.key(self.window.stage.cards[0].surface, Qt.Key.Key_Escape), lambda: not self.window.isFullScreen()),
+            ('duration_preset_hotkey', lambda: self.key(self.window.primary, Qt.Key.Key_2, Qt.KeyboardModifier.ControlModifier),
+             lambda: self.window.retro.value() == 20 and self.window.secondary.isChecked()),
+            ('hide_secondary_preview', lambda: self.key(self.window.primary, Qt.Key.Key_2,
+                Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier),
              lambda: self.settled() and not self.window.stage.cards[1].isVisible()),
             ("seek_cut_in", lambda: self.window.seek(self.first_duration - .4), self.settled),
-            ("paired_in", lambda: self.window.mark_in(), lambda: self.window.draft is not None and not self.window.pending),
+            ("paired_in", lambda: self.key(self.window.cuts, Qt.Key.Key_I), lambda: self.window.draft is not None and not self.window.pending),
             ("seek_cut_out", lambda: self.window.seek(self.first_duration + 1.6), self.settled),
-            ("atomic_paired_out", lambda: self.window.mark_out(), lambda: bool(self.window.project.get("cuts")) and not self.window.pending),
+            ("atomic_paired_out", lambda: self.key(self.window.cuts, Qt.Key.Key_O), lambda: bool(self.window.project.get("cuts")) and not self.window.pending),
             ("optional_note_fields", self.note_settings, lambda: not self.window.pending),
             ("spawn_two_camera_export", self.export, self.exported),
-            ('restore_secondary_preview', lambda: self.window.secondary.setChecked(True),
+            ('restore_secondary_preview', lambda: self.key(self.window.stage.cards[0].surface, Qt.Key.Key_2,
+                Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier),
              lambda: self.settled() and self.window.stage.cards[1].isVisible()),
             ("close_camera_session", lambda: self.window.close(), lambda: self.window is None),
             ("restore_camera_session", owner.open_multicam, lambda: self.settled() and bool(self.window.project.get("cuts"))),
@@ -121,11 +128,26 @@ class MulticamProbe(QObject):
 
     def play(self):
         self.play_start = self.window.controller.position
-        self.window.toggle_play()
+        self.key(self.window.speed, Qt.Key.Key_Space)
 
     def pause(self):
-        self.window.pause()
+        self.key(self.window.primary, Qt.Key.Key_Space)
         self.pause_observed = False
+
+    def key(self, widget, key, modifiers=Qt.KeyboardModifier.NoModifier):
+        self.window.activateWindow()
+        widget.setFocus(Qt.FocusReason.OtherFocusReason)
+        for kind in (QEvent.Type.KeyPress, QEvent.Type.KeyRelease):
+            QCoreApplication.sendEvent(widget, QKeyEvent(kind, key, modifiers))
+        self.result.setdefault('keyboard_inputs', []).append({'key': str(key), 'modifiers': str(modifiers),
+            'focus': type(widget).__name__})
+
+    def seek_key(self, key, delta):
+        self.key_target = self.window.controller.position + delta
+        self.key(self.window.primary, key)
+
+    def seek_key_ready(self):
+        return self.settled() and abs(self.window.controller.position - self.key_target) < .06
 
     def paused(self):
         if not self.settled():
@@ -273,7 +295,7 @@ class MulticamProbe(QObject):
 
     def fullscreen(self):
         self.layout_at = time.monotonic()
-        self.window.toggle_fullscreen()
+        self.key(self.window.speed, Qt.Key.Key_F11)
 
     def double_click(self, camera):
         self.click_at = time.monotonic()

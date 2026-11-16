@@ -40,6 +40,7 @@ ACTION_NAMES = {
 ACTION_NAMES.update(CLIP_ACTION_NAMES)
 ACTION_NAMES.update(VOICE_ACTION_NAMES)
 ACTION_NAMES.update({"next_file": tr("Следующая запись"), "previous_file": tr("Предыдущая запись")})
+ACTION_NAMES['toggle_secondary'] = tr('Второй ракурс (две камеры)')
 
 INPUT_WIDGETS = (NativeWidgets.QLineEdit, NativeWidgets.QTextEdit, NativeWidgets.QPlainTextEdit, QAbstractSpinBox, NativeWidgets.QComboBox)
 
@@ -47,14 +48,17 @@ INPUT_WIDGETS = (NativeWidgets.QLineEdit, NativeWidgets.QTextEdit, NativeWidgets
 def normalize_shortcuts(values):
     result, occupied = {}, {}
     for name in DEFAULT_SHORTCUTS:
-        sequence = QKeySequence(values.get(name, ""))
+        sequence = QKeySequence(values.get(name, DEFAULT_SHORTCUTS[name]))
         key = sequence.toString(QKeySequence.SequenceFormat.PortableText)
         if values.get(name) and sequence.isEmpty():
             raise ValueError(tr('Не удалось прочитать сочетание: {v0}').format(v0=ACTION_NAMES[name]))
         if sequence.count() > 1:
             raise ValueError(tr("Используйте одно сочетание для каждого действия"))
         if key and key.casefold() in occupied:
-            raise ValueError(tr('Сочетание {v0} уже назначено: {v1}').format(v0=key, v1=ACTION_NAMES[occupied[key.casefold()]]))
+            if name not in values:
+                key = ''  # A new default must not displace an older custom key.
+            else:
+                raise ValueError(tr('Сочетание {v0} уже назначено: {v1}').format(v0=key, v1=ACTION_NAMES[occupied[key.casefold()]]))
         if key:
             occupied[key.casefold()] = name
         result[name] = key
@@ -506,7 +510,7 @@ class PlayerWindow(OnboardingWindowMixin, FullscreenWindowMixin, ProcessingWindo
             shortcut.deleteLater()
         self._shortcuts = []
         for name, key in self.bindings.items():
-            if not key:
+            if not key or name == 'toggle_secondary':
                 continue
             shortcut = QShortcut(QKeySequence(key), self)
             shortcut.setAutoRepeat(name in ("back", "forward", "step_back", "step_forward"))
@@ -519,6 +523,8 @@ class PlayerWindow(OnboardingWindowMixin, FullscreenWindowMixin, ProcessingWindo
             if name.startswith("step_"):
                 text += tr(". Шаг видеодвижка; точность на исходных кадрах ещё проверяется.")
             button.setToolTip(text)
+        if self._multicam_window:
+            self._multicam_window.bind_shortcuts()
 
     def edit_shortcuts(self):
         if self.voice and self.voice.busy:
