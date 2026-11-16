@@ -6,13 +6,13 @@ from time import monotonic
 from uuid import uuid4
 
 from PySide6.QtCore import Qt, QTimer, Signal
-from PySide6.QtWidgets import QAbstractItemView, QFileDialog, QHBoxLayout, QListWidget, QListWidgetItem, QVBoxLayout
+from PySide6.QtWidgets import QAbstractItemView, QFileDialog, QHBoxLayout, QListWidget, QListWidgetItem, QSlider, QVBoxLayout
 
 from freestyle_video_player.application.i18n import tr
 from freestyle_video_player.application.player import Phase
 from freestyle_video_player.application.worker_service import WorkerService
 from freestyle_video_player.domain.multicam import (automatic_offset, clock_text, parse_clock,
-    track_from_recordings, validate_project)
+    seconds, track_from_recordings, validate_project)
 from freestyle_video_player.ui.localized_widgets import (QCheckBox, QDialog, QDialogButtonBox,
     QFormLayout, QLabel, QLineEdit, QPushButton)
 from freestyle_video_player.workers.multicam import multicam_probe_main
@@ -280,13 +280,19 @@ class CameraAlignmentDialog(QDialog):
         self.controller, self.applied = controller, False
         self.setWindowTitle(tr("Совместить камеры"))
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
-        self.resize(650, 260)
+        self.resize(900, 430)
+        self.setModal(False)
         layout = QVBoxLayout(self)
         hint = QLabel(tr("Найдите один и тот же момент на обеих камерах. Можно задать время или шагать по кадрам. Затем нажмите «Совместить текущие кадры»."))
         hint.setWordWrap(True)
         layout.addWidget(hint)
         controller.begin_alignment()
-        self.fields, self.actual = [], []
+        self.fields, self.actual, self.sliders, self.limits = [], [], [], []
+        self.seek_timer = QTimer(self)
+        self.seek_timer.setSingleShot(True)
+        self.seek_timer.setInterval(120)
+        self.seek_timer.timeout.connect(self.flush_scrubs)
+        self._scrubs = {}
         for camera in range(2):
             row = QHBoxLayout()
             row.addWidget(QLabel(tr("Камера {v0}").format(v0=camera + 1)))
@@ -306,6 +312,25 @@ class CameraAlignmentDialog(QDialog):
             self.actual.append(actual)
             row.addWidget(actual)
             layout.addLayout(row)
+            navigation = QHBoxLayout()
+            for delta, text in ((-60, "−1 мин"), (-10, "−10 с"), (10, "+10 с"), (60, "+1 мин")):
+                button = QPushButton(tr(text))
+                button.clicked.connect(lambda checked=False, index=camera, step=delta: self.jump(index, step))
+                navigation.addWidget(button)
+            slider = QSlider(Qt.Orientation.Horizontal)
+            end = controller.project['tracks'][camera]['parts'][-1]
+            duration = float(seconds(end['start']) + seconds(end['duration']))
+            self.limits.append(duration)
+            slider.setRange(0, max(0, round(duration * 1000) - 1))
+            slider.setPageStep(60000)
+            slider.setSingleStep(1000)
+            slider.setAccessibleName(tr('Шкала совмещения камеры {v0}').format(v0=camera + 1))
+            slider.valueChanged.connect(lambda value, index=camera: self.scrub(index, value))
+            slider.sliderReleased.connect(self.flush_scrubs)
+            self.sliders.append(slider)
+            navigation.addWidget(slider, 1)
+            navigation.addWidget(QLabel(clock_text(duration)))
+            layout.addLayout(navigation)
         self.status = QLabel()
         layout.addWidget(self.status)
         self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
@@ -320,20 +345,53 @@ class CameraAlignmentDialog(QDialog):
 
     def preview(self, camera):
         try:
+            self._scrubs.pop(camera, None)
             self.controller.preview(camera, parse_clock(self.fields[camera].text()))
             if self.controller._preview[camera] is None:
                 self.status.setText(tr("На этом месте у камеры нет записи"))
         except ValueError as error:
             self.status.setText(str(error))
 
+    def scrub(self, camera, value):
+        self.fields[camera].setText(clock_text(value / 1000, True))
+        self._scrubs[camera] = value / 1000
+        self.seek_timer.start()
+
+    def flush_scrubs(self):
+        self.seek_timer.stop()
+        pending, self._scrubs = self._scrubs, {}
+        for camera, elapsed in pending.items():
+            self.controller.preview(camera, elapsed)
+        if any(self.controller._preview[camera] is None for camera in pending):
+            self.status.setText(tr('На этом месте у камеры нет записи'))
+        else:
+            self.status.clear()
+
+    def jump(self, camera, delta):
+        current = self._scrubs.get(camera, self.controller.elapsed(camera) or 0)
+        target = min(self.sliders[camera].maximum() / 1000, max(0., float(current) + delta))
+        self.sliders[camera].setValue(round(target * 1000))
+        self.flush_scrubs()
+
     def refresh(self):
         for camera, label in enumerate(self.actual):
             at = self.controller.elapsed(camera)
             label.setText(clock_text(at, True) if at is not None else "—")
-        ready = all(self.controller.present) and not any(self.controller._needs_seek) and all(c.can_control and c.state.phase != Phase.SEEKING for c in self.controller.controllers)
+            player = self.controller.controllers[camera]
+            settled = player.can_control and player.state.phase != Phase.SEEKING and not self.controller._needs_seek[camera]
+            if settled and at is not None and camera not in self._scrubs and not self.sliders[camera].isSliderDown():
+                self.sliders[camera].blockSignals(True)
+                self.sliders[camera].setValue(round(float(at) * 1000))
+                self.sliders[camera].blockSignals(False)
+                if not self.fields[camera].hasFocus():
+                    self.fields[camera].setText(clock_text(at, True))
+        ready = not self._scrubs and all(self.controller.present) and not any(self.controller._needs_seek) and all(c.can_control and c.state.phase != Phase.SEEKING for c in self.controller.controllers)
         self.buttons.button(QDialogButtonBox.StandardButton.Save).setEnabled(ready)
 
     def align(self):
+        if self._scrubs:
+            self.flush_scrubs()
+            return
         value = self.controller.align_current()
         if value is not None:
             self.applied = True
@@ -342,6 +400,8 @@ class CameraAlignmentDialog(QDialog):
 
     def done(self, result):
         self.timer.stop()
+        self.seek_timer.stop()
+        self._scrubs.clear()
         if not self.applied:
             self.controller.cancel_alignment()
         super().done(result)

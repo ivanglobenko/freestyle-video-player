@@ -38,6 +38,19 @@ class MulticamController:
         self.metrics = {"hard_resyncs": [0, 0], "speed_corrections": [0, 0], "last_drift_s": [0., 0.]}
 
     @property
+    def preview_cameras(self):
+        if self.project is None or self.aligning or self.project.get('secondary_visible', True):
+            return (0, 1)
+        return (self.project.get('primary', 0),)
+
+    def show_secondary(self, visible):
+        if self.project and self.project.get('secondary_visible', True) != visible:
+            self._freeze()
+            self.project['secondary_visible'] = bool(visible)
+            self._needs_seek = [True, True]
+            self._recovering.clear()
+
+    @property
     def position(self):
         elapsed = max(0., self.clock() - self._anchor) if self._anchor is not None else 0.
         if self._player_clock:
@@ -112,6 +125,9 @@ class MulticamController:
         self.speed = value
 
     def primary(self, camera):
+        if self.project.get('primary', 0) != camera and not self.project.get('secondary_visible', True):
+            self._freeze()
+            self._needs_seek = [True, True]
         self.project["primary"] = camera
         for controller in self.controllers:
             if controller.state.speed != self.speed:
@@ -129,7 +145,7 @@ class MulticamController:
 
     def _engine_time(self, camera, now):
         controller, index = self.controllers[camera], self.indices[camera]
-        if index is None or not controller.can_control or controller.state.phase == Phase.SEEKING:
+        if camera not in self.preview_cameras or index is None or not controller.can_control or controller.state.phase == Phase.SEEKING:
             return None
         duration = self._durations[camera][index]
         sample = self._samples[camera]
@@ -156,6 +172,8 @@ class MulticamController:
             return
         master, at = reference
         for camera, controller in enumerate(self.controllers):
+            if camera not in self.preview_cameras:
+                continue
             if camera == master:
                 if controller.state.speed != self.speed:
                     controller.set_speed(self.speed)
@@ -250,10 +268,12 @@ class MulticamController:
         self.present = [location is not None for location in locations]
         ready = []
         for camera, target in enumerate(locations):
-            if target is None:
+            if target is None or camera not in self.preview_cameras:
                 if self.controllers[camera].state.desired_playing:
                     self.controllers[camera].pause()
                 self.indices[camera] = None
+                self._needs_seek[camera] = True
+                self._samples[camera] = None
                 ready.append(True)
             else:
                 ready.append(self._drive(camera, *target) or (camera in self._recovering and
@@ -273,7 +293,7 @@ class MulticamController:
                 self._position, self._anchor = at, now
             for camera, target in enumerate(locations):
                 controller = self.controllers[camera]
-                if target is not None and camera not in self._recovering and not controller.state.desired_playing:
+                if target is not None and camera in self.preview_cameras and camera not in self._recovering and not controller.state.desired_playing:
                     controller.play()
         else:
             self._freeze(at)

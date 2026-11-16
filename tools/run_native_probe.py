@@ -70,7 +70,7 @@ def main():
             failures = [step for result in results for step in result.get("steps", []) if not step.get("passed")]
             raise RuntimeError("Native playback probe failed: " + json.dumps(failures, ensure_ascii=False))
         if args.multicam and (len(results) != 1 or results[0].get("kind") != "two-camera-installed-probe"
-                or len(results[0].get("steps", [])) != 26 or not all(step.get("passed") for step in results[0]["steps"])
+                or len(results[0].get("steps", [])) != 31 or not all(step.get("passed") for step in results[0]["steps"])
                 or len(results[0].get("exported_videos", [])) != 2):
             raise RuntimeError("Incomplete two-camera acceptance report")
         if before != {path: hashlib.sha256(path.read_bytes()).hexdigest() for path in media_files}:

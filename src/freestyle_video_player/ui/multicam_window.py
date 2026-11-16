@@ -5,21 +5,23 @@ from pathlib import Path
 import time
 from uuid import uuid4
 
-from PySide6.QtCore import QEvent, Qt, QTimer
+from PySide6.QtCore import QEvent, QPoint, Qt, QTimer
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (QApplication, QAbstractItemView, QAbstractSpinBox, QFileDialog,
     QHBoxLayout, QListWidget, QListWidgetItem, QSlider, QVBoxLayout)
 
 from freestyle_video_player.application.i18n import tr
 from freestyle_video_player.application.multicam import MulticamController
+from freestyle_video_player.application.multicam_analysis import MulticamAnalysis
 from freestyle_video_player.application.player import Phase, PlayerController
 from freestyle_video_player.domain.clips import rational
-from freestyle_video_player.domain.multicam import bounds, clock_text, cut_spans, seconds
+from freestyle_video_player.domain.multicam import activity_navigation, bounds, clock_text, cut_spans, seconds
 from freestyle_video_player.ui.export_status import ExportStatusPanel
 from freestyle_video_player.ui.localized_widgets import (QCheckBox, QComboBox, QDoubleSpinBox,
     QLabel, QLineEdit, QMainWindow, QPushButton, QStatusBar, QWidget, bind_menu_bar)
 from freestyle_video_player.ui.multicam_dialogs import CameraAlignmentDialog, CameraFilesDialog
 from freestyle_video_player.ui.multicam_stage import MulticamStage
+from freestyle_video_player.ui.processing_window import AnalysisDialog
 from freestyle_video_player.ui.voice_window import MicrophoneComboBox
 
 
@@ -47,6 +49,10 @@ class MulticamWindow(QMainWindow):
         self._last_panel_update = 0.
         self._last_click = None
         self._osd = {}
+        self.analysis = MulticamAnalysis(owner.clip_feature.external)
+        self.analysis_dialog = None
+        self._auto_fast = False
+        self._last_activity_update = 0.
         self._undo_deleted = None
         self._build()
         self.timer = QTimer(self)
@@ -111,6 +117,10 @@ class MulticamWindow(QMainWindow):
             self.primary.addItem(tr("Камера {v0}").format(v0=camera + 1), camera)
         self.primary.activated.connect(self.change_primary)
         row.addWidget(self.primary)
+        self.secondary = QCheckBox(tr('Показывать второй ракурс'))
+        self.secondary.setChecked(True)
+        self.secondary.setToolTip(tr('Ctrl+2 — показать или скрыть второй ракурс. Фрагменты сохраняются с обеих камер.'))
+        self.secondary.toggled.connect(self.change_secondary)
         row.addWidget(QLabel(tr("Размер второго видео")))
         self.pip_size = QSlider(Qt.Orientation.Horizontal)
         self.pip_size.setRange(15, 50)
@@ -129,6 +139,36 @@ class MulticamWindow(QMainWindow):
         self.sync_status.setWordWrap(True)
         row.addWidget(self.sync_status, 1)
         layout.addWidget(self.view_controls)
+        self.activity_panel = QWidget()
+        activity_layout = QVBoxLayout(self.activity_panel)
+        activity_layout.setContentsMargins(0, 0, 0, 0)
+        row = QHBoxLayout()
+        self.activity_mode = QComboBox()
+        for label, value in ((tr('Обычный просмотр'), 'normal'), (tr('Пустые участки: 8×'), 'speed'),
+                             (tr('К следующему каякеру'), 'skip')):
+            self.activity_mode.addItem(label, value)
+        self.activity_mode.currentIndexChanged.connect(self.change_activity_mode)
+        row.addWidget(self.activity_mode)
+        self.analyze_button = QPushButton(tr('Анализ основной камеры…'))
+        self.analyze_button.clicked.connect(self.edit_camera_analysis)
+        row.addWidget(self.analyze_button)
+        model = QPushButton(tr('Выбрать модель…'))
+        model.clicked.connect(self.owner.choose_detector)
+        row.addWidget(model)
+        self.cancel_analysis = QPushButton(tr('Отменить анализ'))
+        self.cancel_analysis.clicked.connect(self.analysis.cancel)
+        row.addWidget(self.cancel_analysis)
+        self.activity_status = QLabel(tr('Обычный просмотр'))
+        self.activity_status.setWordWrap(True)
+        row.addWidget(self.activity_status, 1)
+        activity_layout.addLayout(row)
+        self.analysis_status = QLabel(tr('Автопропуск: анализ не запущен'))
+        self.analysis_status.setWordWrap(True)
+        details = QHBoxLayout()
+        details.addWidget(self.secondary)
+        details.addWidget(self.analysis_status, 1)
+        activity_layout.addLayout(details)
+        layout.addWidget(self.activity_panel)
         self.clip_controls = QWidget()
         row = QHBoxLayout(self.clip_controls)
         row.setContentsMargins(0, 0, 0, 0)
@@ -197,7 +237,11 @@ class MulticamWindow(QMainWindow):
         self.export_panel = ExportStatusPanel(self)
         self.export_panel.cancel_requested.connect(self.owner.processing.cancel_exports)
         layout.addWidget(self.export_panel)
-        self.chrome = [self.header, self.transport, self.view_controls, self.clip_controls, self.cuts, self.actions, self.voice_row, self.export_panel]
+        self.chrome = [self.header, self.transport, self.view_controls, self.activity_panel, self.clip_controls, self.cuts, self.actions, self.voice_row, self.export_panel]
+        secondary_shortcut = QShortcut(QKeySequence('Ctrl+2'), self)
+        secondary_shortcut.setAutoRepeat(False)
+        secondary_shortcut.activated.connect(self.secondary.toggle)
+        self.shortcuts.append(secondary_shortcut)
         callbacks = {"play_pause": self.toggle_play, "back": lambda: self.seek_delta(-3), "forward": lambda: self.seek_delta(3),
             "fullscreen": self.toggle_fullscreen, "leave_fullscreen": lambda: self.toggle_fullscreen() if self.isFullScreen() else None,
             "mark_in": self.mark_in, "mark_out": self.mark_out, "mark_toggle": self.mark_toggle,
@@ -249,6 +293,8 @@ class MulticamWindow(QMainWindow):
         return request
 
     def consume(self, event):
+        if self.analysis.consume(event):
+            return True
         if event.get("kind") != "repository" or event.get("id") not in self.pending:
             return False
         purpose = self.pending.pop(event["id"])
@@ -258,6 +304,8 @@ class MulticamWindow(QMainWindow):
                 self._failed_save = True
                 self.retry_save.show()
             self._closing = self._close_saved = False
+            if self.analysis.closing and not self.analysis.busy:
+                self.analysis.closing, self.analysis.close_started = False, None
             return True
         value = event["result"]
         if purpose == "list":
@@ -294,15 +342,23 @@ class MulticamWindow(QMainWindow):
         return True
 
     def apply_project(self, project):
+        self.restore_activity_speed()
         self.project = project
         self.draft = project.get("draft")
         self.primary.setCurrentIndex(project.get("primary", 0))
+        self.secondary.blockSignals(True)
+        self.secondary.setChecked(project.get('secondary_visible', True))
+        self.secondary.blockSignals(False)
+        self.activity_mode.blockSignals(True)
+        self.activity_mode.setCurrentIndex(max(0, self.activity_mode.findData(project.get('activity_mode', 'normal'))))
+        self.activity_mode.blockSignals(False)
         self.pip_size.blockSignals(True)
         self.pip_size.setValue(round(project["pip"]["width"] * 100))
         self.pip_size.blockSignals(False)
-        self.stage.configure(project["primary"], project["pip"], self.isFullScreen())
+        self.stage.configure(project["primary"], project["pip"], self.isFullScreen(), self.secondary.isChecked())
         if self.controller:
             self.controller.set_project(project)
+        self.analysis.load(project)
         self.refresh_cuts()
         self.sessions.setCurrentIndex(max(0, self.sessions.findData(project["id"])))
         dated = all(track.get("recorded_at") is not None for track in project["tracks"])
@@ -310,13 +366,13 @@ class MulticamWindow(QMainWindow):
             ("" if dated else " · " + tr("Проверьте совмещение вручную")))
 
     def load_project(self, project_id):
-        if project_id and not self.pending and not self.owner.voice.busy:
+        if project_id and not self.pending and not self.owner.voice.busy and not (self.controller and self.controller.aligning):
             self.pause()
             self.save_state()
             self.submit("load", "multicam_project", project_id)
 
     def files(self, fresh=False):
-        if self.files_dialog or self.pending or self.owner.voice.busy:
+        if self.files_dialog or self.pending or self.owner.voice.busy or (self.controller and self.controller.aligning):
             return
         self.pause()
         self.files_dialog = CameraFilesDialog(None if fresh else self.project, self)
@@ -338,20 +394,35 @@ class MulticamWindow(QMainWindow):
         if not self.project or not self.controller or self.pending or self.owner.voice.busy or self.alignment_dialog:
             return
         self.pause()
+        self.stage.configure(self.stage.primary, self.stage.pip, secondary_visible=True)
         self.alignment_dialog = CameraAlignmentDialog(self.controller, self)
         self.alignment_dialog.aligned.connect(self.save_project)
-        self.alignment_dialog.finished.connect(lambda result: setattr(self, "alignment_dialog", None))
+        self.alignment_dialog.finished.connect(self.alignment_finished)
         self.alignment_dialog.show()
+        # Leave the camera images visible while operating the two timelines.
+        area = self.screen().availableGeometry()
+        dialog = self.alignment_dialog
+        point = self.stage.mapToGlobal(QPoint(0, self.stage.height() + 4))
+        dialog.move(max(area.left(), min(point.x(), area.right() - dialog.width() + 1)),
+                    max(area.top(), min(point.y(), area.bottom() - dialog.height() + 1)))
+
+    def alignment_finished(self, result):
+        self.alignment_dialog = None
+        # Cancelling restores timing; view choices made while aligning remain.
+        self.controller.primary(self.stage.primary)
+        self.controller.show_secondary(self.secondary.isChecked())
+        self.stage.configure(self.stage.primary, self.stage.pip, secondary_visible=self.secondary.isChecked())
 
     def save_state(self):
         if not self.project or not self.controller or self._closed or "state" in self.pending.values():
             return
         self.project.update(position=rational(seconds(self.controller.position)), draft=self.draft,
-                            primary=self.stage.primary, pip=dict(self.stage.pip))
+                            primary=self.stage.primary, pip=dict(self.stage.pip),
+                            secondary_visible=self.secondary.isChecked(), activity_mode=self.activity_mode.currentData())
         if self._failed_save:
             self.save_project(self.project)
         else:
-            self.submit("state", "save_multicam_state", self.project["id"], {key: self.project[key] for key in ("position", "draft", "primary", "pip")})
+            self.submit("state", "save_multicam_state", self.project["id"], {key: self.project[key] for key in ("position", "draft", "primary", "pip", "secondary_visible", "activity_mode")})
 
     def refresh_cuts(self):
         selected = {item.data(Qt.ItemDataRole.UserRole)["id"] for item in self.cuts.selectedItems()}
@@ -379,11 +450,13 @@ class MulticamWindow(QMainWindow):
         self.pause()
         self.controller.set_project(cut["timeline"], seconds(cut["begin"]))
         self.controller.primary(self.stage.primary)
+        self.controller.show_secondary(self.secondary.isChecked())
         self.statusBar().showMessage(tr("Просмотр сохранённого совмещения фрагмента"))
 
     def mark_in(self):
         if not self.can_mark():
             return
+        self.restore_activity_speed()
         self.draft = rational(seconds(self.controller.position))
         self.save_state()
 
@@ -493,6 +566,7 @@ class MulticamWindow(QMainWindow):
                 self.statusBar().showMessage(str(error))
 
     def pause(self):
+        self.restore_activity_speed()
         if self.controller:
             self.controller.pause()
         self.owner.user_transport_changed()
@@ -501,6 +575,7 @@ class MulticamWindow(QMainWindow):
         if not self.controller or not self.project or self.owner.voice.busy or self.controller.aligning:
             return
         self.owner.user_transport_changed()
+        self.restore_activity_speed()
         if self.controller.playing:
             self.controller.pause()
         else:
@@ -508,6 +583,7 @@ class MulticamWindow(QMainWindow):
 
     def seek(self, at):
         if self.controller and not self.controller.aligning:
+            self.restore_activity_speed()
             self.owner.user_transport_changed()
             self.controller.seek(at)
 
@@ -527,14 +603,100 @@ class MulticamWindow(QMainWindow):
 
     def change_speed(self, value):
         if self.controller:
+            self.restore_activity_speed()
             self.owner.user_transport_changed()
             self.controller.set_speed(value)
 
     def change_primary(self, camera):
         if self.project:
+            self.restore_activity_speed()
             self.stage.configure(camera, self.stage.pip)
             self.controller.primary(camera)
             self.save_state()
+
+    def change_secondary(self, visible):
+        if self.controller and self.project:
+            self.restore_activity_speed()
+            self.controller.show_secondary(visible)
+            self.stage.configure(self.stage.primary, self.stage.pip, secondary_visible=visible or self.controller.aligning)
+            self.save_state()
+
+    def change_activity_mode(self):
+        self.restore_activity_speed()
+        self.save_state()
+
+    def restore_activity_speed(self):
+        if self._auto_fast:
+            self._auto_fast = False
+            if self.controller:
+                self.controller.set_speed(self.speed.currentData())
+
+    def edit_camera_analysis(self):
+        if not self.project or not self.controller or self.controller.aligning or self._closing:
+            return
+        if self.analysis_dialog:
+            self.analysis_dialog.raise_()
+            return
+        if self.analysis.busy or self.owner.voice.busy or self.owner.processing.active or self.owner.processing.queue or self.owner.processing.export_busy:
+            self.statusBar().showMessage(tr('Завершите или отмените текущую обработку'))
+            return
+        self.pause()
+        camera = self.stage.primary
+        index = self.controller.indices[camera] or 0
+        config = self.analysis.configs[camera][index]
+        position = max(0., self.controller.position - (float(seconds(self.controller.project['offset'])) if camera else 0.))
+        dialog = self.analysis_dialog = AnalysisDialog(config, position, self)
+        dialog.setWindowTitle(tr('Анализ камеры {v0} — все части').format(v0=camera + 1))
+        surface = self.stage.cards[camera].surface
+        dialog.canvas.image = surface.grabFramebuffer() if hasattr(surface, 'grabFramebuffer') else surface.grab().toImage()
+        dialog.accepted.connect(lambda: self.start_camera_analysis(camera, dialog))
+        dialog.finished.connect(lambda result: setattr(self, 'analysis_dialog', None))
+        dialog.show()
+
+    def start_camera_analysis(self, camera, dialog):
+        try:
+            self.analysis.analyze(camera, dialog.values(), dialog.start.currentData(), self.owner.processing.settings.get('model_path'))
+        except (RuntimeError, ValueError, OSError) as error:
+            self.statusBar().showMessage(str(error))
+
+    def apply_activity(self):
+        mode = self.activity_mode.currentData()
+        reason = tr('Обычный просмотр')
+        controller = self.controller
+        suspended = (not controller or not self.project or self._closing or controller.aligning or self.analysis_dialog
+            or self.files_dialog or self.draft is not None or self.owner.voice.busy or self.pending
+            or self.slider.isSliderDown())
+        if mode != 'normal' and not suspended:
+            ready = controller.playing and not controller.waiting and not any(controller._needs_seek[c] for c in controller.preview_cameras)
+            if self.stage.primary in self.analysis.invalid:
+                self.restore_activity_speed()
+                reason = tr('Исходник изменился')
+            elif ready:
+                same_track = (self.analysis.project and self.analysis.project['tracks'][self.stage.primary]
+                              == controller.project['tracks'][self.stage.primary])
+                kind, target = activity_navigation(controller.project, self.stage.primary,
+                    self.analysis.runs[self.stage.primary] if same_track else [], controller.position)
+                reason = {'gap': tr('На этом месте у камеры нет записи'), 'missing': tr('Нет результатов анализа'),
+                    'uncovered': tr('Этот участок ещё не проверен'), 'unknown': tr('Недостоверные кадры — просмотр без пропуска'),
+                    'active': tr('Обнаружена активность'), 'empty': tr('Пустой участок')}[kind]
+                if kind == 'empty' and mode == 'speed':
+                    if not self._auto_fast:
+                        controller.set_speed(8.)
+                        self._auto_fast = True
+                    reason = tr('Пустой участок · 8×')
+                else:
+                    self.restore_activity_speed()
+                if kind == 'empty' and mode == 'skip' and target is not None:
+                    controller.seek(target)
+                    reason = tr('Переход к ') + clock_text(target, True)
+            else:
+                self.restore_activity_speed()
+                reason = tr('На паузе — включите воспроизведение') if not controller.playing else tr('Переход по видео…')
+        else:
+            self.restore_activity_speed()
+            if mode != 'normal':
+                reason = tr('Пауза автопропуска: завершите фрагмент') if self.draft is not None else tr('Пауза после ручного управления')
+        self.activity_status.setText(reason)
 
     def change_corner(self, index):
         x, y = self.corner.itemData(index)
@@ -581,6 +743,9 @@ class MulticamWindow(QMainWindow):
             return
         if self.controller and self.project:
             try:
+                visible = self.secondary.isChecked() or self.controller.aligning
+                if self.stage.secondary_visible != visible:
+                    self.stage.configure(self.stage.primary, self.stage.pip, secondary_visible=visible)
                 # Map the native/GL surfaces before asking mpv to initialize a
                 # video output. A hidden OpenGL widget cannot initialize its
                 # renderer, and readiness would otherwise wait on visibility.
@@ -625,6 +790,18 @@ class MulticamWindow(QMainWindow):
         self.in_button.setEnabled(self.can_mark())
         self.out_button.setEnabled(self.can_mark() and self.draft is not None)
         self.microphone.setEnabled(not self.owner.voice.busy)
+        self.analysis.poll(bool(self.owner.voice.busy or self.owner.voice.job or self.owner.processing.export_busy))
+        self.apply_activity()
+        if time.monotonic() - self._last_activity_update >= .1:
+            self._last_activity_update = time.monotonic()
+            self.analyze_button.setEnabled(bool(self.project and not self.analysis.busy and not self._closing))
+            self.cancel_analysis.setEnabled(self.analysis.busy and not self._closing)
+            camera = self.stage.primary
+            runs = self.analysis.runs[camera]
+            checked = sum(max(0., min(float(seconds(part['duration'])), run['covered_until']) - run['start'])
+                          for part, run in zip(self.project['tracks'][camera]['parts'] if self.project else [], runs) if run)
+            self.analysis_status.setText(self.analysis.message or tr('Камера {v0}: обработано {v1} · частей {v2}/{v3}').format(
+                v0=camera + 1, v1=clock_text(checked), v2=sum(bool(run and run['state'] == 'complete') for run in runs), v3=len(runs)))
         progress = self.owner.processing.export_progress
         if not self.isFullScreen():
             self.export_panel.apply(progress.snapshot() if progress else None)
@@ -657,6 +834,11 @@ class MulticamWindow(QMainWindow):
             self.pause()
             self._closing = True
             self._close_saved = False
+        if self.analysis_dialog:
+            self.analysis_dialog.reject()
+        if not self.analysis.shutdown():
+            event.ignore()
+            return
         if self.pending or self.owner.voice.busy:
             event.ignore()
             return
@@ -671,6 +853,7 @@ class MulticamWindow(QMainWindow):
                 dialog.reject()
         self._closed = True
         self.timer.stop()
+        self.analysis.close()
         for port in self.ports:
             port.close()
         self.owner._multicam_window = None

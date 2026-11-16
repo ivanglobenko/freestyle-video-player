@@ -37,6 +37,9 @@ class MulticamProbe(QObject):
             ("seek_across_camera_parts", lambda: self.window.seek(self.first_duration + 1.2),
              lambda: self.settled() and self.window.controller.indices == [1, 1]),
             ("confirmed_camera_alignment", self.alignment_proof, lambda: True),
+            ('load_saved_camera_activity', self.seed_activity, self.activity_loaded),
+            ('skip_empty_with_both_engines', self.start_skip, self.skip_ready),
+            ('pause_after_activity_skip', self.stop_skip, self.paused),
             ("fullscreen_pip_pixels", self.fullscreen, lambda: self.window.isFullScreen() and time.monotonic() - self.layout_at > .5),
             ("move_resize_pip", self.pip, lambda: not self.window.pending and time.monotonic() - self.layout_at > .5),
             ("resized_pip_pixels", lambda: self.capture("fullscreen-after-move"), lambda: True),
@@ -45,12 +48,16 @@ class MulticamProbe(QObject):
             ("native_secondary_double_click_enter", lambda: self.double_click(1),
              lambda: self.window.isFullScreen() and time.monotonic() - self.click_at >= .6),
             ("leave_fullscreen", lambda: self.window.toggle_fullscreen(), lambda: not self.window.isFullScreen()),
+            ('hide_secondary_preview', lambda: self.window.secondary.setChecked(False),
+             lambda: self.settled() and not self.window.stage.cards[1].isVisible()),
             ("seek_cut_in", lambda: self.window.seek(self.first_duration - .4), self.settled),
             ("paired_in", lambda: self.window.mark_in(), lambda: self.window.draft is not None and not self.window.pending),
             ("seek_cut_out", lambda: self.window.seek(self.first_duration + 1.6), self.settled),
             ("atomic_paired_out", lambda: self.window.mark_out(), lambda: bool(self.window.project.get("cuts")) and not self.window.pending),
             ("optional_note_fields", self.note_settings, lambda: not self.window.pending),
             ("spawn_two_camera_export", self.export, self.exported),
+            ('restore_secondary_preview', lambda: self.window.secondary.setChecked(True),
+             lambda: self.settled() and self.window.stage.cards[1].isVisible()),
             ("close_camera_session", lambda: self.window.close(), lambda: self.window is None),
             ("restore_camera_session", owner.open_multicam, lambda: self.settled() and bool(self.window.project.get("cuts"))),
             ("restored_pip_and_pair", self.restored, lambda: True),
@@ -67,9 +74,9 @@ class MulticamProbe(QObject):
     def settled(self):
         window = self.window
         return bool(window and window.project and window.controller and not window.pending and not window.controller.waiting
-                    and not any(window.controller._needs_seek)
-                    and all(window.controller.present) and all(c.can_control and c.state.phase.value != "seeking"
-                    for c in window.controller.controllers))
+                    and not any(window.controller._needs_seek[c] for c in window.controller.preview_cameras)
+                    and all(window.controller.present) and all(window.controller.controllers[c].can_control
+                    and window.controller.controllers[c].state.phase.value != 'seeking' for c in window.controller.preview_cameras))
 
     def prepare(self):
         self.owner.auto_voice.setChecked(False)
@@ -134,9 +141,11 @@ class MulticamProbe(QObject):
         return all(c.state.properties.get("pause") is True for c in self.window.controller.controllers)
 
     def manual_previews(self):
-        self.window.controller.begin_alignment()
-        self.window.controller.preview(0, 1.52)
-        self.window.controller.preview(1, .72)
+        self.window.alignment()
+        dialog = self.window.alignment_dialog
+        dialog.sliders[0].setValue(1520)
+        dialog.sliders[1].setValue(720)
+        dialog.flush_scrubs()
 
     def alignment_ready(self):
         controller = self.window.controller
@@ -144,11 +153,50 @@ class MulticamProbe(QObject):
                 and all(c.can_control and c.state.phase.value != "seeking" for c in controller.controllers))
 
     def save_alignment(self):
-        value = self.window.controller.align_current()
-        if value is None or abs(float(seconds(value["offset"])) - .8) > .04:
+        self.window.alignment_dialog.align()
+        value = self.window.controller.project
+        if abs(float(seconds(value["offset"])) - .8) > .04:
             raise ValueError("Native matching-frame alignment did not preserve the selected camera positions")
         self.result["manual_frame_offset"] = value["offset"]
-        self.window.save_project(value)
+
+    def seed_activity(self):
+        # Fixture detections test navigation from committed SQL coverage.
+        # This is explicitly not an ONNX inference quality/performance gate.
+        repository = self.owner.clip_feature.repository
+        project_id = self.window.project['id']
+        def seed():
+            config = {'sample_hz': 4., 'before': 0., 'after': 0., 'merge_gap': 0.}
+            run = repository.library.start_multicam_analysis(project_id, 0, 0, config, '0' * 64)
+            return repository.library.analysis_chunk(run['id'],
+                [{'time': i / 4, 'score': .9 if i == 10 else 0.} for i in range(17)], 4., 'complete')
+        self.activity_future = repository.executor.submit(seed)
+        self.activity_reloaded = False
+
+    def activity_loaded(self):
+        if not self.activity_future.done():
+            return False
+        saved = self.activity_future.result()
+        if not self.activity_reloaded:
+            self.result['navigation_analysis_fixture'] = 'committed synthetic observations; not ONNX inference'
+            self.window.analysis.load(self.window.project)
+            self.activity_reloaded = True
+        return not self.window.analysis.busy and self.window.analysis.runs[0][0]['id'] == saved['id']
+
+    def start_skip(self):
+        self.window.activity_mode.setCurrentIndex(self.window.activity_mode.findData('skip'))
+        self.window.seek(1.2)
+        self.window.controller.play()
+
+    def skip_ready(self):
+        if not self.settled() or self.window.controller.position < 2.2:
+            return False
+        self.result['activity_skip_position'] = self.window.controller.position
+        self.alignment_proof()
+        return True
+
+    def stop_skip(self):
+        self.window.activity_mode.setCurrentIndex(self.window.activity_mode.findData('normal'))
+        self.pause()
 
     def alignment_proof(self):
         controller = self.window.controller

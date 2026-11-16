@@ -31,6 +31,14 @@
     "en": " s",
     "es": " s"
   },
+  "+1 мин": {
+    "en": "+1 min",
+    "es": "+1 min"
+  },
+  "+10 с": {
+    "en": "+10 s",
+    "es": "+10 s"
+  },
   "+3 с": {
     "en": "+3 s",
     "es": "+3 s"
@@ -50,6 +58,10 @@
   "Aliases должны быть списком": {
     "en": "Aliases must be a list",
     "es": "Los alias deben ser una lista"
+  },
+  "Ctrl+2 — показать или скрыть второй ракурс. Фрагменты сохраняются с обеих камер.": {
+    "en": "Ctrl+2 — show or hide the second view. Clips are saved from both cameras.",
+    "es": "Ctrl+2: mostrar u ocultar la segunda vista. Los clips se guardan desde ambas cámaras."
   },
   "Freestyle Video Player · Прототип": {
     "en": "Freestyle Video Player",
@@ -99,9 +111,17 @@
     "en": "Analysis starts only when requested; unknown sections are not skipped.",
     "es": "El análisis solo se inicia al solicitarlo; no se omiten los tramos desconocidos."
   },
+  "Анализ камеры {v0} — все части": {
+    "en": "Analyze camera {v0} — all parts",
+    "es": "Analizar cámara {v0}: todas las partes"
+  },
   "Анализ не найден": {
     "en": "Analysis not found",
     "es": "No se encontró el análisis"
+  },
+  "Анализ основной камеры…": {
+    "en": "Analyze main camera…",
+    "es": "Analizar cámara principal…"
   },
   "Анализ уже завершён или отменён": {
     "en": "Analysis has already finished or been cancelled",
@@ -842,6 +862,10 @@
   "Камера {v0}: не удалось прочитать «{v1}»: {v2}": {
     "en": "Camera {v0}: could not read “{v1}”: {v2}",
     "es": "Cámara {v0}: no se pudo leer «{v1}»: {v2}"
+  },
+  "Камера {v0}: обработано {v1} · частей {v2}/{v3}": {
+    "en": "Camera {v0}: processed {v1} · parts {v2}/{v3}",
+    "es": "Cámara {v0}: procesado {v1} · partes {v2}/{v3}"
   },
   "Камера {v0}: читаем «{v1}» ({v2}/{v3})": {
     "en": "Camera {v0}: reading “{v1}” ({v2}/{v3})",
@@ -1623,6 +1647,10 @@
     "en": "Cancel",
     "es": "Cancelar"
   },
+  "Отменить анализ": {
+    "en": "Cancel analysis",
+    "es": "Cancelar análisis"
+  },
   "Отменить голосовую запись": {
     "en": "Cancel voice recording",
     "es": "Cancelar grabación de voz"
@@ -1822,6 +1850,10 @@
   "Показать": {
     "en": "Show",
     "es": "Mostrar"
+  },
+  "Показывать второй ракурс": {
+    "en": "Show second view",
+    "es": "Mostrar segunda vista"
   },
   "Полный экран": {
     "en": "Fullscreen",
@@ -2431,6 +2463,10 @@
     "en": "Frame step",
     "es": "Avance por fotogramas"
   },
+  "Шкала совмещения камеры {v0}": {
+    "en": "Camera {v0} alignment timeline",
+    "es": "Línea de tiempo de alineación de cámara {v0}"
+  },
   "Экспорт": {
     "en": "Export",
     "es": "Exportar"
@@ -2562,6 +2598,14 @@
   "трюк": {
     "en": "trick",
     "es": "truco"
+  },
+  "−1 мин": {
+    "en": "−1 min",
+    "es": "−1 min"
+  },
+  "−10 с": {
+    "en": "−10 s",
+    "es": "−10 s"
   },
   "−3 с": {
     "en": "−3 s",

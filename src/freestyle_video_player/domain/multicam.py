@@ -6,6 +6,7 @@ import math
 
 from freestyle_video_player.application.i18n import tr
 from freestyle_video_player.domain.clips import rational
+from freestyle_video_player.domain.processing import next_activity
 
 
 def seconds(value):
@@ -60,6 +61,10 @@ def validate_project(value):
             previous = start + duration
     project["offset"] = rational(seconds(project.get("offset", [0, 1])))
     project["primary"] = int(project.get("primary", 0))
+    project['secondary_visible'] = bool(project.get('secondary_visible', True))
+    project['activity_mode'] = project.get('activity_mode', 'normal')
+    if project['activity_mode'] not in ('normal', 'speed', 'skip'):
+        project['activity_mode'] = 'normal'
     if project["primary"] not in (0, 1):
         raise ValueError(tr("Выберите основную камеру"))
     pip = project.get("pip", {})
@@ -97,6 +102,45 @@ def locate(project, camera, at):
 def camera_time(project, camera, part_index, local):
     return (seconds(project["tracks"][camera]["parts"][part_index]["start"]) + seconds(local)
             + (seconds(project["offset"]) if camera else 0))
+
+
+def activity_navigation(project, camera, runs, at):
+    """Skip only committed empty coverage, including contiguous camera parts."""
+    location = locate(project, camera, at)
+    if location is None:
+        return 'gap', None
+    index, local = location
+    parts = project['tracks'][camera]['parts']
+    empty_here = False
+    for current in range(index, len(parts)):
+        part = parts[current]
+        run = runs[current] if current < len(runs) else None
+        duration = float(seconds(part['duration']))
+        position = float(local) if current == index else 0.
+        if not run:
+            return ('empty' if empty_here else 'missing'), None
+        if not run['start'] <= position < run['covered_until']:
+            return ('empty' if empty_here else 'uncovered'), None
+        unknown = any(begin <= position < end for begin, end in run.get('unknown_intervals', []))
+        active = any(begin <= position < end for begin, end in run['intervals'])
+        if unknown or active:
+            if empty_here:
+                return 'empty', float(camera_time(project, camera, current, position))
+            return ('unknown' if unknown else 'active'), None
+        empty_here = True
+        # A padded activity entry just ahead is reached by normal playback.
+        # Do not jump past it to a later entry or the next recording part.
+        if any(position < begin <= position + .05 and begin < duration for begin, end in run['intervals']):
+            return 'empty', None
+        target = next_activity(run['intervals'], position, run['start'], min(duration, run['covered_until']))
+        if target is not None and target < duration:
+            return 'empty', float(camera_time(project, camera, current, target))
+        if run['covered_until'] < duration - 1e-6 or current + 1 == len(parts):
+            return 'empty', None
+        following = parts[current + 1]
+        if seconds(following['start']) != seconds(part['start']) + seconds(part['duration']):
+            return 'empty', None
+    return 'empty', None
 
 
 def cut_spans(project, begin, end):

@@ -100,6 +100,7 @@ class MulticamStage(QWidget):
         self.cards = [CameraCard(index, self) for index in range(2)]
         self.fullscreen = False
         self.primary = 0
+        self.secondary_visible = True
         self.pip = {"x": 1., "y": 0., "width": .28}
         self.setStyleSheet("MulticamStage {background:black;}")
         for index, card in enumerate(self.cards):
@@ -117,8 +118,10 @@ class MulticamStage(QWidget):
             return True
         return super().eventFilter(watched, event)
 
-    def configure(self, primary, pip, fullscreen=None):
+    def configure(self, primary, pip, fullscreen=None, secondary_visible=None):
         self.primary, self.pip = primary, dict(pip)
+        if secondary_visible is not None:
+            self.secondary_visible = secondary_visible
         if fullscreen is not None:
             self.fullscreen = fullscreen
         self.layout_cards()
@@ -132,10 +135,13 @@ class MulticamStage(QWidget):
             return
         width, height = self.width(), self.height()
         for index, card in enumerate(self.cards):
+            card.setVisible(self.secondary_visible or index == self.primary)
             card.footer.setVisible(self.fullscreen and index != self.primary)
             card.title.setVisible(not self.fullscreen or index != self.primary)
             card.title.setCursor(Qt.CursorShape.SizeAllCursor if self.fullscreen and index != self.primary else Qt.CursorShape.ArrowCursor)
-        if self.fullscreen:
+        if not self.secondary_visible:
+            self.cards[self.primary].setGeometry(0, 0, width, height)
+        elif self.fullscreen:
             self.cards[self.primary].setGeometry(0, 0, width, height)
             self.cards[self.primary].lower()
             pip_width = min(width, max(120, round(width * self.pip["width"])))

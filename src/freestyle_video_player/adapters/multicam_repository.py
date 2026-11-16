@@ -1,6 +1,7 @@
 """Paired cuts and immutable camera snapshots, using the library's SQL owner."""
 
 import json
+import hashlib
 import os
 from pathlib import Path
 from uuid import uuid4
@@ -10,6 +11,7 @@ from freestyle_video_player.adapters.files import assert_identity, signature
 from freestyle_video_player.domain.clips import rational
 from freestyle_video_player.domain.multicam import validate_project, cut_spans, seconds
 from freestyle_video_player.domain.notes import apply_note_defaults, validate_required_fields
+from freestyle_video_player.domain.processing import ANALYSIS_POLICY, analysis_config
 
 
 def pack(value):
@@ -55,10 +57,37 @@ class MulticamRepository:
 
     def save_multicam_state(self, project_id, values):
         project = self.multicam_project(project_id)
-        for key in ("position", "draft", "primary", "pip"):
+        for key in ("position", "draft", "primary", "pip", "secondary_visible", "activity_mode"):
             if key in values:
                 project[key] = values[key]
         return self.save_multicam_project(project)
+
+    def multicam_activity(self, project_id, camera):
+        track = self.multicam_project(project_id)['tracks'][camera]
+        result = []
+        for part in track['parts']:
+            assert_identity(part['path'], part['identity'])
+            with self.transaction():
+                source, _ = self._camera_source(part)
+            config = analysis_config(self._setting('analysis:' + source['id'], {}))
+            run = None
+            for row in self.connection.execute('SELECT * FROM activity_runs WHERE source_revision_id=? ORDER BY updated_at DESC, rowid DESC', (source['id'],)):
+                expected = hashlib.sha256(pack({'source': source['signature'], 'config': config,
+                    'model': row['model_sha256'], 'policy': ANALYSIS_POLICY, 'start': round(row['start'], 3)}).encode()).hexdigest()
+                if row['cache_key'] == expected:
+                    run = self.analysis_view(row['id'])
+                    break
+            result.append({'run': run, 'config': config})
+        return result
+
+    def start_multicam_analysis(self, project_id, camera, part_index, config, model_sha256, start=0.):
+        part = self.multicam_project(project_id)['tracks'][camera]['parts'][part_index]
+        assert_identity(part['path'], part['identity'])
+        config = analysis_config(config)
+        with self.transaction():
+            source, _ = self._camera_source(part)
+            self._set('analysis:' + source['id'], config)
+        return self._start_source_analysis(source, config, model_sha256, start)
 
     def _camera_source(self, part):
         """Register within the caller's transaction, preserving active tokens."""

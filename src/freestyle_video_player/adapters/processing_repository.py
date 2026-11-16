@@ -96,6 +96,9 @@ class ProcessingRepository:
     def start_analysis(self, token, config, model_sha256, start=0.0):
         session = self._session(token)
         source = self._source(session["source_revision_id"], session["path"])
+        return self._start_source_analysis(source, config, model_sha256, start)
+
+    def _start_source_analysis(self, source, config, model_sha256, start=0.0):
         from freestyle_video_player.adapters.files import assert_identity
         assert_identity(source["path"], source["identity"])
         config = analysis_config(config)
