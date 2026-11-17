@@ -313,7 +313,8 @@ class CameraAlignmentDialog(QDialog):
             row.addWidget(actual)
             layout.addLayout(row)
             navigation = QHBoxLayout()
-            for delta, text in ((-60, "−1 мин"), (-10, "−10 с"), (10, "+10 с"), (60, "+1 мин")):
+            for delta, text in ((-60, "−1 мин"), (-10, "−10 с"), (-1, "−1 с"),
+                                (1, "+1 с"), (10, "+10 с"), (60, "+1 мин")):
                 button = QPushButton(tr(text))
                 button.clicked.connect(lambda checked=False, index=camera, step=delta: self.jump(index, step))
                 navigation.addWidget(button)
