@@ -231,6 +231,10 @@
     "en": "Restore defaults",
     "es": "Restablecer valores"
   },
+  "Вернуться в окно": {
+    "en": "Exit full screen",
+    "es": "Salir de pantalla completa"
+  },
   "Весь кадр": {
     "en": "Full frame",
     "es": "Todo el fotograma"
@@ -262,6 +266,10 @@
   "Включите воспроизведение: пустые участки будут пропускаться до следующего появления каякера. Режим «Пустые участки: 8×» ускоряет их просмотр. «Обычный просмотр» выключает автопропуск.": {
     "en": "Start playback: empty sections will be skipped to the next kayaker. “Empty sections: 8×” speeds them up. “Normal playback” turns auto-skip off.",
     "es": "Inicie la reproducción: se omitirán los tramos vacíos hasta el siguiente kayakista. «Tramos vacíos: 8×» los acelera. «Reproducción normal» desactiva el salto automático."
+  },
+  "Возвращён совместимый вывод: {v0}": {
+    "en": "Returned to compatible output: {v0}",
+    "es": "Restaurada salida compatible: {v0}"
   },
   "Воспроизведение": {
     "en": "Playing",
@@ -303,6 +311,14 @@
     "en": "All files saved and verified.",
     "es": "Todos los archivos se han guardado y verificado."
   },
+  "Все фрагменты текущей записи, включая другие страницы списка": {
+    "en": "All clips in this recording, including other list pages",
+    "es": "Todos los clips de esta grabación, incluidas otras páginas de la lista"
+  },
+  "Все фрагменты текущей сессии с обеих камер": {
+    "en": "All clips in this session from both cameras",
+    "es": "Todos los clips de esta sesión desde ambas cámaras"
+  },
   "Второй ракурс (две камеры)": {
     "en": "Second view (two cameras)",
     "es": "Segunda vista (dos cámaras)"
@@ -342,6 +358,10 @@
   "Выберите файл JSON": {
     "en": "Select a JSON file",
     "es": "Seleccione un archivo JSON"
+  },
+  "Выберите фрагмент для заметки": {
+    "en": "Select a clip for the note",
+    "es": "Seleccione un clip para la nota"
   },
   "Выберите фрагмент справа: «Заметка…» или «Записать голосовую заметку».": {
     "en": "Select a clip on the right: “Note…” or “Record voice note”.",
@@ -423,6 +443,10 @@
     "en": "Choose export folder…",
     "es": "Elegir carpeta de exportación…"
   },
+  "Вывод как в обычном плеере": {
+    "en": "Regular player output",
+    "es": "Salida del reproductor normal"
+  },
   "Выделите область катания и запустите анализ всей записи. По умолчанию — одна проверка раз в 2 секунды (0,5 проверки/с). Для анализа нужна выбранная модель YOLO; её папка указывается в меню «Автопропуск».": {
     "en": "Select the training area and analyze the entire recording. The default is one check every 2 seconds (0.5 checks/s). Analysis needs a YOLO model, selected in the Auto-skip menu.",
     "es": "Seleccione la zona de entrenamiento y analice la grabación completa. Por defecto se comprueba cada 2 segundos (0,5 comprobaciones/s). El análisis necesita un modelo YOLO, seleccionado en Salto automático."
@@ -492,8 +516,8 @@
     "es": "No se encontró más actividad"
   },
   "Два ракурса": {
-    "en": "Two angles",
-    "es": "Dos ángulos"
+    "en": "Two views",
+    "es": "Dos vistas"
   },
   "Две камеры": {
     "en": "Two cameras",
@@ -546,6 +570,10 @@
   "Для нескольких фрагментов используйте Ctrl или Shift при выборе. Укажите папку экспорта. Карточка под кнопкой покажет номер клипа, этап и прогресс. После сообщения «Экспорт завершён» нажмите «Открыть папку». Файлы разложены по имени и трюку.": {
     "en": "Use Ctrl or Shift to select multiple clips. Choose an export folder. The card below the button shows the clip number, stage and progress. After “Export complete”, click “Open folder”. Files are organized by name and trick.",
     "es": "Use Ctrl o Mayús para seleccionar varios fragmentos. Elija una carpeta de exportación. La tarjeta bajo el botón muestra el número de fragmento, la etapa y el progreso. Tras «Exportación completada», pulse «Abrir carpeta». Los archivos se organizan por nombre y truco."
+  },
+  "Для одного ракурса использовать вывод обычного плеера. Для двух остаётся совместимый режим.": {
+    "en": "Use the regular player output for one view. Two views keep compatible output.",
+    "es": "Usar la salida del reproductor normal para una vista. Dos vistas mantienen la salida compatible."
   },
   "Для папки нужно непустое имя": {
     "en": "A folder needs a non-empty name",
@@ -1567,6 +1595,10 @@
     "en": "Run this command once from the project source folder. Preparation needs internet; transcription then works offline.",
     "es": "Ejecute este comando una vez desde la carpeta del proyecto. La preparación necesita internet; después, la transcripción funciona sin conexión."
   },
+  "Один ракурс": {
+    "en": "One view",
+    "es": "Una vista"
+  },
   "Ожидаем видеодвижок": {
     "en": "Waiting for video engine",
     "es": "Esperando al motor de vídeo"
@@ -2199,6 +2231,10 @@
     "en": "Retry saving the previous audio through the Notes menu first",
     "es": "Reintente guardar el audio anterior desde Notas"
   },
+  "Совместимый вывод": {
+    "en": "Compatible output",
+    "es": "Salida compatible"
+  },
   "Совместить камеры": {
     "en": "Align cameras",
     "es": "Alinear cámaras"
@@ -2226,6 +2262,10 @@
   "Сохранение аудио…": {
     "en": "Saving audio…",
     "es": "Guardando audio…"
+  },
+  "Сохраните или отмените текущую заметку перед открытием другой": {
+    "en": "Save or cancel the current note before opening another",
+    "es": "Guarde o cancele la nota actual antes de abrir otra"
   },
   "Сохраните интересный фрагмент": {
     "en": "Save an interesting clip",
@@ -2383,6 +2423,10 @@
     "en": "Acceleration: {v0}",
     "es": "Aceleración: {v0}"
   },
+  "Ускорять один ракурс": {
+    "en": "Accelerate single view",
+    "es": "Acelerar una vista"
+  },
   "Устаревший запрос кадра": {
     "en": "Stale frame request",
     "es": "Solicitud de fotograma caducada"
@@ -2434,6 +2478,10 @@
   "Фрагменты · {v0}": {
     "en": "Clips · {v0}",
     "es": "Fragmentos · {v0}"
+  },
+  "Фрагменты сохраняются с обеих камер": {
+    "en": "Clips are saved from both cameras",
+    "es": "Los clips se guardan desde ambas cámaras"
   },
   "Хеш исходника изменился; прежняя разметка сохранена отдельно": {
     "en": "Source hash changed; previous annotations are saved separately",
@@ -2526,6 +2574,10 @@
   "Экспорт уже идёт; дождитесь завершения или отмените его": {
     "en": "An export is already running; wait or cancel it",
     "es": "Ya hay una exportación en curso; espere o cancélela"
+  },
+  "Экспортировать всё…": {
+    "en": "Export all…",
+    "es": "Exportar todo…"
   },
   "Экспортировать выбранные фрагменты": {
     "en": "Export selected clips",

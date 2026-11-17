@@ -50,6 +50,20 @@ class MulticamController:
             self._needs_seek = [True, True]
             self._recovering.clear()
 
+    def replace_controllers(self, controllers):
+        """Recreate presentation without changing the timeline or cut draft."""
+        self._position, self._anchor = self.position, None
+        self._player_clock = False
+        self.controllers = list(controllers)
+        self.indices = [None, None]
+        self._needs_seek = [True, True]
+        self._samples = [None, None]
+        self._recovering.clear()
+        self._muted = [None, None]
+        self._drift_streak = [0, 0]
+        self.error = ''
+        self._audio()
+
     @property
     def position(self):
         elapsed = max(0., self.clock() - self._anchor) if self._anchor is not None else 0.

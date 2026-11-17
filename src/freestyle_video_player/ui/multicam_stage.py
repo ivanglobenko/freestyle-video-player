@@ -5,7 +5,7 @@ from PySide6.QtWidgets import QHBoxLayout, QSizePolicy, QStackedLayout, QStacked
 
 from freestyle_video_player.application.i18n import tr
 from freestyle_video_player.ui.localized_widgets import QFrame, QLabel, QWidget
-from freestyle_video_player.ui.video_surface import make_video_surface
+from freestyle_video_player.ui.video_surface import focus_video_surface, make_video_surface
 
 
 class DragLabel(QLabel):
@@ -42,7 +42,7 @@ class DragLabel(QLabel):
 
 
 class CameraCard(QFrame):
-    def __init__(self, camera, parent):
+    def __init__(self, camera, parent, composite=True):
         super().__init__(parent)
         self.setStyleSheet("CameraCard {background:#090d12; border:1px solid #344456;}")
         layout = QVBoxLayout(self)
@@ -58,7 +58,7 @@ class CameraCard(QFrame):
         self.empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.empty.setWordWrap(True)
         self.empty.setStyleSheet("background:#090d12;")
-        self.surface = make_video_surface(composite=True)
+        self.surface = make_video_surface(composite=composite)
         self.surface.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         if not hasattr(self.surface, "attach_player"):
             self.setAttribute(Qt.WidgetAttribute.WA_NativeWindow)
@@ -90,7 +90,6 @@ class CameraCard(QFrame):
         if not present and self.empty.text() != str(text):
             self.empty.setText(text)
 
-
 class MulticamStage(QWidget):
     double_clicked = Signal()
     pip_changed = Signal(object)
@@ -104,6 +103,10 @@ class MulticamStage(QWidget):
         self.secondary_visible = True
         self.pip = {"x": 1., "y": 0., "width": .28}
         self.setStyleSheet("MulticamStage {background:black;}")
+        self.connect_cards()
+        self.layout_cards()
+
+    def connect_cards(self):
         for index, card in enumerate(self.cards):
             card.title.dragged.connect(lambda delta, camera=index: self.drag(camera, delta))
             card.grip.dragged.connect(lambda delta, camera=index: self.resize_pip(camera, delta))
@@ -111,11 +114,10 @@ class MulticamStage(QWidget):
             card.grip.finished.connect(lambda: self.pip_changed.emit(dict(self.pip)))
             card.title.setToolTip(tr("В полном экране перетащите заголовок второго видео"))
             card.surface.installEventFilter(self)
-        self.layout_cards()
 
     def eventFilter(self, watched, event):
         if event.type() == QEvent.Type.MouseButtonPress and event.button() == Qt.MouseButton.LeftButton:
-            watched.setFocus(Qt.FocusReason.MouseFocusReason)
+            focus_video_surface(watched)
         if event.type() == QEvent.Type.MouseButtonDblClick and event.button() == Qt.MouseButton.LeftButton:
             self.double_clicked.emit()
             return True
@@ -127,6 +129,17 @@ class MulticamStage(QWidget):
             self.secondary_visible = secondary_visible
         if fullscreen is not None:
             self.fullscreen = fullscreen
+        self.layout_cards()
+
+    def replace_surfaces(self, native_single=False):
+        # Recreate the parents too: a native HWND parent must not remain above
+        # the Qt-composited PiP after switching back to the compatible output.
+        for card in self.cards:
+            card.hide()
+            card.deleteLater()
+        self.cards = [CameraCard(camera, self, composite=not (native_single and camera == self.primary))
+                      for camera in range(2)]
+        self.connect_cards()
         self.layout_cards()
 
     def resizeEvent(self, event):

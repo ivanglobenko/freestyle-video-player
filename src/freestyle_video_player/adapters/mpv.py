@@ -130,10 +130,11 @@ class MpvPlayer:
         "video-params/w": 4, "video-params/h": 4,
         "frame-drop-count": 4, "decoder-frame-drop-count": 4,
         "hwdec-current": 1, "video-codec": 1, "mpv-version": 1, "demuxer-start-time": 5,
+        'current-vo': 1,
     }
 
     def __init__(self, window_id: int | None, library=None, hwdec="auto", headless=False,
-                 software_rendering=False):
+                 software_rendering=False, native_rendering=False):
         if C.sizeof(C.c_void_p) != 8:
             raise BackendUnavailable(tr("Для прототипа нужен Python x64"))
         self.library_path = resolve_library(library)
@@ -171,6 +172,16 @@ class MpvPlayer:
                     options["hwdec"] = "auto-copy"
                 options.update({"sws-scaler": "fast-bilinear", "sws-fast": "yes",
                                 "sws-allow-zimg": "no"})
+            if native_rendering and window_id is not None:
+                # Do not silently fall through to SDL, which cannot embed in
+                # our video parent. Failed GPU initialization returns to the
+                # compatible preview in the application.
+                options['vo'] = 'gpu'
+                allow_sw = os.environ.get('FVP_GPU_SW') == 'yes'
+                if sys.platform == 'win32':
+                    options.update({'gpu-api': 'd3d11', 'd3d11-warp': 'auto' if allow_sw else 'no'})
+                elif allow_sw:
+                    options['gpu-sw'] = 'yes'
             if headless:
                 options.update(vo="null", ao="null")
             elif self.requires_render:
@@ -211,6 +222,7 @@ class MpvPlayer:
     def _enable_video_mouse(self):
         client = json.dumps(_text(self._lib.mpv_client_name(self._handle)))
         self.command(("define-section", "fvp-video-mouse",
+                      f"MBTN_LEFT script-message-to {client} fvp-video-focus\n"
                       f"MBTN_LEFT_DBL script-message-to {client} fvp-video-double-click", "force"), 0)
         self.command(("enable-section", "fvp-video-mouse"), 0)
 
@@ -347,8 +359,10 @@ class MpvPlayer:
                 result.append(PlayerEvent("loaded", generation))
             elif event.event_id == 16 and event.data:
                 message = C.cast(event.data, C.POINTER(_ClientMessage)).contents
-                if message.num_args == 1 and message.args and _text(message.args[0]) == "fvp-video-double-click":
-                    result.append(PlayerEvent("video_double_click", generation))
+                if message.num_args == 1 and message.args:
+                    kind = {'fvp-video-double-click': 'video_double_click', 'fvp-video-focus': 'video_focus'}.get(_text(message.args[0]))
+                    if kind:
+                        result.append(PlayerEvent(kind, generation))
             elif event.event_id == 21:
                 # Observed time-pos notifications can lag playback-restart.
                 # Confirm the settled position asynchronously before allowing

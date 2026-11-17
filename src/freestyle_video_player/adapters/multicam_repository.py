@@ -192,9 +192,21 @@ class MulticamRepository:
         return plans
 
     def prepare_multicam_export(self, cut_ids, export_root):
-        from freestyle_video_player.adapters.library import now
         if not 1 <= len(cut_ids) <= 50:
             raise ValueError(tr("Выберите от 1 до 50 фрагментов"))
+        return self._prepare_camera_exports(cut_ids, export_root)
+
+    def prepare_all_multicam_export(self, project_id, export_root):
+        self.multicam_project(project_id)
+        ids = [row[0] for row in self.connection.execute(
+            'SELECT m.id FROM multicam_cuts m JOIN clips c ON c.id=m.clip_id '
+            'WHERE m.project_id=? AND c.deleted_at IS NULL ORDER BY m.created_at', (project_id,))]
+        if not ids:
+            raise ValueError(tr('Нет фрагментов для экспорта'))
+        return self._prepare_camera_exports(ids, export_root)
+
+    def _prepare_camera_exports(self, cut_ids, export_root):
+        from freestyle_video_player.adapters.library import now
         plans = [plan for cut_id in dict.fromkeys(cut_ids) for plan in self._multicam_plans(cut_id, export_root)]
         with self.transaction():
             for plan in plans:

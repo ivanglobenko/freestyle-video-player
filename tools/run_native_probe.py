@@ -49,6 +49,10 @@ def main():
                     container.mux(packet)
         before = {path: hashlib.sha256(path.read_bytes()).hexdigest() for path in media_files}
         env = {**os.environ, "QT_QPA_PLATFORM": "cocoa" if sys.platform == "darwin" else "windows" if sys.platform == "win32" else "xcb"}
+        if args.multicam:
+            # CI validates the output API and transitions even without a GPU.
+            # It is explicitly not acceptance on a physical Intel adapter.
+            env['FVP_GPU_SW'] = 'yes'
         args.report.unlink(missing_ok=True)
         command = [sys.executable, "-m", "freestyle_video_player"] if args.source else [str(args.executable.resolve())]
         completed = subprocess.run([*command, *map(str, media_files), "--probe-multicam" if args.multicam else "--probe", "--hwdec", "no",
@@ -70,7 +74,7 @@ def main():
             failures = [step for result in results for step in result.get("steps", []) if not step.get("passed")]
             raise RuntimeError("Native playback probe failed: " + json.dumps(failures, ensure_ascii=False))
         if args.multicam and (len(results) != 1 or results[0].get("kind") != "two-camera-installed-probe"
-                or len(results[0].get("steps", [])) != 34 or not all(step.get("passed") for step in results[0]["steps"])
+                or len(results[0].get("steps", [])) != 42 or not all(step.get("passed") for step in results[0]["steps"])
                 or len(results[0].get("exported_videos", [])) != 2):
             raise RuntimeError("Incomplete two-camera acceptance report")
         if before != {path: hashlib.sha256(path.read_bytes()).hexdigest() for path in media_files}:

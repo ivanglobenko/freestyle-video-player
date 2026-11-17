@@ -3,6 +3,7 @@
 from pathlib import Path
 from types import SimpleNamespace
 import json
+import os
 import sys
 import time
 
@@ -56,15 +57,25 @@ class MulticamProbe(QObject):
             ('hide_secondary_preview', lambda: self.key(self.window.primary, Qt.Key.Key_2,
                 Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier),
              lambda: self.settled() and not self.window.stage.cards[1].isVisible()),
+            ('single_regular_player_output', lambda: self.window.single_gpu.setChecked(True), self.single_output_ready),
+            ('single_fullscreen_controls', self.single_fullscreen, lambda: self.window.isFullScreen() and self.window.view_bar.isVisible()),
+            ('single_regular_output_pixels', lambda: None, self.single_picture),
+            ('leave_single_fullscreen', lambda: self.key(self.window.stage.cards[0].surface, Qt.Key.Key_Escape),
+             lambda: not self.window.isFullScreen()),
             ("seek_cut_in", lambda: self.window.seek(self.first_duration - .4), self.settled),
             ("paired_in", lambda: self.key(self.window.cuts, Qt.Key.Key_I), lambda: self.window.draft is not None and not self.window.pending),
             ("seek_cut_out", lambda: self.window.seek(self.first_duration + 1.6), self.settled),
             ("atomic_paired_out", lambda: self.key(self.window.cuts, Qt.Key.Key_O), lambda: bool(self.window.project.get("cuts")) and not self.window.pending),
             ("optional_note_fields", self.note_settings, lambda: not self.window.pending),
+            ('note_editor_fullscreen', self.single_fullscreen, lambda: self.window.isFullScreen() and self.window.view_bar.isVisible()),
+            ('open_paired_note_editor', lambda: self.window.note_view_button.click(), self.note_opened),
+            ('save_paired_note', self.save_note, self.note_saved),
             ("spawn_two_camera_export", self.export, self.exported),
             ('restore_secondary_preview', lambda: self.key(self.window.stage.cards[0].surface, Qt.Key.Key_2,
                 Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier),
              lambda: self.settled() and self.window.stage.cards[1].isVisible()),
+            ('compatible_output_after_two_views', lambda: None,
+             lambda: not self.window._native_single and self.capture('compatible-after-single-output')),
             ("close_camera_session", lambda: self.window.close(), lambda: self.window is None),
             ("restore_camera_session", owner.open_multicam, lambda: self.settled() and bool(self.window.project.get("cuts"))),
             ("restored_pip_and_pair", self.restored, lambda: True),
@@ -306,11 +317,62 @@ class MulticamProbe(QObject):
         self.window.submit("probe_settings", "save_note_settings", {"require_trick": False, "require_description": False,
                                                                    "default_athlete": "Native camera probe"})
 
+    def single_output_ready(self):
+        if not self.window._native_single or not self.settled():
+            return False
+        properties = self.window.controller.controllers[self.window.stage.primary].state.properties
+        renderer = self.window.stage.cards[self.window.stage.primary].surface
+        if properties.get('current-vo') not in ('gpu', 'gpu-next', 'direct3d', 'direct3d_shaders') and not (
+                properties.get('current-vo') == 'libmpv' and getattr(renderer, 'uses_opengl', False)):
+            return False
+        self.result['single_output'] = {'current_vo': properties['current-vo'], 'hwdec': properties.get('hwdec-current'),
+                                       'software_gpu_allowed': os.environ.get('FVP_GPU_SW') == 'yes',
+                                       'scope': 'regular output path; not physical Intel performance acceptance'}
+        return True
+
+    def single_fullscreen(self):
+        self.key(self.window.stage.cards[self.window.stage.primary].surface, Qt.Key.Key_F11)
+
+    def single_picture(self):
+        window = self.window
+        image = window.screen().grabWindow(0).toImage()
+        point = window.stage.cards[window.stage.primary].surface.mapToGlobal(QPoint(
+            window.stage.cards[window.stage.primary].surface.width() // 4,
+            window.stage.cards[window.stage.primary].surface.height() // 2))
+        screen = window.screen().geometry()
+        scale = image.width() / screen.width()
+        color = image.pixelColor(round((point.x() - screen.left()) * scale), round((point.y() - screen.top()) * scale))
+        if color.red() < color.green() + 50:
+            return False
+        image.save(str(self.report_dir / 'multicam-single-fullscreen.png'))
+        return True
+
+    def note_opened(self):
+        dialog = self.owner._note_dialog
+        return bool(dialog and dialog.isVisible() and dialog.parentWidget() is self.window)
+
+    def save_note(self):
+        dialog = self.owner._note_dialog
+        dialog.text.setPlainText('Shared note from two-camera editor')
+        dialog.trick.setText('Pan Am')
+        dialog.save()
+
+    def note_saved(self):
+        note = self.window.project['cuts'][0]['clip'].get('note') or {}
+        return self.owner._note_dialog is None and note.get('edited_text') == 'Shared note from two-camera editor'
+
     def export(self):
         cut = self.window.project["cuts"][0]
         if not all(len(spans) == 2 for spans in cut["spans"]):
             raise ValueError("The synthetic paired cut did not cross both camera part boundaries")
-        self.owner.processing.export_multicam([cut["id"]], self.report_dir / "multicam-export")
+        self.window.cuts.clearSelection()
+        from freestyle_video_player.ui.multicam_window import QFileDialog
+        choose = QFileDialog.getExistingDirectory
+        QFileDialog.getExistingDirectory = staticmethod(lambda *args, **kwargs: str(self.report_dir / 'multicam-export'))
+        try:
+            self.window.export_all_view_button.click()
+        finally:
+            QFileDialog.getExistingDirectory = choose
 
     def exported(self):
         progress = self.owner.processing.export_progress

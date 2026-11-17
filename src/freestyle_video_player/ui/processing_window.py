@@ -182,6 +182,10 @@ class ProcessingWindowMixin:
         self.clip_panel.export_button.setAccessibleName(tr("Экспортировать выбранные фрагменты"))
         self.clip_panel.export_button.clicked.connect(self.export_selected)
         self.clip_panel.layout().insertWidget(self.clip_panel.layout().count() - 3, self.clip_panel.export_button)
+        self.clip_panel.export_all_button = QPushButton(tr('Экспортировать всё…'))
+        self.clip_panel.export_all_button.setToolTip(tr('Все фрагменты текущей записи, включая другие страницы списка'))
+        self.clip_panel.export_all_button.clicked.connect(self.export_all)
+        self.clip_panel.layout().insertWidget(self.clip_panel.layout().indexOf(self.clip_panel.export_button) + 1, self.clip_panel.export_all_button)
         self.export_panel = ExportStatusPanel()
         self.export_panel.cancel_requested.connect(self.processing.cancel_exports)
         self.clip_panel.layout().insertWidget(self.clip_panel.layout().indexOf(self.clip_panel.export_button) + 1, self.export_panel)
@@ -301,6 +305,12 @@ class ProcessingWindowMixin:
         return root
 
     def export_selected(self):
+        self.export_clips(False)
+
+    def export_all(self):
+        self.export_clips(True)
+
+    def export_clips(self, all_clips):
         try:
             if self._clip_closing or not self.clip_feature.ready:
                 return
@@ -309,11 +319,13 @@ class ProcessingWindowMixin:
             if self.processing.export_busy:
                 raise ValueError(tr("Экспорт уже идёт; дождитесь завершения или отмените его"))
             clip_ids = self.clip_panel.selected_ids()
-            if not clip_ids:
+            if all_clips and not (self.clip_feature.snapshot or {}).get('total_clips', 0):
+                raise ValueError(tr('Нет фрагментов для экспорта'))
+            if not all_clips and not clip_ids:
                 raise ValueError(tr("Выберите фрагменты в списке; Ctrl/Shift — несколько"))
             root = self.processing.settings.get("export_root") or self.choose_export_root()
             if root:
-                self.processing.export(clip_ids, root)
+                self.processing.export_all(root) if all_clips else self.processing.export(clip_ids, root)
                 self.refresh_export_controls()
                 self.statusBar().showMessage(tr("Экспорт поставлен в очередь"))
         except (RuntimeError, ValueError, OSError) as error:
@@ -329,6 +341,9 @@ class ProcessingWindowMixin:
         self.clip_panel.export_button.setEnabled(bool(self.clip_panel.selected_ids()) and self.clip_feature.ready
                                                 and not self._clip_closing and not busy
                                                 and not (self.voice and (self.voice.busy or self._voice_pending)))
+        self.clip_panel.export_all_button.setEnabled(bool((self.clip_feature.snapshot or {}).get('total_clips'))
+            and self.clip_feature.ready and not self._clip_closing and not busy
+            and not (self.voice and (self.voice.busy or self._voice_pending)))
 
     def cancel_processing(self):
         self.processing.cancel()

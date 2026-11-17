@@ -44,6 +44,17 @@ class ProcessingRepository:
     def prepare_export(self, token, clip_ids, export_root):
         if not clip_ids or len(clip_ids) > 50:
             raise ValueError(tr("Выберите от 1 до 50 фрагментов"))
+        return self._prepare_exports(token, clip_ids, export_root)
+
+    def prepare_all_export(self, token, export_root):
+        session = self._session(token)
+        ids = [row[0] for row in self.connection.execute(
+            'SELECT id FROM clips WHERE session_id=? AND deleted_at IS NULL ORDER BY created_at', (session['id'],))]
+        if not ids:
+            raise ValueError(tr('Нет фрагментов для экспорта'))
+        return self._prepare_exports(token, ids, export_root)
+
+    def _prepare_exports(self, token, clip_ids, export_root):
         session = self._session(token)
         settings = self.note_settings()
         plans = []

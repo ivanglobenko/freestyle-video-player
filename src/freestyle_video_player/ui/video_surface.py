@@ -11,6 +11,18 @@ from freestyle_video_player.adapters.mpv_render import OpenGLRenderer
 from freestyle_video_player.ui.localized_widgets import QFrame
 
 
+def focus_video_surface(surface):
+    surface.setFocus(Qt.FocusReason.OtherFocusReason)
+    if sys.platform == 'win32' and not hasattr(surface, 'attach_player'):
+        # A foreign mpv child HWND may own OS focus while Qt still considers
+        # its parent focused. Explicitly return native keyboard focus to Qt.
+        import ctypes as C
+        from ctypes import wintypes as W
+        user = C.WinDLL('user32', use_last_error=True)
+        user.SetFocus.argtypes, user.SetFocus.restype = [W.HWND], W.HWND
+        user.SetFocus(int(surface.winId()))
+
+
 class VideoSurface(QOpenGLWidget):
     uses_opengl = True
     frame_requested = Signal()

@@ -78,6 +78,8 @@ class VoiceWindowMixin:
         self._voice_epoch = 0
         self._voice_pending = {}
         self._note_dialog = self._dictionary_dialog = None
+        self._note_open_requests = {}
+        self._last_note_request = None
         self._note_settings_dialog = None
         self._voice_shutdown_started = False
         self._mic_permission_pending = False
@@ -171,12 +173,40 @@ class VoiceWindowMixin:
         except (RuntimeError, ValueError, OSError) as error:
             self.statusBar().showMessage(str(error))
 
-    def open_note(self, clip):
+    def open_note(self, clip, *, parent=None):
         if self.voice:
+            parent = parent or self
+            if self._note_dialog:
+                dialog = self._note_dialog
+                if dialog.note['clip_id'] == clip['id'] or dialog.dirty or dialog.saving:
+                    if dialog.note['clip_id'] != clip['id']:
+                        dialog.status.setText(tr('Сохраните или отмените текущую заметку перед открытием другой'))
+                    self.raise_note_dialog(dialog)
+                    return
+                dialog.close()
             if self.controller:
                 self.controller.pause()
             self.user_transport_changed()
-            self.voice.note_for_clip(clip["id"])
+            for request, (target, clip_id) in self._note_open_requests.items():
+                if target is parent and clip_id == clip['id']:
+                    self._last_note_request = request
+                    return
+            request = self.voice.note_for_clip(clip["id"])
+            self._note_open_requests[request] = (parent, clip['id'])
+            self._last_note_request = request
+
+    def raise_note_dialog(self, dialog):
+        if dialog.isMinimized():
+            dialog.showNormal()
+        elif not dialog.isVisible():
+            dialog.show()
+        dialog.raise_()
+        dialog.activateWindow()
+        dialog.text.setFocus(Qt.FocusReason.OtherFocusReason)
+
+    def note_dialog_finished(self, dialog):
+        if self._note_dialog is dialog:
+            self._note_dialog = None
 
     def begin_voice(self, clip_id, lease):
         if sys.platform == "darwin":
@@ -323,6 +353,12 @@ class VoiceWindowMixin:
             if kind == "dictionary_saved":
                 self.voice_label.setText(event["message"])
             if kind in ("voice_state", "voice_message", "voice_error"):
+                if kind == 'voice_error':
+                    pending = self._note_open_requests.pop(event.get('request_id'), None)
+                    if pending:
+                        target = pending[0]
+                        if target is self or target is multicam:
+                            target.statusBar().showMessage(event['message'])
                 self.voice_label.setText(event["message"])
                 if kind == "voice_state":
                     self.voice_label.setStyleSheet("color:#ff8585" if event["state"] == "recording" else "")
@@ -352,10 +388,21 @@ class VoiceWindowMixin:
                     else:
                         self.controller.play()
             elif kind == "note_open":
-                dialog = NoteDialog(event["note"], self.voice, multicam or self)
+                request = event.get('request_id')
+                pending = self._note_open_requests.pop(request, None)
+                if pending and (request != self._last_note_request or self._clip_closing):
+                    continue
+                parent = pending[0] if pending else (multicam or self)
+                if parent is not self and (parent is not multicam or parent._closing):
+                    continue
+                if self._note_dialog:
+                    self.raise_note_dialog(self._note_dialog)
+                    continue
+                dialog = NoteDialog(event["note"], self.voice, parent)
                 self._note_dialog = dialog
-                dialog.finished.connect(lambda result: setattr(self, "_note_dialog", None))
+                dialog.finished.connect(lambda result, target=dialog: self.note_dialog_finished(target))
                 dialog.open()
+                self.raise_note_dialog(dialog)
             elif kind == "devices":
                 selected = self.device_combo.currentData()
                 self.device_combo.apply_devices(event["devices"], selected if selected is not None else self.voice.config.get("device_id", ""))

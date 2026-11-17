@@ -558,6 +558,10 @@ class PlayerWindow(OnboardingWindowMixin, FullscreenWindowMixin, ProcessingWindo
                         self.statusBar().showMessage(str(event.value["message"]))
                     elif event.kind == "video_double_click" and event.generation == self.controller.state.generation:
                         self.video_double_click("mpv")
+                    elif event.kind == 'video_focus' and event.generation == self.controller.state.generation:
+                        if self.isActiveWindow() and QApplication.activeModalWidget() is None:
+                            from freestyle_video_player.ui.video_surface import focus_video_surface
+                            focus_video_surface(self.surface)
             except (RuntimeError, OSError) as error:
                 self.controller.handle(PlayerEvent("error", self.controller.state.generation, str(error)))
         self._render()
