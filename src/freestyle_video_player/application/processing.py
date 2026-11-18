@@ -32,6 +32,7 @@ class ProcessingCoordinator:
         self.cancelled_requests = set()
         self.export_progress = None
         self._export_updates = {}
+        self._organized_roots = set()
 
     @property
     def export_busy(self):
@@ -46,6 +47,8 @@ class ProcessingCoordinator:
 
     def configure(self, values):
         self.settings = dict(values)
+        if self.settings.get('export_root'):
+            self.organize_exports(self.settings['export_root'])
         if not self.settings.get("model_path"):
             bases = [self.clips.root.parent]
             if getattr(sys, "_MEIPASS", None):
@@ -57,6 +60,12 @@ class ProcessingCoordinator:
 
     def save_settings(self, values):
         self.submit("settings", "save_processing_settings", values)
+
+    def organize_exports(self, root, retry=False):
+        root = str(Path(root).resolve())
+        if not self.closing and (retry or root not in self._organized_roots):
+            self.submit('organize_exports', 'exports_to_organize', root)
+            self._organized_roots.add(root)
 
     def export(self, clip_ids, root):
         return self._export(clip_ids, root, "prepare_export", self.clips.token)
@@ -77,6 +86,7 @@ class ProcessingCoordinator:
             raise ValueError(tr("Экспорт уже идёт; дождитесь завершения или отмените его"))
         self.export_progress = ExportProgress(clip_ids or (), root)
         try:
+            self.organize_exports(root)
             args = (*prefix, str(root)) if clip_ids is None else (*prefix, clip_ids, str(root))
             return self.submit("exports", operation, *args)
         except (RuntimeError, ValueError, OSError) as error:
@@ -93,6 +103,7 @@ class ProcessingCoordinator:
                            "config": config, "start": float(start), "token": self.clips.token})
 
     def cancel(self):
+        self._organized_roots.clear()
         if self.export_progress:
             self.export_progress.cancel()
         self.epoch += 1
@@ -127,7 +138,7 @@ class ProcessingCoordinator:
         self.epoch += 1
         retained = deque()
         for task in self.queue:
-            if task["op"] == "export":
+            if task["op"] in ("export", 'organize_exports'):
                 retained.append(task)
             elif task["op"] == "analyze":
                 self.submit("analysis_end", "end_analysis", task["id"], "cancelled")
@@ -170,6 +181,14 @@ class ProcessingCoordinator:
             if self.active and self.active["op"] == "analyze":
                 self.worker.cancel.set()
             self.queue.extend({"op": "export", "id": plan["id"], "plan": plan} for plan in value)
+        elif purpose == 'organize_exports':
+            if not cancelled and not self.closing:
+                # Each export travels separately through the bounded 1 MiB pipe.
+                self.queue.extend({'op': 'organize_exports', 'id': uuid4().hex,
+                                   'root': value['root'], 'jobs': [job]} for job in value['jobs'])
+        elif purpose == 'organized_exports':
+            self.events.append({'kind': 'processing_message',
+                                'message': tr('Служебные файлы перенесены в .freestyle: {v0} экспортов').format(v0=value)})
         elif purpose == "start_analysis":
             if cancelled or self.closing or event["context"] != self.clips.token:
                 self.submit("analysis_end", "end_analysis", value["id"], "cancelled")
@@ -228,6 +247,19 @@ class ProcessingCoordinator:
                             self.export_progress.update(task["id"], "committing")
                         state = "verified" if kind == "processing_done" else "cancelled" if event.get("cancelled") else "error"
                         self.submit("export_state", "export_result", task["id"], state, event.get("result"), event.get("message"))
+                    elif task['op'] == 'organize_exports':
+                        if kind == 'processing_done':
+                            result = event['result']
+                            if result['moved']:
+                                purpose = 'organized_exports_silent' if result['errors'] else 'organized_exports'
+                                self.submit(purpose, 'commit_export_paths', result['moved'])
+                            if result['errors']:
+                                self._organized_roots.discard(task['root'])
+                                self.events.append({'kind': 'processing_message', 'message':
+                                    tr('Часть служебных файлов оставлена на месте: {v0}').format(
+                                        v0='; '.join(item['path'] + ': ' + item['message'] for item in result['errors'][:3]))})
+                        else:
+                            self._organized_roots.discard(task['root'])
                     elif task["op"] == "analyze" and kind == "processing_error":
                         self.submit("analysis_end", "end_analysis", task["id"], "cancelled" if event.get("cancelled") else "error", event["message"])
                     if kind == "processing_error":
@@ -253,6 +285,8 @@ class ProcessingCoordinator:
                     self.submit("export_state", "export_result", task["id"], "error", None, str(error))
                 elif task["op"] == "analyze":
                     self.submit("analysis_end", "end_analysis", task["id"], "error", str(error))
+                elif task['op'] == 'organize_exports':
+                    self._organized_roots.discard(task['root'])
                 self.events.append({"kind": "processing_message", "message": str(error)})
         if self.closing and self.active and time.monotonic() - self.close_started > 10:
             self.worker.close()

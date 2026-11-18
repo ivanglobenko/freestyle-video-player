@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "freestyle-video-player"
-version = "0.8.0"
+version = "0.8.1"
 description = "Локальный плеер для разбора тренировок по фристайл-каякингу"
 readme = "README.md"
 requires-python = ">=3.12,<3.15"

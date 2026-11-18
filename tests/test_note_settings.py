@@ -73,7 +73,7 @@ def test_export_without_any_note_uses_default_name_and_empty_trick_folder(librar
     result = export_clip(plan)
     path = Path(result["video_path"])
     assert path.parent == tmp_path / "exports" / "Гость" / "Без трюка"
-    manifest = json.loads(path.with_suffix(".fvp.json").read_text(encoding="utf-8"))
+    manifest = json.loads(Path(result['metadata_path']).read_text(encoding="utf-8"))
     assert manifest["note"]["fields"]["athlete"] == "Гость"
     assert not manifest["note"].get("audio_file")
     assert repository.note_for_clip(clip_id)["fields"]["athlete"] == "Гость"

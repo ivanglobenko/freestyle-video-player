@@ -36,6 +36,10 @@ def processing_main(connection, cancel, initial):
                                          lambda phase, value: send(connection, {"kind": "processing_progress", "id": task_id,
                                                                                "phase": phase, "value": value}))
                     send(connection, {"kind": "processing_done", "id": task_id, "op": op, "result": result})
+                elif op == 'organize_exports':
+                    from freestyle_video_player.adapters.export_storage import organize_exports
+                    result = organize_exports(message['root'], message['jobs'], checkpoint)
+                    send(connection, {'kind': 'processing_done', 'id': task_id, 'op': op, 'result': result})
                 elif op == "analyze":
                     from freestyle_video_player.adapters.detection import analyze, PresenceDetector
                     if detector is None or detector_path != message["model_path"]:

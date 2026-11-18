@@ -34,6 +34,10 @@ def test_export_saves_under_athlete_element_and_verifies_vfr_picture_ids(library
         ids = [read_picture_id(frame.to_image()) for frame in container.decode(video=0)]
     assert ids == list(range(4, 21))
     manifest = json.loads(Path(result["metadata_path"]).read_text(encoding="utf-8"))
+    assert Path(result['metadata_path']).parent == tmp_path / 'Выбранная папка' / '.freestyle/assets/exports' / plan['id']
+    assert manifest['schema_version'] == 2
+    assert (Path(result['metadata_path']).parent / manifest['video']).resolve() == video
+    assert all(path.suffix == '.mp4' for path in video.parent.iterdir())
     assert manifest["note"]["fields"]["athlete"] == "Иван"
     assert manifest["verification"]["video_pts_verified"]
     assert result["verification"]["video_frames"] == 17
@@ -110,9 +114,10 @@ def test_export_carries_original_note_audio_and_dictionary(library, tmp_path):
     result = export_clip(repository.prepare_export("open-1", [clip], tmp_path / "exports")[0])
     metadata = json.loads(Path(result["metadata_path"]).read_text(encoding="utf-8"))
     audio_name = next(name for name in metadata["files"] if name.endswith(".note.wav"))
-    assert file_sha(Path(result["video_path"]).parent / audio_name) == note["audio_sha256"]
+    assert file_sha(Path(result["metadata_path"]).parent / audio_name) == note["audio_sha256"]
     assert metadata["dictionary"] == repository.dictionary()
-    assert all(file_sha(Path(result["video_path"]).parent / name) == digest for name, digest in metadata["files"].items())
+    assert all(file_sha(Path(result["metadata_path"]).parent / name) == digest for name, digest in metadata["files"].items())
+    assert all(path.suffix == '.mp4' for path in Path(result['video_path']).parent.iterdir())
 
 
 def test_analysis_cache_is_bound_to_roi_model_and_start_and_recovery_keeps_coverage(library):
@@ -205,14 +210,14 @@ def test_cancel_pending_export_preparation_and_late_model_cannot_start_tasks(tmp
     clips = Clips()
     coordinator = ProcessingCoordinator(clips)
     coordinator.export(["clip"], tmp_path)
-    request = next(iter(coordinator.requests))
+    request = next(key for key, purpose in coordinator.requests.items() if purpose == 'exports')
     coordinator.worker = Worker()
     coordinator.active = {"op": "model", "id": "model", "token": "current", "epoch": 0}
     coordinator.cancel()
     coordinator.consume({"kind": "repository", "id": request, "context": "current", "result": [{"id": "export"}]})
     coordinator.poll()
     assert not coordinator.queue and not coordinator.active
-    assert [op for op, _ in clips.calls] == ["prepare_export", "export_result"]
+    assert [op for op, _ in clips.calls] == ['exports_to_organize', "prepare_export", "export_result"]
     assert clips.calls[-1][1] == ("export", "cancelled")
 
 

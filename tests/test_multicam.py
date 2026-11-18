@@ -256,7 +256,7 @@ def test_source_replacement_and_cancel_do_not_publish_a_completed_pair(authored_
         with pytest.raises(InterruptedError):
             export_clip(plan, cancel)
         assert file_sha(plan["source"]["path"]) == original
-        assert not list((tmp_path / "exports").glob("**/*.fvp.json"))
+        assert not list((tmp_path / 'exports/.freestyle/assets/exports').glob('*/manifest.json'))
         Path(project["tracks"][1]["parts"][0]["path"]).write_bytes(b"replaced")
         with pytest.raises(ValueError, match="изменён"):
             repository.create_multicam_cut(project["id"], project, F(1, 2), F(3, 2))

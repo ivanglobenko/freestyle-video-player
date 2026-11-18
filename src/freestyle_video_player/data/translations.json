@@ -1287,6 +1287,10 @@
     "en": "Could not create a thumbnail with a quick seek. The clip and its timestamps are saved.",
     "es": "No se pudo crear la miniatura mediante búsqueda rápida. Se conservan el fragmento y sus tiempos."
   },
+  "Не удалось проверить прежний экспорт; файлы оставлены на месте": {
+    "en": "Could not verify the previous export; files were left in place",
+    "es": "No se pudo verificar la exportación anterior; los archivos no se han movido"
+  },
   "Не удалось проверить резервную копию": {
     "en": "Could not verify the backup",
     "es": "No se pudo verificar la copia de seguridad"
@@ -1399,6 +1403,10 @@
     "en": "Invalid dictionary ID or revision",
     "es": "ID o versión del diccionario no válidos"
   },
+  "Некорректный идентификатор экспорта": {
+    "en": "Invalid export ID",
+    "es": "Identificador de exportación no válido"
+  },
   "Некорректный параметр анализа: {v0}": {
     "en": "Invalid analysis parameter: {v0}",
     "es": "Parámetro de análisis no válido: {v0}"
@@ -1414,6 +1422,10 @@
   "Некорректный путь записи": {
     "en": "Invalid recording path",
     "es": "Ruta de grabación no válida"
+  },
+  "Некорректный путь служебных файлов экспорта": {
+    "en": "Invalid export asset path",
+    "es": "Ruta no válida de los archivos auxiliares de exportación"
   },
   "Некорректный размер или положение второго видео": {
     "en": "Invalid second video size or position",
@@ -2191,6 +2203,10 @@
     "en": "Trick dictionary…",
     "es": "Diccionario de trucos…"
   },
+  "Служебные файлы перенесены в .freestyle: {v0} экспортов": {
+    "en": "Export assets moved to .freestyle: {v0} exports",
+    "es": "Archivos auxiliares movidos a .freestyle: {v0} exportaciones"
+  },
   "Смотреть": {
     "en": "Play",
     "es": "Reproducir"
@@ -2399,6 +2415,10 @@
     "en": "Remove selected",
     "es": "Quitar seleccionados"
   },
+  "Убрать служебные файлы в скрытую папку": {
+    "en": "Move export assets to the hidden folder",
+    "es": "Mover archivos auxiliares a la carpeta oculta"
+  },
   "Удалить фрагмент": {
     "en": "Delete clip",
     "es": "Eliminar fragmento"
@@ -2490,6 +2510,10 @@
   "Хеш исходника изменился; прежняя разметка сохранена отдельно": {
     "en": "Source hash changed; previous annotations are saved separately",
     "es": "El hash del original cambió; las anotaciones anteriores se guardan aparte"
+  },
+  "Часть служебных файлов оставлена на месте: {v0}": {
+    "en": "Some export assets were left in place: {v0}",
+    "es": "Algunos archivos auxiliares no se han movido: {v0}"
   },
   "Часть фрагментов отменена.": {
     "en": "Some clips were cancelled.",

@@ -154,6 +154,7 @@ class ProcessingWindowMixin:
         exports = self.menuBar().addMenu(tr("Экспорт"))
         exports.addAction(tr("Экспортировать выбранные фрагменты"), self.export_selected)
         exports.addAction(tr("Выбрать папку экспорта…"), self.choose_export_root)
+        exports.addAction(tr('Убрать служебные файлы в скрытую папку'), self.organize_export_files)
         exports.addAction(tr("Отменить обработку"), self.cancel_processing)
         panel = QWidget()
         row = QHBoxLayout(panel)
@@ -303,6 +304,11 @@ class ProcessingWindowMixin:
         if root:
             self.save_processing_setting("export_root", root)
         return root
+
+    def organize_export_files(self):
+        root = self.processing.settings.get('export_root') or self.choose_export_root()
+        if root:
+            self.processing.organize_exports(root, retry=True)
 
     def export_selected(self):
         self.export_clips(False)

@@ -104,6 +104,33 @@ class ProcessingRepository:
         rows = self.connection.execute("SELECT id,state,result_json,error FROM export_jobs WHERE clip_id=? ORDER BY updated_at DESC", (clip_id,)).fetchall()
         return [{**dict(row), "result": json.loads(row["result_json"]) if row["result_json"] else None} for row in rows]
 
+    def exports_to_organize(self, root):
+        root = Path(root).resolve()
+        jobs = []
+        for row in self.connection.execute("SELECT id,result_json FROM export_jobs WHERE state='verified' AND result_json IS NOT NULL"):
+            result = json.loads(row['result_json'])
+            video, metadata = Path(result['video_path']), Path(result['metadata_path'])
+            if (video.is_relative_to(root) and metadata.is_relative_to(root)
+                    and metadata.name.endswith('.fvp.json')):
+                jobs.append({'id': row['id'], 'result': result})
+        return {'root': str(root), 'jobs': jobs}
+
+    def commit_export_paths(self, moved):
+        from freestyle_video_player.adapters.library import now
+        with self.transaction():
+            for item in moved:
+                row = self.connection.execute("SELECT result_json FROM export_jobs WHERE id=? AND state='verified'", (item['id'],)).fetchone()
+                if not row or not row[0]:
+                    continue
+                previous = json.loads(row[0])
+                result = item['result']
+                if (previous['metadata_path'] == item['previous_metadata_path']
+                        and previous['video_path'] == result['video_path']
+                        and previous['video_sha256'] == result['video_sha256']):
+                    self.connection.execute('UPDATE export_jobs SET result_json=?,updated_at=? WHERE id=?',
+                                            (pack(result), now(), item['id']))
+        return len(moved)
+
     def start_analysis(self, token, config, model_sha256, start=0.0):
         session = self._session(token)
         source = self._source(session["source_revision_id"], session["path"])

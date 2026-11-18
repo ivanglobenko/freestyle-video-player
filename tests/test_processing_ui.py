@@ -39,7 +39,7 @@ def test_export_from_ui_uses_spawn_and_keeps_batch_selection(qapp, fake_player, 
         assert "Подготовка" in window.export_panel.title.text()
         assert window.export_panel.progress.maximum() == 0
         assert not window.clip_panel.export_button.isEnabled()
-        pump(qapp, window, lambda: len(list((tmp_path / "exports").rglob("*.fvp.json"))) == 2
+        pump(qapp, window, lambda: len(list((tmp_path / 'exports/.freestyle/assets/exports').glob('*/manifest.json'))) == 2
              and not window.processing.active and not window.processing.requests, timeout=30)
         assert len(list((tmp_path / "exports" / "Иван" / "Pan Am").glob("*.mp4"))) == 2
         assert window.clip_feature.metadata["frame_count"] == 0

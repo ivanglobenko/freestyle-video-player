@@ -368,7 +368,8 @@ class MulticamProbe(QObject):
         self.window.cuts.clearSelection()
         from freestyle_video_player.ui.multicam_window import QFileDialog
         choose = QFileDialog.getExistingDirectory
-        QFileDialog.getExistingDirectory = staticmethod(lambda *args, **kwargs: str(self.report_dir / 'multicam-export'))
+        self.export_root = self.report_dir / 'multicam-export' / self.window.project['id']
+        QFileDialog.getExistingDirectory = staticmethod(lambda *args, **kwargs: str(self.export_root))
         try:
             self.window.export_all_view_button.click()
         finally:
@@ -382,6 +383,10 @@ class MulticamProbe(QObject):
             return False
         if len(progress.paths) != 2 or not all(Path(path).is_file() for path in progress.paths):
             raise ValueError("Paired export did not create two camera MP4s")
+        manifests = list((self.export_root / '.freestyle/assets/exports').glob('*/manifest.json'))
+        if len(manifests) != 2 or any(path.suffix != '.mp4' for video in progress.paths for path in Path(video).parent.iterdir()):
+            raise ValueError('Export sidecars are not all in the hidden folder')
+        self.result['hidden_export_manifests'] = [str(path.relative_to(self.export_root)) for path in manifests]
         self.result["exported_videos"] = [Path(path).name for path in progress.paths]
         return True
 
