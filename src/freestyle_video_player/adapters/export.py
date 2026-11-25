@@ -334,7 +334,8 @@ def _export_clip(plan, checkpoint, emit):
     staging_root = directory(root, '.freestyle/staging')
     staging = staging_root / plan["id"]
     staging.mkdir(parents=True, exist_ok=False)
-    camera_suffix = f"_cam{plan['pair']['camera'] + 1}" if plan.get("kind") == "multicam" else ""
+    camera_suffix = (f"_cam{plan['pair']['camera'] + 1}" if plan.get("kind") == "multicam"
+                     and plan["pair"].get("cameras", 2) > 1 else "")
     base_name = f"{path_component(Path(source['path']).stem)[:42]}_{plan['clip']['id'][:8]}{camera_suffix}_r{plan['clip']['current_revision']}_{plan['id'][:8]}"
     video_name = base_name + ".mp4"
     emit("resolving", None)

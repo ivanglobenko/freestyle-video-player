@@ -39,6 +39,8 @@ class MulticamController:
 
     @property
     def preview_cameras(self):
+        if self.project is not None and len(self.project["tracks"]) == 1:
+            return (0,)
         if self.project is None or self.aligning or self.project.get('secondary_visible', True):
             return (0, 1)
         return (self.project.get('primary', 0),)
@@ -151,6 +153,8 @@ class MulticamController:
 
     def location(self, camera, at):
         """Fast playback lookup; exact saved cuts still use domain rationals."""
+        if camera >= len(self._starts):
+            return None
         at = float(at)
         index = bisect_right(self._starts[camera], at) - 1
         if index < 0 or at >= self._ends[camera][index]:

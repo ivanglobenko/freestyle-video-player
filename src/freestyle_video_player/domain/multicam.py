@@ -1,8 +1,13 @@
-"""Two camera timelines. Times are rational and intervals are half open."""
+"""Session timelines for one or two cameras. Times are rational and intervals are half open.
+
+A single recording is a session with one camera track; a second camera can be
+added later. Camera 1 (the second track) is shifted by ``offset``.
+"""
 
 from copy import deepcopy
 from fractions import Fraction
 import math
+from pathlib import Path
 
 from freestyle_video_player.application.i18n import tr
 from freestyle_video_player.domain.clips import rational
@@ -43,8 +48,8 @@ def track_from_recordings(recordings, continuous=True):
 def validate_project(value):
     project = deepcopy(value)
     tracks = project.get("tracks", [])
-    if len(tracks) != 2:
-        raise ValueError(tr("Нужны записи двух камер"))
+    if len(tracks) not in (1, 2):
+        raise ValueError(tr("Сессия содержит одну или две камеры"))
     for track in tracks:
         previous = Fraction(0)
         paths = set()
@@ -65,8 +70,10 @@ def validate_project(value):
     project['activity_mode'] = project.get('activity_mode', 'normal')
     if project['activity_mode'] not in ('normal', 'speed', 'skip'):
         project['activity_mode'] = 'normal'
-    if project["primary"] not in (0, 1):
+    if project["primary"] not in range(len(tracks)):
         raise ValueError(tr("Выберите основную камеру"))
+    if len(tracks) == 1:
+        project["offset"], project["secondary_visible"] = [0, 1], False
     pip = project.get("pip", {})
     project["pip"] = {}
     for key, default, minimum, maximum in (("x", 1., 0., 1.), ("y", 0., 0., 1.), ("width", .28, .15, .5)):
@@ -74,11 +81,18 @@ def validate_project(value):
         if not math.isfinite(number):
             raise ValueError(tr("Некорректный размер или положение второго видео"))
         project["pip"][key] = min(maximum, max(minimum, number))
-    project["name"] = str(project.get("name", "")).strip()[:200] or str(tr("Две камеры"))
+    project["name"] = str(project.get("name", "")).strip()[:200] or (
+        str(tr("Две камеры")) if len(tracks) == 2 else Path(tracks[0]["parts"][0]["path"]).name)
     return project
 
 
+def camera_count(project):
+    return len(project["tracks"])
+
+
 def automatic_offset(tracks):
+    if len(tracks) < 2:
+        return [0, 1]
     a, b = (track.get("recorded_at") for track in tracks)
     return rational(seconds(Fraction(str(b)) - Fraction(str(a)))) if a is not None and b is not None else [0, 1]
 
@@ -87,10 +101,14 @@ def bounds(project):
     offset = seconds(project["offset"])
     ends = [seconds(track["parts"][-1]["start"]) + seconds(track["parts"][-1]["duration"])
             for track in project["tracks"]]
+    if len(ends) == 1:
+        return Fraction(0), ends[0]
     return min(Fraction(0), offset), max(ends[0], offset + ends[1])
 
 
 def locate(project, camera, at):
+    if camera >= len(project["tracks"]):
+        return None
     relative = seconds(at) - (seconds(project["offset"]) if camera else 0)
     for index, part in enumerate(project["tracks"][camera]["parts"]):
         start, end = seconds(part["start"]), seconds(part["start"]) + seconds(part["duration"])
@@ -163,7 +181,8 @@ def cut_spans(project, begin, end):
                           "end": rational(right - start), "timeline_start": rational(start)})
             cursor = right
         if cursor != end:
-            raise ValueError(tr("В выбранном диапазоне нет непрерывной записи обеих камер. Измените границы фрагмента"))
+            raise ValueError(tr("В выбранном диапазоне нет непрерывной записи обеих камер. Измените границы фрагмента")
+                             if len(project["tracks"]) == 2 else tr("В выбранном диапазоне нет непрерывной записи. Измените границы фрагмента"))
         result.append(spans)
     return result
 

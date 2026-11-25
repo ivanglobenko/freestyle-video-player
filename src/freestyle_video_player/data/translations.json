@@ -215,6 +215,10 @@
     "en": "Both cameras must cover the entire selected range. Adjust the clip boundaries",
     "es": "Ambas cámaras deben cubrir todo el intervalo seleccionado. Ajuste los límites del fragmento"
   },
+  "В выбранном диапазоне нет непрерывной записи. Измените границы фрагмента": {
+    "en": "The selected range has no continuous recording. Change the clip boundaries",
+    "es": "El rango seleccionado no tiene una grabación continua. Cambie los límites del fragmento"
+  },
   "В полном экране перетащите заголовок второго видео": {
     "en": "In fullscreen, drag the second video by its title",
     "es": "En pantalla completa, arrastre el segundo vídeo por su título"
@@ -2210,6 +2214,10 @@
   "Сессия изменилась; повторите действие в текущем файле": {
     "en": "The session changed; repeat the action in the current file",
     "es": "La sesión cambió; repita la acción en el archivo actual"
+  },
+  "Сессия содержит одну или две камеры": {
+    "en": "A session contains one or two cameras",
+    "es": "Una sesión contiene una o dos cámaras"
   },
   "Сессия фрагмента изменилась. Выберите нужную сессию снова": {
     "en": "The clip session changed. Select the intended session again",

@@ -42,7 +42,7 @@ class MulticamAnalysis:
         self.invalid.clear()
         self.runs = [[None] * len(track['parts']) for track in project['tracks']]
         self.configs = [[analysis_config({}) for _ in track['parts']] for track in project['tracks']]
-        for camera in range(2):
+        for camera in range(len(project['tracks'])):
             self.request('load', 'multicam_activity', project['id'], camera,
                          context=('load', self.epoch, camera, None))
 

@@ -187,7 +187,7 @@ class MulticamRepository:
                 "profile": "h264-sdr-crf18-aac", "source": spans[0]["source"], "clip": cut["clip"],
                 "note": note, "dictionary": self.dictionary(), "note_settings": settings,
                 "unclassified_trick_folder": str(tr("Без трюка")), "export_root": str(Path(export_root).absolute()),
-                "spans": spans, "pair": {"id": cut["id"], "camera": camera, "begin": cut["begin"],
+                "spans": spans, "pair": {"id": cut["id"], "camera": camera, "cameras": len(cut["spans"]), "begin": cut["begin"],
                                           "end": cut["end"], "timeline": cut["timeline"]}})
         return plans
 
