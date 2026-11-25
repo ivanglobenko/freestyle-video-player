@@ -1,4 +1,9 @@
-"""Synchronized camera review sharing the app's library, notes and export queue."""
+"""Review of one recording or two synchronized cameras inside the main window.
+
+A single recording is a session with one camera; a second camera is added to
+the same session in place. Library, notes, voice and the export queue belong to
+the main window (``owner``).
+"""
 
 from copy import deepcopy
 from pathlib import Path
@@ -9,37 +14,91 @@ from PySide6 import QtWidgets as NativeWidgets
 from PySide6.QtCore import QEvent, QItemSelectionModel, QPoint, Qt, QTimer
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (QApplication, QAbstractItemView, QAbstractSpinBox, QFileDialog,
-    QHBoxLayout, QListWidget, QListWidgetItem, QSlider, QVBoxLayout)
+    QHBoxLayout, QListWidget, QListWidgetItem, QMessageBox, QSlider, QVBoxLayout)
 
 from freestyle_video_player.application.i18n import tr
 from freestyle_video_player.application.multicam import MulticamController
 from freestyle_video_player.application.multicam_analysis import MulticamAnalysis
 from freestyle_video_player.application.player import Phase, PlayerController
 from freestyle_video_player.domain.clips import rational
-from freestyle_video_player.domain.multicam import activity_navigation, bounds, clock_text, cut_spans, seconds
+from freestyle_video_player.application.worker_service import WorkerService
+from freestyle_video_player.domain.multicam import activity_navigation, bounds, clock_text, cut_spans, seconds, validate_project
 from freestyle_video_player.ui.export_status import ExportStatusPanel
 from freestyle_video_player.ui.localized_widgets import (QCheckBox, QComboBox, QDoubleSpinBox,
-    QLabel, QLineEdit, QMainWindow, QPushButton, QStatusBar, QWidget, bind_menu_bar)
+    QLabel, QLineEdit, QPushButton, QWidget)
 from freestyle_video_player.ui.multicam_dialogs import CameraAlignmentDialog, CameraFilesDialog
 from freestyle_video_player.ui.multicam_stage import MulticamStage
 from freestyle_video_player.ui.processing_window import AnalysisDialog
 from freestyle_video_player.ui.voice_window import MicrophoneComboBox
 from freestyle_video_player.ui.video_surface import focus_video_surface
+from freestyle_video_player.workers.multicam import multicam_probe_main
 
 
-class MulticamWindow(QMainWindow):
-    def __init__(self, owner):
-        super().__init__(owner, Qt.WindowType.Window)
+class RecordingReader:
+    """Reads duration, origin and camera time of chosen files off the UI thread."""
+
+    def __init__(self):
+        self.worker, self.pending = None, {}
+        self.started = 0.
+
+    @property
+    def busy(self):
+        return bool(self.pending)
+
+    def read(self, paths):
+        token = uuid4().hex
+        if self.worker is None or self.worker.reported_dead:
+            if self.worker:
+                self.worker.close()
+            self.worker = WorkerService(multicam_probe_main)
+        self.pending[token] = list(paths)
+        self.started = time.monotonic()
+        self.worker.request({"op": "probe", "token": token, "paths": list(paths)})
+
+    def poll(self):
+        """Returns ``(items, errors)`` once a request finishes, else None."""
+        if not self.worker or not self.pending:
+            return None
+        events = self.worker.poll()
+        if not events and time.monotonic() - self.started >= 60:
+            self.close()
+            return [], [str(tr("Обработчик чтения не ответил за 60 секунд. Попробуйте открыть файл ещё раз."))]
+        for event in events:
+            if event["kind"] == "worker_error":
+                self.close()
+                return [], [event["message"]]
+            if event.get("token") not in self.pending or event["kind"] == "camera_probe_started":
+                self.started = time.monotonic()
+                continue
+            paths = self.pending.pop(event["token"])
+            if event["kind"] != "camera_files":
+                return [], [event.get("message", "")]
+            order = {str(Path(path).absolute()): index for index, path in enumerate(paths)}
+            items = sorted(event["items"], key=lambda item: order.get(str(Path(item["path"]).absolute()), len(order)))
+            errors = [tr("Не удалось прочитать «{v0}»: {v1}").format(v0=Path(item["path"]).name, v1=item["message"])
+                      for item in event.get("errors", [])]
+            return items, errors
+        return None
+
+    def close(self):
+        if self.worker:
+            self.worker.close()
+        self.worker, self.pending = None, {}
+
+
+class MulticamWindow(QWidget):
+    """The review area of the main window (the class keeps its historical name)."""
+
+    def __init__(self, owner, restore=True, paths=None):
+        super().__init__(owner)
         self.owner = owner
         self.bindings = owner.bindings
         self.identity = uuid4().hex
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
-        self.setWindowTitle(tr("Две камеры — Freestyle Video Player"))
-        self.resize(1240, 860)
-        self.setMinimumSize(850, 620)
-        self.setStyleSheet(owner.styleSheet())
-        bind_menu_bar(self)
-        self.setStatusBar(QStatusBar(self))
+        self.restore = restore
+        self.reader = RecordingReader()
+        self._queued_paths = list(paths or [])
+        self._native_failed = False
         self.project, self.controller = None, None
         self.ports, self.pending, self.shortcuts = [], {}, []
         self.files_dialog = self.alignment_dialog = None
@@ -61,6 +120,7 @@ class MulticamWindow(QMainWindow):
         self._switching_output = False
         self._output_error = ''
         self._build()
+        self.update_camera_controls()
         QApplication.instance().installEventFilter(self)
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.tick)
@@ -68,22 +128,37 @@ class MulticamWindow(QMainWindow):
         QTimer.singleShot(0, self.attach_backends)
         self.submit("list", "multicam_projects")
 
+    def statusBar(self):
+        return self.owner.statusBar()
+
+    def isFullScreen(self):
+        return self.owner.isFullScreen()
+
+    @property
+    def cameras(self):
+        return len(self.project["tracks"]) if self.project else 1
+
     def _build(self):
-        root = QWidget()
-        self.setCentralWidget(root)
-        layout = QVBoxLayout(root)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(9, 9, 9, 9)
         self.header = QWidget()
         row = QHBoxLayout(self.header)
         row.setContentsMargins(0, 0, 0, 0)
         self.sessions = QComboBox()
         self.sessions.setMinimumWidth(160)
+        self.sessions.setAccessibleName(tr("Записи и сессии"))
         self.sessions.activated.connect(lambda index: self.load_project(self.sessions.itemData(index)))
         row.addWidget(self.sessions, 1)
-        for title, action in ((tr("Новая сессия…"), lambda: self.files(True)),
-                              (tr("Файлы камер…"), lambda: self.files(False)),
-                              (tr("Совместить камеры…"), self.alignment)):
-            button = QPushButton(title)
-            button.clicked.connect(action)
+        self.add_camera_button = QPushButton(tr("Добавить камеру…"))
+        self.add_camera_button.setToolTip(tr("Добавить записи второй камеры к этой сессии"))
+        self.add_camera_button.clicked.connect(self.add_camera)
+        self.files_button = QPushButton(tr("Файлы камер…"))
+        self.files_button.clicked.connect(lambda: self.files(False))
+        self.align_button = QPushButton(tr("Совместить камеры…"))
+        self.align_button.clicked.connect(self.alignment)
+        self.remove_camera_button = QPushButton(tr("Убрать камеру 2"))
+        self.remove_camera_button.clicked.connect(self.remove_camera)
+        for button in (self.add_camera_button, self.files_button, self.align_button, self.remove_camera_button):
             row.addWidget(button)
         layout.addWidget(self.header)
         self.view_bar = QWidget()
@@ -127,15 +202,18 @@ class MulticamWindow(QMainWindow):
         self.transport = QWidget()
         row = QHBoxLayout(self.transport)
         row.setContentsMargins(0, 0, 0, 0)
-        for title, action in (("−3", lambda: self.seek_delta(-3)), (tr("Воспроизведение / пауза"), self.toggle_play),
-                              ("+3", lambda: self.seek_delta(3))):
+        self.transport_buttons = {}
+        for name, title, action in (("step_back", "|‹", lambda: self.step(-1)), ("back", "−3", lambda: self.seek_delta(-3)),
+                                    ("play_pause", tr("Воспроизведение / пауза"), self.toggle_play),
+                                    ("forward", "+3", lambda: self.seek_delta(3)), ("step_forward", "›|", lambda: self.step(1))):
             button = QPushButton(title)
             button.clicked.connect(action)
             row.addWidget(button)
+            self.transport_buttons[name] = button
         self.time = QLabel("00:00:00 / 00:00:00")
         row.addWidget(self.time)
         self.slider = QSlider(Qt.Orientation.Horizontal)
-        self.slider.setAccessibleName(tr("Общая шкала двух камер"))
+        self.slider.setAccessibleName(tr("Шкала записи"))
         self.slider.sliderPressed.connect(self.scrub_start)
         self.slider.sliderReleased.connect(self.scrub_end)
         row.addWidget(self.slider, 1)
@@ -189,7 +267,7 @@ class MulticamWindow(QMainWindow):
             self.activity_mode.addItem(label, value)
         self.activity_mode.currentIndexChanged.connect(self.change_activity_mode)
         row.addWidget(self.activity_mode)
-        self.analyze_button = QPushButton(tr('Анализ основной камеры…'))
+        self.analyze_button = QPushButton(tr('Анализ записи…'))
         self.analyze_button.clicked.connect(self.edit_camera_analysis)
         row.addWidget(self.analyze_button)
         model = QPushButton(tr('Выбрать модель…'))
@@ -224,7 +302,7 @@ class MulticamWindow(QMainWindow):
         self.retro.setValue(self.owner.retro_seconds.value())
         self.retro.setSuffix(" " + tr("с"))
         row.addWidget(self.retro)
-        retro = QPushButton(tr("Сохранить последние"))
+        retro = self.retro_button = QPushButton(tr("Сохранить последние"))
         retro.clicked.connect(self.mark_retro)
         row.addWidget(retro)
         self.auto_voice = QCheckBox(tr("Голос после клипа"))
@@ -241,14 +319,17 @@ class MulticamWindow(QMainWindow):
         self.actions = QWidget()
         row = QHBoxLayout(self.actions)
         row.setContentsMargins(0, 0, 0, 0)
-        for label, callback in ((tr("Заметка…"), self.open_note), (tr("Записать голосовую заметку"), self.record_selected),
-                                (tr("Удалить фрагмент"), self.delete_selected), (tr("Отменить последнее"), self.undo),
-                                (tr("Экспортировать выбранные…"), self.export)):
+        self.action_buttons = {}
+        for name, label, callback in (("note", tr("Заметка…"), self.open_note),
+                                      ("record", tr("Записать голосовую заметку"), self.record_selected),
+                                      ("delete", tr("Удалить фрагмент"), self.delete_selected), ("undo", tr("Отменить последнее"), self.undo),
+                                      ("export", tr("Экспортировать выбранные…"), self.export)):
             button = QPushButton(label)
             button.clicked.connect(callback)
             row.addWidget(button)
+            self.action_buttons[name] = button
         self.export_all_button = QPushButton(tr('Экспортировать всё…'))
-        self.export_all_button.setToolTip(tr('Все фрагменты текущей сессии с обеих камер'))
+        self.export_all_button.setToolTip(tr('Все фрагменты текущей сессии'))
         self.export_all_button.clicked.connect(lambda: self.export(all_cuts=True))
         row.addWidget(self.export_all_button)
         layout.addWidget(self.actions)
@@ -264,7 +345,7 @@ class MulticamWindow(QMainWindow):
         self.microphone.opening.connect(self.owner.request_microphones)
         self.microphone.activated.connect(self.choose_microphone)
         row.addWidget(self.microphone)
-        self.voice_status = QLabel(tr("Общая заметка для обоих ракурсов"))
+        self.voice_status = QLabel(tr("Голосовая заметка к выбранному фрагменту"))
         self.voice_status.setWordWrap(True)
         row.addWidget(self.voice_status, 1)
         for label, callback in ((tr("Завершить запись"), lambda: self.owner.voice.stop()),
@@ -291,12 +372,14 @@ class MulticamWindow(QMainWindow):
         self.shortcuts = []
         self.bindings = dict(self.owner.bindings)
         self._shortcut_callbacks = {"play_pause": self.toggle_play, "back": lambda: self.seek_delta(-3), "forward": lambda: self.seek_delta(3),
+            "step_back": lambda: self.step(-1), "step_forward": lambda: self.step(1),
+            "next_file": lambda: self.adjacent_session(1), "previous_file": lambda: self.adjacent_session(-1),
             "fullscreen": self.toggle_fullscreen, "leave_fullscreen": lambda: self.toggle_fullscreen() if self.isFullScreen() else None,
             "mark_in": self.mark_in, "mark_out": self.mark_out, "mark_toggle": self.mark_toggle,
             "retro": self.mark_retro, "cancel_mark": self.cancel_mark, "undo": self.undo,
             'retro_10': lambda: self.retro.setValue(10), 'retro_20': lambda: self.retro.setValue(20),
             'retro_30': lambda: self.retro.setValue(30), 'toggle_secondary': self.secondary.toggle,
-            'open': self.files,
+            'open': self.owner.choose_file,
             "voice_stop": lambda: self.owner.voice.stop(), "voice_cancel": lambda: self.owner.voice.stop("cancel"),
             "voice_record": self.record_selected}
         self._shortcut_keys = {}
@@ -305,12 +388,18 @@ class MulticamWindow(QMainWindow):
             if not key:
                 continue
             shortcut = QShortcut(QKeySequence(key), self)
-            shortcut.setAutoRepeat(action in ('back', 'forward'))
+            shortcut.setAutoRepeat(action in ('back', 'forward', 'step_back', 'step_forward'))
             shortcut.activated.connect(lambda function=callback, name=action: self.shortcut(name, function))
             self.shortcuts.append(shortcut)
             self._shortcut_keys[QKeySequence(key).toString(QKeySequence.SequenceFormat.PortableText)] = action
         key = self.bindings.get('toggle_secondary', '')
         self.secondary.setToolTip(tr('Второй ракурс: {v0}. Фрагменты сохраняются с обеих камер.').format(v0=key or '—'))
+        for name, button in self.transport_buttons.items():
+            from freestyle_video_player.ui.window import ACTION_NAMES
+            text = str(ACTION_NAMES[name])
+            if self.bindings.get(name):
+                text += f" ({self.bindings[name]})"
+            button.setToolTip(text)
         self.one_view.setToolTip(self.secondary.toolTip())
         self.two_views.setToolTip(self.secondary.toolTip())
 
@@ -342,7 +431,7 @@ class MulticamWindow(QMainWindow):
 
     def eventFilter(self, watched, event):
         if (not self._closed and event.type() in (QEvent.Type.ShortcutOverride, QEvent.Type.KeyPress)
-                and isinstance(watched, NativeWidgets.QWidget) and watched.window() is self):
+                and isinstance(watched, NativeWidgets.QWidget) and watched.window() is self.window() and self.isVisible()):
             key = QKeySequence(event.keyCombination()).toString(QKeySequence.SequenceFormat.PortableText)
             action = self._shortcut_keys.get(key)
             editing = self.shortcut_editor(watched)
@@ -357,7 +446,7 @@ class MulticamWindow(QMainWindow):
                 if event.type() == QEvent.Type.ShortcutOverride:
                     event.accept()
                     return True
-                if not event.isAutoRepeat() or action in ('back', 'forward'):
+                if not event.isAutoRepeat() or action in ('back', 'forward', 'step_back', 'step_forward'):
                     self.shortcut(action, self._shortcut_callbacks[action])
                 return True
         return super().eventFilter(watched, event)
@@ -384,7 +473,8 @@ class MulticamWindow(QMainWindow):
     def sync_output_mode(self):
         if not self.controller or self._switching_output or self._closing or self.owner.voice.busy:
             return
-        native = self.single_gpu.isChecked() and not self.secondary.isChecked() and not self.controller.aligning
+        automatic = self.cameras == 1 and not self._native_failed
+        native = (self.single_gpu.isChecked() or automatic) and not self.secondary.isChecked() and not self.controller.aligning
         camera = self.stage.primary if native else None
         if native == self._native_single and camera == self._native_camera:
             return
@@ -396,6 +486,7 @@ class MulticamWindow(QMainWindow):
             self._native_single, self._native_camera = native, camera
         except (RuntimeError, ValueError, OSError, TypeError, AttributeError) as error:
             self.single_gpu.setChecked(False)
+            self._native_failed = True
             self._native_single, self._native_camera = False, None
             self._output_error = ''
             try:
@@ -436,6 +527,7 @@ class MulticamWindow(QMainWindow):
             return
         if self._native_single:
             self.single_gpu.setChecked(False)
+            self._native_failed = True
             self.statusBar().showMessage(message)
             return
         if self.controller:
@@ -469,9 +561,26 @@ class MulticamWindow(QMainWindow):
             self.sessions.clear()
             for item in value["items"]:
                 self.sessions.addItem(item["name"], item["id"])
+            for item in value.get("legacy", []):
+                self.sessions.addItem(tr("{v0} · фрагментов: {v1}").format(v0=item["name"], v1=item["clips"]), {"path": item["path"]})
+            if self.project:
+                self.sessions.setCurrentIndex(max(0, self.sessions.findData(self.project["id"])))
             self.sessions.blockSignals(False)
-            if self.project is None and value["last"]:
-                self.load_project(value["last"])
+            if self._queued_paths:
+                paths, self._queued_paths = self._queued_paths, []
+                self.open_paths(paths)
+            elif self.project is None and self.restore:
+                self.restore = False
+                if value["last"] and self.sessions.findData(value["last"]) >= 0:
+                    self.load_project(value["last"])
+                elif value.get("legacy") and Path(value["legacy"][0]["path"]).is_file():
+                    self.open_paths([value["legacy"][0]["path"]])
+        elif isinstance(purpose, tuple) and purpose[0] == "open":
+            if purpose[1] == 0:
+                self.apply_project(value)
+                self.statusBar().showMessage(tr("Запись открыта: {v0}").format(v0=value["name"]))
+            if purpose[1] == purpose[2] - 1:
+                self.submit("list", "multicam_projects")
         elif purpose in ("load", "save"):
             self.apply_project(value)
             self.submit("list", "multicam_projects")
@@ -486,7 +595,8 @@ class MulticamWindow(QMainWindow):
             self.draft = None
             self.refresh_cuts()
             self.owner.clip_feature.refresh()
-            self.statusBar().showMessage(tr("Парный фрагмент сохранён: два ракурса, одна заметка"))
+            self.statusBar().showMessage(tr("Парный фрагмент сохранён: два ракурса, одна заметка") if len(value["spans"]) > 1
+                                         else tr("Фрагмент сохранён"))
             if self.auto_voice.isChecked() and self.controller.epoch == purpose[1] and not self._closing:
                 self.record_note(value, purpose[2])
         elif purpose == "delete":
@@ -520,18 +630,86 @@ class MulticamWindow(QMainWindow):
         dated = all(track.get("recorded_at") is not None for track in project["tracks"])
         self.sync_status.setText(tr("Сдвиг камеры 2: {v0}").format(v0=clock_text(project["offset"], True)) +
             ("" if dated else " · " + tr("Проверьте совмещение вручную")))
+        self.update_camera_controls()
+
+    def update_camera_controls(self):
+        """Two-camera controls appear only once a second camera is added."""
+        two = self.cameras == 2
+        for widget in (self.one_view, self.two_views, self.single_gpu, self.view_controls,
+                       self.align_button, self.remove_camera_button):
+            widget.setVisible(two and not self.isFullScreen() if widget is self.view_controls else two)
+        self.add_camera_button.setVisible(not two)
+        self.add_camera_button.setEnabled(self.project is not None)
+        self.files_button.setText(tr("Файлы камер…") if two else tr("Части записи…"))
+        self.files_button.setEnabled(self.project is not None)
+        self.analyze_button.setText(tr('Анализ основной камеры…') if two else tr('Анализ записи…'))
+        self.voice_status.setText(tr("Общая заметка для обоих ракурсов") if two else tr("Голосовая заметка к выбранному фрагменту"))
+
+    def busy(self):
+        return bool(self.pending or self.reader.busy or self.owner.voice.busy or (self.controller and self.controller.aligning))
+
+    def open_paths(self, paths):
+        """Open each recording as its own one-camera session; show the first."""
+        if not paths:
+            return
+        if self.busy():
+            self.statusBar().showMessage(tr("Дождитесь завершения текущей операции"))
+            return
+        self.pause()
+        self.save_state()
+        try:
+            self.reader.read(paths)
+            self.statusBar().showMessage(tr("Читаем записи…"))
+        except (RuntimeError, OSError) as error:
+            self.statusBar().showMessage(str(error))
+
+    def poll_reader(self):
+        result = self.reader.poll()
+        if result is None:
+            return
+        items, errors = result
+        if errors:
+            self.statusBar().showMessage("\n".join(map(str, errors)))
+        for index, item in enumerate(items):
+            self.submit(("open", index, len(items)), "open_single_camera", item)
+
+    def adjacent_session(self, delta):
+        index = self.sessions.currentIndex() + delta
+        if 0 <= index < self.sessions.count() and not self.busy():
+            self.sessions.setCurrentIndex(index)
+            self.load_project(self.sessions.itemData(index))
 
     def load_project(self, project_id):
+        if isinstance(project_id, dict):
+            self.open_paths([project_id["path"]])
+            return
         if project_id and not self.pending and not self.owner.voice.busy and not (self.controller and self.controller.aligning):
             self.pause()
             self.save_state()
             self.submit("load", "multicam_project", project_id)
 
-    def files(self, fresh=False):
-        if self.files_dialog or self.pending or self.owner.voice.busy or (self.controller and self.controller.aligning):
+    def add_camera(self):
+        if self.project and self.cameras == 1:
+            self.files(False, add_camera=True)
+
+    def remove_camera(self):
+        if not self.project or self.cameras != 2 or self.busy():
+            return
+        answer = QMessageBox.question(self, tr("Убрать камеру 2"),
+            tr("Убрать записи второй камеры из сессии? Уже сохранённые фрагменты и их экспорт не изменятся."))
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        value = deepcopy(self.project)
+        value.pop("cuts", None)
+        value.update(tracks=value["tracks"][:1], primary=0, offset=[0, 1], secondary_visible=False)
+        self.pause()
+        self.save_project(validate_project(value))
+
+    def files(self, fresh=False, add_camera=False):
+        if self.files_dialog or self.busy():
             return
         self.pause()
-        self.files_dialog = CameraFilesDialog(None if fresh else self.project, self)
+        self.files_dialog = CameraFilesDialog(None if fresh else self.project, self, add_camera=add_camera)
         self.files_dialog.save_requested.connect(self.save_project)
         self.files_dialog.finished.connect(lambda result: setattr(self, "files_dialog", None))
         self.files_dialog.show()
@@ -586,7 +764,9 @@ class MulticamWindow(QMainWindow):
         for cut in self.project.get("cuts", []):
             note = cut["clip"].get("note") or {}
             fields = note.get("fields", {})
-            text = f"{clock_text(cut['begin'], True)} → {clock_text(cut['end'], True)} · " + str(tr("Два ракурса"))
+            text = f"{clock_text(cut['begin'], True)} → {clock_text(cut['end'], True)}"
+            if len(cut["spans"]) > 1:
+                text += " · " + str(tr("Два ракурса"))
             if fields.get("athlete") or fields.get("trick"):
                 text += " · " + " / ".join(value for value in (fields.get("athlete"), fields.get("trick")) if value)
             item = QListWidgetItem(text)
@@ -754,6 +934,14 @@ class MulticamWindow(QMainWindow):
         if self.controller:
             self.seek(self.controller.position + delta)
 
+    def step(self, delta):
+        if not self.controller or not self.project or self.owner.voice.busy or self.controller.aligning:
+            return
+        self.restore_activity_speed()
+        self.owner.user_transport_changed()
+        if not self.controller.step(delta):
+            self.statusBar().showMessage(tr("Дождитесь кадра основной камеры"))
+
     def scrub_start(self):
         if self.controller:
             self._scrub_playing = self.controller.playing
@@ -796,8 +984,8 @@ class MulticamWindow(QMainWindow):
         self.note_view_button.setEnabled(self.selected_cut() is not None and not self._closing)
         self.export_all_view_button.setEnabled(bool(self.project and self.project.get('cuts')) and not self._closing
             and not self.owner.voice.busy and not self.owner.processing.export_busy)
-        self.view_hint.setText((tr('Вывод как в обычном плеере') if self._native_single else tr('Совместимый вывод'))
-            + ' · ' + tr('Фрагменты сохраняются с обеих камер'))
+        self.view_hint.setText(((tr('Вывод как в обычном плеере') if self._native_single else tr('Совместимый вывод'))
+            + ' · ' + tr('Фрагменты сохраняются с обеих камер')) if self.cameras == 2 else '')
 
     def change_activity_mode(self):
         self.restore_activity_speed()
@@ -900,27 +1088,24 @@ class MulticamWindow(QMainWindow):
         self.toggle_fullscreen()
 
     def toggle_fullscreen(self):
-        if self.isFullScreen():
-            self.showMaximized() if getattr(self, "_was_maximized", False) else self.showNormal()
-        else:
-            self._was_maximized = self.isMaximized()
-            self.showFullScreen()
+        self.owner.toggle_fullscreen()
 
-    def changeEvent(self, event):
-        super().changeEvent(event)
-        if event.type() == QEvent.Type.WindowStateChange and hasattr(self, "chrome"):
-            fullscreen = self.isFullScreen()
-            for widget in self.chrome:
-                widget.setVisible(not fullscreen and (widget is not self.export_panel or self.export_panel._last is not None))
-            self.statusBar().setVisible(not fullscreen)
-            self.centralWidget().layout().setContentsMargins(*(0, 0, 0, 0) if fullscreen else (9, 9, 9, 9))
-            self.stage.configure(self.stage.primary, self.stage.pip, fullscreen)
-            focus_video_surface(self.stage.cards[self.stage.primary].surface)
-            self.update_view_bar()
+    def window_state_changed(self):
+        if not hasattr(self, "chrome") or self._closed:
+            return
+        fullscreen = self.isFullScreen()
+        for widget in self.chrome:
+            widget.setVisible(not fullscreen and (widget is not self.export_panel or self.export_panel._last is not None))
+        self.layout().setContentsMargins(*(0, 0, 0, 0) if fullscreen else (9, 9, 9, 9))
+        self.stage.configure(self.stage.primary, self.stage.pip, fullscreen)
+        self.update_camera_controls()
+        focus_video_surface(self.stage.cards[self.stage.primary].surface)
+        self.update_view_bar()
 
     def tick(self):
         if self._closed or self._switching_output:
             return
+        self.poll_reader()
         if self.controller and self.project:
             try:
                 self.sync_output_mode()
@@ -975,6 +1160,8 @@ class MulticamWindow(QMainWindow):
                 self.backend_error(str(error))
         self.in_label.setText(tr("Начало: {v0}").format(v0=clock_text(self.draft, True)) if self.draft is not None else tr("IN не задан"))
         self.in_button.setEnabled(self.can_mark())
+        for button in self.transport_buttons.values():
+            button.setEnabled(bool(self.project and self.controller))
         self.out_button.setEnabled(self.can_mark() and self.draft is not None)
         self.microphone.setEnabled(not self.owner.voice.busy)
         self.update_view_bar()
@@ -1044,10 +1231,11 @@ class MulticamWindow(QMainWindow):
         self._closed = True
         QApplication.instance().removeEventFilter(self)
         self.timer.stop()
+        self.reader.close()
         self.analysis.close()
         for port in self.ports:
             port.close()
-        self.owner._multicam_window = None
+        self.owner.review_closed(self)
         if self._close_parent:
             QTimer.singleShot(0, self.owner.close)
         event.accept()

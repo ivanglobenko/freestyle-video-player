@@ -8,7 +8,7 @@ from PySide6.QtCore import QEvent, Qt, QTimer
 from PySide6.QtGui import QActionGroup, QKeySequence, QShortcut
 from PySide6 import QtWidgets as NativeWidgets
 from PySide6.QtWidgets import (
-    QApplication, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout,
+    QApplication, QComboBox, QDialog, QDialogButtonBox, QDockWidget, QFileDialog, QFormLayout,
     QAbstractSpinBox, QFrame, QHBoxLayout, QKeySequenceEdit, QLabel, QLineEdit, QMainWindow,
     QMessageBox, QPushButton, QSlider, QStackedWidget, QVBoxLayout, QWidget,
     QPlainTextEdit, QTextEdit, QScrollArea,
@@ -179,8 +179,17 @@ QWidget[tourTarget="true"], QPushButton#primary[tourTarget="true"] { border: 2px
 
 class PlayerWindow(ModelsWindowMixin, OnboardingWindowMixin, FullscreenWindowMixin, ProcessingWindowMixin, VoiceWindowMixin, PlaylistWindowMixin, ClipWindowMixin, QMainWindow):
     def __init__(self, settings_dir: Path, library=None, hwdec="auto", backend_factory=MpvPlayer,
-                 enable_clips=True, restore_session=True, capture_factory=None, show_onboarding=True):
+                 enable_clips=True, restore_session=True, capture_factory=None, show_onboarding=True,
+                 unified=True):
+        """``unified``: recordings open as sessions in the review area (one or
+        two cameras). Without the library the classic single-file view stays."""
         super().__init__()
+        self.unified = bool(unified and enable_clips)
+        self._review_restore = restore_session
+        self._review_started = False
+        self._review_chrome = None
+        self._queued_paths = []
+        self.multicam_button = None
         self._settings_dir = Path(settings_dir)
         set_language(load_language(settings_dir))
         translate_qt(QApplication.instance(), language())
@@ -200,16 +209,21 @@ class PlayerWindow(ModelsWindowMixin, OnboardingWindowMixin, FullscreenWindowMix
         self.opened_sources = set()
         self.setup_fullscreen()
         self._build()
-        self.setup_clips(settings_dir, enable_clips, restore_session)
+        self.setup_clips(settings_dir, enable_clips, restore_session and not self.unified)
         self.setup_playlist(enable_clips)
         self.setup_voice(enable_clips, capture_factory)
         self.setup_processing(enable_clips)
-        self.multicam_button = QPushButton(tr("Две камеры…"))
-        self.multicam_button.setEnabled(enable_clips)
-        self.multicam_button.clicked.connect(self.open_multicam)
-        self.open_button.parentWidget().layout().insertWidget(self.open_button.parentWidget().layout().count() - 1, self.multicam_button)
-        if enable_clips:
-            self.menuBar().actions()[0].menu().addAction(tr("Две камеры…"), self.open_multicam)
+        file_menu = self.menuBar().actions()[0].menu()
+        if self.unified:
+            first = file_menu.actions()[1]
+            file_menu.insertAction(first, file_menu.addAction(tr("Новая сессия двух камер…"), self.new_camera_session))
+            file_menu.insertAction(first, file_menu.addAction(tr("Резервная копия библиотеки…"), self.backup_library))
+            self.set_review_chrome(True)
+        elif enable_clips:
+            self.multicam_button = QPushButton(tr("Две камеры…"))
+            self.multicam_button.clicked.connect(self.open_multicam)
+            self.open_button.parentWidget().layout().insertWidget(self.open_button.parentWidget().layout().count() - 1, self.multicam_button)
+            file_menu.addAction(tr("Две камеры…"), self.open_multicam)
         QApplication.instance().installEventFilter(self)
         try:
             self.bindings = normalize_shortcuts(self.store.load())
@@ -234,7 +248,7 @@ class PlayerWindow(ModelsWindowMixin, OnboardingWindowMixin, FullscreenWindowMix
         layout = QVBoxLayout(root)
         layout.setContentsMargins(28, 24, 28, 20)
         layout.setSpacing(16)
-        header_widget = QWidget()
+        header_widget = self.header_widget = QWidget()
         header = QHBoxLayout(header_widget)
         header.setContentsMargins(0, 0, 0, 0)
         brand = QLabel("FREESTYLE")
@@ -398,9 +412,90 @@ class PlayerWindow(ModelsWindowMixin, OnboardingWindowMixin, FullscreenWindowMix
         self._attach_backend()
         self._render()
 
+    def review_mode(self):
+        return bool(self.unified or self._multicam_window)
+
+    def set_review_chrome(self, active):
+        """Hide the classic transport, clip toolbars and docks around the review area."""
+        if active and self._review_chrome is None:
+            layout = self.centralWidget().layout()
+            widgets = [layout.itemAt(index).widget() for index in range(layout.count())]
+            widgets = [widget for widget in widgets if widget is not None and widget not in (self.header_widget, self.video_screen)]
+            widgets += self.findChildren(QDockWidget)
+            if self.multicam_button:
+                widgets.append(self.multicam_button)
+            self._review_chrome = [(widget, widget.isHidden()) for widget in widgets]
+            for widget in widgets:
+                widget.hide()
+        elif not active and self._review_chrome is not None:
+            for widget, hidden in self._review_chrome:
+                widget.setVisible(not hidden)
+            self._review_chrome = None
+
+    def classic_fallback(self):
+        """The library could not open: keep plain viewing available."""
+        if self.unified and not self._multicam_window:
+            self.unified = False
+            self.set_review_chrome(False)
+            self._bind_shortcuts()
+
+    def open_videos(self, paths):
+        paths = [str(path) for path in paths]
+        if self._multicam_window:
+            self._multicam_window.open_paths(paths)
+        elif self.unified:
+            self._queued_paths = paths
+            self.statusBar().showMessage(tr("Открываем библиотеку…"))
+        elif len(paths) > 1:
+            self.open_files(paths)
+        elif paths:
+            self.open_media(paths[0])
+
+    def new_camera_session(self):
+        if self._multicam_window:
+            self._multicam_window.files(True)
+
+    def review_closed(self, window):
+        if self._multicam_window is window:
+            self._multicam_window = None
+            if not self.unified:
+                self.set_review_chrome(False)
+            self._last_view = None
+            self._bind_shortcuts()
+
+    def tour_target(self, name):
+        review = self._multicam_window
+        if review:
+            mapping = {"file_queue": review.sessions, "menuBar": review.analyze_button,
+                       "processing_label": review.analysis_status, "activity_mode": review.activity_mode,
+                       "activity_status": review.activity_status, "mark_in_button": review.in_button,
+                       "mark_out_button": review.out_button, "retro_button": review.retro_button,
+                       "auto_voice": review.auto_voice, "note_edit_target": review.action_buttons["note"],
+                       "note_record_target": review.action_buttons["record"], "export_target": review.action_buttons["export"]}
+            if name in mapping:
+                return mapping[name]
+        widget = getattr(self, name, None)
+        return widget() if callable(widget) else widget
+
+    def changeEvent(self, event):
+        super().changeEvent(event)
+        review = getattr(self, "_multicam_window", None)
+        if event.type() == QEvent.Type.WindowStateChange and review:
+            review.window_state_changed()
+
     def choose_file(self):
         if self.voice and self.voice.busy:
             self.voice.stop("file_changed")
+        if self.review_mode():
+            if self.controller is None:
+                self.choose_library()
+                if self.controller is None:
+                    return
+            paths, _ = QFileDialog.getOpenFileNames(self, tr("Открыть записи тренировки"), "",
+                tr("Видео (*.mp4 *.mov *.mts *.m2ts *.ts *.mkv *.avi *.webm *.m4v);;Все файлы (*)"))
+            if paths:
+                self.open_videos(paths)
+            return
         if self.controller is None:
             self.choose_library()
             if self.controller is None:
@@ -415,9 +510,7 @@ class PlayerWindow(ModelsWindowMixin, OnboardingWindowMixin, FullscreenWindowMix
             self.statusBar().showMessage(tr("Дождитесь открытия библиотеки"))
             return
         if self._multicam_window:
-            self._multicam_window.show()
-            self._multicam_window.raise_()
-            self._multicam_window.activateWindow()
+            self.pages.setCurrentWidget(self._multicam_window)
             return
         if self.voice.busy or self._voice_pending:
             self.statusBar().showMessage(tr("Сначала завершите текущую голосовую заметку"))
@@ -425,8 +518,13 @@ class PlayerWindow(ModelsWindowMixin, OnboardingWindowMixin, FullscreenWindowMix
         from freestyle_video_player.ui.multicam_window import MulticamWindow
         self.user_transport_changed()
         self.controller.pause()
-        self._multicam_window = MulticamWindow(self)
-        self._multicam_window.show()
+        paths, self._queued_paths = self._queued_paths, []
+        restore, self._review_restore = self._review_restore, True
+        window = self._multicam_window = MulticamWindow(self, restore=restore, paths=paths)
+        self.pages.addWidget(window)
+        self.pages.setCurrentWidget(window)
+        self.set_review_chrome(True)
+        self._bind_shortcuts()
 
     def open_media(self, path, clip_bound=False, queued=False):
         if self.controller is None:
@@ -512,7 +610,8 @@ class PlayerWindow(ModelsWindowMixin, OnboardingWindowMixin, FullscreenWindowMix
             shortcut.deleteLater()
         self._shortcuts = []
         for name, key in self.bindings.items():
-            if not key or name == 'toggle_secondary':
+            # The review area handles every action while it is shown.
+            if not key or name == 'toggle_secondary' or self._multicam_window:
                 continue
             shortcut = QShortcut(QKeySequence(key), self)
             shortcut.setAutoRepeat(name in ("back", "forward", "step_back", "step_forward"))
@@ -572,12 +671,16 @@ class PlayerWindow(ModelsWindowMixin, OnboardingWindowMixin, FullscreenWindowMix
         self.poll_playlist()
         self.poll_processing()
         self.poll_models()
+        if (self.unified and not self._review_started and not self._multicam_window and self.clip_feature
+                and self.clip_feature.ready and not self._clip_closing and self.controller):
+            self._review_started = True
+            self.open_multicam()
         self.refresh_recording_osd()
         if self._clip_closing and self.clip_feature and not self.clip_feature.closing and not self.clip_feature.closed and self.voice_before_close() and self.processing.shutdown():
             self.clip_feature.close(self.checkpoint_payload())
 
     def eventFilter(self, watched, event):
-        if (event.type() == QEvent.Type.MouseButtonDblClick and
+        if (event.type() == QEvent.Type.MouseButtonDblClick and not self._multicam_window and
                 watched in (getattr(self, "surface", None), getattr(self, "video_screen", None)) and
                 event.button() == Qt.MouseButton.LeftButton):
             self.video_double_click("qt")
@@ -622,13 +725,15 @@ class PlayerWindow(ModelsWindowMixin, OnboardingWindowMixin, FullscreenWindowMix
         self.slider.setEnabled(self.controller.can_control and bool(state.duration))
         if state.duration and not self.slider.isSliderDown():
             self.slider.setValue(round(10000 * min(1, state.position / state.duration)))
-        if state.phase == Phase.ERROR:
+        if self.review_mode():
+            pass  # The classic engine is idle; the review area owns the screen.
+        elif state.phase == Phase.ERROR:
             self.pages.setCurrentIndex(0)
             self.message_title.setText(tr("Не удалось открыть запись"))
             self.message_detail.setText(state.error)
         elif state.path is not None:
             self.pages.setCurrentIndex(1)
-        if state.phase != self._last_view:
+        if state.phase != self._last_view and not self.review_mode():
             self._last_view = state.phase
             labels = {Phase.EMPTY: tr("Готово к просмотру"), Phase.LOADING: tr("Открываем запись…"),
                       Phase.PAUSED: tr("На паузе"), Phase.PLAYING: tr("Воспроизведение"),

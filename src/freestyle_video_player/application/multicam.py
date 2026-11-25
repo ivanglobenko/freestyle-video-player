@@ -35,6 +35,7 @@ class MulticamController:
         self._last_resync = [-math.inf, -math.inf]
         self._drift_streak = [0, 0]
         self._player_clock = False
+        self._stepping = None
         self.metrics = {"hard_resyncs": [0, 0], "speed_corrections": [0, 0], "last_drift_s": [0., 0.]}
 
     @property
@@ -57,6 +58,7 @@ class MulticamController:
         self._position, self._anchor = self.position, None
         self._player_clock = False
         self.controllers = list(controllers)
+        self._stepping = None
         self.indices = [None, None]
         self._needs_seek = [True, True]
         self._samples = [None, None]
@@ -119,6 +121,7 @@ class MulticamController:
             return
         if self.position >= self.timeline_bounds[1]:
             self.seek(self.timeline_bounds[0])
+        self._stepping = None
         self.playing = True
         self.error = ""
 
@@ -128,6 +131,7 @@ class MulticamController:
         lower, upper = self.timeline_bounds
         target = min(upper, max(lower, float(value)))
         self._freeze(target)
+        self._stepping = None
         self._needs_seek = [True, True]
         self._samples = [None, None]
         self._recovering.clear()
@@ -150,6 +154,38 @@ class MulticamController:
                 controller.set_speed(self.speed)
         self._drift_streak = [0, 0]
         self._audio()
+
+    def step(self, delta):
+        """Show the neighbouring decoded frame of the primary camera.
+
+        The engine decides the exact frame; the common clock then adopts that
+        frame's time and the other camera seeks to the matching moment.
+        """
+        if self.project is None or self.aligning:
+            return False
+        camera = self.project.get("primary", 0)
+        controller = self.controllers[camera]
+        if self.indices[camera] is None or self._needs_seek[camera] or not controller.can_control:
+            return False
+        self.pause()
+        controller.step(delta)
+        self._stepping = (camera, self.indices[camera], self.clock())
+        return True
+
+    def _adopt_step(self):
+        camera, index, started = self._stepping
+        sample = self._samples[camera]
+        if self.indices[camera] != index:
+            self._stepping = None
+            return
+        if sample is None or sample[1] < started or sample[2] != self.controllers[camera].state.generation:
+            return
+        at = min(self._ends[camera][index], self._starts[camera][index] + max(0., sample[0]))
+        if abs(at - self._position) > 1e-6:
+            self._position = at
+            for other in range(len(self.controllers)):
+                if other != camera:
+                    self._needs_seek[other] = True
 
     def location(self, camera, at):
         """Fast playback lookup; exact saved cuts still use domain rationals."""
@@ -268,6 +304,8 @@ class MulticamController:
                 if target is not None:
                     self._drive(camera, *target)
             return events
+        if self._stepping is not None and not self.playing:
+            self._adopt_step()
         if self.playing and not self.waiting and self._anchor is not None:
             reference = self._reference(now)
             if reference is not None:

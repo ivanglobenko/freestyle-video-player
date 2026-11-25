@@ -1,5 +1,7 @@
 """Paired cuts and immutable camera snapshots, using the library's SQL owner."""
 
+from copy import deepcopy
+from fractions import Fraction
 import json
 import hashlib
 import os
@@ -9,7 +11,7 @@ from uuid import uuid4
 from freestyle_video_player.application.i18n import tr
 from freestyle_video_player.adapters.files import assert_identity, signature
 from freestyle_video_player.domain.clips import rational
-from freestyle_video_player.domain.multicam import validate_project, cut_spans, seconds
+from freestyle_video_player.domain.multicam import validate_project, cut_spans, seconds, track_from_recordings
 from freestyle_video_player.domain.notes import apply_note_defaults, validate_required_fields
 from freestyle_video_player.domain.processing import ANALYSIS_POLICY, analysis_config
 
@@ -25,14 +27,80 @@ def observed_span(span):
 
 class MulticamRepository:
     def multicam_projects(self):
-        return {"items": [dict(row) for row in self.connection.execute(
-            "SELECT id,name FROM multicam_projects ORDER BY updated_at DESC")],
-                "last": self._setting("last_multicam")}
+        # Creation order is stable, so "next/previous recording" follows the
+        # order in which recordings were opened, not the last checkpoint.
+        items = [dict(row) for row in self.connection.execute(
+            "SELECT id,name FROM multicam_projects ORDER BY created_at, rowid")]
+        legacy = [{"path": row["path"], "name": Path(row["path"]).name, "clips": row["clips"]}
+                  for row in self.connection.execute(
+            "SELECT s.path, count(*) AS clips, max(c.created_at) AS latest FROM clips c "
+            "JOIN sessions s ON s.id=c.session_id WHERE c.deleted_at IS NULL "
+            "AND NOT EXISTS (SELECT 1 FROM multicam_cuts m WHERE m.clip_id=c.id) "
+            "GROUP BY s.id ORDER BY latest DESC")]
+        return {"items": items, "last": self._setting("last_multicam"), "legacy": legacy}
+
+    def open_single_camera(self, recording):
+        """Open one recording as a one-camera session, reusing an existing one.
+
+        Clips saved by earlier versions for the same unchanged file are adopted
+        as fragments of that session; notes, audio and exports keep their clip.
+        """
+        assert_identity(recording["path"], recording["identity"])
+        key = (os.path.normcase(str(Path(recording["path"]).absolute())), signature(recording["identity"]))
+        project_id = None
+        for row in self.connection.execute("SELECT id,config_json FROM multicam_projects ORDER BY created_at, rowid"):
+            tracks = json.loads(row["config_json"])["tracks"]
+            if len(tracks) == 1 and len(tracks[0]["parts"]) == 1:
+                part = tracks[0]["parts"][0]
+                if (os.path.normcase(str(Path(part["path"]).absolute())), signature(part["identity"])) == key:
+                    project_id = row["id"]
+                    break
+        fresh = project_id is None
+        if fresh:
+            project_id = self.save_multicam_project({"tracks": [track_from_recordings([recording])]})["id"]
+        self._adopt_single_clips(project_id, fresh)
+        from freestyle_video_player.adapters.library import now
+        with self.transaction():
+            self._set("last_multicam", project_id)
+            self.connection.execute("UPDATE multicam_projects SET updated_at=? WHERE id=?", (now(), project_id))
+        return self.multicam_project(project_id)
+
+    def _adopt_single_clips(self, project_id, fresh=False):
+        from freestyle_video_player.adapters.library import now
+        project = self.multicam_project(project_id)
+        project.pop("cuts", None)
+        part = project["tracks"][0]["parts"][0]
+        duration = seconds(part["duration"])
+        with self.transaction():
+            source, session_id = self._camera_source(part)
+            rows = self.connection.execute(
+                "SELECT c.id,c.created_at,r.observed_json FROM clips c "
+                "JOIN clip_revisions r ON r.clip_id=c.id AND r.revision=c.current_revision "
+                "WHERE c.source_revision_id=? AND c.deleted_at IS NULL "
+                "AND NOT EXISTS (SELECT 1 FROM multicam_cuts m WHERE m.clip_id=c.id) ORDER BY c.created_at",
+                (source["id"],)).fetchall()
+            for row in rows:
+                observed = json.loads(row["observed_json"])
+                end = Fraction(*observed["out"])
+                begin = end - Fraction(*observed["duration"]) if observed["kind"] == "retro" else Fraction(*observed["in"])
+                begin, end = max(Fraction(0), begin), min(duration, end)
+                if end <= begin:
+                    continue
+                spans = [[{"part": deepcopy(part), "begin": rational(begin), "end": rational(end),
+                           "timeline_start": [0, 1], "source": source}]]
+                self.connection.execute("INSERT INTO multicam_cuts VALUES(?,?,?,?,?,?,?,?)",
+                    (uuid4().hex, project_id, row["id"], pack(project), pack(spans), pack(rational(begin)),
+                     pack(rational(end)), row["created_at"]))
+            session = self.connection.execute("SELECT position_json FROM sessions WHERE id=?", (session_id,)).fetchone()
+            if fresh and session:
+                project["position"] = rational(min(duration, max(Fraction(0), Fraction(*json.loads(session[0])))))
+                self.connection.execute("UPDATE multicam_projects SET config_json=?,updated_at=? WHERE id=?",
+                                        (pack(project), now(), project_id))
 
     def multicam_project(self, project_id):
         row = self.connection.execute("SELECT config_json FROM multicam_projects WHERE id=?", (project_id,)).fetchone()
         if row is None:
-            raise ValueError(tr("Сессия двух камер не найдена"))
+            raise ValueError(tr("Сессия не найдена"))
         project = json.loads(row[0])
         project["cuts"] = [self.multicam_cut(item[0]) for item in self.connection.execute(
             "SELECT m.id FROM multicam_cuts m JOIN clips c ON c.id=m.clip_id "
@@ -155,7 +223,7 @@ class MulticamRepository:
     def multicam_cut(self, cut_id):
         row = self.connection.execute("SELECT * FROM multicam_cuts WHERE id=?", (cut_id,)).fetchone()
         if row is None:
-            raise ValueError(tr("Парный фрагмент не найден"))
+            raise ValueError(tr("Фрагмент не найден"))
         clip = self._clip(row["clip_id"])
         if clip.get("note"):
             clip["note"] = self.note(clip["note"]["id"])

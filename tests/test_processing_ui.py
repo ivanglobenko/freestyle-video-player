@@ -6,7 +6,7 @@ from test_clip_ui import finish, pump
 @pytest.mark.qt
 def test_export_from_ui_uses_spawn_and_keeps_batch_selection(qapp, fake_player, authored_media, tmp_path):
     from freestyle_video_player.ui.window import PlayerWindow
-    window = PlayerWindow(tmp_path, show_onboarding=False, backend_factory=lambda *a, **kw: fake_player)
+    window = PlayerWindow(tmp_path, show_onboarding=False, backend_factory=lambda *a, **kw: fake_player, unified=False)
     window.show()
     try:
         window.open_media(authored_media / "vfr_lossless.mkv")
@@ -58,7 +58,7 @@ def test_roi_preview_and_navigation_respect_draft_unknown_voice_and_manual_speed
     from PySide6.QtTest import QTest
     from freestyle_video_player.application.player import Phase
     from freestyle_video_player.ui.window import PlayerWindow
-    window = PlayerWindow(tmp_path, show_onboarding=False, backend_factory=lambda *a, **kw: fake_player)
+    window = PlayerWindow(tmp_path, show_onboarding=False, backend_factory=lambda *a, **kw: fake_player, unified=False)
     window.show()
     try:
         window.open_media(authored_media / "vfr_lossless.mkv")

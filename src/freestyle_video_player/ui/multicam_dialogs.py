@@ -22,9 +22,9 @@ from freestyle_video_player.workers.playlist import natural_name
 class CameraFilesDialog(QDialog):
     save_requested = Signal(object)
 
-    def __init__(self, project, parent=None):
+    def __init__(self, project, parent=None, add_camera=False):
         super().__init__(parent)
-        self.setWindowTitle(tr("Записи двух камер"))
+        self.setWindowTitle(tr("Добавить камеру") if add_camera else tr("Файлы камер"))
         self.resize(880, 580)
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.original = deepcopy(project or {})
@@ -32,6 +32,7 @@ class CameraFilesDialog(QDialog):
         self.last_activity, self.reading = monotonic(), {}
         layout = QVBoxLayout(self)
         form = QFormLayout()
+        tracks = self.original.get("tracks", [])
         self.name = QLineEdit(self.original.get("name", str(tr("Две камеры"))))
         form.addRow(tr("Название сессии"), self.name)
         layout.addLayout(form)
@@ -56,7 +57,7 @@ class CameraFilesDialog(QDialog):
             row.addWidget(retry)
             column.addLayout(row)
             continuous = QCheckBox(tr("Последовательные части без остановки камеры"))
-            continuous.setChecked(self.original.get("tracks", [{}, {}])[camera].get("continuous", True))
+            continuous.setChecked((tracks[camera] if camera < len(tracks) else {}).get("continuous", True))
             self.continuous.append(continuous)
             column.addWidget(continuous)
             columns.addLayout(column, 1)
@@ -67,7 +68,7 @@ class CameraFilesDialog(QDialog):
         hint.setWordWrap(True)
         layout.addWidget(hint)
         self.auto = QCheckBox(tr("Рассчитать сдвиг камер по времени съёмки"))
-        self.auto.setChecked(not bool(project))
+        self.auto.setChecked(not bool(project) or len(tracks) < 2)
         layout.addWidget(self.auto)
         self.offset = QLineEdit(clock_text(self.original.get("offset", [0, 1]), True))
         form = QFormLayout()
@@ -168,7 +169,8 @@ class CameraFilesDialog(QDialog):
                                   for item in self.items(camera)])
 
     def ready(self):
-        return (not self.pending and all(self.items(camera) for camera in range(2))
+        # Camera 2 is optional: a session may hold a single recording.
+        return (not self.pending and bool(self.items(0))
                 and all(item.get("duration") and not item.get("_pending") and not item.get("_error")
                         for camera in range(2) for item in self.items(camera)))
 
@@ -187,11 +189,11 @@ class CameraFilesDialog(QDialog):
         if errors:
             self.status.setText("\n".join(map(str, errors)))
         elif self.ready():
-            missing = any(item.get("recorded_at") is None for camera in range(2) for item in self.items(camera))
+            missing = bool(self.items(1)) and any(item.get("recorded_at") is None for camera in range(2) for item in self.items(camera))
             self.status.setText(tr("Время съёмки не найдено. Совместите камеры вручную по одному моменту.") if missing
                                 else tr("Файлы готовы. Порядок частей можно изменить перетаскиванием."))
         else:
-            self.status.setText(tr("Добавьте хотя бы один файл для каждой камеры"))
+            self.status.setText(tr("Добавьте хотя бы один файл для камеры 1"))
         self.buttons.button(QDialogButtonBox.StandardButton.Save).setEnabled(self.ready())
         for camera, files in enumerate(self.lists):
             files.setDragDropMode(QAbstractItemView.DragDropMode.NoDragDrop if any(
@@ -254,10 +256,12 @@ class CameraFilesDialog(QDialog):
             return
         try:
             tracks = [track_from_recordings([{key: value for key, value in item.items() if not key.startswith("_")}
-                      for item in self.items(index)], self.continuous[index].isChecked()) for index in range(2)]
+                      for item in self.items(index)], self.continuous[index].isChecked()) for index in range(2) if self.items(index)]
             value = {**self.original, "name": self.name.text(), "tracks": tracks,
                      "offset": automatic_offset(tracks) if self.auto.isChecked() else [parse_clock(self.offset.text()).numerator, parse_clock(self.offset.text()).denominator]}
             value.pop("cuts", None)
+            if len(tracks) == 2 and len(self.original.get("tracks", [])) < 2:
+                value["secondary_visible"] = True  # Show the camera that was just added.
             value = validate_project(value)
             self.save_requested.emit(value)
             self.accept()

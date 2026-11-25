@@ -25,7 +25,7 @@ def finish(qapp, window):
 def test_real_clip_store_and_previews_through_offscreen_ui(qapp, fake_player, authored_media, tmp_path, description):
     from freestyle_video_player.ui.window import PlayerWindow
 
-    window = PlayerWindow(tmp_path, show_onboarding=False, backend_factory=lambda *args, **kwargs: fake_player)
+    window = PlayerWindow(tmp_path, show_onboarding=False, backend_factory=lambda *args, **kwargs: fake_player, unified=False)
     window.show()
     try:
         window.open_media(authored_media / "vfr_lossless.mkv")
@@ -76,7 +76,7 @@ def test_missing_source_keeps_clips_visible_at_startup(qapp, fake_player, librar
     repository.connection.execute("UPDATE sessions SET path=?", (source_path + ".missing",))
     root = repository.root
     repository.close()
-    window = PlayerWindow(root.parent, show_onboarding=False, backend_factory=lambda *args, **kwargs: fake_player)
+    window = PlayerWindow(root.parent, show_onboarding=False, backend_factory=lambda *args, **kwargs: fake_player, unified=False)
     window.show()
     try:
         pump(qapp, window, lambda: window.clip_panel.list.count() == 1)

@@ -91,6 +91,10 @@
     "en": "{v0:.2f} s",
     "es": "{v0:.2f} s"
   },
+  "{v0} · фрагментов: {v1}": {
+    "en": "{v0} · clips: {v1}",
+    "es": "{v0} · fragmentos: {v1}"
+  },
   "{v0} МБ": {
     "en": "{v0} MB",
     "es": "{v0} MB"
@@ -107,13 +111,13 @@
     "en": "Auto-skip",
     "es": "Salto automático"
   },
-  "Автопропуск → Область и анализ…": {
-    "en": "Auto-skip → Region and analysis…",
-    "es": "Salto automático → Región y análisis…"
-  },
   "Автопропуск: анализ не запущен": {
     "en": "Auto-skip: analysis not started",
     "es": "Salto automático: análisis sin iniciar"
+  },
+  "Анализ записи…": {
+    "en": "Analyze recording…",
+    "es": "Analizar grabación…"
   },
   "Анализ запускается только по кнопке; неизвестные участки не пропускаются.": {
     "en": "Analysis starts only when requested; unknown sections are not skipped.",
@@ -331,9 +335,9 @@
     "en": "All clips in this recording, including other list pages",
     "es": "Todos los clips de esta grabación, incluidas otras páginas de la lista"
   },
-  "Все фрагменты текущей сессии с обеих камер": {
-    "en": "All clips in this session from both cameras",
-    "es": "Todos los clips de esta sesión desde ambas cámaras"
+  "Все фрагменты текущей сессии": {
+    "en": "All clips of the current session",
+    "es": "Todos los fragmentos de la sesión actual"
   },
   "Второй ракурс (две камеры)": {
     "en": "Second view (two cameras)",
@@ -375,21 +379,21 @@
     "en": "Select a JSON file",
     "es": "Seleccione un archivo JSON"
   },
+  "Выберите фрагмент в списке: «Заметка…» или «Записать голосовую заметку».": {
+    "en": "Select a clip in the list: “Note…” or “Record voice note”.",
+    "es": "Seleccione un fragmento en la lista: «Nota…» o «Grabar nota de voz»."
+  },
   "Выберите фрагмент для заметки": {
     "en": "Select a clip for the note",
     "es": "Seleccione un clip para la nota"
   },
-  "Выберите фрагмент справа: «Заметка…» или «Записать голосовую заметку».": {
-    "en": "Select a clip on the right: “Note…” or “Record voice note”.",
-    "es": "Seleccione un fragmento a la derecha: «Nota…» o «Grabar nota de voz»."
+  "Выберите фрагменты в списке и нажмите «Экспортировать выбранные…».": {
+    "en": "Select clips in the list and click “Export selected…”.",
+    "es": "Seleccione fragmentos en la lista y pulse «Exportar selección…»."
   },
   "Выберите фрагменты в списке; Ctrl/Shift — несколько": {
     "en": "Select clips in the list; Ctrl/Shift selects multiple clips",
     "es": "Seleccione fragmentos de la lista; use Ctrl/Mayús para seleccionar varios"
-  },
-  "Выберите фрагменты справа и нажмите «Экспортировать выбранные…».": {
-    "en": "Select clips on the right and click “Export selected…”.",
-    "es": "Seleccione fragmentos a la derecha y pulse «Exportar selección…»."
   },
   "Выберите части записи камеры": {
     "en": "Select camera recording parts",
@@ -463,9 +467,9 @@
     "en": "Regular player output",
     "es": "Salida del reproductor normal"
   },
-  "Выделите область катания и запустите анализ всей записи. По умолчанию — одна проверка раз в 2 секунды (0,5 проверки/с). Для анализа нужна выбранная модель YOLO; её папка указывается в меню «Автопропуск».": {
-    "en": "Select the training area and analyze the entire recording. The default is one check every 2 seconds (0.5 checks/s). Analysis needs a YOLO model, selected in the Auto-skip menu.",
-    "es": "Seleccione la zona de entrenamiento y analice la grabación completa. Por defecto se comprueba cada 2 segundos (0,5 comprobaciones/s). El análisis necesita un modelo YOLO, seleccionado en Salto automático."
+  "Выделите область катания и запустите анализ всей записи. По умолчанию — одна проверка раз в 2 секунды (0,5 проверки/с). Для анализа нужна модель YOLO: скачайте её в «Настройки → Модели…» или выберите папку кнопкой «Выбрать модель…».": {
+    "en": "Select the training area and analyze the entire recording. The default is one check every 2 seconds (0.5 checks/s). Analysis needs a YOLO model: download it in “Settings → Models…” or choose its folder with “Select model…”.",
+    "es": "Seleccione la zona de entrenamiento y analice la grabación completa. Por defecto se comprueba cada 2 segundos (0,5 comprobaciones/s). El análisis necesita un modelo YOLO: descárguelo en «Ajustes → Modelos…» o elija su carpeta con «Seleccionar modelo…»."
   },
   "Выйти из полного экрана": {
     "en": "Exit fullscreen",
@@ -482,6 +486,10 @@
   "Голосовая заметка": {
     "en": "Voice note",
     "es": "Nota de voz"
+  },
+  "Голосовая заметка к выбранному фрагменту": {
+    "en": "Voice note for the selected clip",
+    "es": "Nota de voz para el fragmento seleccionado"
   },
   "Голосовая расшифровка или текстовая заметка": {
     "en": "Voice transcript or typed note",
@@ -539,10 +547,6 @@
     "en": "Two cameras",
     "es": "Dos cámaras"
   },
-  "Две камеры — Freestyle Video Player": {
-    "en": "Two cameras — Freestyle Video Player",
-    "es": "Dos cámaras — Freestyle Video Player"
-  },
   "Две камеры…": {
     "en": "Two cameras…",
     "es": "Dos cámaras…"
@@ -583,9 +587,9 @@
     "en": "Multichannel audio requires an explicit channel layout",
     "es": "El audio multicanal necesita una disposición de canales definida"
   },
-  "Для нескольких фрагментов используйте Ctrl или Shift при выборе. Укажите папку экспорта. Карточка под кнопкой покажет номер клипа, этап и прогресс. После сообщения «Экспорт завершён» нажмите «Открыть папку». Файлы разложены по имени и трюку.": {
-    "en": "Use Ctrl or Shift to select multiple clips. Choose an export folder. The card below the button shows the clip number, stage and progress. After “Export complete”, click “Open folder”. Files are organized by name and trick.",
-    "es": "Use Ctrl o Mayús para seleccionar varios fragmentos. Elija una carpeta de exportación. La tarjeta bajo el botón muestra el número de fragmento, la etapa y el progreso. Tras «Exportación completada», pulse «Abrir carpeta». Los archivos se organizan por nombre y truco."
+  "Для нескольких фрагментов используйте Ctrl или Shift при выборе. Укажите папку экспорта. Панель экспорта покажет номер клипа, этап и прогресс. После сообщения «Экспорт завершён» нажмите «Открыть папку». Файлы разложены по имени и трюку.": {
+    "en": "Use Ctrl or Shift to select multiple clips. Choose an export folder. The export panel shows the clip number, stage and progress. After “Export complete”, click “Open folder”. Files are organized by name and trick.",
+    "es": "Use Ctrl o Mayús para seleccionar varios fragmentos. Elija una carpeta de exportación. El panel de exportación muestra el número de fragmento, la etapa y el progreso. Tras «Exportación completada», pulse «Abrir carpeta». Los archivos se organizan por nombre y truco."
   },
   "Для одного ракурса использовать вывод обычного плеера. Для двух остаётся совместимый режим.": {
     "en": "Use the regular player output for one view. Two views keep compatible output.",
@@ -606,6 +610,18 @@
   "Для расшифровки заметок и автопропуска нужны локальные модели ({v0}). Скачать их сейчас?": {
     "en": "Note transcription and auto-skip need local models ({v0}). Download them now?",
     "es": "La transcripción de notas y el salto automático necesitan modelos locales ({v0}). ¿Descargarlos ahora?"
+  },
+  "Добавить записи второй камеры к этой сессии": {
+    "en": "Add the second camera's recordings to this session",
+    "es": "Añadir las grabaciones de la segunda cámara a esta sesión"
+  },
+  "Добавить камеру": {
+    "en": "Add camera",
+    "es": "Añadir cámara"
+  },
+  "Добавить камеру…": {
+    "en": "Add camera…",
+    "es": "Añadir cámara…"
   },
   "Добавить трюк": {
     "en": "Add trick",
@@ -635,9 +651,21 @@
     "en": "Add at least one file for each camera",
     "es": "Añada al menos un archivo por cámara"
   },
+  "Добавьте хотя бы один файл для камеры 1": {
+    "en": "Add at least one file for camera 1",
+    "es": "Añada al menos un archivo para la cámara 1"
+  },
   "Дождитесь завершения или отмените обработку": {
     "en": "Wait for processing to finish or cancel it",
     "es": "Espere a que termine el proceso o cancélelo"
+  },
+  "Дождитесь завершения текущей операции": {
+    "en": "Wait for the current operation to finish",
+    "es": "Espere a que termine la operación actual"
+  },
+  "Дождитесь кадра основной камеры": {
+    "en": "Wait for the main camera's frame",
+    "es": "Espere al fotograma de la cámara principal"
   },
   "Дождитесь открытия библиотеки": {
     "en": "Wait for the library to open",
@@ -771,9 +799,9 @@
     "en": "Record for selected clip: {v0}\nFinish recording: {v1}    ·    Cancel: {v2}",
     "es": "Grabar para la selección: {v0}\nFinalizar grabación: {v1}    ·    Cancelar: {v2}"
   },
-  "Записи двух камер": {
-    "en": "Two-camera recordings",
-    "es": "Grabaciones de dos cámaras"
+  "Записи и сессии": {
+    "en": "Recordings and sessions",
+    "es": "Grabaciones y sesiones"
   },
   "Запись голоса…": {
     "en": "Recording voice…",
@@ -786,6 +814,10 @@
   "Запись открыта · миниатюры по времени фрагментов": {
     "en": "Recording open · thumbnails at clip times",
     "es": "Grabación abierta · miniaturas de los fragmentos"
+  },
+  "Запись открыта: {v0}": {
+    "en": "Recording opened: {v0}",
+    "es": "Grabación abierta: {v0}"
   },
   "Запись отменена до включения микрофона": {
     "en": "Recording cancelled before the microphone started",
@@ -979,9 +1011,9 @@
     "en": "The clip is already cancelled",
     "es": "El fragmento ya está cancelado"
   },
-  "Кнопка «Открыть видео…» выбирает файлы. Записи появятся в списке над видео. Переключайтесь кнопками «пред.» и «след.».": {
-    "en": "“Open video…” lets you select files. Recordings appear in the list above the video. Use “prev.” and “next” to switch between them.",
-    "es": "«Abrir vídeo…» permite elegir archivos. Las grabaciones aparecen en la lista sobre el vídeo. Use «ant.» y «sig.» para cambiar de grabación."
+  "Кнопка «Открыть видео…» выбирает файлы. Каждая запись появится в списке над видео. Запись второй камеры добавляется к той же сессии кнопкой «Добавить камеру…».": {
+    "en": "“Open video…” lets you select files. Each recording appears in the list above the video. A second camera's recording is added to the same session with “Add camera…”.",
+    "es": "«Abrir vídeo…» permite elegir archivos. Cada grabación aparece en la lista sobre el vídeo. La grabación de una segunda cámara se añade a la misma sesión con «Añadir cámara…»."
   },
   "Кнопка открытия и список записей": {
     "en": "Open button and recording list",
@@ -1159,9 +1191,13 @@
     "en": "This camera has no recording at this time",
     "es": "Esta cámara no tiene grabación en este momento"
   },
-  "Нажмите «Начало», затем «Конец». Для уже увиденного момента нажмите «Сохранить последние»; рядом задаётся длительность. Фрагмент появится в панели справа.": {
-    "en": "Click “Start”, then “End”. To keep a moment you just watched, click “Save last” and set the duration beside it. The clip appears in the panel on the right.",
-    "es": "Pulse «Inicio» y después «Fin». Para guardar un momento que acaba de ver, pulse «Guardar últimos» e indique la duración al lado. El fragmento aparecerá en el panel derecho."
+  "Нажмите «Анализ записи…» под видео.": {
+    "en": "Click “Analyze recording…” below the video.",
+    "es": "Pulse «Analizar grabación…» bajo el vídeo."
+  },
+  "Нажмите «Начало», затем «Конец». Для уже увиденного момента нажмите «Сохранить последние»; рядом задаётся длительность. Фрагмент появится в списке под видео.": {
+    "en": "Click “Start”, then “End”. To keep a moment you just watched, click “Save last” and set the duration beside it. The clip appears in the list below the video.",
+    "es": "Pulse «Inicio» y después «Fin». Para guardar un momento que acaba de ver, pulse «Guardar últimos» e indique la duración al lado. El fragmento aparecerá en la lista bajo el vídeo."
   },
   "Назад": {
     "en": "Back",
@@ -1350,6 +1386,10 @@
   "Не удалось проверить резервную копию": {
     "en": "Could not verify the backup",
     "es": "No se pudo verificar la copia de seguridad"
+  },
+  "Не удалось прочитать «{v0}»: {v1}": {
+    "en": "Could not read “{v0}”: {v1}",
+    "es": "No se pudo leer «{v0}»: {v1}"
   },
   "Не удалось прочитать кадр": {
     "en": "Could not read a frame",
@@ -1563,9 +1603,9 @@
     "en": "No clips were exported.",
     "es": "No se exportó ningún fragmento."
   },
-  "Новая сессия…": {
-    "en": "New session…",
-    "es": "Nueva sesión…"
+  "Новая сессия двух камер…": {
+    "en": "New two-camera session…",
+    "es": "Nueva sesión de dos cámaras…"
   },
   "Новый декодер иначе восстановил кадры; сохранённые границы требуют проверки": {
     "en": "The new decoder recovered different frames; saved boundaries need checking",
@@ -1639,13 +1679,13 @@
     "en": "The reader did not respond for 60 seconds. Click “Retry reading” or choose a different file.",
     "es": "El lector no respondió durante 60 segundos. Pulse «Reintentar lectura» o elija otro archivo."
   },
+  "Обработчик чтения не ответил за 60 секунд. Попробуйте открыть файл ещё раз.": {
+    "en": "The file reader did not respond within 60 seconds. Try opening the file again.",
+    "es": "El lector de archivos no respondió en 60 segundos. Intente abrir el archivo de nuevo."
+  },
   "Общая заметка для обоих ракурсов": {
     "en": "One shared note for both angles",
     "es": "Una nota común para ambos ángulos"
-  },
-  "Общая шкала двух камер": {
-    "en": "Shared two-camera timeline",
-    "es": "Línea de tiempo común de las dos cámaras"
   },
   "Объединять паузы короче": {
     "en": "Merge gaps shorter than",
@@ -1722,6 +1762,10 @@
   "Откройте тренировку": {
     "en": "Open a training recording",
     "es": "Abra una grabación de entrenamiento"
+  },
+  "Открываем библиотеку…": {
+    "en": "Opening the library…",
+    "es": "Abriendo la biblioteca…"
   },
   "Открываем запись…": {
     "en": "Opening recording…",
@@ -1850,10 +1894,6 @@
   "Папка: ": {
     "en": "Folder: ",
     "es": "Carpeta: "
-  },
-  "Парный фрагмент не найден": {
-    "en": "Paired clip was not found",
-    "es": "No se encontró el fragmento de dos cámaras"
   },
   "Парный фрагмент сохранён для двух камер. Создайте новый диапазон в режиме двух камер": {
     "en": "This clip belongs to two cameras. Create a new range in two-camera mode",
@@ -2183,6 +2223,10 @@
     "en": "Back up library",
     "es": "Copia de seguridad de la biblioteca"
   },
+  "Резервная копия библиотеки…": {
+    "en": "Back up library…",
+    "es": "Copia de seguridad de la biblioteca…"
+  },
   "Ручная оценка": {
     "en": "Manual rating",
     "es": "Valoración manual"
@@ -2207,13 +2251,13 @@
     "en": "Session restored, paused",
     "es": "Sesión restaurada en pausa"
   },
-  "Сессия двух камер не найдена": {
-    "en": "Two-camera session was not found",
-    "es": "No se encontró la sesión de dos cámaras"
-  },
   "Сессия изменилась; повторите действие в текущем файле": {
     "en": "The session changed; repeat the action in the current file",
     "es": "La sesión cambió; repita la acción en el archivo actual"
+  },
+  "Сессия не найдена": {
+    "en": "Session not found",
+    "es": "Sesión no encontrada"
   },
   "Сессия содержит одну или две камеры": {
     "en": "A session contains one or two cameras",
@@ -2503,6 +2547,14 @@
     "en": "Remove selected",
     "es": "Quitar seleccionados"
   },
+  "Убрать записи второй камеры из сессии? Уже сохранённые фрагменты и их экспорт не изменятся.": {
+    "en": "Remove the second camera's recordings from the session? Clips already saved and their exports stay unchanged.",
+    "es": "¿Quitar las grabaciones de la segunda cámara de la sesión? Los fragmentos ya guardados y sus exportaciones no cambian."
+  },
+  "Убрать камеру 2": {
+    "en": "Remove camera 2",
+    "es": "Quitar cámara 2"
+  },
   "Убрать служебные файлы в скрытую папку": {
     "en": "Move export assets to the hidden folder",
     "es": "Mover archivos auxiliares a la carpeta oculta"
@@ -2559,6 +2611,10 @@
     "en": "Files are ready. Drag parts to change their order.",
     "es": "Los archivos están listos. Arrastre las partes para cambiar su orden."
   },
+  "Файлы камер": {
+    "en": "Camera files",
+    "es": "Archivos de las cámaras"
+  },
   "Файлы камер…": {
     "en": "Camera files…",
     "es": "Archivos de las cámaras…"
@@ -2571,6 +2627,10 @@
     "en": "Background processing · {v0} frames",
     "es": "Proceso en segundo plano · {v0} fotogramas"
   },
+  "Фрагмент не найден": {
+    "en": "Clip not found",
+    "es": "Fragmento no encontrado"
+  },
   "Фрагмент отменён": {
     "en": "Clip was removed",
     "es": "El fragmento se eliminó"
@@ -2578,6 +2638,10 @@
   "Фрагмент отменён или относится к другой записи": {
     "en": "The clip was cancelled or belongs to another recording",
     "es": "El fragmento se canceló o pertenece a otra grabación"
+  },
+  "Фрагмент сохранён": {
+    "en": "Clip saved",
+    "es": "Fragmento guardado"
   },
   "Фрагмент экспортирован и проверен": {
     "en": "Clip exported and verified",
@@ -2598,6 +2662,10 @@
   "Хеш исходника изменился; прежняя разметка сохранена отдельно": {
     "en": "Source hash changed; previous annotations are saved separately",
     "es": "El hash del original cambió; las anotaciones anteriores se guardan aparte"
+  },
+  "Части записи…": {
+    "en": "Recording parts…",
+    "es": "Partes de la grabación…"
   },
   "Часть служебных файлов оставлена на месте: {v0}": {
     "en": "Some export assets were left in place: {v0}",
@@ -2623,6 +2691,10 @@
     "en": "Reading recording dates and preparing the queue…",
     "es": "Leyendo las fechas y preparando la cola…"
   },
+  "Читаем записи…": {
+    "en": "Reading recordings…",
+    "es": "Leyendo grabaciones…"
+  },
   "Чтение…": {
     "en": "Reading…",
     "es": "Leyendo…"
@@ -2634,6 +2706,10 @@
   "Шаг по кадрам": {
     "en": "Frame step",
     "es": "Avance por fotogramas"
+  },
+  "Шкала записи": {
+    "en": "Recording timeline",
+    "es": "Línea de tiempo de la grabación"
   },
   "Шкала совмещения камеры {v0}": {
     "en": "Camera {v0} alignment timeline",

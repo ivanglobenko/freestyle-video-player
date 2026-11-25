@@ -80,7 +80,7 @@ def test_live_switch_translates_menus_dialogs_and_preserves_video_and_edits(qapp
     from PySide6.QtWidgets import QDialogButtonBox
     from freestyle_video_player.ui.window import PlayerWindow
     from conftest import FakePlayer
-    window = PlayerWindow(tmp_path, show_onboarding=False, backend_factory=lambda *a, **kw: fake_player)
+    window = PlayerWindow(tmp_path, show_onboarding=False, backend_factory=lambda *a, **kw: fake_player, unified=False)
     window.show()
     try:
         window.open_media(authored_media / "vfr_lossless.mkv")
@@ -132,7 +132,7 @@ def test_live_switch_translates_menus_dialogs_and_preserves_video_and_edits(qapp
         window._note_settings_dialog.reject()
     finally:
         finish(qapp, window)
-    restarted = PlayerWindow(tmp_path, show_onboarding=False, backend_factory=lambda *a, **kw: FakePlayer())
+    restarted = PlayerWindow(tmp_path, show_onboarding=False, backend_factory=lambda *a, **kw: FakePlayer(), unified=False)
     restarted.show()
     try:
         assert restarted.open_button.text() == "Abrir vídeo…"

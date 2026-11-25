@@ -259,6 +259,8 @@ class ClipWindowMixin:
             elif kind == "backup_saved":
                 self.clip_panel.state.setText(tr('Копия библиотеки: {v0}\nВидеоисходники в копию не входят.').format(v0=event['path']))
             elif kind in ("error", "library_error"):
+                if kind == "library_error" and hasattr(self, "classic_fallback"):
+                    self.classic_fallback()
                 self._voice_pending.pop(event.get("request_id"), None)
                 self.statusBar().showMessage(tr('Не сохранено: {v0}').format(v0=event['message']))
                 self.clip_panel.state.setText(event["message"])

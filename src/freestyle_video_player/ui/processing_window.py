@@ -242,6 +242,10 @@ class ProcessingWindowMixin:
             dialog.canvas.update()
 
     def edit_analysis(self):
+        review = getattr(self, "_multicam_window", None)
+        if review:
+            review.edit_camera_analysis()
+            return
         try:
             feature = self.clip_feature
             if not feature.ready or not feature.snapshot or not feature.source_valid:
@@ -317,6 +321,10 @@ class ProcessingWindowMixin:
         self.export_clips(True)
 
     def export_clips(self, all_clips):
+        review = getattr(self, "_multicam_window", None)
+        if review:
+            review.export(all_cuts=all_clips)
+            return
         try:
             if self._clip_closing or not self.clip_feature.ready:
                 return
@@ -352,6 +360,9 @@ class ProcessingWindowMixin:
             and not (self.voice and (self.voice.busy or self._voice_pending)))
 
     def cancel_processing(self):
+        review = getattr(self, "_multicam_window", None)
+        if review:
+            review.analysis.cancel()
         self.processing.cancel()
         self.restore_activity_speed()
         self.processing_label.setText(tr("Отменяем обработку… Сохранённые результаты остаются в библиотеке."))

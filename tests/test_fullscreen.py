@@ -11,7 +11,7 @@ def test_video_only_fullscreen_keeps_transport_focus_and_restores_window(qapp, f
     from PySide6.QtTest import QTest
     from freestyle_video_player.ui.window import PlayerWindow
 
-    window = PlayerWindow(tmp_path, show_onboarding=False, backend_factory=lambda *a, **kw: fake_player, enable_clips=False)
+    window = PlayerWindow(tmp_path, show_onboarding=False, backend_factory=lambda *a, **kw: fake_player, enable_clips=False, unified=False)
     window.showMaximized() if maximized else window.show()
     try:
         window.open_media("sample.mp4")
@@ -68,7 +68,7 @@ def test_fullscreen_clip_and_audio_indicators_follow_committed_capture_and_short
 
     microphone, _ = microphone_fixture(tmp_path)
     window = PlayerWindow(tmp_path / "profile", show_onboarding=False, backend_factory=lambda *a, **kw: fake_player,
-                          capture_factory=lambda: WorkerService(voice_main, {"input_wave": str(microphone), "pace": .2}))
+                          capture_factory=lambda: WorkerService(voice_main, {"input_wave": str(microphone), "pace": .2}), unified=False)
     window.show()
     try:
         window.open_media(authored_media / "vfr_lossless.mkv")
@@ -117,7 +117,7 @@ def test_fullscreen_clip_and_audio_indicators_follow_committed_capture_and_short
 @pytest.mark.qt
 def test_fullscreen_external_exit_and_osd_error_restore_visible_controls(qapp, fake_player, tmp_path):
     from freestyle_video_player.ui.window import PlayerWindow
-    window = PlayerWindow(tmp_path, show_onboarding=False, backend_factory=lambda *a, **kw: fake_player, enable_clips=False)
+    window = PlayerWindow(tmp_path, show_onboarding=False, backend_factory=lambda *a, **kw: fake_player, enable_clips=False, unified=False)
     window.show()
     try:
         window.open_media("sample.mp4")

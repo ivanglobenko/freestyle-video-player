@@ -148,5 +148,4 @@ def test_shortcuts_preserve_real_editor_input_and_function_keys(qapp, camera_win
     QTest.keyClick(target, Qt.Key.Key_F11)
     qapp.processEvents()
     assert window.isFullScreen()
-    assert not owner.isFullScreen()
     editor.close()

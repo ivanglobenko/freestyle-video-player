@@ -114,7 +114,7 @@ def main(argv=None):
             from freestyle_video_player.ui.probe import PlayerProbe
             window.probe = PlayerProbe(window, args.media, finish)
     elif args.media:
-        QTimer.singleShot(0, lambda: window.open_files(args.media) if len(args.media) > 1 else window.open_media(args.media[0]))
+        QTimer.singleShot(0, lambda: window.open_videos(args.media))
     if args.quit_after:
         QTimer.singleShot(round(args.quit_after * 1000), window.close)
     app.exec()

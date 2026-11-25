@@ -12,7 +12,7 @@ def test_first_run_tour_highlights_controls_uses_saved_keys_and_can_be_replayed(
     seed = Library(tmp_path / "Library")
     seed.save_shortcuts(dict(DEFAULT_SHORTCUTS, retro="F6"))
     seed.close()
-    window = PlayerWindow(tmp_path, backend_factory=lambda *a, **kw: fake_player)
+    window = PlayerWindow(tmp_path, backend_factory=lambda *a, **kw: fake_player, unified=False)
     window.show()
     try:
         pump(qapp, window, lambda: window._onboarding_dialog is not None)
@@ -45,7 +45,7 @@ def test_first_run_tour_highlights_controls_uses_saved_keys_and_can_be_replayed(
         assert window.activity_mode.currentData() == "normal"
     finally:
         finish(qapp, window)
-    restarted = PlayerWindow(tmp_path, backend_factory=lambda *a, **kw: FakePlayer())
+    restarted = PlayerWindow(tmp_path, backend_factory=lambda *a, **kw: FakePlayer(), unified=False)
     restarted.show()
     try:
         pump(qapp, restarted, lambda: restarted.clip_feature.ready)
@@ -69,7 +69,7 @@ def test_first_run_tour_highlights_controls_uses_saved_keys_and_can_be_replayed(
 @pytest.mark.qt
 def test_closing_window_during_tour_saves_first_run_state(qapp, fake_player, tmp_path):
     from freestyle_video_player.ui.window import PlayerWindow
-    window = PlayerWindow(tmp_path, backend_factory=lambda *a, **kw: fake_player)
+    window = PlayerWindow(tmp_path, backend_factory=lambda *a, **kw: fake_player, unified=False)
     window.show()
     pump(qapp, window, lambda: window._onboarding_dialog is not None)
     finish(qapp, window)
@@ -83,7 +83,7 @@ def test_closing_window_during_tour_saves_first_run_state(qapp, fake_player, tmp
 @pytest.mark.qt
 def test_settings_dialog_controls_manual_validation_and_default_name(qapp, fake_player, authored_media, tmp_path):
     from freestyle_video_player.ui.window import PlayerWindow
-    window = PlayerWindow(tmp_path, show_onboarding=False, backend_factory=lambda *a, **kw: fake_player)
+    window = PlayerWindow(tmp_path, show_onboarding=False, backend_factory=lambda *a, **kw: fake_player, unified=False)
     window.show()
     try:
         window.open_media(authored_media / "vfr_lossless.mkv")

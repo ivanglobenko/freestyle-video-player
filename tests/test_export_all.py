@@ -55,7 +55,7 @@ def test_export_all_jobs_still_use_the_shared_progress_and_cancellation(tmp_path
 def test_regular_export_all_button_does_not_require_selection(qapp, authored_media, tmp_path, monkeypatch):
     from freestyle_video_player.ui.window import PlayerWindow
     port = FakePlayer()
-    owner = PlayerWindow(tmp_path / 'profile', show_onboarding=False, backend_factory=lambda *a, **kw: port)
+    owner = PlayerWindow(tmp_path / 'profile', show_onboarding=False, backend_factory=lambda *a, **kw: port, unified=False)
     owner.show()
     try:
         owner.open_media(authored_media / 'cfr25_lossless.mkv')
