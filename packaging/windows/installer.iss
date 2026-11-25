@@ -5,6 +5,9 @@
 #ifndef BundleDir
   #error BundleDir is required
 #endif
+#ifndef VariantSuffix
+  #define VariantSuffix ""
+#endif
 #ifndef OutputDir
   #error OutputDir is required
 #endif
@@ -20,7 +23,7 @@ ArchitecturesAllowed=x64os
 ArchitecturesInstallIn64BitMode=x64os
 MinVersion=10.0.19041
 OutputDir={#OutputDir}
-OutputBaseFilename=FreestyleVideoPlayer-{#AppVersion}-windows-x64-setup
+OutputBaseFilename=FreestyleVideoPlayer-{#AppVersion}-windows-x64{#VariantSuffix}-setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern

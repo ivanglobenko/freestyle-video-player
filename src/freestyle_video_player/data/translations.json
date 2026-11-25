@@ -91,6 +91,10 @@
     "en": "{v0:.2f} s",
     "es": "{v0:.2f} s"
   },
+  "{v0} МБ": {
+    "en": "{v0} MB",
+    "es": "{v0} MB"
+  },
   "{v0} кадров · {v1:.2f} с": {
     "en": "{v0} frames · {v1:.2f} s",
     "es": "{v0} fotogramas · {v1:.2f} s"
@@ -182,6 +186,10 @@
   "Без имени": {
     "en": "Unnamed",
     "es": "Sin nombre"
+  },
+  "Без них плеер, клипы и запись заметок работают; загрузить модели можно позже: «Настройки → Модели…».": {
+    "en": "The player, clips and note recording work without them; you can download the models later in Settings → Models….",
+    "es": "El reproductor, los clips y la grabación de notas funcionan sin ellos; puede descargarlos más tarde en Ajustes → Modelos…."
   },
   "Без оценки": {
     "en": "No rating",
@@ -591,6 +599,10 @@
     "en": "A 64-bit Python runtime is required",
     "es": "Se necesita un entorno Python de 64 bits"
   },
+  "Для расшифровки заметок и автопропуска нужны локальные модели ({v0}). Скачать их сейчас?": {
+    "en": "Note transcription and auto-skip need local models ({v0}). Download them now?",
+    "es": "La transcripción de notas y el salto automático necesitan modelos locales ({v0}). ¿Descargarlos ahora?"
+  },
   "Добавить трюк": {
     "en": "Add trick",
     "es": "Añadir truco"
@@ -686,6 +698,22 @@
   "Завершить запись": {
     "en": "Finish recording",
     "es": "Finalizar grabación"
+  },
+  "Загруженный файл повреждён: {v0}. Повторите загрузку": {
+    "en": "The downloaded file is damaged: {v0}. Download it again",
+    "es": "El archivo descargado está dañado: {v0}. Vuelva a descargarlo"
+  },
+  "Загрузка в фоне; можно продолжать работу.": {
+    "en": "Downloading in the background; you can keep working.",
+    "es": "Descargando en segundo plano; puede seguir trabajando."
+  },
+  "Загрузка моделей уже идёт": {
+    "en": "Models are already downloading",
+    "es": "Los modelos ya se están descargando"
+  },
+  "Загрузка отменена; продолжится с того же места": {
+    "en": "Download cancelled; it will resume where it stopped",
+    "es": "Descarga cancelada; continuará desde donde se detuvo"
   },
   "Задание не найдено": {
     "en": "Job not found",
@@ -1079,6 +1107,18 @@
     "en": "Thumbnail unavailable",
     "es": "Miniatura no disponible"
   },
+  "Модели": {
+    "en": "Models",
+    "es": "Modelos"
+  },
+  "Модели работают локально, без сети. Загрузить их нужно один раз; файлы проверяются по контрольным суммам.": {
+    "en": "Models run locally, without a network. Download them once; every file is verified by checksum.",
+    "es": "Los modelos funcionan localmente, sin red. Se descargan una sola vez; cada archivo se verifica por suma de comprobación."
+  },
+  "Модели…": {
+    "en": "Models…",
+    "es": "Modelos…"
+  },
   "Модель YOLO с manifest.json": {
     "en": "YOLO model folder with manifest.json",
     "es": "Carpeta del modelo YOLO con manifest.json"
@@ -1094,6 +1134,10 @@
   "Модель не подготовлена: нет manifest.json. Укажите локальную модель или подготовьте её инструментом проекта": {
     "en": "Model not prepared: missing manifest.json. Select a local model or prepare it with the project tool",
     "es": "Modelo sin preparar: falta manifest.json. Seleccione uno local o prepárelo con la herramienta del proyecto"
+  },
+  "Модель установлена: {v0}": {
+    "en": "Model installed: {v0}",
+    "es": "Modelo instalado: {v0}"
   },
   "Можно пропустить": {
     "en": "Optional",
@@ -1239,6 +1283,10 @@
     "en": "Not saved: {v0}",
     "es": "No se guardó: {v0}"
   },
+  "Не спрашивать": {
+    "en": "Don't ask again",
+    "es": "No volver a preguntar"
+  },
   "Не удалось быстро подтвердить конец части записи": {
     "en": "Could not confirm the recording part end with a short scan",
     "es": "No se pudo confirmar el final de la parte con un análisis breve"
@@ -1246,6 +1294,10 @@
   "Не удалось загрузить libmpv: {v0}": {
     "en": "Could not load libmpv: {v0}",
     "es": "No se pudo cargar libmpv: {v0}"
+  },
+  "Не удалось загрузить модель: {v0}": {
+    "en": "Could not download the model: {v0}",
+    "es": "No se pudo descargar el modelo: {v0}"
   },
   "Не удалось запустить видеодвижок": {
     "en": "Could not start the video engine",
@@ -1350,6 +1402,10 @@
   "Неизвестное состояние экспорта": {
     "en": "Unknown export state",
     "es": "Estado de exportación desconocido"
+  },
+  "Неизвестный каталог моделей": {
+    "en": "Unknown model catalog",
+    "es": "Catálogo de modelos desconocido"
   },
   "Неизвестный манифест модели": {
     "en": "Unknown model manifest",
@@ -1711,6 +1767,10 @@
     "en": "Cancel voice recording",
     "es": "Cancelar grabación de voz"
   },
+  "Отменить загрузку": {
+    "en": "Cancel download",
+    "es": "Cancelar descarga"
+  },
   "Отменить запись": {
     "en": "Cancel recording",
     "es": "Cancelar grabación"
@@ -1903,6 +1963,14 @@
     "en": "Highlighted in the window: ",
     "es": "Resaltado en la ventana: "
   },
+  "Позже": {
+    "en": "Later",
+    "es": "Más tarde"
+  },
+  "Поиск каякера для автопропуска (YOLO11)": {
+    "en": "Kayaker detection for auto-skip (YOLO11)",
+    "es": "Detección del kayakista para el salto automático (YOLO11)"
+  },
   "Показать": {
     "en": "Show",
     "es": "Mostrar"
@@ -2083,6 +2151,10 @@
     "en": "Transcription needs a local Whisper model (about 500 MB). Your recorded voice notes are already saved.",
     "es": "La transcripción necesita un modelo Whisper local (unos 500 MB). Sus notas de voz ya están guardadas."
   },
+  "Распознавание речи (Whisper small)": {
+    "en": "Speech recognition (Whisper small)",
+    "es": "Reconocimiento de voz (Whisper small)"
+  },
   "Распознать снова": {
     "en": "Transcribe again",
     "es": "Transcribir de nuevo"
@@ -2142,6 +2214,14 @@
   "Сессия фрагмента изменилась. Выберите нужную сессию снова": {
     "en": "The clip session changed. Select the intended session again",
     "es": "La sesión del fragmento cambió. Vuelva a seleccionar la sesión correcta"
+  },
+  "Скачать": {
+    "en": "Download",
+    "es": "Descargar"
+  },
+  "Скачать недостающие": {
+    "en": "Download missing",
+    "es": "Descargar los que faltan"
   },
   "Скорость": {
     "en": "Speed",
@@ -2639,13 +2719,25 @@
     "en": "running",
     "es": "en curso"
   },
+  "встроена в установщик": {
+    "en": "bundled with the installer",
+    "es": "incluido en el instalador"
+  },
   "готово": {
     "en": "ready",
     "es": "listo"
   },
+  "загружается…": {
+    "en": "downloading…",
+    "es": "descargando…"
+  },
   "записываем голос": {
     "en": "recording voice",
     "es": "grabando voz"
+  },
+  "не загружена": {
+    "en": "not downloaded",
+    "es": "no descargado"
   },
   "не назначено": {
     "en": "not assigned",
@@ -2686,6 +2778,10 @@
   "трюк": {
     "en": "trick",
     "es": "truco"
+  },
+  "установлена": {
+    "en": "installed",
+    "es": "instalado"
   },
   "−1 мин": {
     "en": "−1 min",

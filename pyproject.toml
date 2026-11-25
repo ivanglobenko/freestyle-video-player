@@ -24,7 +24,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "freestyle_video_player.adapters" = ["migrations/*.sql"]
-"freestyle_video_player" = ["data/*.json", "data/*.svg"]
+"freestyle_video_player" = ["data/*.json", "data/*.svg", "data/models/*/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,6 +1,8 @@
-"""Build an offline distribution on its target OS; never cross-label a binary.
+"""Build a distribution on its target OS; never cross-label a binary.
 
-Requires a working libmpv plus both prepared models. Building does not install
+Variant "lite" (default) leaves the models out: the application downloads
+them on demand (Settings → Models…). Variant "full" requires both prepared
+models and bundles them for fully offline installation. Building does not install
 anything on the host. Windows installer compilation uses an installed Inno Setup.
 """
 
@@ -35,7 +37,7 @@ def write_json(path, value):
     Path(path).write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def runtime_inputs(native, speech, detector):
+def runtime_inputs(native, speech, detector, variant):
     from freestyle_video_player.adapters.speech import validate_model
     from freestyle_video_player.adapters.detection import validate_detector
     from freestyle_video_player.adapters.mpv import MpvPlayer
@@ -57,9 +59,15 @@ def runtime_inputs(native, speech, detector):
         report["client_api"] = player.api_version
     finally:
         player.close()
-    report["speech_model_digest"] = validate_model(speech)
-    report["detector_model"] = validate_detector(detector)
+    report["variant"] = variant
+    if variant == "full":
+        report["speech_model_digest"] = validate_model(speech)
+        report["detector_model"] = validate_detector(detector)
     return report, native_files
+
+
+def suffix(variant):
+    return "-offline" if variant == "full" else ""
 
 
 def source_archive(output):
@@ -111,16 +119,16 @@ def notices(directory, native):
         "This build does not grant any additional rights over third-party components.\n", encoding="utf-8")
 
 
-def windows_installer(bundle, output):
+def windows_installer(bundle, output, variant="lite"):
     candidates = [shutil.which("iscc"), r"C:\Program Files (x86)\Inno Setup 6\ISCC.exe", r"C:\Program Files\Inno Setup 6\ISCC.exe"]
     compiler = next((path for path in candidates if path and Path(path).is_file()), None)
     if compiler is None:
         raise ValueError("Inno Setup 6 (ISCC.exe) is required to build the Windows installer")
     subprocess.run([compiler, "/DAppVersion=" + __version__, "/DBundleDir=" + str(bundle),
-                    "/DOutputDir=" + str(output), str(ROOT / "packaging/windows/installer.iss")], check=True)
+                    "/DOutputDir=" + str(output), "/DVariantSuffix=" + suffix(variant), str(ROOT / "packaging/windows/installer.iss")], check=True)
 
 
-def macos_dmg(app, output, work, identity):
+def macos_dmg(app, output, work, identity, variant="lite"):
     resources = app / "Contents/Resources"
     for code, message in {"en": "Record voice notes for your selected training clips.",
                           "ru": "Запись голосовых заметок к выбранным фрагментам тренировки.",
@@ -136,11 +144,11 @@ def macos_dmg(app, output, work, identity):
     shutil.copytree(app, staging / app.name, symlinks=True)
     (staging / "Applications").symlink_to("/Applications")
     subprocess.run(["hdiutil", "create", "-volname", "Freestyle Video Player", "-srcfolder", str(staging),
-                    "-ov", "-format", "UDZO", str(output / (f"FreestyleVideoPlayer-{__version__}-macos-{platform.machine()}.dmg"))], check=True)
+                    "-ov", "-format", "UDZO", str(output / (f"FreestyleVideoPlayer-{__version__}-macos-{platform.machine()}{suffix(variant)}.dmg"))], check=True)
 
 
-def linux_packages(bundle, output, work):
-    archive_name = output / (f"FreestyleVideoPlayer-{__version__}-linux-{platform.machine()}.tar.gz")
+def linux_packages(bundle, output, work, variant="lite"):
+    archive_name = output / (f"FreestyleVideoPlayer-{__version__}-linux-{platform.machine()}{suffix(variant)}.tar.gz")
     with tarfile.open(archive_name, "w:gz") as archive:
         archive.add(bundle, arcname=bundle.name)
     if not shutil.which("dpkg-deb"):
@@ -169,9 +177,10 @@ def linux_packages(bundle, output, work):
         "Maintainer: Freestyle Video Player contributors\nSection: video\nPriority: optional\n"
         "Depends: libc6 (>= 2.39), libgl1, libegl1, libglib2.0-0, libx11-6, libxkbcommon0, libxcb-cursor0\n"
         "Description: Offline kayaking video review, voice notes and clip export\n"
-        " Includes the video engine and local speech/detection models.\n", encoding="utf-8")
+        + (" Includes the video engine and local speech/detection models.\n" if variant == "full" else
+           " Includes the video engine; speech/detection models are downloaded on demand.\n"), encoding="utf-8")
     subprocess.run(["dpkg-deb", "--root-owner-group", "--build", str(staging),
-                    str(output / (f"freestyle-video-player_{__version__}_{architecture}.deb"))], check=True)
+                    str(output / (f"freestyle-video-player{suffix(variant)}_{__version__}_{architecture}.deb"))], check=True)
 
 
 def main(argv=None):
@@ -181,6 +190,8 @@ def main(argv=None):
     parser.add_argument("--detector-model", type=Path, default=ROOT / "models/weights/yolo11s-seg")
     parser.add_argument("--output", type=Path, default=ROOT / "dist/release")
     parser.add_argument("--work", type=Path, default=ROOT / "artifacts/release-build")
+    parser.add_argument("--variant", choices=("lite", "full"), default="lite",
+                        help="lite downloads models on demand; full bundles them")
     parser.add_argument("--codesign-identity")
     parser.add_argument("--bundle-only", action="store_true", help="Build and verify, without creating installers")
     args = parser.parse_args(argv)
@@ -188,7 +199,7 @@ def main(argv=None):
     # Isolate every invocation; never delete another build or existing user files.
     work.mkdir(parents=True, exist_ok=False)
     output.mkdir(parents=True, exist_ok=True)
-    inventory, native_files = runtime_inputs(args.native, args.speech_model, args.detector_model)
+    inventory, native_files = runtime_inputs(args.native, args.speech_model, args.detector_model, args.variant)
     if sys.platform in ("linux", "darwin"):
         # Preserve the name used by resolve_library, including when --native
         # is a symlink to a versioned library in an OS package manager.
@@ -199,13 +210,15 @@ def main(argv=None):
         native_files = [str(library)]
     inventory.update(version=__version__, created_at=datetime.now(timezone.utc).isoformat(),
                      platform=platform.platform(), architecture=platform.machine(),
-                     features={"video": True, "notes": True, "speech": True, "detector": True, "languages": ["ru", "en", "es"]})
+                     features={"video": True, "notes": True, "speech": True, "detector": True, "languages": ["ru", "en", "es"],
+                               "bundled_models": args.variant == "full"})
     report = work / "build-inventory.json"
     write_json(report, inventory)
     notice_dir = work / "notices"
     notices(notice_dir, args.native)
     config = {"version": __version__, "native_files": native_files, "inventory": str(report), "notices": str(notice_dir),
-              "models": {"whisper-small": str(args.speech_model.resolve()), "yolo11s-seg": str(args.detector_model.resolve())},
+              "models": {"whisper-small": str(args.speech_model.resolve()), "yolo11s-seg": str(args.detector_model.resolve())}
+                        if args.variant == "full" else {},
               "codesign_identity": args.codesign_identity}
     config_path = work / "config.json"
     write_json(config_path, config)
@@ -217,7 +230,7 @@ def main(argv=None):
     if sys.platform == "darwin":
         app = work / "bundle/FreestyleVideoPlayer.app"
         executable = app / "Contents/MacOS/FreestyleVideoPlayer"
-    smoke_report = output / ("self-test-" + sys.platform + "-" + platform.machine() + ".json")
+    smoke_report = output / ("self-test-" + sys.platform + "-" + platform.machine() + suffix(args.variant) + ".json")
     smoke_environment = {key: value for key, value in os.environ.items()
                          if key not in ("LD_LIBRARY_PATH", "LD_PRELOAD", "DYLD_LIBRARY_PATH", "DYLD_FALLBACK_LIBRARY_PATH",
                                         "PYTHONPATH", "PYTHONHOME", "FVP_MPV_LIBRARY")}
@@ -228,12 +241,12 @@ def main(argv=None):
     source_archive(output)
     if not args.bundle_only:
         if sys.platform == "win32":
-            windows_installer(bundle, output)
+            windows_installer(bundle, output, args.variant)
         elif sys.platform == "darwin":
-            macos_dmg(app, output, work, args.codesign_identity)
+            macos_dmg(app, output, work, args.codesign_identity, args.variant)
         else:
-            linux_packages(bundle, output, work)
-    write_json(output / ("artifacts-" + sys.platform + "-" + platform.machine() + ".json"),
+            linux_packages(bundle, output, work, args.variant)
+    write_json(output / ("artifacts-" + sys.platform + "-" + platform.machine() + suffix(args.variant) + ".json"),
                {"version": __version__, "platform": sys.platform, "architecture": platform.machine(),
                 "signed_identity": args.codesign_identity,
                 "files": [{"name": path.name, "size_bytes": path.stat().st_size, "sha256": sha(path)}

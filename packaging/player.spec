@@ -51,7 +51,10 @@ if sys.platform == "linux":
         binaries.append((path, "."))
 a = Analysis([str(root / "src/freestyle_video_player/__main__.py")], pathex=[str(root / "src")],
              binaries=binaries, datas=datas, hiddenimports=["PySide6.QtSvg", "PySide6.QtMultimedia", "PySide6.QtOpenGLWidgets"],
-             excludes=["PySide6.QtQml", "PySide6.QtQuick", "PySide6.QtWebEngineCore", "pytest", "torch", "ultralytics", "onnx"],
+             # Optional imports (fsspec → pandas → matplotlib/scipy) are pulled in
+             # whenever they happen to be installed in the build environment.
+             excludes=["PySide6.QtQml", "PySide6.QtQuick", "PySide6.QtWebEngineCore", "pytest", "torch", "ultralytics", "onnx",
+                       "pandas", "scipy", "matplotlib", "tkinter", "IPython", "sympy", "cv2", "torchvision", "polars", "pyarrow"],
              noarchive=False)
 pyz = PYZ(a.pure)
 exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="FreestyleVideoPlayer", debug=False,

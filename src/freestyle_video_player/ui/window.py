@@ -24,6 +24,7 @@ from freestyle_video_player.ui.voice_window import VOICE_ACTION_NAMES, VoiceWind
 from freestyle_video_player.ui.processing_window import ProcessingWindowMixin
 from freestyle_video_player.ui.fullscreen import FullscreenWindowMixin
 from freestyle_video_player.ui.onboarding import OnboardingWindowMixin
+from freestyle_video_player.ui.models_window import ModelsWindowMixin
 from freestyle_video_player.application.i18n import LANGUAGES, language, load_language, save_language, set_language
 from freestyle_video_player.ui.localized_widgets import bind_menu_bar, translate_qt, translate_widgets, QStatusBar
 from freestyle_video_player.ui.video_surface import make_video_surface
@@ -176,7 +177,7 @@ QWidget[tourTarget="true"], QPushButton#primary[tourTarget="true"] { border: 2px
 """
 
 
-class PlayerWindow(OnboardingWindowMixin, FullscreenWindowMixin, ProcessingWindowMixin, VoiceWindowMixin, PlaylistWindowMixin, ClipWindowMixin, QMainWindow):
+class PlayerWindow(ModelsWindowMixin, OnboardingWindowMixin, FullscreenWindowMixin, ProcessingWindowMixin, VoiceWindowMixin, PlaylistWindowMixin, ClipWindowMixin, QMainWindow):
     def __init__(self, settings_dir: Path, library=None, hwdec="auto", backend_factory=MpvPlayer,
                  enable_clips=True, restore_session=True, capture_factory=None, show_onboarding=True):
         super().__init__()
@@ -217,6 +218,7 @@ class PlayerWindow(OnboardingWindowMixin, FullscreenWindowMixin, ProcessingWindo
             self.statusBar().showMessage(tr('Настройки не загружены: {v0}').format(v0=error))
         self._bind_shortcuts()
         self.setup_onboarding(enable_clips, show_onboarding)
+        self.setup_models(settings_dir, enable_clips, show_onboarding)
         self._attach_backend()
         self.timer = QTimer(self)
         self.timer.setTimerType(Qt.TimerType.PreciseTimer)
@@ -324,7 +326,7 @@ class PlayerWindow(OnboardingWindowMixin, FullscreenWindowMixin, ProcessingWindo
         file_menu.addAction(tr("Выбрать libmpv…"), self.choose_library)
         file_menu.addSeparator()
         file_menu.addAction(tr("Закрыть"), self.close)
-        settings_menu = self.menuBar().addMenu(tr("Настройки"))
+        settings_menu = self.settings_menu = self.menuBar().addMenu(tr("Настройки"))
         settings_menu.addAction(tr("Горячие клавиши…"), self.edit_shortcuts)
         self.language_menu = settings_menu.addMenu(tr("Язык / Language / Idioma"))
         group = self._language_group = QActionGroup(self)
@@ -569,6 +571,7 @@ class PlayerWindow(OnboardingWindowMixin, FullscreenWindowMixin, ProcessingWindo
         self.poll_voice()
         self.poll_playlist()
         self.poll_processing()
+        self.poll_models()
         self.refresh_recording_osd()
         if self._clip_closing and self.clip_feature and not self.clip_feature.closing and not self.clip_feature.closed and self.voice_before_close() and self.processing.shutdown():
             self.clip_feature.close(self.checkpoint_payload())
@@ -652,6 +655,7 @@ class PlayerWindow(OnboardingWindowMixin, FullscreenWindowMixin, ProcessingWindo
         if self.close_clips(event):
             return
         self.timer.stop()
+        self.close_models()
         QApplication.instance().removeEventFilter(self)
         if self.backend:
             self.backend.close()
