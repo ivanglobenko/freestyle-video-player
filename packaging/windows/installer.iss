@@ -12,6 +12,7 @@
 AppId={{70511E45-A64A-4807-9B4E-A4D313844B9F}
 AppName=Freestyle Video Player
 AppVersion={#AppVersion}
+LicenseFile=..\..\LICENSE
 DefaultDirName={localappdata}\Programs\FreestyleVideoPlayer
 DefaultGroupName=Freestyle Video Player
 PrivilegesRequired=lowest

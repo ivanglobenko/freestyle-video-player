@@ -81,6 +81,7 @@ def source_archive(output):
 
 def notices(directory, native):
     directory.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(ROOT / "LICENSE", directory / "LICENSE-freestyle-video-player.txt")
     packages = []
     for distribution in sorted(metadata.distributions(), key=lambda item: item.metadata["Name"].casefold()):
         name = distribution.metadata["Name"]
@@ -103,6 +104,7 @@ def notices(directory, native):
     write_json(directory / "build-environment.json", packages)
     (directory / "README.txt").write_text(
         "Freestyle Video Player: offline CPU distribution.\n"
+        "Freestyle Video Player is licensed under GNU AGPL-3.0-or-later (LICENSE-freestyle-video-player.txt).\n"
         "See the accompanying source archive and build inventory for exact inputs.\n"
         "Python/package notices are included here; model provenance/licenses are next to each model.\n"
         "The YOLO model manifest declares AGPL-3.0; Whisper declares MIT.\n"
@@ -156,6 +158,9 @@ def linux_packages(bundle, output, work):
     icons = staging / "usr/share/icons/hicolor/scalable/apps"
     icons.mkdir(parents=True)
     shutil.copyfile(ROOT / "src/freestyle_video_player/data/icon.svg", icons / "freestyle-video-player.svg")
+    docs = staging / "usr/share/doc/freestyle-video-player"
+    docs.mkdir(parents=True)
+    shutil.copyfile(ROOT / "LICENSE", docs / "copyright")
     control = staging / "DEBIAN"
     control.mkdir()
     architecture = {"x86_64": "amd64", "aarch64": "arm64"}[platform.machine()]

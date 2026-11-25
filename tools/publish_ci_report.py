@@ -72,7 +72,7 @@ def collect(client, context, phase, needs):
     result = {"schema_version": 1, **context, "phase": phase,
               "updated_at": datetime.now(timezone.utc).isoformat(), "run_url": run["html_url"],
               "build_conclusion": "in_progress" if phase == "started" else
-                  "success" if all(value == "success" for value in outcomes.values()) else "failure",
+                  "success" if outcomes["tests"] == "success" and all(value in ("success", "skipped") for value in outcomes.values()) else "failure",
               "job_results": outcomes, "jobs": [], "artifacts": []}
     for job in jobs:
         item = {key: job.get(key) for key in ("id", "name", "status", "conclusion", "html_url")}
