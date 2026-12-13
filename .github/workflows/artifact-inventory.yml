@@ -1,0 +1,21 @@
+name: Artifact inventory (read-only)
+on:
+  push:
+    branches: ['ci/artifact-inventory']
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: List artifacts and caches, publish to artifact-cleanup-results
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/artifact_inventory.py
