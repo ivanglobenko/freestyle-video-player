@@ -22,27 +22,30 @@ def finish(qapp, window):
 
 @pytest.mark.qt
 @pytest.mark.parametrize("description", ["у Петра левый луп был лучше", ""])
-def test_real_clip_store_and_previews_through_offscreen_ui(qapp, fake_player, authored_media, tmp_path, description):
+def test_real_clip_store_and_previews_through_offscreen_ui(qapp, authored_media, tmp_path, description):
     from freestyle_video_player.ui.window import PlayerWindow
 
-    window = PlayerWindow(tmp_path, show_onboarding=False, backend_factory=lambda *args, **kwargs: fake_player, unified=False)
+    from conftest import FakePlayer
+    from test_multicam_ui import settle
+
+    window = PlayerWindow(tmp_path, show_onboarding=False, backend_factory=FakePlayer)
     window.show()
     try:
-        window.open_media(authored_media / "vfr_lossless.mkv")
-        fake_player.ready()
-        pump(qapp, window, lambda: window.clip_feature.snapshot and window.clip_feature.metadata and
-             window.clip_feature.metadata.get("sha256"))
-        window.auto_voice.setChecked(False)
-        window.controller.state.position = 0.6
-        window.clip_action("mark_toggle")
-        window.controller.state.position = 2
-        window.clip_action("mark_toggle")
-        pump(qapp, window, lambda: window.clip_panel.list.count() == 1 and
-             window.clip_feature.snapshot["clips"][0]["thumbnail_path"])
-        assert "Границы уточняются" not in window.clip_panel.list.item(0).text()
-        assert window.clip_feature.metadata["frame_count"] == 0
-        assert window.clip_panel.edit_button.text() == "Заметка…"
-        window.open_note(window.clip_feature.snapshot["clips"][0])
+        window.open_videos([authored_media / "vfr_lossless.mkv"])
+        pump(qapp, window, lambda: window._multicam_window and window._multicam_window.project
+             and window._multicam_window._native_single and not window._multicam_window.pending)
+        review = window._multicam_window
+        review.auto_voice.setChecked(False)
+        review.seek(.6)
+        settle(review.controller, review.ports)
+        review.mark_toggle()
+        pump(qapp, window, lambda: not review.pending)
+        review.seek(2)
+        settle(review.controller, review.ports)
+        review.mark_toggle()
+        pump(qapp, window, lambda: review.cuts.count() == 1 and not review.cuts.item(0).icon().isNull())
+        assert not list((window.clip_feature.root / "cache/frame-index").glob("*.bin"))
+        review.action_buttons["note"].click()
         pump(qapp, window, lambda: window._note_dialog is not None)
         dialog = window._note_dialog
         dialog.text.setPlainText("Иван, правый панам" + (", " + description if description else ""))
@@ -57,33 +60,49 @@ def test_real_clip_store_and_previews_through_offscreen_ui(qapp, fake_player, au
         dialog.trick.setText("Pan Am")
         dialog.save()
         pump(qapp, window, lambda: window._note_dialog is None)
-        window.clip_action("undo")
-        pump(qapp, window, lambda: not window.clip_feature.snapshot["clips"][0]["note"]["edited_text"])
-        assert window.clip_panel.list.count() == 1
+        pump(qapp, window, lambda: "Pan Am" in review.cuts.item(0).text())
+        review.action_buttons["undo"].click()
+        pump(qapp, window, lambda: not review.pending and not review.project["cuts"][0]["clip"]["note"]["edited_text"])
+        assert review.cuts.count() == 1 and "Pan Am" not in review.cuts.item(0).text()
+        review.action_buttons["delete"].click()
+        pump(qapp, window, lambda: not review.pending and review.cuts.count() == 0)
+        review.action_buttons["undo"].click()
+        pump(qapp, window, lambda: not review.pending and review.cuts.count() == 1)
     finally:
         finish(qapp, window)
 
 
 @pytest.mark.qt
-def test_missing_source_keeps_clips_visible_at_startup(qapp, fake_player, library):
+def test_missing_source_keeps_clips_visible_at_startup(qapp, library, authored_media, monkeypatch):
+    from pathlib import Path
+    from PySide6.QtWidgets import QFileDialog
+    from conftest import FakePlayer
     from freestyle_video_player.ui.window import PlayerWindow
     from test_library import create
 
     repository, snapshot, metadata = library
-    create(repository)
+    clip = create(repository)["clips"][0]
     source_path = snapshot["source"]["path"]
-    # Simulate an unavailable path in a private test library, without moving shared media.
     repository.connection.execute("UPDATE sessions SET path=?", (source_path + ".missing",))
     root = repository.root
     repository.close()
-    window = PlayerWindow(root.parent, show_onboarding=False, backend_factory=lambda *args, **kwargs: fake_player, unified=False)
+    window = PlayerWindow(root.parent, show_onboarding=False, backend_factory=FakePlayer)
     window.show()
     try:
-        pump(qapp, window, lambda: window.clip_panel.list.count() == 1)
-        assert "недоступен" in window.clip_panel.state.text()
-        assert window.file_label.isHidden()
-        assert window.file_queue.count() == 1 and window.file_queue.currentText().endswith(".missing")
-        assert not window.mark_in_button.isEnabled()
-        assert window.clip_panel.relink_button.isEnabled()
+        pump(qapp, window, lambda: window._multicam_window and window._multicam_window.cuts.count() == 1)
+        review = window._multicam_window
+        assert "недоступен" in window.statusBar().currentMessage()
+        assert review.legacy_source["path"].endswith(".missing") and not review.can_mark()
+        pump(qapp, window, lambda: review.relink_button.isVisible())
+        replacement = authored_media / "cfr25_lossless.mkv"
+        monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *args: (str(replacement), ""))
+        review.relink_button.click()
+        pump(qapp, window, lambda: "отличается" in window.statusBar().currentMessage())
+        assert not review.project and review.cuts.count() == 1
+        replacement = Path(source_path)
+        review.relink_button.click()
+        pump(qapp, window, lambda: review.project and not review.pending)
+        assert review.project["cuts"][0]["clip"]["id"] == clip["id"]
+        assert review.project["tracks"][0]["parts"][0]["path"] == source_path
     finally:
         finish(qapp, window)

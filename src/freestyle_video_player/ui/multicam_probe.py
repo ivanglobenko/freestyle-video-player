@@ -29,7 +29,19 @@ class MulticamProbe(QObject):
             ("library_ready", lambda: None, lambda: owner.clip_feature.ready),
             ("open_two_engines", owner.open_multicam, lambda: self.window is not None and self.window.controller is not None
              and not self.window.pending),
+            ("open_single_recording", lambda: owner.open_videos(self.paths[:1]), self.single_ready),
+            ("seek_single_recording", lambda: self.window.seek(1), lambda: self.single_ready()
+             and abs(self.window.controller.position - 1) < .03),
+            ("step_single_recording", lambda: self.window.step(1), lambda: self.single_ready()
+             and abs(self.window.controller.position - 1.04) < .015),
+            ("open_recording_queue", lambda: owner.open_videos(self.paths[:2][::-1]), lambda: self.single_ready()
+             and len(self.window.queue) == 2 and self.window.project["id"] == self.window.queue[0]
+             and self.window.controller.controllers[0].state.path == Path(self.paths[0])),
+            ("play_into_next_recording", self.play, lambda: self.single_ready() and self.window.controller.playing
+             and self.window.controller.controllers[0].state.path == Path(self.paths[1])
+             and self.window.controller.position > .2),
             ("camera_parts_and_creation_times", self.prepare, self.preparation_ready),
+            ("source_frame_for_analysis_region", lambda: None, self.check_analysis_frame),
             ("normal_side_by_side_pixels", lambda: None, lambda: self.capture("side-by-side", strict=False)),
             ("independent_frame_previews", self.manual_previews, self.alignment_ready),
             ("manual_frame_alignment", self.save_alignment, self.settled),
@@ -66,6 +78,9 @@ class MulticamProbe(QObject):
             ("paired_in", lambda: self.key(self.window.cuts, Qt.Key.Key_I), lambda: self.window.draft is not None and not self.window.pending),
             ("seek_cut_out", lambda: self.window.seek(self.first_duration + 1.6), self.settled),
             ("atomic_paired_out", lambda: self.key(self.window.cuts, Qt.Key.Key_O), lambda: bool(self.window.project.get("cuts")) and not self.window.pending),
+            ("paired_cut_thumbnail", lambda: None, lambda: self.window.cuts.count() == 1
+             and not self.window.cuts.item(0).icon().isNull()
+             and Path(self.window.project["cuts"][0]["clip"]["thumbnail_path"]).is_file()),
             ("optional_note_fields", self.note_settings, lambda: not self.window.pending),
             ('note_editor_fullscreen', self.single_fullscreen, lambda: self.window.isFullScreen() and self.window.view_bar.isVisible()),
             ('open_paired_note_editor', lambda: self.window.note_view_button.click(), self.note_opened),
@@ -93,8 +108,28 @@ class MulticamProbe(QObject):
         window = self.window
         return bool(window and window.project and window.controller and not window.pending and not window.controller.waiting
                     and not any(window.controller._needs_seek[c] for c in window.controller.preview_cameras)
-                    and all(window.controller.present) and all(window.controller.controllers[c].can_control
+                    and all(window.controller.present[c] for c in range(window.cameras)) and all(window.controller.controllers[c].can_control
                     and window.controller.controllers[c].state.phase.value != 'seeking' for c in window.controller.preview_cameras))
+
+    def single_ready(self):
+        return bool(self.window and self.window.project and self.window.cameras == 1
+                    and self.window.controller.preview_cameras == (0,) and self.settled())
+
+    def check_analysis_frame(self):
+        if self.window.analysis.busy:
+            return False
+        dialog = self.window.analysis_dialog
+        if not dialog:
+            self.window.edit_camera_analysis()
+            return False
+        image = dialog.canvas.image
+        if image is None:
+            return False
+        color = image.pixelColor(image.width() - 4, image.height() // 2)
+        if (image.width(), image.height()) != (320, 180) or color.red() < 140 or color.green() > 80:
+            raise ValueError("ROI preview does not show the source frame from camera 1")
+        dialog.reject()
+        return True
 
     def prepare(self):
         self.owner.auto_voice.setChecked(False)
@@ -109,7 +144,6 @@ class MulticamProbe(QObject):
         dialog.name.setText("Native two-camera fixture")
         for camera in range(2):
             dialog.add_paths(camera, self.paths[camera * 2:camera * 2 + 2])
-        self.native_ids = self.surface_ids()
 
     def preparation_ready(self):
         dialog = self.window.files_dialog
@@ -123,7 +157,10 @@ class MulticamProbe(QObject):
         if not self.window.project or self.window.pending:
             return False
         if self.prepared:
-            return self.settled()
+            if not self.settled():
+                return False
+            self.native_ids = self.surface_ids()
+            return True
         tracks = self.window.project["tracks"]
         self.first_duration = float(seconds(tracks[0]["parts"][0]["duration"]))
         offset = automatic_offset(tracks)
@@ -241,7 +278,7 @@ class MulticamProbe(QObject):
 
     def capture(self, name, strict=True):
         window = self.window
-        self.result["native_window_ids"] = {"before_load": self.native_ids,
+        self.result["native_window_ids"] = {"after_two_camera_load": self.native_ids,
             "current": self.surface_ids(),
             "attached": [getattr(port, "window_id", None) for port in window.ports]}
         if sys.platform.startswith("linux"):

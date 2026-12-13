@@ -11,10 +11,10 @@ import time
 from uuid import uuid4
 
 from PySide6 import QtWidgets as NativeWidgets
-from PySide6.QtCore import QEvent, QItemSelectionModel, QPoint, Qt, QTimer
-from PySide6.QtGui import QKeySequence, QShortcut
+from PySide6.QtCore import QEvent, QItemSelectionModel, QPoint, QSize, Qt, QTimer
+from PySide6.QtGui import QIcon, QPixmap, QKeySequence, QShortcut
 from PySide6.QtWidgets import (QApplication, QAbstractItemView, QAbstractSpinBox, QFileDialog,
-    QHBoxLayout, QListWidget, QListWidgetItem, QMessageBox, QSlider, QVBoxLayout)
+    QHBoxLayout, QListWidget, QListWidgetItem, QMenu, QMessageBox, QSlider, QVBoxLayout)
 
 from freestyle_video_player.application.i18n import tr
 from freestyle_video_player.application.multicam import MulticamController
@@ -22,7 +22,7 @@ from freestyle_video_player.application.multicam_analysis import MulticamAnalysi
 from freestyle_video_player.application.player import Phase, PlayerController
 from freestyle_video_player.domain.clips import rational
 from freestyle_video_player.application.worker_service import WorkerService
-from freestyle_video_player.domain.multicam import activity_navigation, bounds, clock_text, cut_spans, seconds, validate_project
+from freestyle_video_player.domain.multicam import activity_navigation, bounds, clock_text, cut_spans, locate, seconds, validate_project
 from freestyle_video_player.ui.export_status import ExportStatusPanel
 from freestyle_video_player.ui.localized_widgets import (QCheckBox, QComboBox, QDoubleSpinBox,
     QLabel, QLineEdit, QPushButton, QWidget)
@@ -30,20 +30,23 @@ from freestyle_video_player.ui.multicam_dialogs import CameraAlignmentDialog, Ca
 from freestyle_video_player.ui.multicam_stage import MulticamStage
 from freestyle_video_player.ui.processing_window import AnalysisDialog
 from freestyle_video_player.ui.voice_window import MicrophoneComboBox
+from freestyle_video_player.ui.review_sources import ReviewSources
+from freestyle_video_player.ui.review_thumbnails import ReviewThumbnails
 from freestyle_video_player.ui.video_surface import focus_video_surface
 from freestyle_video_player.workers.multicam import multicam_probe_main
+from freestyle_video_player.workers.playlist import recording_order
 
 
 class RecordingReader:
     """Reads duration, origin and camera time of chosen files off the UI thread."""
 
     def __init__(self):
-        self.worker, self.pending = None, {}
+        self.worker, self.token = None, None
         self.started = 0.
 
     @property
     def busy(self):
-        return bool(self.pending)
+        return self.token is not None
 
     def read(self, paths):
         token = uuid4().hex
@@ -51,13 +54,13 @@ class RecordingReader:
             if self.worker:
                 self.worker.close()
             self.worker = WorkerService(multicam_probe_main)
-        self.pending[token] = list(paths)
         self.started = time.monotonic()
         self.worker.request({"op": "probe", "token": token, "paths": list(paths)})
+        self.token = token
 
     def poll(self):
         """Returns ``(items, errors)`` once a request finishes, else None."""
-        if not self.worker or not self.pending:
+        if not self.worker or not self.busy:
             return None
         events = self.worker.poll()
         if not events and time.monotonic() - self.started >= 60:
@@ -67,14 +70,13 @@ class RecordingReader:
             if event["kind"] == "worker_error":
                 self.close()
                 return [], [event["message"]]
-            if event.get("token") not in self.pending or event["kind"] == "camera_probe_started":
+            if event.get("token") != self.token or event["kind"] == "camera_probe_started":
                 self.started = time.monotonic()
                 continue
-            paths = self.pending.pop(event["token"])
+            self.token = None
             if event["kind"] != "camera_files":
                 return [], [event.get("message", "")]
-            order = {str(Path(path).absolute()): index for index, path in enumerate(paths)}
-            items = sorted(event["items"], key=lambda item: order.get(str(Path(item["path"]).absolute()), len(order)))
+            items = sorted(event["items"], key=recording_order)
             errors = [tr("Не удалось прочитать «{v0}»: {v1}").format(v0=Path(item["path"]).name, v1=item["message"])
                       for item in event.get("errors", [])]
             return items, errors
@@ -83,7 +85,7 @@ class RecordingReader:
     def close(self):
         if self.worker:
             self.worker.close()
-        self.worker, self.pending = None, {}
+        self.worker, self.token = None, None
 
 
 class MulticamWindow(QWidget):
@@ -114,12 +116,19 @@ class MulticamWindow(QWidget):
         self.analysis_dialog = None
         self._auto_fast = False
         self._last_activity_update = 0.
-        self._undo_deleted = None
+        self.queue = []
+        self._queue_end = None
         self._native_single = False
         self._native_camera = None
         self._switching_output = False
         self._output_error = ''
+        self.legacy_source = None
+        self.source_files = ReviewSources(self)
+        self.thumbnails = ReviewThumbnails(self)
+        self.owner.image_loader.loaded.connect(self.legacy_image_loaded)
         self._build()
+        self.cuts.itemSelectionChanged.connect(self.refresh_export_controls)
+        self.refresh_export_controls()
         self.update_camera_controls()
         QApplication.instance().installEventFilter(self)
         self.timer = QTimer(self)
@@ -152,6 +161,10 @@ class MulticamWindow(QWidget):
         self.add_camera_button = QPushButton(tr("Добавить камеру…"))
         self.add_camera_button.setToolTip(tr("Добавить записи второй камеры к этой сессии"))
         self.add_camera_button.clicked.connect(self.add_camera)
+        self.relink_button = QPushButton(tr("Найти исходник…"))
+        self.relink_button.clicked.connect(self.choose_source)
+        self.relink_button.hide()
+        row.addWidget(self.relink_button)
         self.files_button = QPushButton(tr("Файлы камер…"))
         self.files_button.clicked.connect(lambda: self.files(False))
         self.align_button = QPushButton(tr("Совместить камеры…"))
@@ -312,15 +325,21 @@ class MulticamWindow(QWidget):
         row.addWidget(self.auto_voice)
         layout.addWidget(self.clip_controls)
         self.cuts = QListWidget()
+        self.cuts.setIconSize(QSize(96, 54))
         self.cuts.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.cuts.setMaximumHeight(130)
         self.cuts.itemDoubleClicked.connect(self.review_cut)
+        self.cuts.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.cuts.customContextMenuRequested.connect(self.cuts_menu)
+        delete_key = QShortcut(QKeySequence(QKeySequence.StandardKey.Delete), self.cuts)
+        delete_key.setContext(Qt.ShortcutContext.WidgetShortcut)
+        delete_key.activated.connect(self.delete_selected)
         layout.addWidget(self.cuts)
         self.actions = QWidget()
         row = QHBoxLayout(self.actions)
         row.setContentsMargins(0, 0, 0, 0)
         self.action_buttons = {}
-        for name, label, callback in (("note", tr("Заметка…"), self.open_note),
+        for name, label, callback in (("note", tr("Заметка и время…"), self.open_note),
                                       ("record", tr("Записать голосовую заметку"), self.record_selected),
                                       ("delete", tr("Удалить фрагмент"), self.delete_selected), ("undo", tr("Отменить последнее"), self.undo),
                                       ("export", tr("Экспортировать выбранные…"), self.export)):
@@ -541,13 +560,16 @@ class MulticamWindow(QWidget):
         return request
 
     def consume(self, event):
-        if self.analysis.consume(event):
+        if self.source_files.consume(event) or self.thumbnails.consume(event) or self.analysis.consume(event):
             return True
         if event.get("kind") != "repository" or event.get("id") not in self.pending:
             return False
         purpose = self.pending.pop(event["id"])
         if "error" in event:
             self.statusBar().showMessage(tr("Не сохранено: {v0}").format(v0=event["error"]))
+            dialog = self.owner._note_dialog
+            if isinstance(purpose, tuple) and purpose[0] == "retime" and dialog and dialog.cut and dialog.cut["id"] == purpose[1]:
+                dialog.cut_retimed(None, event["error"])
             if purpose in ("save", "state"):
                 self._failed_save = True
                 self.retry_save.show()
@@ -557,12 +579,13 @@ class MulticamWindow(QWidget):
             return True
         value = event["result"]
         if purpose == "list":
+            self.queue = value["queue"]
             self.sessions.blockSignals(True)
             self.sessions.clear()
             for item in value["items"]:
                 self.sessions.addItem(item["name"], item["id"])
             for item in value.get("legacy", []):
-                self.sessions.addItem(tr("{v0} · фрагментов: {v1}").format(v0=item["name"], v1=item["clips"]), {"path": item["path"]})
+                self.sessions.addItem(tr("{v0} · фрагментов: {v1}").format(v0=item["name"], v1=item["clips"]), {"path": item["path"], "id": item["source_id"]})
             if self.project:
                 self.sessions.setCurrentIndex(max(0, self.sessions.findData(self.project["id"])))
             self.sessions.blockSignals(False)
@@ -573,20 +596,44 @@ class MulticamWindow(QWidget):
                 self.restore = False
                 if value["last"] and self.sessions.findData(value["last"]) >= 0:
                     self.load_project(value["last"])
-                elif value.get("legacy") and Path(value["legacy"][0]["path"]).is_file():
-                    self.open_paths([value["legacy"][0]["path"]])
+                elif value.get("legacy"):
+                    self.load_project(self.sessions.itemData(0 if not value["items"] else len(value["items"])))
         elif isinstance(purpose, tuple) and purpose[0] == "open":
-            if purpose[1] == 0:
-                self.apply_project(value)
-                self.statusBar().showMessage(tr("Запись открыта: {v0}").format(v0=value["name"]))
-            if purpose[1] == purpose[2] - 1:
-                self.submit("list", "multicam_projects")
+            self.apply_project(value["project"])
+            errors = [*purpose[1], *value["errors"]]
+            self.statusBar().showMessage("\n".join(map(str, errors)) if errors else
+                                         tr("Запись открыта: {v0}").format(v0=self.project["name"]))
+            self.submit("list", "multicam_projects")
+        elif isinstance(purpose, tuple) and purpose[0] == "advance":
+            resume = self.owner._voice_epoch == purpose[1] and not self._closing
+            self.apply_project(value)
+            self.controller.seek(self.controller.timeline_bounds[0])
+            if resume:
+                self.controller.play()
         elif purpose in ("load", "save"):
             self.apply_project(value)
             self.submit("list", "multicam_projects")
             self._failed_save = False
             self._unsaved_project = None
             self.retry_save.hide()
+        elif isinstance(purpose, tuple) and purpose[0] == "relocated":
+            if not self._closing:
+                if purpose[1]:
+                    self.reader.read([value])
+                else:
+                    self.submit("load", "select_review_project", self.project["id"])
+        elif isinstance(purpose, tuple) and purpose[0] == "legacy":
+            if not self.legacy_source or self.legacy_source["id"] != purpose[1]:
+                return True
+            from freestyle_video_player.ui.clip_panel import clip_text
+            self.cuts.clear()
+            for clip in value:
+                item = QListWidgetItem(clip_text(dict(clip, thumbnail_error=not clip["thumbnail_path"]), None))
+                item.setData(Qt.ItemDataRole.UserRole, {"id": clip["id"], "clip": clip})
+                self.cuts.addItem(item)
+                if clip["thumbnail_path"]:
+                    self.owner.image_loader.load([clip["thumbnail_path"]], ("legacy_review", clip["id"]))
+            self.statusBar().showMessage(tr("Исходник недоступен. Клипы и миниатюры сохранены; укажите файл через «Найти исходник»."))
         elif purpose == "state":
             self._failed_save = False
             self.retry_save.hide()
@@ -603,13 +650,25 @@ class MulticamWindow(QWidget):
             self.project["cuts"] = value["cuts"]
             self.refresh_cuts()
             self.owner.clip_feature.refresh()
+        elif isinstance(purpose, tuple) and purpose[0] == "retime":
+            self.project["cuts"] = value["cuts"]
+            self.refresh_cuts()
+            self.owner.clip_feature.refresh()
+            cut = next((item for item in value["cuts"] if item["id"] == purpose[1]), None)
+            self.statusBar().showMessage(tr("Время фрагмента изменено"))
+            dialog = self.owner._note_dialog
+            if dialog and dialog.cut and dialog.cut["id"] == purpose[1]:
+                dialog.cut_retimed(cut)
         if self._closing and not self.pending:
             QTimer.singleShot(0, self.close)
         return True
 
     def apply_project(self, project):
         self.restore_activity_speed()
+        self.legacy_source = None
+        self.source_files.load(project["id"])
         self.project = project
+        self.thumbnails.errors.clear()
         self.draft = project.get("draft")
         self.primary.setCurrentIndex(project.get("primary", 0))
         self.secondary.blockSignals(True)
@@ -668,10 +727,24 @@ class MulticamWindow(QWidget):
         if result is None:
             return
         items, errors = result
-        if errors:
+        if items:
+            self.submit(("open", tuple(errors)), "open_review_queue", items)
+        elif errors:
             self.statusBar().showMessage("\n".join(map(str, errors)))
-        for index, item in enumerate(items):
-            self.submit(("open", index, len(items)), "open_single_camera", item)
+
+    def advance_queue_at_end(self):
+        project_id = self.project["id"]
+        if (self._queue_end != (project_id, self.controller.epoch, self.owner._voice_epoch)
+                or self._closing or self.draft is not None or self.owner.voice.busy or self.reader.busy):
+            self._queue_end = None
+            return
+        if self.pending:
+            return
+        self._queue_end = None
+        if project_id in self.queue[:-1]:
+            next_id = self.queue[self.queue.index(project_id) + 1]
+            self.save_state()
+            self.submit(("advance", self.owner._voice_epoch), "select_review_project", next_id)
 
     def adjacent_session(self, delta):
         index = self.sessions.currentIndex() + delta
@@ -681,12 +754,35 @@ class MulticamWindow(QWidget):
 
     def load_project(self, project_id):
         if isinstance(project_id, dict):
-            self.open_paths([project_id["path"]])
+            if Path(project_id["path"]).is_file():
+                self.open_paths([project_id["path"]])
+            elif self.project:
+                self.source_files.choose(project_id)
+            else:
+                self.source_files.reset()
+                self.legacy_source = project_id
+                self.submit(("legacy", project_id["id"]), "legacy_review_clips", project_id["id"])
             return
         if project_id and not self.pending and not self.owner.voice.busy and not (self.controller and self.controller.aligning):
+            continue_queue = (self.project and self.project["id"] in self.queue and project_id in self.queue
+                              and self.controller and self.controller.playing)
             self.pause()
             self.save_state()
-            self.submit("load", "multicam_project", project_id)
+            purpose = ("advance", self.owner._voice_epoch) if continue_queue else "load"
+            self.submit(purpose, "select_review_project", project_id)
+
+    def choose_source(self):
+        if not self._closing:
+            self.source_files.choose(self.legacy_source)
+
+    def legacy_image_loaded(self, tag, images, error):
+        if not self.legacy_source or not tag or tag[0] != "legacy_review" or error:
+            return
+        for row in range(self.cuts.count()):
+            item = self.cuts.item(row)
+            if item.data(Qt.ItemDataRole.UserRole)["id"] == tag[1]:
+                item.setIcon(QIcon(QPixmap.fromImage(images[0])))
+                break
 
     def add_camera(self):
         if self.project and self.cameras == 1:
@@ -760,7 +856,11 @@ class MulticamWindow(QWidget):
 
     def refresh_cuts(self):
         selected = {item.data(Qt.ItemDataRole.UserRole)["id"] for item in self.cuts.selectedItems()}
+        select_first = not self.cuts.count() or bool(selected)
+        current = self.cuts.currentItem()
+        current_id = current.data(Qt.ItemDataRole.UserRole)["id"] if current else None
         self.cuts.clear()
+        rows = {}
         for cut in self.project.get("cuts", []):
             note = cut["clip"].get("note") or {}
             fields = note.get("fields", {})
@@ -772,17 +872,27 @@ class MulticamWindow(QWidget):
             item = QListWidgetItem(text)
             item.setData(Qt.ItemDataRole.UserRole, cut)
             self.cuts.addItem(item)
+            clip = cut["clip"]
+            rows[(clip["id"], clip["current_revision"])] = (cut, item)
             if cut["id"] in selected:
                 item.setSelected(True)
-        if self.cuts.count() and not self.cuts.selectedItems():
+                if cut["id"] == current_id:
+                    self.cuts.setCurrentItem(item, QItemSelectionModel.SelectionFlag.NoUpdate)
+        self.thumbnails.update_rows(rows)
+        if select_first and self.cuts.count() and not self.cuts.selectedItems():
             self.cuts.setCurrentRow(0, QItemSelectionModel.SelectionFlag.ClearAndSelect)
 
     def selected_cut(self):
+        current = self.cuts.currentItem()
+        if current and current.isSelected():
+            return current.data(Qt.ItemDataRole.UserRole)
         items = self.cuts.selectedItems()
         item = items[0] if items else self.cuts.item(0) if self.cuts.count() == 1 else None
         return item.data(Qt.ItemDataRole.UserRole) if item else None
 
     def review_cut(self, item):
+        if self.legacy_source:
+            return
         cut = item.data(Qt.ItemDataRole.UserRole)
         self.pause()
         self.controller.set_project(cut["timeline"], seconds(cut["begin"]))
@@ -831,19 +941,44 @@ class MulticamWindow(QWidget):
 
     def delete_selected(self):
         cut = self.selected_cut()
-        if cut and self.can_mark():
-            self._undo_deleted = cut["id"]
-            self.submit("delete", "delete_multicam_cut", cut["id"], True)
+        if cut:
+            self.delete_cut(cut["id"])
+
+    def cut_for_clip(self, clip_id):
+        if self.legacy_source:
+            return None
+        return next((cut for cut in (self.project or {}).get("cuts", []) if cut["clip"]["id"] == clip_id), None)
+
+    def cut_position(self):
+        return self.controller.position if self.controller else 0
+
+    def delete_cut(self, cut_id):
+        if not self.can_mark():
+            self.statusBar().showMessage(tr("Сейчас фрагмент нельзя изменить: дождитесь окончания записи или сохранения"))
+            return None
+        return self.submit("delete", "delete_multicam_cut", cut_id, True)
+
+    def retime_cut(self, cut_id, begin, end):
+        if not self.can_mark():
+            raise RuntimeError(tr("Сейчас фрагмент нельзя изменить: дождитесь окончания записи или сохранения"))
+        return self.submit(("retime", cut_id), "retime_multicam_cut", cut_id, begin, end)
+
+    def cuts_menu(self, point):
+        item = self.cuts.itemAt(point)
+        if item is None or self.legacy_source:
+            return
+        self.cuts.setCurrentItem(item)
+        menu = QMenu(self)
+        menu.addAction(tr("Заметка и время…"), self.open_note)
+        menu.addAction(tr("Записать голосовую заметку"), self.record_selected)
+        menu.addSeparator()
+        menu.addAction(tr("Удалить фрагмент"), self.delete_selected)
+        menu.exec(self.cuts.viewport().mapToGlobal(point))
 
     def undo(self):
         if not self.can_mark():
             return
-        if self._undo_deleted:
-            cut_id, self._undo_deleted = self._undo_deleted, None
-            self.submit("delete", "delete_multicam_cut", cut_id, False)
-        elif self.project.get("cuts"):
-            self._undo_deleted = self.project["cuts"][0]["id"]
-            self.submit("delete", "delete_multicam_cut", self._undo_deleted, True)
+        self.submit("delete", "undo_multicam_action", self.project["id"])
 
     def open_note(self):
         cut = self.selected_cut()
@@ -855,7 +990,7 @@ class MulticamWindow(QWidget):
 
     def record_selected(self):
         cut = self.selected_cut()
-        if cut and self.controller and not self.owner.voice.busy:
+        if cut and self.project and self.controller and not self.owner.voice.busy:
             self.record_note(cut, self.controller.playing)
 
     def record_note(self, cut, playing):
@@ -896,7 +1031,7 @@ class MulticamWindow(QWidget):
     def export(self, *, all_cuts=False):
         ids = ([cut['id'] for cut in (self.project or {}).get('cuts', [])] if all_cuts else
                [item.data(Qt.ItemDataRole.UserRole)["id"] for item in self.cuts.selectedItems()])
-        if not ids or self.owner.voice.busy:
+        if not self.project or not ids or self._closing or self.owner.voice.busy or self.owner.processing.export_busy:
             return
         folder = QFileDialog.getExistingDirectory(self, tr("Папка экспорта"), self.owner.processing.settings.get("export_root", ""))
         if folder:
@@ -907,6 +1042,20 @@ class MulticamWindow(QWidget):
                     self.owner.processing.export_multicam(ids, folder)
             except (RuntimeError, ValueError, OSError) as error:
                 self.statusBar().showMessage(str(error))
+            self.refresh_export_controls()
+
+    def refresh_export_controls(self):
+        processing = self.owner.processing
+        available = not (self._closing or self.owner.voice.busy or self.owner._voice_pending or processing.export_busy)
+        self.action_buttons["export"].setEnabled(available and bool(self.project and self.cuts.selectedItems()))
+        self.action_buttons["export"].setText(tr("Экспорт идёт…") if processing.export_busy else tr("Экспортировать выбранные…"))
+        all_enabled = available and bool(self.project and self.project.get("cuts"))
+        self.export_all_button.setEnabled(all_enabled)
+        self.export_all_view_button.setEnabled(all_enabled)
+        if not self.isFullScreen():
+            progress = processing.export_progress
+            reason = tr("Идёт запись аудиозаметки") if self.owner.voice.busy or self.owner._voice_pending else tr("Распознаётся аудиозаметка")
+            self.export_panel.apply(progress.snapshot() if progress else None, reason)
 
     def pause(self):
         self.restore_activity_speed()
@@ -982,8 +1131,6 @@ class MulticamWindow(QWidget):
         self.single_gpu.setEnabled(not self._closing and not self.owner.voice.busy)
         self.fullscreen_view_button.setText(tr('Вернуться в окно') if self.isFullScreen() else tr('Полный экран'))
         self.note_view_button.setEnabled(self.selected_cut() is not None and not self._closing)
-        self.export_all_view_button.setEnabled(bool(self.project and self.project.get('cuts')) and not self._closing
-            and not self.owner.voice.busy and not self.owner.processing.export_busy)
         self.view_hint.setText(((tr('Вывод как в обычном плеере') if self._native_single else tr('Совместимый вывод'))
             + ' · ' + tr('Фрагменты сохраняются с обеих камер')) if self.cameras == 2 else '')
 
@@ -1008,16 +1155,26 @@ class MulticamWindow(QWidget):
             return
         self.pause()
         camera = self.stage.primary
-        index = self.controller.indices[camera] or 0
+        at = self.controller.position
+        upper = float(bounds(self.project)[1])
+        location = locate(self.project, camera, min(at, upper - 1e-6))
+        index = location[0] if location else 0
         config = self.analysis.configs[camera][index]
-        position = max(0., self.controller.position - (float(seconds(self.controller.project['offset'])) if camera else 0.))
+        position = max(0., at - (float(seconds(self.project['offset'])) if camera else 0.))
         dialog = self.analysis_dialog = AnalysisDialog(config, position, self)
         dialog.setWindowTitle(tr('Анализ камеры {v0} — все части').format(v0=camera + 1))
-        surface = self.stage.cards[camera].surface
-        dialog.canvas.image = surface.grabFramebuffer() if hasattr(surface, 'grabFramebuffer') else surface.grab().toImage()
+        if location:
+            part = self.project["tracks"][camera]["parts"][index]
+            try:
+                dialog.preview_part(part, rational(seconds(part["origin"]) + seconds(location[1])),
+                                    self.owner.clip_feature.root / "cache", self.owner.image_loader)
+            except (OSError, RuntimeError) as error:
+                dialog.status.setText(str(error))
+        else:
+            dialog.status.setText(tr("На этом месте у камеры нет записи"))
         dialog.accepted.connect(lambda: self.start_camera_analysis(camera, dialog))
         dialog.finished.connect(lambda result: setattr(self, 'analysis_dialog', None))
-        dialog.show()
+        dialog.open()
 
     def start_camera_analysis(self, camera, dialog):
         try:
@@ -1105,6 +1262,9 @@ class MulticamWindow(QWidget):
     def tick(self):
         if self._closed or self._switching_output:
             return
+        self.source_files.poll()
+        self.relink_button.setVisible(bool(self.legacy_source or any(not s["available"] for s in self.source_files.sources)))
+        self.thumbnails.poll(self._closing or self.owner.voice.busy or self.owner.processing.export_busy)
         self.poll_reader()
         if self.controller and self.project:
             try:
@@ -1121,6 +1281,7 @@ class MulticamWindow(QWidget):
                     target = (self.controller._preview[camera] if self.controller.aligning else
                               self.controller.location(camera, sample))
                     card.display(target is not None, tr("На этом месте у камеры нет записи"))
+                was_playing = self.controller.playing
                 for camera, event in self.controller.tick():
                     if event.kind == 'video_focus' and event.generation == self.controller.controllers[camera].state.generation:
                         if self.isActiveWindow() and QApplication.activeModalWidget() is None:
@@ -1133,6 +1294,10 @@ class MulticamWindow(QWidget):
                         self.statusBar().showMessage(event.value["message"])
                 at = self.controller.position
                 lower, upper = self.controller.timeline_bounds
+                if was_playing and not self.controller.playing and at >= upper and not self.controller.error:
+                    self._queue_end = (self.project["id"], self.controller.epoch, self.owner._voice_epoch)
+                if self._queue_end:
+                    self.advance_queue_at_end()
                 update_panel = time.monotonic() - self._last_panel_update >= .1
                 if update_panel:
                     self._last_panel_update = time.monotonic()
@@ -1165,8 +1330,7 @@ class MulticamWindow(QWidget):
         self.out_button.setEnabled(self.can_mark() and self.draft is not None)
         self.microphone.setEnabled(not self.owner.voice.busy)
         self.update_view_bar()
-        self.export_all_button.setEnabled(bool(self.project and self.project.get('cuts'))
-            and not self._closing and not self.owner.voice.busy and not self.owner.processing.export_busy)
+        self.refresh_export_controls()
         self.analysis.poll(bool(self.owner.voice.busy or self.owner.voice.job or self.owner.processing.export_busy))
         self.apply_activity()
         if time.monotonic() - self._last_activity_update >= .1:
@@ -1179,9 +1343,6 @@ class MulticamWindow(QWidget):
                           for part, run in zip(self.project['tracks'][camera]['parts'] if self.project else [], runs) if run)
             self.analysis_status.setText(self.analysis.message or tr('Камера {v0}: обработано {v1} · частей {v2}/{v3}').format(
                 v0=camera + 1, v1=clock_text(checked), v2=sum(bool(run and run['state'] == 'complete') for run in runs), v3=len(runs)))
-        progress = self.owner.processing.export_progress
-        if not self.isFullScreen():
-            self.export_panel.apply(progress.snapshot() if progress else None)
         if self.project and time.monotonic() - self._last_checkpoint > 5 and not self._closing and not self.pending:
             self._last_checkpoint = time.monotonic()
             self.save_state()
@@ -1232,6 +1393,8 @@ class MulticamWindow(QWidget):
         QApplication.instance().removeEventFilter(self)
         self.timer.stop()
         self.reader.close()
+        self.source_files.close()
+        self.thumbnails.close()
         self.analysis.close()
         for port in self.ports:
             port.close()

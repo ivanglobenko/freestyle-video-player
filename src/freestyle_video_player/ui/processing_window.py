@@ -2,12 +2,14 @@
 
 from freestyle_video_player.application.i18n import tr
 
-from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtCore import QPointF, QRectF, Qt, QTimer
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox,
                                QFileDialog, QFormLayout, QHBoxLayout, QLabel,
                                QPushButton, QVBoxLayout, QWidget)
 
+from freestyle_video_player.application.worker_service import WorkerService
+from freestyle_video_player.workers.multicam import multicam_probe_main
 from freestyle_video_player.application.player import Phase
 from freestyle_video_player.application.processing import ProcessingCoordinator
 from freestyle_video_player.domain.processing import analysis_config, next_activity
@@ -120,6 +122,42 @@ class AnalysisDialog(QDialog):
         self.buttons.accepted.connect(self.validate)
         self.buttons.rejected.connect(self.reject)
         layout.addWidget(self.buttons)
+
+    def preview_part(self, part, at, cache, loader):
+        """Decode a source frame so the ROI excludes borders of the video widget."""
+        worker = WorkerService(multicam_probe_main, {"cache": str(cache)})
+        token = ("camera_roi", id(self))
+        timer = QTimer(self)
+
+        def loaded(tag, images, error):
+            if tag != token:
+                return
+            if error:
+                self.status.setText(error)
+            else:
+                self.canvas.image = images[0]
+                self.canvas.update()
+
+        def poll():
+            for event in worker.poll():
+                if event["kind"] == "thumbnail":
+                    loader.load([event["path"]], token)
+                else:
+                    self.status.setText(event["message"] + tr(" Область можно оставить на весь кадр."))
+                timer.stop()
+                worker.close()
+                break
+
+        def finish():
+            timer.stop()
+            worker.close()
+            loader.loaded.disconnect(loaded)
+
+        loader.loaded.connect(loaded)
+        self.finished.connect(finish)
+        timer.timeout.connect(poll)
+        worker.request({"op": "thumbnail", "token": str(id(self)), "source": part, "at": at})
+        timer.start(40)
 
     def reset_roi(self):
         self.canvas.roi = [0, 0, 1, 1]

@@ -490,10 +490,15 @@ class Library(NoteRepository, ProcessingRepository, MulticamRepository):
         return self.view(session["id"])
 
     def attach_thumbnail(self, clip_id, revision, preview_path):
+        self.store_thumbnail(clip_id, revision, preview_path)
+        return self.view(self._clip(clip_id)["session_id"])
+
+    def store_thumbnail(self, clip_id, revision, preview_path):
         clip = self._clip(clip_id)
-        exists = self.connection.execute("SELECT artifact_id FROM clip_thumbnails WHERE clip_id=? AND revision=?", (clip_id, revision)).fetchone()
-        if exists or clip["current_revision"] != revision or clip["deleted_at"]:
-            return self.view(clip["session_id"])
+        if clip["current_revision"] != revision or clip["deleted_at"]:
+            return None
+        if clip["thumbnail_path"]:
+            return clip["thumbnail_path"]
         preview_path = Path(preview_path).resolve()
         if (self.root / "cache/previews").resolve() not in preview_path.parents:
             raise ValueError(tr("Миниатюра вне кэша"))
@@ -521,7 +526,7 @@ class Library(NoteRepository, ProcessingRepository, MulticamRepository):
         os.rename(self.root / staging, self.root / final)
         self.fault("thumbnail_after_publish")
         self._finish_artifact(artifact)
-        return self.view(clip["session_id"])
+        return str(self.root / final)
 
     def _finish_artifact(self, artifact):
         row = self.connection.execute("SELECT * FROM artifacts WHERE id=?", (artifact,)).fetchone()
@@ -578,16 +583,40 @@ class Library(NoteRepository, ProcessingRepository, MulticamRepository):
             raise ValueError(tr("Для переноса нужен полный хеш исходника; дождитесь завершения анализа старого файла"))
         return {"id": source_id, "path": str(Path(path).absolute()), "identity": identify(path), "sha256": source["sha256"]}
 
-    def commit_relink(self, source_id, path, identity, sha256, token):
+    def _relink_location(self, source_id, path, identity, digest):
+        path = str(Path(path).absolute())
         original = self._source(source_id)
-        if not original["sha256"] or sha256 != original["sha256"]:
+        if not original["sha256"]:
+            raise ValueError(tr("Для переноса нужен полный хеш исходника; дождитесь завершения анализа старого файла"))
+        if digest != original["sha256"]:
             raise SourceChanged(tr("Выбранный файл отличается от исходника; старая разметка не переносится"))
         assert_identity(path, identity)
+        replacement = dict(original, path=path, identity=identity, signature=signature(identity))
+        locations = self._setting("review_locations", {})
+        previous = self.connection.execute("SELECT identity_json FROM source_locations WHERE source_revision_id=?", (source_id,))
+        for row in previous:
+            old = json.loads(row[0])
+            locations[self._location_key({"path": old["path"], "identity": old})] = replacement
+        # Also update older aliases after a second relocation, including same-path replacements.
+        for key, value in locations.items():
+            if value["id"] == source_id:
+                locations[key] = replacement
+        self._set("review_locations", locations)
+        self.connection.execute("INSERT INTO source_locations VALUES(?,?,?,?,?,?) ON CONFLICT(source_revision_id,path) "
+            "DO UPDATE SET identity_json=excluded.identity_json,identity_status='verified',last_seen_at=excluded.last_seen_at",
+            (uuid4().hex, source_id, os.path.normcase(path), pack(identity), "verified", now()))
+        self.connection.execute("UPDATE sessions SET path=?,updated_at=? WHERE source_revision_id=?", (path, now(), source_id))
+        return path
+
+    def relink_review_source(self, source_id, path, identity, digest):
         with self.transaction():
-            self.connection.execute("INSERT INTO source_locations VALUES(?,?,?,?,?,?) ON CONFLICT(source_revision_id,path) DO UPDATE SET identity_json=excluded.identity_json,identity_status=excluded.identity_status,last_seen_at=excluded.last_seen_at",
-                                    (uuid4().hex, source_id, os.path.normcase(str(Path(path).absolute())), pack(identity), "verified", now()))
-            self.connection.execute("UPDATE sessions SET path=?,open_token=?,dirty_shutdown=1,updated_at=? WHERE source_revision_id=?",
-                                    (str(Path(path).absolute()), token, now(), source_id))
+            return self._relink_location(source_id, path, identity, digest)
+
+    def commit_relink(self, source_id, path, identity, sha256, token):
+        with self.transaction():
+            self._relink_location(source_id, path, identity, sha256)
+            self.connection.execute("UPDATE sessions SET open_token=?,dirty_shutdown=1 WHERE source_revision_id=?",
+                                    (token, source_id))
             session = self.connection.execute("SELECT id FROM sessions WHERE source_revision_id=?", (source_id,)).fetchone()
             self._set("last_session", session[0])
         return self.view(session[0])

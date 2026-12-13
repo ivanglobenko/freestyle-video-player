@@ -4,7 +4,6 @@ from freestyle_video_player.application.i18n import tr
 
 from bisect import bisect_left, bisect_right
 from fractions import Fraction
-import hashlib
 import json
 import math
 import os
@@ -12,20 +11,11 @@ from pathlib import Path
 import shutil
 
 import av
-from freestyle_video_player.adapters.files import assert_identity
+from freestyle_video_player.adapters.files import assert_identity, file_sha
 from freestyle_video_player.adapters.decoding import checked_video
 from freestyle_video_player.adapters.export_storage import asset_directory, directory, relative_path, storage_lock
 from freestyle_video_player.domain.clips import observed_range, rational
 from freestyle_video_player.domain.processing import path_component
-
-
-def file_sha(path, checkpoint=lambda: None):
-    digest = hashlib.sha256()
-    with Path(path).open("rb") as source:
-        for chunk in iter(lambda: source.read(1024 * 1024), b""):
-            checkpoint()
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def write_json(path, value):
@@ -72,7 +62,7 @@ def resolve_window(plan, checkpoint):
                 if ticks.denominator != 1:
                     raise ValueError(tr("В участке меняется временная база кадров"))
                 value = int(ticks)
-                if observed.get("out_exclusive") and value * base >= out - base / 2:
+                if not saved and observed.get("out_exclusive") and value * base >= out - base / 2:
                     next_pts = value
                     break
                 if pts and value <= pts[-1]:

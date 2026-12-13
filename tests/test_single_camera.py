@@ -113,14 +113,24 @@ def test_opening_a_recording_reuses_its_session_and_adopts_earlier_clips(library
     from freestyle_video_player.workers.multicam import probe_recording
     repository, snapshot, metadata = library
     repository.mark_in("open-1", point(F(1)))
-    repository.create_clip("open-1", point(F(2)))
-    repository.create_clip("open-1", point(F(3)), duration=[1, 2])
+    manual = repository.create_clip("open-1", point(F(2)))["clips"][0]
+    retro = repository.create_clip("open-1", point(F(3)), duration=[1, 2])["clips"][0]
     listing = repository.multicam_projects()
     assert listing["items"] == [] and listing["legacy"][0]["clips"] == 2
     recording = probe_recording(authored_media / "vfr_lossless.mkv")
     opened = repository.open_single_camera(recording)
     assert len(opened["tracks"]) == 1 and opened["name"] == "vfr_lossless.mkv"
-    assert sorted((F(*cut["begin"]), F(*cut["end"])) for cut in opened["cuts"]) == [(F(1), F(2)), (F(5, 2), F(3))]
+    from freestyle_video_player.domain.clips import FrameRef
+    from freestyle_video_player.adapters.multicam_export import resolve_multicam
+    for clip in (manual, retro):
+        cut = next(c for c in opened["cuts"] if c["clip"]["id"] == clip["id"])
+        saved = clip["bounds"]
+        assert F(*cut["begin"]) == FrameRef(**saved["start"]).time - F(*recording["origin"])
+        assert F(*cut["end"]) == F(*saved["end_time"]) - F(*recording["origin"])
+        resolved = resolve_multicam({"spans": cut["spans"][0], "pair": cut}, lambda: None)
+        pts = resolved["parts"][0]["pts"]
+        assert (pts[0], pts[-1], len(pts)) == (
+            saved["start"]["pts"], saved["last"]["pts"], saved["end_ordinal"] - saved["start"]["display_ordinal"])
     assert all(len(cut["spans"]) == 1 and cut["clip"]["id"] for cut in opened["cuts"])
     again = repository.open_single_camera(recording)
     assert again["id"] == opened["id"] and len(again["cuts"]) == 2
@@ -131,3 +141,60 @@ def test_opening_a_recording_reuses_its_session_and_adopts_earlier_clips(library
     repository.edit_note(note["id"], note["revision"], "Иван, луп", {"athlete": "Иван", "trick": "Loop"})
     plans = repository.prepare_multicam_export([opened["cuts"][0]["id"]], authored_media.parent / "exports")
     assert len(plans) == 1 and plans[0]["pair"]["cameras"] == 1
+
+
+@pytest.mark.media
+def test_one_frame_legacy_clip_keeps_its_frame_after_upgrade(library, authored_media):
+    from test_library import create
+    from freestyle_video_player.adapters.multicam_export import resolve_multicam
+    from freestyle_video_player.workers.multicam import probe_recording
+
+    repository, _, _ = library
+    clip = create(repository, 0, 0)["clips"][0]
+    opened = repository.open_single_camera(probe_recording(authored_media / "vfr_lossless.mkv"))
+    cut, = opened["cuts"]
+    assert cut["clip"]["id"] == clip["id"]
+    assert cut["begin"] == [0, 1] and cut["end"] == clip["bounds"]["end_time"]
+
+    # Simulate the span format written by the previous 0.9 build.
+    span, = cut["spans"][0]
+    del span["bounds"]
+    span["end"] = [1, 10]
+    repository.connection.execute("UPDATE multicam_cuts SET spans_json=?,end_json=? WHERE id=?",
+                                 (json.dumps([[span]]), json.dumps(span["end"]), cut["id"]))
+    restored = repository.multicam_cut(cut["id"])
+    assert restored["end"] == clip["bounds"]["end_time"]
+    resolved = resolve_multicam({"spans": restored["spans"][0], "pair": restored}, lambda: None)
+    assert resolved["parts"][0]["pts"] == [clip["bounds"]["start"]["pts"]]
+
+
+@pytest.mark.media
+def test_repeated_relink_restores_project_and_historical_cut_after_restart(library, tmp_path):
+    from freestyle_video_player.adapters.files import file_sha, identify
+    from freestyle_video_player.adapters.library import Library
+    from freestyle_video_player.workers.multicam import probe_recording
+
+    repository, snapshot, _ = library
+    source = snapshot["source"]
+    first = Path(source["path"])
+    project = repository.open_single_camera(probe_recording(first))
+    cut = repository.create_multicam_cut(project["id"], project, [1, 2], [3, 2])
+    second = tmp_path / "copy.mkv"
+    third = tmp_path / "renamed.mkv"
+    shutil.copyfile(first, second)
+    repository.relink_review_source(source["id"], str(second), identify(second), file_sha(second))
+    repository.save_multicam_state(project["id"], {"position": [1, 1]})
+    second.rename(third)
+    repository.relink_review_source(source["id"], str(third), identify(third), file_sha(third))
+    root = repository.root
+    repository.close()
+    reopened = Library(root)
+    try:
+        restored = reopened.open_single_camera(probe_recording(third))
+        assert restored["id"] == project["id"] and restored["position"] == [1, 1]
+        assert restored["cuts"][0]["id"] == cut["id"]
+        assert restored["cuts"][0]["timeline"]["tracks"][0]["parts"][0]["path"] == str(third)
+        assert restored["cuts"][0]["spans"][0][0]["source"]["id"] == source["id"]
+        assert restored["cuts"][0]["spans"][0][0]["source"]["path"] == str(third)
+    finally:
+        reopened.close()

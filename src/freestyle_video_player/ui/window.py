@@ -216,6 +216,8 @@ class PlayerWindow(ModelsWindowMixin, OnboardingWindowMixin, FullscreenWindowMix
         file_menu = self.menuBar().actions()[0].menu()
         if self.unified:
             first = file_menu.actions()[1]
+            file_menu.insertAction(first, file_menu.addAction(tr("Найти исходник…"),
+                                   lambda: self._multicam_window and self._multicam_window.choose_source()))
             file_menu.insertAction(first, file_menu.addAction(tr("Новая сессия двух камер…"), self.new_camera_session))
             file_menu.insertAction(first, file_menu.addAction(tr("Резервная копия библиотеки…"), self.backup_library))
             self.set_review_chrome(True)

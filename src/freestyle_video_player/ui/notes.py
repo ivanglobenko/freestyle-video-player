@@ -8,8 +8,10 @@ from uuid import uuid4
 from PySide6.QtCore import Qt, QUrl, Signal
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout,
-    QHBoxLayout, QLabel, QLineEdit, QPlainTextEdit, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout)
+    QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPlainTextEdit, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout)
 
+from freestyle_video_player.domain.clips import rational
+from freestyle_video_player.domain.multicam import clock_text, parse_clock
 from freestyle_video_player.domain.notes import apply_note_defaults, note_settings, parse_note, validate_required_fields
 
 from freestyle_video_player.ui.localized_widgets import QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QLabel, QLineEdit, QPlainTextEdit, QPushButton
@@ -40,6 +42,12 @@ class NoteSettingsDialog(QDialog):
         self.default_athlete = QLineEdit(values["default_athlete"])
         self.default_athlete.setMaxLength(200)
         form.addRow(tr("Имя по умолчанию"), self.default_athlete)
+        self.language = QComboBox()
+        for title, code in ((tr("Определять автоматически"), "auto"), ("Русский", "ru"), ("English", "en"), ("Español", "es")):
+            self.language.addItem(title, code)
+        self.language.setCurrentIndex(max(0, self.language.findData(values.get("language", "auto"))))
+        self.language.setToolTip(tr("На каком языке вы диктуете заметки. Точный язык распознаётся надёжнее автоопределения."))
+        form.addRow(tr("Язык голосовых заметок"), self.language)
         layout.addLayout(form)
         hint = QLabel(tr("Если имя не указано, подставится это значение. Продиктованное или введённое имя сохранится.\n\nЧтобы экспортировать фрагмент без диктовки, отключите оба обязательных поля. Файлы без трюка попадут в папку «Без трюка»."))
         hint.setWordWrap(True)
@@ -58,7 +66,8 @@ class NoteSettingsDialog(QDialog):
         try:
             values = note_settings({"require_trick": self.require_trick.isChecked(),
                                     "require_description": self.require_description.isChecked(),
-                                    "default_athlete": self.default_athlete.text()})
+                                    "default_athlete": self.default_athlete.text(),
+                                    "language": self.language.currentData()})
         except ValueError as error:
             self.status.setText(str(error))
             return
@@ -160,6 +169,13 @@ class NoteDialog(QDialog):
             form.addRow(title, field)
         layout.addLayout(form)
         self.apply_policy()
+        # A note opened from the review window belongs to a saved fragment:
+        # its start/end can be moved and the fragment deleted from here.
+        self.cut_editor = parent if hasattr(parent, "cut_for_clip") else None
+        self.cut = self.cut_editor.cut_for_clip(note["clip_id"]) if self.cut_editor else None
+        self.cut_request = None
+        if self.cut:
+            self._build_cut_row(layout)
         self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
         self.buttons.button(QDialogButtonBox.StandardButton.Save).setText(tr("Сохранить заметку"))
         self.buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(tr("Отмена"))
@@ -174,6 +190,71 @@ class NoteDialog(QDialog):
 
     def changed(self, *args):
         self.dirty = True
+
+    def _build_cut_row(self, layout):
+        row = QHBoxLayout()
+        row.addWidget(QLabel(tr("Время фрагмента: с")))
+        self.cut_begin, self.cut_end = QLineEdit(), QLineEdit()
+        for field, title in ((self.cut_begin, None), (self.cut_end, tr("по"))):
+            if title:
+                row.addWidget(QLabel(title))
+            field.setPlaceholderText("00:00:00.000")
+            field.setToolTip(tr("Часы:минуты:секунды.миллисекунды; можно ввести только секунды"))
+            field.setMaximumWidth(120)
+            row.addWidget(field)
+            now = QPushButton(tr("Сейчас"))
+            now.setToolTip(tr("Подставить текущую позицию видео"))
+            now.clicked.connect(lambda checked=False, target=field: target.setText(clock_text(self.cut_editor.cut_position(), True)))
+            row.addWidget(now)
+        self.apply_time = QPushButton(tr("Изменить время"))
+        self.apply_time.clicked.connect(self.retime)
+        row.addWidget(self.apply_time)
+        row.addStretch(1)
+        self.delete_cut = QPushButton(tr("Удалить фрагмент с заметкой"))
+        self.delete_cut.setToolTip(tr("Вернуть можно кнопкой «Отменить последнее»"))
+        self.delete_cut.clicked.connect(self.delete)
+        row.addWidget(self.delete_cut)
+        layout.addLayout(row)
+        self.show_cut(self.cut)
+
+    def show_cut(self, cut):
+        self.cut = cut
+        self.cut_begin.setText(clock_text(cut["begin"], True))
+        self.cut_end.setText(clock_text(cut["end"], True))
+
+    def retime(self):
+        if self.cut_request:
+            return
+        try:
+            begin, end = parse_clock(self.cut_begin.text()), parse_clock(self.cut_end.text())
+            if end <= begin:
+                raise ValueError(tr("Конец должен быть позже начала"))
+            self.cut_request = self.cut_editor.retime_cut(self.cut["id"], rational(begin), rational(end))
+        except (RuntimeError, ValueError) as error:
+            self.status.setText(str(error))
+            return
+        if self.cut_request:
+            self.apply_time.setEnabled(False)
+            self.status.setText(tr("Сохраняем время фрагмента…"))
+
+    def cut_retimed(self, cut, error=None):
+        self.cut_request = None
+        self.apply_time.setEnabled(True)
+        if error:
+            self.status.setText(tr("Время не изменено: {v0}").format(v0=error))
+        elif cut:
+            self.show_cut(cut)
+            self.status.setText(tr("Время фрагмента изменено"))
+
+    def delete(self):
+        if self.voice.busy or self.saving:
+            self.status.setText(tr("Дождитесь окончания записи или сохранения"))
+            return
+        answer = QMessageBox.question(self, tr("Удалить фрагмент"),
+                                      tr("Удалить фрагмент и его заметку? Вернуть можно кнопкой «Отменить последнее»."))
+        if answer == QMessageBox.StandardButton.Yes and self.cut_editor.delete_cut(self.cut["id"]):
+            self.dirty = False
+            self.reject()
 
     def apply_policy(self):
         config = self.voice.note_settings

@@ -52,9 +52,9 @@ Whisper скачивается с Hugging Face (закреплённая рев�
 
 Локальная сборка: `python tools/build_release.py --native … [--variant full]`; по умолчанию `lite`.
 
-Общий [сборщик](../tools/build_release.py) требует рабочий libmpv, а для варианта `full` — **обе** подготовленные модели. В пакет включаются Python, Qt/Multimedia/OpenGL, необходимые native-библиотеки, ONNX Runtime, CTranslate2, Silero VAD, Whisper small с токенизатором и YOLO11 ONNX. После установки не требуется отдельно устанавливать Python, FFmpeg, Torch или скачивать модели. Модели ищутся в bundle автоматически; явно выбранные пользователем пути имеют приоритет.
+[Сборщик](../tools/build_release.py) включает Python, Qt, libmpv, кодеки, Silero VAD и библиотеки для запуска Whisper и YOLO. Для сборки `full` дополнительно нужны обе подготовленные модели. В этом варианте сборщик проверяет их манифесты и контрольные суммы и помещает веса в пакет.
 
-Перед упаковкой проверяются manifest и хеши моделей, API libmpv и содержимое native-входов. В собранном приложении `--self-test REPORT.json` проверяет **встроенный**, а не системный libmpv, spawn, настоящий CPU inference Whisper/Silero/YOLO, H.264 encode/decode, AAC и переводы. Ошибка прекращает сборку установщика.
+Перед упаковкой установщика сборщик запускает приложение с `--self-test REPORT.json`. Для обоих вариантов проверяются встроенный libmpv, запуск дочернего процесса, Silero VAD, кодирование и декодирование H.264, наличие кодировщика AAC и переводы. Вариант `lite` дополнительно проверяет каталог загрузки моделей и загрузку библиотек CTranslate2 и ONNX Runtime. Вариант `full` запускает Whisper и YOLO на CPU со встроенными весами. Ошибка останавливает сборку.
 
 Официальный Windows-архив Vulkan Runtime 1.4.363.0 сохранён вместе с лицензией и provenance в отдельной ветке `offline-build-inputs`, commit `1adfad401403718d7c09a3dcd5642ed6a68be916`. CI получает именно этот commit и повторно сверяет исходный SHA-256 архива перед извлечением x64 DLL. Для локальной подготовки можно передать такой архив через `tools/prepare_windows_native.py --vulkan-archive PATH`; проверка хеша остаётся обязательной. Это устраняет зависимость CI от ответа 403 сервера загрузок LunarG.
 
@@ -90,7 +90,7 @@ Windows Authenticode и Apple Developer ID/notarization не настроены.
 
 ```sh
 python -m pip install '.[dev]'
-python tools/build_release.py --native PATH --speech-model models/weights/whisper-small --detector-model models/weights/yolo11s-seg --work artifacts/my-build --output dist/release
+python tools/build_release.py --variant full --native PATH --speech-model models/weights/whisper-small --detector-model models/weights/yolo11s-seg --work artifacts/my-build --output dist/release
 ```
 
 `PATH` — папка x64 DLL на Windows, файл `libmpv.2.dylib` на macOS или `libmpv.so.2` на Linux. Каталог `--work` должен быть новым; сборщик не очищает прежние сборки. Windows требует Inno Setup 6, macOS — `codesign`/`hdiutil`, Linux — `dpkg-deb`. `--codesign-identity` принимает уже установленный Developer ID; автоматической загрузки сертификатов или нотарификации нет.

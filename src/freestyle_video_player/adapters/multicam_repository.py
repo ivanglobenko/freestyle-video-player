@@ -9,8 +9,8 @@ from pathlib import Path
 from uuid import uuid4
 
 from freestyle_video_player.application.i18n import tr
-from freestyle_video_player.adapters.files import assert_identity, signature
-from freestyle_video_player.domain.clips import rational
+from freestyle_video_player.adapters.files import SourceChanged, assert_identity, signature
+from freestyle_video_player.domain.clips import FrameRef, observed_range, rational
 from freestyle_video_player.domain.multicam import validate_project, cut_spans, seconds, track_from_recordings
 from freestyle_video_player.domain.notes import apply_note_defaults, validate_required_fields
 from freestyle_video_player.domain.processing import ANALYSIS_POLICY, analysis_config
@@ -25,19 +25,49 @@ def observed_span(span):
             "origin": span["part"]["origin"], "in_origin": span["part"]["origin"], "out_exclusive": True}
 
 
+def saved_range(bounds, part):
+    origin = seconds(part["origin"])
+    return FrameRef(**bounds["start"]).time - origin, Fraction(*bounds["end_time"]) - origin
+
+
 class MulticamRepository:
     def multicam_projects(self):
         # Creation order is stable, so "next/previous recording" follows the
         # order in which recordings were opened, not the last checkpoint.
         items = [dict(row) for row in self.connection.execute(
             "SELECT id,name FROM multicam_projects ORDER BY created_at, rowid")]
-        legacy = [{"path": row["path"], "name": Path(row["path"]).name, "clips": row["clips"]}
+        legacy = [{"path": row["path"], "name": Path(row["path"]).name, "clips": row["clips"],
+                   "source_id": row["source_revision_id"]}
                   for row in self.connection.execute(
-            "SELECT s.path, count(*) AS clips, max(c.created_at) AS latest FROM clips c "
+            "SELECT s.path, s.source_revision_id, count(*) AS clips, max(c.created_at) AS latest FROM clips c "
             "JOIN sessions s ON s.id=c.session_id WHERE c.deleted_at IS NULL "
             "AND NOT EXISTS (SELECT 1 FROM multicam_cuts m WHERE m.clip_id=c.id) "
             "GROUP BY s.id ORDER BY latest DESC")]
-        return {"items": items, "last": self._setting("last_multicam"), "legacy": legacy}
+        queue = self._setting("review_queue", [])
+        if len(queue) > 1:
+            order = {project_id: index for index, project_id in enumerate(queue)}
+            items.sort(key=lambda item: order.get(item["id"], len(queue)))
+        return {"items": items, "last": self._setting("last_multicam"), "legacy": legacy, "queue": queue}
+
+    def open_review_queue(self, recordings):
+        ids, errors = [], []
+        for recording in recordings:
+            try:
+                ids.append(self.open_single_camera(recording)["id"])
+            except (OSError, ValueError) as error:
+                errors.append(f"{recording['path']}: {error}")
+        if not ids:
+            raise ValueError("\n".join(errors))
+        with self.transaction():
+            self._set("review_queue", list(dict.fromkeys(ids)))
+            self._set("last_multicam", ids[0])
+        return {"project": self.multicam_project(ids[0]), "errors": errors}
+
+    def select_review_project(self, project_id):
+        project = self.multicam_project(project_id)
+        with self.transaction():
+            self._set("last_multicam", project_id)
+        return project
 
     def open_single_camera(self, recording):
         """Open one recording as a one-camera session, reusing an existing one.
@@ -48,13 +78,15 @@ class MulticamRepository:
         assert_identity(recording["path"], recording["identity"])
         key = (os.path.normcase(str(Path(recording["path"]).absolute())), signature(recording["identity"]))
         project_id = None
-        for row in self.connection.execute("SELECT id,config_json FROM multicam_projects ORDER BY created_at, rowid"):
-            tracks = json.loads(row["config_json"])["tracks"]
-            if len(tracks) == 1 and len(tracks[0]["parts"]) == 1:
-                part = tracks[0]["parts"][0]
-                if (os.path.normcase(str(Path(part["path"]).absolute())), signature(part["identity"])) == key:
-                    project_id = row["id"]
-                    break
+        locations = self._setting("review_locations", {})
+        for row in self.connection.execute(
+                "SELECT id,config_json FROM multicam_projects ORDER BY (id=?) DESC, updated_at DESC, rowid DESC",
+                (self._setting("last_multicam"),)):
+            tracks = self._review_timeline(json.loads(row["config_json"]), locations)["tracks"]
+            part = tracks[0]["parts"][0]
+            if (os.path.normcase(str(Path(part["path"]).absolute())), signature(part["identity"])) == key:
+                project_id = row["id"]
+                break
         fresh = project_id is None
         if fresh:
             project_id = self.save_multicam_project({"tracks": [track_from_recordings([recording])]})["id"]
@@ -74,20 +106,25 @@ class MulticamRepository:
         with self.transaction():
             source, session_id = self._camera_source(part)
             rows = self.connection.execute(
-                "SELECT c.id,c.created_at,r.observed_json FROM clips c "
+                "SELECT c.id,c.created_at,r.observed_json,r.bounds_json FROM clips c "
                 "JOIN clip_revisions r ON r.clip_id=c.id AND r.revision=c.current_revision "
                 "WHERE c.source_revision_id=? AND c.deleted_at IS NULL "
                 "AND NOT EXISTS (SELECT 1 FROM multicam_cuts m WHERE m.clip_id=c.id) ORDER BY c.created_at",
                 (source["id"],)).fetchall()
             for row in rows:
                 observed = json.loads(row["observed_json"])
-                end = Fraction(*observed["out"])
-                begin = end - Fraction(*observed["duration"]) if observed["kind"] == "retro" else Fraction(*observed["in"])
-                begin, end = max(Fraction(0), begin), min(duration, end)
+                saved = json.loads(row["bounds_json"]) if row["bounds_json"] else None
+                if saved:
+                    begin, end = saved_range(saved, part)
+                else:
+                    begin, end = observed_range(observed)
+                    begin, end = max(Fraction(0), begin), min(duration, end)
                 if end <= begin:
                     continue
                 spans = [[{"part": deepcopy(part), "begin": rational(begin), "end": rational(end),
                            "timeline_start": [0, 1], "source": source}]]
+                if saved:
+                    spans[0][0]["bounds"] = saved
                 self.connection.execute("INSERT INTO multicam_cuts VALUES(?,?,?,?,?,?,?,?)",
                     (uuid4().hex, project_id, row["id"], pack(project), pack(spans), pack(rational(begin)),
                      pack(rational(end)), row["created_at"]))
@@ -97,12 +134,56 @@ class MulticamRepository:
                 self.connection.execute("UPDATE multicam_projects SET config_json=?,updated_at=? WHERE id=?",
                                         (pack(project), now(), project_id))
 
+    @staticmethod
+    def _location_key(part):
+        return pack([os.path.normcase(part["path"]), signature(part["identity"])])
+
+    def _review_timeline(self, timeline, locations):
+        if locations:
+            for track in timeline["tracks"]:
+                for part in track["parts"]:
+                    source = locations.get(self._location_key(part))
+                    if source:
+                        part.update(path=source["path"], identity=source["identity"], source_revision_id=source["id"])
+        return timeline
+
+    def legacy_review_clips(self, source_id):
+        rows = self.connection.execute("SELECT id FROM clips WHERE source_revision_id=? AND deleted_at IS NULL "
+            "AND NOT EXISTS (SELECT 1 FROM multicam_cuts WHERE clip_id=clips.id) ORDER BY created_at DESC", (source_id,))
+        return [self._clip(row[0]) for row in rows]
+
+    def review_sources(self, project_id):
+        row = self.connection.execute("SELECT config_json FROM multicam_projects WHERE id=?", (project_id,)).fetchone()
+        project = self._review_timeline(json.loads(row[0]), self._setting("review_locations", {}))
+        sources = {}
+        with self.transaction():
+            for track in project["tracks"]:
+                for part in track["parts"]:
+                    source, _ = self._camera_source(part, historical=True)
+                    sources[source["id"]] = source
+        for source in sources.values():
+            try:
+                assert_identity(source["path"], source["identity"])
+                source["available"] = True
+            except (OSError, SourceChanged):
+                source["available"] = False
+        return list(sources.values())
+
+    def record_review_hash(self, source, digest):
+        assert_identity(source["path"], source["identity"])
+        with self.transaction():
+            stored = self._source(source["id"], source["path"])
+            if signature(stored["identity"]) != signature(source["identity"]) or stored["sha256"] not in (None, digest):
+                raise SourceChanged(tr("Хеш исходника изменился; прежняя разметка сохранена отдельно"))
+            self.connection.execute("UPDATE source_revisions SET sha256=? WHERE id=?", (digest, source["id"]))
+
     def multicam_project(self, project_id):
         row = self.connection.execute("SELECT config_json FROM multicam_projects WHERE id=?", (project_id,)).fetchone()
         if row is None:
             raise ValueError(tr("Сессия не найдена"))
-        project = json.loads(row[0])
-        project["cuts"] = [self.multicam_cut(item[0]) for item in self.connection.execute(
+        locations = self._setting("review_locations", {})
+        project = self._review_timeline(json.loads(row[0]), locations)
+        project["cuts"] = [self.multicam_cut(item[0], locations) for item in self.connection.execute(
             "SELECT m.id FROM multicam_cuts m JOIN clips c ON c.id=m.clip_id "
             "WHERE m.project_id=? AND c.deleted_at IS NULL ORDER BY m.created_at DESC", (project_id,))]
         return project
@@ -157,14 +238,16 @@ class MulticamRepository:
             self._set('analysis:' + source['id'], config)
         return self._start_source_analysis(source, config, model_sha256, start)
 
-    def _camera_source(self, part):
+    def _camera_source(self, part, *, historical=False):
         """Register within the caller's transaction, preserving active tokens."""
         from freestyle_video_player.adapters.library import now
         identity, path = part["identity"], part["path"]
         rows = self.connection.execute(
             "SELECT l.*,r.source_id FROM source_locations l JOIN source_revisions r ON r.id=l.source_revision_id "
             "WHERE l.path=? ORDER BY r.revision_no DESC", (os.path.normcase(path),)).fetchall()
-        matching = next((row for row in rows if row["identity_status"] != "changed" and
+        if part.get("source_revision_id"):
+            rows.sort(key=lambda row: row["source_revision_id"] != part["source_revision_id"])
+        matching = next((row for row in rows if (historical or row["identity_status"] != "changed") and
                          signature(json.loads(row["identity_json"])) == signature(identity)), None)
         if matching:
             revision_id = matching["source_revision_id"]
@@ -220,23 +303,104 @@ class MulticamRepository:
             self.fault("multicam_cut_before_commit")
         return self.multicam_cut(cut_id)
 
-    def multicam_cut(self, cut_id):
+    def multicam_cut(self, cut_id, locations=None):
         row = self.connection.execute("SELECT * FROM multicam_cuts WHERE id=?", (cut_id,)).fetchone()
         if row is None:
             raise ValueError(tr("Фрагмент не найден"))
         clip = self._clip(row["clip_id"])
         if clip.get("note"):
             clip["note"] = self.note(clip["note"]["id"])
+        spans = json.loads(row["spans_json"])
+        if locations is None:
+            locations = self._setting("review_locations", {})
+        if locations:
+            for camera in spans:
+                for span in camera:
+                    replacement = locations.get(self._location_key(span["part"]))
+                    if replacement and replacement["id"] == span["source"]["id"]:
+                        span["part"].update(path=replacement["path"], identity=replacement["identity"], source_revision_id=replacement["id"])
+                        span["source"] = replacement
+        begin, end = json.loads(row["begin_json"]), json.loads(row["end_json"])
+        # Earlier 0.9 sessions adopted legacy clips without copying their indexed bounds.
+        if clip["bounds"] and not clip["observed"].get("out_exclusive") and len(spans) == len(spans[0]) == 1:
+            span = spans[0][0]
+            if "bounds" not in span:
+                begin, end = map(rational, saved_range(clip["bounds"], span["part"]))
+                span.update(begin=begin, end=end, bounds=clip["bounds"])
         return {"id": row["id"], "project_id": row["project_id"], "clip": clip,
-                "begin": json.loads(row["begin_json"]), "end": json.loads(row["end_json"]),
-                "timeline": json.loads(row["timeline_json"]), "spans": json.loads(row["spans_json"])}
+                "begin": begin, "end": end, "timeline": self._review_timeline(json.loads(row["timeline_json"]), locations), "spans": spans}
 
     def delete_multicam_cut(self, cut_id, deleted=True):
         from freestyle_video_player.adapters.library import now
         cut = self.multicam_cut(cut_id)
         with self.transaction():
-            self.connection.execute("UPDATE clips SET deleted_at=? WHERE id=?", (now() if deleted else None, cut["clip"]["id"]))
+            clip = cut["clip"]
+            if bool(clip["deleted_at"]) != deleted:
+                self._log(clip["session_id"], "cut_visibility", clip["id"], {"deleted_at": clip["deleted_at"]}, None)
+                self.connection.execute("UPDATE clips SET deleted_at=? WHERE id=?", (now() if deleted else None, clip["id"]))
         return self.multicam_project(cut["project_id"])
+
+    def _cut_range(self, cut_id, clip, spans, begin, end, revision, source_id):
+        self.connection.execute("UPDATE multicam_cuts SET spans_json=?,begin_json=?,end_json=? WHERE id=?",
+                                (pack(spans), pack(begin), pack(end), cut_id))
+        self.connection.execute("UPDATE clips SET current_revision=?,source_revision_id=? WHERE id=?",
+                                (revision, source_id, clip["id"]))
+
+    def retime_multicam_cut(self, cut_id, begin, end):
+        """Move a saved fragment's start/end; the note stays with it and Undo restores the old range."""
+        from freestyle_video_player.adapters.library import now
+        row = self.connection.execute("SELECT * FROM multicam_cuts WHERE id=?", (cut_id,)).fetchone()
+        if row is None:
+            raise ValueError(tr("Фрагмент не найден"))
+        clip = self._clip(row["clip_id"])
+        if clip["deleted_at"]:
+            raise ValueError(tr("Фрагмент удалён"))
+        begin, end = rational(seconds(begin)), rational(seconds(end))
+        timeline = self._review_timeline(json.loads(row["timeline_json"]), self._setting("review_locations", {}))
+        timeline.pop("cuts", None)
+        spans = cut_spans(timeline, begin, end)
+        for camera in spans:
+            for span in camera:
+                assert_identity(span["part"]["path"], span["part"]["identity"])
+        command = uuid4().hex
+        with self.transaction():
+            for camera in spans:
+                for span in camera:
+                    span["source"], _ = self._camera_source(span["part"])
+            anchor = spans[0][0]
+            revision = self.connection.execute("SELECT max(revision)+1 FROM clip_revisions WHERE clip_id=?", (clip["id"],)).fetchone()[0]
+            self.connection.execute("INSERT INTO clip_revisions VALUES(?,?,?,?,?,?,?)",
+                (clip["id"], revision, pack(observed_span(anchor)), None, "pending", command, now()))
+            before = {"spans": json.loads(row["spans_json"]), "begin": json.loads(row["begin_json"]), "end": json.loads(row["end_json"]),
+                      "revision": clip["current_revision"], "source_revision_id": clip["source_revision_id"]}
+            self._log(clip["session_id"], "retime_cut", clip["id"], before, {"begin": begin, "end": end, "revision": revision}, command)
+            self._cut_range(cut_id, clip, spans, begin, end, revision, anchor["source"]["id"])
+        return self.multicam_project(row["project_id"])
+
+    def undo_multicam_action(self, project_id):
+        from freestyle_video_player.adapters.library import now
+        command = self.connection.execute(
+            "SELECT l.* FROM command_log l JOIN multicam_cuts m ON m.clip_id=l.clip_id "
+            "JOIN clips c ON c.id=l.clip_id WHERE m.project_id=? AND l.undone_by IS NULL "
+            "AND (l.kind='cut_visibility' OR (l.kind IN ('create_clip','edit_note','retime_cut') AND c.deleted_at IS NULL)) "
+            "ORDER BY l.rowid DESC LIMIT 1", (project_id,)).fetchone()
+        if command and command["kind"] == "edit_note":
+            self.undo_note({"id": command["session_id"]}, command)
+        elif command and command["kind"] == "retime_cut":
+            before = json.loads(command["before_json"])
+            cut_id = self.connection.execute("SELECT id FROM multicam_cuts WHERE clip_id=?", (command["clip_id"],)).fetchone()[0]
+            with self.transaction():
+                self._cut_range(cut_id, {"id": command["clip_id"]}, before["spans"], before["begin"], before["end"],
+                                before["revision"], before["source_revision_id"])
+                undo = self._log(command["session_id"], "undo", command["clip_id"], None, {"undoes": command["id"]})
+                self.connection.execute("UPDATE command_log SET undone_by=? WHERE id=?", (undo, command["id"]))
+        elif command:
+            with self.transaction():
+                deleted = now() if command["kind"] == "create_clip" else json.loads(command["before_json"])["deleted_at"]
+                self.connection.execute("UPDATE clips SET deleted_at=? WHERE id=?", (deleted, command["clip_id"]))
+                undo = self._log(command["session_id"], "undo", command["clip_id"], None, {"undoes": command["id"]})
+                self.connection.execute("UPDATE command_log SET undone_by=? WHERE id=?", (undo, command["id"]))
+        return self.multicam_project(project_id)
 
     def _multicam_plans(self, cut_id, export_root):
         cut = self.multicam_cut(cut_id)

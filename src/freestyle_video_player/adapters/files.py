@@ -36,3 +36,12 @@ def signature(identity):
 def assert_identity(path, expected):
     if signature(identify(path)) != signature(expected):
         raise SourceChanged(tr("Исходник изменён или заменён. Откройте файл заново; сохранённые клипы оставлены в библиотеке."))
+
+
+def file_sha(path, checkpoint=lambda: None):
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            checkpoint()
+            digest.update(chunk)
+    return digest.hexdigest()

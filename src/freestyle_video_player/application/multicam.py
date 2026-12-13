@@ -263,7 +263,7 @@ class MulticamController:
     def _drive(self, camera, index, local):
         controller = self.controllers[camera]
         path = self._paths[camera][index]
-        if controller.state.path != path:
+        if controller.state.path != path or (self.indices[camera] is None and controller.state.phase == Phase.ERROR):
             controller.open(path)
             self._needs_seek[camera] = True
             self._samples[camera] = None

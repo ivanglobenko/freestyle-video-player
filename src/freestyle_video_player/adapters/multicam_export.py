@@ -23,7 +23,8 @@ def resolve_multicam(plan, checkpoint):
     end_pts = round((end - begin) / base)
     for span in plan["spans"]:
         checkpoint()
-        part = resolve_window({"source": span["source"], "clip": {"observed": observed_span(span), "bounds": None}}, checkpoint)
+        clip = {"observed": observed_span(span), "bounds": span.get("bounds")}
+        part = resolve_window({"source": span["source"], "clip": clip}, checkpoint)
         offset = seconds(span["timeline_start"]) - seconds(span["part"]["origin"]) - begin
         local = []
         for value in part["pts"]:

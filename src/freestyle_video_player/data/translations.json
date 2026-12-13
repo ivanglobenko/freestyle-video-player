@@ -2894,5 +2894,89 @@
   "✓ Экспорт завершён · {v0} из {v1}": {
     "en": "✓ Export complete · {v0} of {v1}",
     "es": "✓ Exportación completada · {v0} de {v1}"
+  },
+  "Неизвестный язык заметок": {
+    "en": "Unknown note language",
+    "es": "Idioma de notas desconocido"
+  },
+  "Определять автоматически": {
+    "en": "Detect automatically",
+    "es": "Detectar automáticamente"
+  },
+  "На каком языке вы диктуете заметки. Точный язык распознаётся надёжнее автоопределения.": {
+    "en": "The language you dictate notes in. A fixed language is recognized more reliably than auto-detection.",
+    "es": "Idioma en el que dicta las notas. Un idioma fijo se reconoce mejor que la detección automática."
+  },
+  "Язык голосовых заметок": {
+    "en": "Voice note language",
+    "es": "Idioma de las notas de voz"
+  },
+  "Время фрагмента: с": {
+    "en": "Clip time: from",
+    "es": "Tiempo del fragmento: desde"
+  },
+  "по": {
+    "en": "to",
+    "es": "hasta"
+  },
+  "Часы:минуты:секунды.миллисекунды; можно ввести только секунды": {
+    "en": "Hours:minutes:seconds.milliseconds; seconds alone also work",
+    "es": "Horas:minutos:segundos.milisegundos; también solo segundos"
+  },
+  "Сейчас": {
+    "en": "Now",
+    "es": "Ahora"
+  },
+  "Подставить текущую позицию видео": {
+    "en": "Use the current video position",
+    "es": "Usar la posición actual del vídeo"
+  },
+  "Изменить время": {
+    "en": "Change time",
+    "es": "Cambiar tiempo"
+  },
+  "Удалить фрагмент с заметкой": {
+    "en": "Delete clip and note",
+    "es": "Eliminar fragmento y nota"
+  },
+  "Вернуть можно кнопкой «Отменить последнее»": {
+    "en": "You can restore it with “Undo last action”",
+    "es": "Se puede recuperar con «Deshacer última acción»"
+  },
+  "Конец должен быть позже начала": {
+    "en": "The end must be after the start",
+    "es": "El final debe ser posterior al inicio"
+  },
+  "Сохраняем время фрагмента…": {
+    "en": "Saving clip time…",
+    "es": "Guardando el tiempo del fragmento…"
+  },
+  "Время не изменено: {v0}": {
+    "en": "Time not changed: {v0}",
+    "es": "Tiempo no cambiado: {v0}"
+  },
+  "Время фрагмента изменено": {
+    "en": "Clip time changed",
+    "es": "Tiempo del fragmento cambiado"
+  },
+  "Дождитесь окончания записи или сохранения": {
+    "en": "Wait for recording or saving to finish",
+    "es": "Espere a que termine la grabación o el guardado"
+  },
+  "Удалить фрагмент и его заметку? Вернуть можно кнопкой «Отменить последнее».": {
+    "en": "Delete the clip and its note? You can restore it with “Undo last action”.",
+    "es": "¿Eliminar el fragmento y su nota? Se puede recuperar con «Deshacer última acción»."
+  },
+  "Фрагмент удалён": {
+    "en": "The clip was deleted",
+    "es": "El fragmento fue eliminado"
+  },
+  "Сейчас фрагмент нельзя изменить: дождитесь окончания записи или сохранения": {
+    "en": "The clip can't be changed right now: wait for recording or saving to finish",
+    "es": "Ahora no se puede cambiar el fragmento: espere a que termine la grabación o el guardado"
+  },
+  "Заметка и время…": {
+    "en": "Note and time…",
+    "es": "Nota y tiempo…"
   }
 }

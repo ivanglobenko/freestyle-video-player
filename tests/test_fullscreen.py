@@ -58,7 +58,7 @@ def test_video_only_fullscreen_keeps_transport_focus_and_restores_window(qapp, f
 
 
 @pytest.mark.qt
-def test_fullscreen_clip_and_audio_indicators_follow_committed_capture_and_shortcuts(qapp, fake_player, authored_media, tmp_path):
+def test_fullscreen_clip_and_audio_indicators_follow_committed_capture_and_shortcuts(qapp, authored_media, tmp_path):
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
     from freestyle_video_player.application.worker_service import WorkerService
@@ -66,50 +66,52 @@ def test_fullscreen_clip_and_audio_indicators_follow_committed_capture_and_short
     from freestyle_video_player.workers.voice import voice_main
     from test_playlist_voice import microphone_fixture
 
+    from conftest import FakePlayer
+    from test_multicam_ui import settle
+
     microphone, _ = microphone_fixture(tmp_path)
-    window = PlayerWindow(tmp_path / "profile", show_onboarding=False, backend_factory=lambda *a, **kw: fake_player,
-                          capture_factory=lambda: WorkerService(voice_main, {"input_wave": str(microphone), "pace": .2}), unified=False)
+    window = PlayerWindow(tmp_path / "profile", show_onboarding=False, backend_factory=lambda *a, **kw: FakePlayer(),
+                          capture_factory=lambda: WorkerService(voice_main, {"input_wave": str(microphone), "pace": .2}))
     window.show()
     try:
-        window.open_media(authored_media / "vfr_lossless.mkv")
-        fake_player.ready()
-        pump(qapp, window, lambda: window.clip_feature.snapshot is not None)
-        assert not window.clip_dock.isHidden()
+        pump(qapp, window, lambda: window._multicam_window and not window._multicam_window.pending)
+        review = window._multicam_window
+        window.open_videos([authored_media / "vfr_lossless.mkv"])
+        pump(qapp, window, lambda: review.project and review._native_single and not review.pending)
+        settle(review.controller, review.ports)
+        assert review.cuts.isVisible()
         window.toggle_fullscreen()
         qapp.processEvents()
-        assert window.clip_dock.isHidden()
-        QTest.keyClick(window.surface, Qt.Key.Key_Space)
-        window.controller.state.position = .6
-        QTest.keyClick(window.surface, Qt.Key.Key_I)
-        assert fake_player.calls[-1] == ("recording_status", 1, "● Идёт запись фрагмента")
-        pump(qapp, window, lambda: not window.clip_feature.pending_user)
-        window.controller.state.position = 2
-        QTest.keyClick(window.surface, Qt.Key.Key_O)
-        pump(qapp, window, lambda: window.voice.state == "recording")
-        assert window.recording_status() == "● Идёт запись аудио"
-        assert fake_player.calls[-1] == ("recording_status", 1, "● Идёт запись аудио")
-        QTest.keyClick(window.surface, Qt.Key.Key_F8)
-        pump(qapp, window, lambda: not window.voice.busy and not window.voice.requests and window._recording_osd is None
-             and (window.clip_feature.snapshot["clips"][0].get("note") or {}).get("capture_state") == "ready")
-        assert window.controller.state.desired_playing and window.isFullScreen()
-        saved = window.clip_feature.snapshot["clips"][0]
-        note = saved["note"]
+        assert review.cuts.isHidden()
+        review.seek(.6)
+        settle(review.controller, review.ports)
+        surface = review.stage.cards[0].surface
+        window.activateWindow()
+        surface.setFocus()
+        pump(qapp, window, lambda: review.can_mark() and window.isActiveWindow())
+        QTest.keyClick(surface, Qt.Key.Key_I)
+        assert review.draft is not None, (surface.isVisible(), window.focusWidget(), review.isVisible())
+        pump(qapp, window, lambda: review.can_mark() and review._osd.get(0, (0, ""))[1] == "● Идёт запись фрагмента")
+        review.seek(2)
+        settle(review.controller, review.ports)
+        QTest.keyClick(surface, Qt.Key.Key_Space)
+        assert review.controller.playing
+        QTest.keyClick(surface, Qt.Key.Key_O)
+        pump(qapp, window, lambda: window.voice.state == "recording" and review._osd[0][1] == "● Идёт запись аудио")
+        QTest.keyClick(surface, Qt.Key.Key_F8)
+        pump(qapp, window, lambda: not window.voice.busy and not window.voice.requests and not review._osd[0][1]
+             and (review.project["cuts"][0]["clip"].get("note") or {}).get("capture_state") == "ready")
+        assert review.controller.playing and window.isFullScreen()
+        note = review.project["cuts"][0]["clip"]["note"]
         assert (window.clip_feature.root / "assets/audio" / note["id"] / "original.wav").is_file()
-        QTest.keyClick(window.surface, Qt.Key.Key_V)
-        pump(qapp, window, lambda: window.voice.state == "recording")
-        assert window.recording_status() == "● Идёт запись аудио"
-        QTest.keyClick(window.surface, Qt.Key.Key_F8, Qt.KeyboardModifier.ShiftModifier)
-        pump(qapp, window, lambda: not window.voice.busy and not window.voice.requests and window._recording_osd is None)
-        assert not window.controller.state.desired_playing
-        assert window.isFullScreen()
-        QTest.keyClick(window.surface, Qt.Key.Key_Escape)
+        QTest.keyClick(surface, Qt.Key.Key_V)
+        pump(qapp, window, lambda: window.voice.state == "recording" and review._osd[0][1] == "● Идёт запись аудио")
+        QTest.keyClick(surface, Qt.Key.Key_F8, Qt.KeyboardModifier.ShiftModifier)
+        pump(qapp, window, lambda: not window.voice.busy and not window.voice.requests and not review._osd[0][1])
+        assert not review.controller.playing and window.isFullScreen()
+        QTest.keyClick(surface, Qt.Key.Key_Escape)
         qapp.processEvents()
-        assert not window.isFullScreen() and not window.clip_dock.isHidden()
-        window.clip_dock.hide()
-        window.toggle_fullscreen()
-        window.toggle_fullscreen()
-        qapp.processEvents()
-        assert window.clip_dock.isHidden()
+        assert not window.isFullScreen() and review.cuts.isVisible() and window.clip_dock.isHidden()
     finally:
         finish(qapp, window)
 

@@ -57,6 +57,17 @@ def multicam_probe_main(connection, cancel, initial):
             if message["op"] == "close":
                 return
             try:
+                if message["op"] == "thumbnail":
+                    from contextlib import closing
+                    from freestyle_video_player.adapters.media import index_source, time_preview
+                    source = message["source"]
+                    cache = Path(initial["cache"])
+                    with closing(index_source(source["path"], source["identity"], cache / "frame-index",
+                                              source_revision_id=source.get("id"), prepare_index=False)) as probe:
+                        metadata = next(probe)["metadata"]
+                    path = time_preview(source["path"], metadata, message["at"], cache / "previews", cancel.is_set)
+                    send(connection, {"kind": "thumbnail", "token": message["token"], "path": path})
+                    continue
                 paths = list(dict.fromkeys(str(Path(path).absolute()) for path in message["paths"]))
                 if not 1 <= len(paths) <= 1000:
                     raise ValueError(tr("Добавьте от 1 до 1000 частей для каждой камеры"))

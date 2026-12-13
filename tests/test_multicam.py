@@ -312,3 +312,76 @@ def test_schema_three_upgrade_is_backed_up_and_rolls_back_atomically(tmp_path):
         assert upgraded._setting("keep-me") == 42
     finally:
         upgraded.close()
+
+
+@pytest.mark.media
+def test_undo_after_restart_uses_only_the_selected_projects_cuts(authored_media, tmp_path):
+    from freestyle_video_player.adapters.library import Library
+
+    root = tmp_path / "Library"
+    value = real_project(authored_media, tmp_path)
+    repository = Library(root)
+    try:
+        first = repository.save_multicam_project(value)
+        other = repository.save_multicam_project(value)
+        cut = repository.create_multicam_cut(first["id"], first, [0, 1], [1, 1])
+        second = repository.create_multicam_cut(other["id"], other, [0, 1], [1, 1])
+        for item, name in ((cut, "Первый"), (second, "Другой")):
+            note = repository.note_for_clip(item["clip"]["id"])
+            repository.edit_note(note["id"], note["revision"], name, {"athlete": name, "trick": "Loop"})
+        repository.delete_multicam_cut(cut["id"])
+    finally:
+        repository.close()
+
+    reopened = Library(root)
+    try:
+        restored, = reopened.undo_multicam_action(first["id"])["cuts"]
+        assert restored["clip"]["note"]["edited_text"] == "Первый"
+        reverted, = reopened.undo_multicam_action(first["id"])["cuts"]
+        assert reverted["id"] == cut["id"] and not reverted["clip"]["note"]["edited_text"]
+        assert reopened.undo_multicam_action(first["id"])["cuts"] == []
+        untouched, = reopened.multicam_project(other["id"])["cuts"]
+        assert untouched["id"] == second["id"] and untouched["clip"]["note"]["edited_text"] == "Другой"
+    finally:
+        reopened.close()
+
+
+@pytest.mark.media
+def test_retime_moves_both_cameras_keeps_note_and_undo_restores_range(authored_media, tmp_path):
+    from freestyle_video_player.adapters.library import Library
+
+    root = tmp_path / "Library"
+    value = real_project(authored_media, tmp_path)
+    repository = Library(root)
+    try:
+        saved = repository.save_multicam_project(value)
+        duration = F(*value["tracks"][0]["parts"][0]["duration"])
+        cut = repository.create_multicam_cut(saved["id"], saved, [0, 1], [1, 1])
+        note = repository.note_for_clip(cut["clip"]["id"])
+        repository.edit_note(note["id"], note["revision"], "Иван, луп", {"athlete": "Иван", "trick": "Loop"})
+        # The new range crosses into the second recording of each camera.
+        begin, end = duration - F(1, 2), duration + F(1, 2)
+        moved, = repository.retime_multicam_cut(cut["id"], begin, end)["cuts"]
+        assert (moved["begin"], moved["end"]) == ([begin.numerator, begin.denominator], [end.numerator, end.denominator])
+        assert [len(camera) for camera in moved["spans"]] == [2, 2]
+        assert moved["clip"]["current_revision"] == 2 and moved["clip"]["note"]["edited_text"] == "Иван, луп"
+        plans = repository.prepare_multicam_export([cut["id"]], tmp_path / "exports")
+        assert len(plans) == 2
+        with pytest.raises(ValueError):
+            repository.retime_multicam_cut(cut["id"], [2, 1], [1, 1])
+    finally:
+        repository.close()
+
+    reopened = Library(root)
+    try:
+        restored, = reopened.undo_multicam_action(saved["id"])["cuts"]
+        assert (restored["begin"], restored["end"]) == ([0, 1], [1, 1]) and restored["clip"]["current_revision"] == 1
+        assert [len(camera) for camera in restored["spans"]] == [1, 1]
+        # A second change after undo gets a fresh revision number.
+        again, = reopened.retime_multicam_cut(cut["id"], [1, 2], [1, 1])["cuts"]
+        assert again["clip"]["current_revision"] == 3
+        reopened.delete_multicam_cut(cut["id"])
+        with pytest.raises(ValueError, match="удалён"):
+            reopened.retime_multicam_cut(cut["id"], [0, 1], [1, 1])
+    finally:
+        reopened.close()

@@ -11,6 +11,13 @@ def natural_name(value):
     return tuple((1, int(part)) if part.isdigit() else (0, part.casefold()) for part in re.split(r"(\d+)", value))
 
 
+def recording_order(item):
+    timestamp = item["recorded_at"]
+    if timestamp is None:
+        timestamp = item["identity"]["mtime_ns"] / 1e9
+    return timestamp, natural_name(Path(item["path"]).name), item["path"]
+
+
 def recording(path):
     import av
 
@@ -56,7 +63,7 @@ def playlist_main(connection, cancel, initial):
                         items.append(recording(path))
                     except OSError as error:
                         errors.append({"path": path, "message": str(error)})
-                items.sort(key=lambda item: (item["recorded_at"], natural_name(Path(item["path"]).name), item["path"]))
+                items.sort(key=recording_order)
                 send(connection, {"kind": "playlist", "token": token, "items": items, "errors": errors})
             except Exception as error:
                 send(connection, {"kind": "error", "token": token, "message": str(error)})
