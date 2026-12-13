@@ -1,0 +1,14 @@
+{
+  "repository": "ivanglobenko/freestyle-video-player",
+  "run_id": 49113159599,
+  "attempt": 1,
+  "phase": "artifact-inventory",
+  "artifact_count": 0,
+  "artifact_bytes_live": 0,
+  "cache_usage": {
+    "full_name": "ivanglobenko/freestyle-video-player",
+    "active_caches_size_in_bytes": 0,
+    "active_caches_count": 0
+  },
+  "artifacts": []
+}

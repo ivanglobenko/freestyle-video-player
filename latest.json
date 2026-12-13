@@ -1,35 +1,14 @@
 {
   "repository": "ivanglobenko/freestyle-video-player",
-  "run_id": 43571539526,
+  "run_id": 49113159599,
   "attempt": 1,
-  "phase": "approved-artifact-cleanup",
-  "deleted": [
-    13660250542,
-    13660175182,
-    13659891301,
-    13659368417,
-    13659341958,
-    13658629973,
-    13628855950,
-    13628806184,
-    13628597810,
-    13628360683,
-    13628326589,
-    13628302190,
-    13627638187,
-    13626500122,
-    13625852113,
-    13625164109,
-    13618832633,
-    13618548115,
-    13618454726
-  ],
-  "already_absent": [],
-  "preserved": [
-    13659233529,
-    13659288884,
-    13659529121,
-    13660285125
-  ],
-  "passed": true
+  "phase": "artifact-inventory",
+  "artifact_count": 0,
+  "artifact_bytes_live": 0,
+  "cache_usage": {
+    "full_name": "ivanglobenko/freestyle-video-player",
+    "active_caches_size_in_bytes": 0,
+    "active_caches_count": 0
+  },
+  "artifacts": []
 }
