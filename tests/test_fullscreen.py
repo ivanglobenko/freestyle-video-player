@@ -140,3 +140,27 @@ def test_fullscreen_external_exit_and_osd_error_restore_visible_controls(qapp, f
     finally:
         window.close()
         qapp.processEvents()
+
+
+@pytest.mark.qt
+def test_macos_toggle_during_fullscreen_animation_is_deferred_not_lost(qapp, fake_player, tmp_path, monkeypatch):
+    import time
+    from freestyle_video_player.ui import fullscreen
+    from freestyle_video_player.ui.window import PlayerWindow
+
+    monkeypatch.setattr(fullscreen, "FULLSCREEN_ANIMATION_S", .2)
+    monkeypatch.setattr(fullscreen.sys, "platform", "darwin")
+    window = PlayerWindow(tmp_path, show_onboarding=False, backend_factory=lambda *a, **kw: fake_player, enable_clips=False, unified=False)
+    window.show()
+    try:
+        window.toggle_fullscreen()
+        assert window.isFullScreen()
+        window.video_double_click("qt")
+        window.video_double_click("qt")
+        assert window.isFullScreen() and window._fullscreen_toggle_pending
+        deadline = time.monotonic() + 3
+        while window.isFullScreen() and time.monotonic() < deadline:
+            qapp.processEvents()
+        assert not window.isFullScreen() and not window._fullscreen_toggle_pending
+    finally:
+        window.close()

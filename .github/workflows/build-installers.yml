@@ -170,9 +170,13 @@ jobs:
         if: runner.os == 'Linux'
         env:
           FVP_MPV_LIBRARY: /usr/lib/x86_64-linux-gnu/libmpv.so.2
+          # xvfb-run defaults to an 8-bit 640x480 screen, too poor for pixel
+          # checks. Two GL contexts on Xvfb's llvmpipe render the second camera
+          # black, so CI checks the software two-camera output there.
+          FVP_MULTICAM_RENDERER: software
         run: |
-          xvfb-run -a python tools/run_native_probe.py --source --report dist/release/source-linux-probe.json
-          xvfb-run -a python tools/run_native_probe.py --source --multicam --report dist/release/source-linux-multicam.json
+          xvfb-run -a -s "-screen 0 1920x1080x24" python tools/run_native_probe.py --source --report dist/release/source-linux-probe.json
+          xvfb-run -a -s "-screen 0 1920x1080x24" python tools/run_native_probe.py --source --multicam --report dist/release/source-linux-multicam.json
       - name: Test native macOS source before packaging
         if: runner.os == 'macOS'
         run: |
@@ -222,11 +226,13 @@ jobs:
           if ($result.ExitCode -ne 0 -or -not (Test-Path $sentinel)) { throw 'Uninstall did not preserve library' }
       - name: Test extracted Linux installer
         if: runner.os == 'Linux'
+        env:
+          FVP_MULTICAM_RENDERER: software
         run: |
           dpkg-deb -x dist/release/*.deb artifacts/installed-linux
           artifacts/installed-linux/opt/freestyle-video-player/FreestyleVideoPlayer --self-test dist/release/installed-linux-self-test.json
-          xvfb-run -a python tools/run_native_probe.py --executable artifacts/installed-linux/opt/freestyle-video-player/FreestyleVideoPlayer --report dist/release/native-linux-probe.json
-          xvfb-run -a python tools/run_native_probe.py --executable artifacts/installed-linux/opt/freestyle-video-player/FreestyleVideoPlayer --report dist/release/native-linux-multicam.json --multicam
+          xvfb-run -a -s "-screen 0 1920x1080x24" python tools/run_native_probe.py --executable artifacts/installed-linux/opt/freestyle-video-player/FreestyleVideoPlayer --report dist/release/native-linux-probe.json
+          xvfb-run -a -s "-screen 0 1920x1080x24" python tools/run_native_probe.py --executable artifacts/installed-linux/opt/freestyle-video-player/FreestyleVideoPlayer --report dist/release/native-linux-multicam.json --multicam
       - name: Test mounted macOS distribution
         if: runner.os == 'macOS'
         run: |
