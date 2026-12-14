@@ -108,10 +108,15 @@ def test_settings_dialog_controls_manual_validation_and_default_name(qapp, autho
         window.auto_voice.setChecked(False)
         review.seek(.6)
         settle(review.controller, review.ports)
+        # The saved settings and the opened recording finish asynchronously; a
+        # mark is ignored until the review area accepts edits.
+        pump(qapp, window, review.can_mark)
         review.mark_in()
         pump(qapp, window, lambda: not review.pending)
+        assert review.draft is not None
         review.seek(2)
         settle(review.controller, review.ports)
+        pump(qapp, window, review.can_mark)
         review.mark_out()
         pump(qapp, window, lambda: review.cuts.count() == 1 and not review.pending)
         review.action_buttons["note"].click()

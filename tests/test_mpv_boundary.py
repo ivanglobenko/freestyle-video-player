@@ -52,7 +52,7 @@ def test_native_video_double_click_message_is_copied_and_unknown_messages_are_ig
 
 @pytest.mark.parametrize('platform', ['win32', 'linux'])
 @pytest.mark.parametrize('allow_sw', [False, True])
-def test_single_native_output_selects_embedded_gpu_and_explicit_windows_api(monkeypatch, platform, allow_sw):
+def test_single_native_output_selects_embedded_gpu_and_explicit_windows_api(monkeypatch, tmp_path, platform, allow_sw):
     from test_mpv_render import Function
     options = {}
     class Library:
@@ -65,7 +65,8 @@ def test_single_native_output_selects_embedded_gpu_and_explicit_windows_api(monk
             function = Function(lambda *args: 0)
             setattr(self, name, function)
             return function
-    monkeypatch.setattr(mpv, 'resolve_library', lambda library: '/tmp/libmpv.so.2')
+    # A real folder: on Windows the player registers it as a DLL directory.
+    monkeypatch.setattr(mpv, 'resolve_library', lambda library: str(tmp_path / 'libmpv.so.2'))
     monkeypatch.setattr(mpv.C, 'CDLL', lambda path: Library())
     monkeypatch.setattr(mpv.sys, 'platform', platform)
     monkeypatch.setenv('FVP_GPU_SW', 'yes' if allow_sw else 'no')
