@@ -167,9 +167,10 @@ def test_unresponsive_microphone_times_out_and_text_fallback_remains_available(q
         window.clip_action("retro")
         pump(qapp, window, lambda: window.voice.state == "starting")
         window.voice.started = time.monotonic() - 10
-        pump(qapp, window, lambda: not window.voice.busy and window.clip_feature.snapshot["clips"][0].get("note"))
+        # The note row can be observed first as "recording", then as "error".
+        pump(qapp, window, lambda: not window.voice.busy and (window.clip_feature.snapshot["clips"][0].get("note") or {})
+             .get("capture_state") == "error")
         assert capture.closed and not window.controller.state.desired_playing
-        assert window.clip_feature.snapshot["clips"][0]["note"]["capture_state"] == "error"
         window.open_note(window.clip_feature.snapshot["clips"][0])
         pump(qapp, window, lambda: window._note_dialog is not None)
         window._note_dialog.text.setPlainText("Иван, луп, заметка без микрофона")

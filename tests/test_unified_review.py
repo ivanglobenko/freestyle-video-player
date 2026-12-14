@@ -253,6 +253,7 @@ def test_note_dialog_moves_fragment_time_and_deletes_fragment(qapp, unified, aut
     assert dialog.cut["id"] == cut_id and dialog.cut_begin.text() == "00:00:00.400"
     dialog.cut_begin.setText("0,2")
     dialog.cut_end.setText("0:01.5")
+    pump(qapp, owner, review.can_mark)
     dialog.apply_time.click()
     pump(qapp, owner, lambda: dialog.cut_request is None and not review.pending)
     assert dialog.status.text() == "Время фрагмента изменено"
@@ -271,6 +272,7 @@ def test_note_dialog_moves_fragment_time_and_deletes_fragment(qapp, unified, aut
     assert dialog.cut_begin.text() == "00:00:00.800"
 
     monkeypatch.setattr(QMessageBox, "question", lambda *args: QMessageBox.StandardButton.Yes)
+    pump(qapp, owner, review.can_mark)
     dialog.delete_cut.click()
     pump(qapp, owner, lambda: owner._note_dialog is None and review.cuts.count() == 0 and not review.pending)
     review.undo()

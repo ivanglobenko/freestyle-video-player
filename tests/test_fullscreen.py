@@ -149,7 +149,7 @@ def test_macos_toggle_during_fullscreen_animation_is_deferred_not_lost(qapp, fak
     from freestyle_video_player.ui.window import PlayerWindow
 
     monkeypatch.setattr(fullscreen, "FULLSCREEN_ANIMATION_S", .2)
-    monkeypatch.setattr(fullscreen.sys, "platform", "darwin")
+    monkeypatch.setattr(fullscreen, "animated_fullscreen", lambda: True)
     window = PlayerWindow(tmp_path, show_onboarding=False, backend_factory=lambda *a, **kw: fake_player, enable_clips=False, unified=False)
     window.show()
     try:
