@@ -2978,5 +2978,21 @@
   "Заметка и время…": {
     "en": "Note and time…",
     "es": "Nota y tiempo…"
+  },
+  "Сначала остановите запись голосовой заметки": {
+    "en": "Stop the voice note recording first",
+    "es": "Primero detenga la grabación de la nota de voz"
+  },
+  "Сначала закончите синхронизацию камер": {
+    "en": "Finish the camera synchronization first",
+    "es": "Primero termine la sincronización de las cámaras"
+  },
+  "Дождитесь окончания чтения записей": {
+    "en": "Wait until the recordings are read",
+    "es": "Espere a que se lean las grabaciones"
+  },
+  "Сначала откройте запись первой камеры": {
+    "en": "Open the first camera recording first",
+    "es": "Primero abra la grabación de la primera cámara"
   }
 }

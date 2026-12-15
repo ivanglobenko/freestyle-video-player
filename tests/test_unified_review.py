@@ -85,8 +85,14 @@ def test_recording_opens_as_one_camera_session_then_second_camera_is_added(qapp,
 
     second = tmp_path / "camera-2.mkv"
     shutil.copyfile(authored_media / "cfr25_lossless.mkv", second)
+    owner.voice.state = "preparing"  # busy: the button explains instead of doing nothing
+    review.add_camera_button.click()
+    assert review.files_dialog is None and "голосовой заметки" in review.statusBar().currentMessage()
+    owner.voice.state = "idle"
     review.add_camera_button.click()
     dialog = review.files_dialog
+    review.add_camera_button.click()  # a second click reuses the open dialog
+    assert review.files_dialog is dialog
     dialog.add_paths(1, [second])
     pump(qapp, owner, lambda: not dialog.pending)
     dialog.auto.setChecked(False)

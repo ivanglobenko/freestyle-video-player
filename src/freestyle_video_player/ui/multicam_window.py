@@ -785,7 +785,9 @@ class MulticamWindow(QWidget):
                 break
 
     def add_camera(self):
-        if self.project and self.cameras == 1:
+        if not self.project:
+            self.statusBar().showMessage(tr("Сначала откройте запись первой камеры"))
+        elif self.cameras == 1:
             self.files(False, add_camera=True)
 
     def remove_camera(self):
@@ -801,14 +803,34 @@ class MulticamWindow(QWidget):
         self.pause()
         self.save_project(validate_project(value))
 
+    def busy_reason(self):
+        if self.owner.voice.busy:
+            return tr("Сначала остановите запись голосовой заметки")
+        if self.controller and self.controller.aligning:
+            return tr("Сначала закончите синхронизацию камер")
+        if self.reader.busy:
+            return tr("Дождитесь окончания чтения записей")
+        if self.pending:
+            return tr("Дождитесь завершения текущей операции")
+        return ""
+
     def files(self, fresh=False, add_camera=False):
-        if self.files_dialog or self.busy():
+        if self.files_dialog:
+            # It may be hidden behind the player window: bring it back.
+            self.files_dialog.showNormal()
+            self.files_dialog.raise_()
+            self.files_dialog.activateWindow()
+            return
+        if self.busy():
+            self.statusBar().showMessage(self.busy_reason() or tr("Дождитесь завершения текущей операции"))
             return
         self.pause()
         self.files_dialog = CameraFilesDialog(None if fresh else self.project, self, add_camera=add_camera)
         self.files_dialog.save_requested.connect(self.save_project)
         self.files_dialog.finished.connect(lambda result: setattr(self, "files_dialog", None))
         self.files_dialog.show()
+        self.files_dialog.raise_()
+        self.files_dialog.activateWindow()
 
     def save_project(self, value):
         self._unsaved_project = deepcopy(value)
