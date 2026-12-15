@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "repository": "ivanglobenko/freestyle-video-player",
+  "run_id": 49583021620,
+  "attempt": 1,
+  "source_sha": "113e9b6213c952a0734f78ca6918b426ec8080b4",
+  "phase": "started",
+  "updated_at": "2026-12-15T15:58:48.937553+00:00",
+  "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/49583021620",
+  "build_conclusion": "in_progress",
+  "job_results": {
+    "tests": null,
+    "models": null,
+    "installers": null
+  },
+  "jobs": [
+    {
+      "id": 152679368431,
+      "name": "report-start",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/49583021620/job/152679368431",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Record workflow start for SSH access",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "pending",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "id": 152679369033,
+      "name": "tests",
+      "status": "queued",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/49583021620/job/152679369033",
+      "steps": []
+    },
+    {
+      "id": 152679372309,
+      "name": "platforms",
+      "status": "completed",
+      "conclusion": "skipped",
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/49583021620/job/152679372309",
+      "steps": []
+    },
+    {
+      "id": 152679372459,
+      "name": "models",
+      "status": "completed",
+      "conclusion": "skipped",
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/49583021620/job/152679372459",
+      "steps": []
+    }
+  ],
+  "artifacts": []
+}
