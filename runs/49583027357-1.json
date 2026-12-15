@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "repository": "ivanglobenko/freestyle-video-player",
+  "run_id": 49583027357,
+  "attempt": 1,
+  "source_sha": "113e9b6213c952a0734f78ca6918b426ec8080b4",
+  "phase": "started",
+  "updated_at": "2026-12-15T15:58:50.409293+00:00",
+  "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/49583027357",
+  "build_conclusion": "in_progress",
+  "job_results": {
+    "tests": null,
+    "models": null,
+    "installers": null
+  },
+  "jobs": [
+    {
+      "id": 152679390416,
+      "name": "models",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/49583027357/job/152679390416",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v7",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Compute model cache key once for every OS",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/cache@v5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Prepare pinned multilingual Whisper",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "Install isolated model converter",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Check detector hashes",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/cache@v5",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/setup-python@v7",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "pending",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "id": 152679390879,
+      "name": "report-start",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/49583027357/job/152679390879",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Record workflow start for SSH access",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "pending",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "id": 152679391134,
+      "name": "tests",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/49583027357/job/152679391134",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "Run actions/setup-python@v7",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Install Qt runtime dependencies for offscreen tests",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Run python -m pip install '.[dev]'",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Run python -m pytest -q",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Run python -m pip check",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "pending",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "id": 152679391242,
+      "name": "platforms",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/49583027357/job/152679391242",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "Run python3 - <<'PY'",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "pending",
+          "conclusion": null
+        }
+      ]
+    }
+  ],
+  "artifacts": []
+}
