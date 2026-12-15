@@ -67,46 +67,59 @@ def test_camera_creation_time_has_priority_over_copied_mtime(tmp_path):
 
 
 @pytest.mark.qt
-def test_playlist_auto_advance_keeps_play_intent_and_persists_order(qapp, fake_player, camera_files, tmp_path):
+def test_playlist_auto_advance_keeps_play_intent_and_persists_order(qapp, camera_files, tmp_path):
+    from conftest import FakePlayer
+    from test_multicam_ui import settle
     from freestyle_video_player.ui.window import PlayerWindow
-    from freestyle_video_player.adapters.library import Library
 
     old, new = camera_files
-    window = PlayerWindow(tmp_path / "profile", show_onboarding=False, backend_factory=lambda *a, **kw: fake_player)
+    profile = tmp_path / "profile"
+    window = PlayerWindow(profile, show_onboarding=False, backend_factory=FakePlayer)
     window.show()
     try:
-        window.open_files([new, old])
-        pump(qapp, window, lambda: window.controller.state.path == old)
-        fake_player.ready(generation=1)
-        pump(qapp, window, lambda: window.controller.can_control and window.clip_feature.snapshot is not None)
-        window.run_action("play_pause")
-        window.controller.set_speed(2)
-        fake_player.events.append(PlayerEvent("property", 1, ("eof-reached", True)))
-        pump(qapp, window, lambda: window.controller.state.path == new)
-        assert window.playlist_index == 1
-        fake_player.ready(generation=2)
-        pump(qapp, window, lambda: window.controller.state.desired_playing)
-        assert window.controller.state.speed == 2 and window.file_queue.count() == 2
-        window.run_action("play_pause")
-        fake_player.events.append(PlayerEvent("property", 2, ("eof-reached", True)))
-        window._tick()
-        assert window.playlist_index == 1 and not window.controller.state.desired_playing
+        # Existing sessions can have a different creation order than the selected recordings.
+        window.open_videos([new])
+        pump(qapp, window, lambda: window._multicam_window and window._multicam_window.project
+             and not window._multicam_window.pending)
+        review = window._multicam_window
+        pump(qapp, window, lambda: review._native_single and not review.pending)
+        settle(review.controller, review.ports)
+        window.open_videos([new, old, new])
+        pump(qapp, window, lambda: review.sessions.count() == 2 and not review.pending and review._native_single)
+        assert [review.sessions.itemText(i) for i in range(2)] == [old.name, new.name]
+        assert review.project["name"] == old.name and review.sessions.currentIndex() == 0
+        settle(review.controller, review.ports)
+        review.change_speed(2)
+        review.toggle_play()
+        review.adjacent_session(1)
+        pump(qapp, window, lambda: review.project["name"] == new.name and not review.pending)
+        settle(review.controller, review.ports)
+        assert review.controller.playing and review.controller.speed == 2
+        review.adjacent_session(-1)
+        pump(qapp, window, lambda: review.project["name"] == old.name and not review.pending)
+        settle(review.controller, review.ports)
+        review.tick()
+        primary = review.controller.controllers[0]
+        review.ports[0].events.append(PlayerEvent("property", primary.state.generation, ("eof-reached", True)))
+        pump(qapp, window, lambda: review.project["name"] == new.name and not review.pending)
+        settle(review.controller, review.ports)
+        assert review.controller.playing and primary.state.speed == 2 and review.sessions.currentIndex() == 1
+        review.toggle_play()
+        review.ports[0].events.append(PlayerEvent("property", primary.state.generation, ("eof-reached", True)))
+        review.tick()
+        assert review.project["name"] == new.name and not review.controller.playing
     finally:
         finish(qapp, window)
-    repository = Library(tmp_path / "profile/Library")
-    try:
-        saved = repository.startup()["playlist"]
-        assert saved["index"] == 1
-        assert [item["path"] for item in saved["items"]] == [str(old), str(new)]
-    finally:
-        repository.close()
 
-    from conftest import FakePlayer
-    restarted = PlayerWindow(tmp_path / "profile", show_onboarding=False, backend_factory=lambda *a, **kw: FakePlayer())
+    restarted = PlayerWindow(profile, show_onboarding=False, backend_factory=FakePlayer)
     restarted.show()
     try:
-        pump(qapp, restarted, lambda: restarted.controller.state.path == new)
-        assert restarted.file_queue.count() == 2 and restarted.playlist_index == 1
+        pump(qapp, restarted, lambda: restarted._multicam_window and restarted._multicam_window.project
+             and not restarted._multicam_window.pending)
+        review = restarted._multicam_window
+        assert review.project["name"] == new.name and review.sessions.currentIndex() == 1
+        assert [review.sessions.itemText(i) for i in range(2)] == [old.name, new.name]
+        assert not review.controller.playing
     finally:
         finish(qapp, restarted)
 
@@ -143,7 +156,7 @@ def test_unresponsive_microphone_times_out_and_text_fallback_remains_available(q
     from freestyle_video_player.ui.window import PlayerWindow
 
     capture = UnresponsiveCapture()
-    window = PlayerWindow(tmp_path, show_onboarding=False, backend_factory=lambda *a, **kw: fake_player, capture_factory=lambda: capture)
+    window = PlayerWindow(tmp_path, show_onboarding=False, backend_factory=lambda *a, **kw: fake_player, capture_factory=lambda: capture, unified=False)
     window.show()
     try:
         window.open_media(authored_media / "vfr_lossless.mkv")
@@ -154,9 +167,10 @@ def test_unresponsive_microphone_times_out_and_text_fallback_remains_available(q
         window.clip_action("retro")
         pump(qapp, window, lambda: window.voice.state == "starting")
         window.voice.started = time.monotonic() - 10
-        pump(qapp, window, lambda: not window.voice.busy and window.clip_feature.snapshot["clips"][0].get("note"))
+        # The note row can be observed first as "recording", then as "error".
+        pump(qapp, window, lambda: not window.voice.busy and (window.clip_feature.snapshot["clips"][0].get("note") or {})
+             .get("capture_state") == "error")
         assert capture.closed and not window.controller.state.desired_playing
-        assert window.clip_feature.snapshot["clips"][0]["note"]["capture_state"] == "error"
         window.open_note(window.clip_feature.snapshot["clips"][0])
         pump(qapp, window, lambda: window._note_dialog is not None)
         window._note_dialog.text.setPlainText("Иван, луп, заметка без микрофона")
@@ -174,7 +188,7 @@ def test_close_during_capture_flushes_and_commits_partial_audio(qapp, fake_playe
 
     path, original = microphone_fixture(tmp_path)
     window = PlayerWindow(tmp_path / "profile", show_onboarding=False, backend_factory=lambda *a, **kw: fake_player,
-                          capture_factory=lambda: WorkerService(voice_main, {"input_wave": str(path), "pace": 0.2}))
+                          capture_factory=lambda: WorkerService(voice_main, {"input_wave": str(path), "pace": 0.2}), unified=False)
     window.show()
     window.open_media(authored_media / "vfr_lossless.mkv")
     fake_player.ready()
@@ -201,7 +215,7 @@ def test_audio_publish_error_interrupts_close_and_retry_succeeds(qapp, fake_play
 
     path, _ = microphone_fixture(tmp_path)
     window = PlayerWindow(tmp_path / "profile", show_onboarding=False, backend_factory=lambda *a, **kw: fake_player,
-                          capture_factory=lambda: WorkerService(voice_main, {"input_wave": str(path), "pace": 0.2}))
+                          capture_factory=lambda: WorkerService(voice_main, {"input_wave": str(path), "pace": 0.2}), unified=False)
     window.show()
     window.open_media(authored_media / "vfr_lossless.mkv")
     fake_player.ready()
@@ -229,7 +243,7 @@ def test_capture_process_crash_recovers_durable_pcm_without_resuming(qapp, fake_
 
     path, original = microphone_fixture(tmp_path)
     window = PlayerWindow(tmp_path / "profile", show_onboarding=False, backend_factory=lambda *a, **kw: fake_player,
-                          capture_factory=lambda: WorkerService(voice_main, {"input_wave": str(path), "pace": 0.2}))
+                          capture_factory=lambda: WorkerService(voice_main, {"input_wave": str(path), "pace": 0.2}), unified=False)
     window.show()
     try:
         window.open_media(authored_media / "vfr_lossless.mkv")
@@ -264,7 +278,7 @@ def test_capture_child_commits_original_before_resume_and_honors_manual_pause(qa
 
     path, original = microphone_fixture(tmp_path)
     factory = lambda: WorkerService(voice_main, {"input_wave": str(path), "pace": True})
-    window = PlayerWindow(tmp_path / "profile", show_onboarding=False, backend_factory=lambda *a, **kw: fake_player, capture_factory=factory)
+    window = PlayerWindow(tmp_path / "profile", show_onboarding=False, backend_factory=lambda *a, **kw: fake_player, capture_factory=factory, unified=False)
     window.show()
     try:
         window.open_media(authored_media / "vfr_lossless.mkv")

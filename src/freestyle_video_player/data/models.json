@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "models": {
+    "whisper-small": {
+      "purpose": "speech",
+      "license": "MIT",
+      "files": [
+        {
+          "path": "README.md",
+          "url": "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/README.md",
+          "size_bytes": 1998,
+          "sha256": "329373481008c7c38654aff8ecdcf0163c211557cc7ba8e2ef6f2f84b4f75ec8"
+        },
+        {
+          "path": "config.json",
+          "url": "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/config.json",
+          "size_bytes": 2370,
+          "sha256": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828"
+        },
+        {
+          "path": "model.bin",
+          "url": "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/model.bin",
+          "size_bytes": 483546902,
+          "sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671"
+        },
+        {
+          "path": "tokenizer.json",
+          "url": "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/tokenizer.json",
+          "size_bytes": 2203239,
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "path": "vocabulary.txt",
+          "url": "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/vocabulary.txt",
+          "size_bytes": 459861,
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    },
+    "yolo11s-seg": {
+      "purpose": "detector",
+      "license": "AGPL-3.0",
+      "files": [
+        {
+          "path": "model.onnx",
+          "url": "https://github.com/ivanglobenko/freestyle-video-player/releases/download/models-v1/yolo11s-seg.onnx",
+          "size_bytes": 40636191,
+          "sha256": "cbdb6936d4e71ee4182abebf502b12d2036b97142241189dba8e20eeb46e6eda"
+        }
+      ]
+    }
+  }
+}

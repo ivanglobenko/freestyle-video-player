@@ -1,0 +1,53 @@
+name: Publish detector model
+
+# Run once by hand (Actions → Publish detector model → Run workflow) after the
+# repository is public. It converts the pinned FreestyleParser checkpoint into
+# ONNX exactly as the installer build does, checks the SHA-256 pinned in
+# src/freestyle_video_player/data/models.json and attaches the file to the
+# "models-v1" release, where the application downloads it from.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Convert the pinned checkpoint in an isolated environment
+        run: |
+          python -m venv .model-venv
+          .model-venv/bin/python -m pip install torch==2.7.0+cpu torchvision==0.22.0+cpu --index-url https://download.pytorch.org/whl/cpu
+          .model-venv/bin/python -m pip install ultralytics==8.3.146 onnx==1.17.0 numpy==2.2.6 opencv-python==4.11.0.86
+          .model-venv/bin/python tools/prepare_detector_model.py --output models/weights/yolo11s-seg
+      - name: Check the pinned catalog hash
+        run: |
+          python3 - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          entry = json.loads(Path('src/freestyle_video_player/data/models.json').read_text())['models']['yolo11s-seg']['files'][0]
+          data = Path('models/weights/yolo11s-seg/model.onnx').read_bytes()
+          assert len(data) == entry['size_bytes'] and hashlib.sha256(data).hexdigest() == entry['sha256'], 'Converted model differs from the pinned catalog'
+          PY
+      - name: Attach to the models-v1 release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp models/weights/yolo11s-seg/model.onnx yolo11s-seg.onnx
+          if gh release view models-v1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload models-v1 yolo11s-seg.onnx --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create models-v1 yolo11s-seg.onnx --repo "$GITHUB_REPOSITORY" --prerelease \
+              --title 'Models v1' --notes 'Detector weights downloaded by the application (Settings → Models…). YOLO11 segmentation from FreestyleParser, AGPL-3.0.'
+          fi

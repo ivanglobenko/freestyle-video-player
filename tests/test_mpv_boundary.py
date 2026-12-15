@@ -28,10 +28,11 @@ def test_native_property_payload_is_copied_before_wait_reuses_it():
     assert all(event.generation == 7 for event in events)
 
 
-def test_native_video_double_click_message_is_copied_and_unknown_messages_are_ignored():
+@pytest.mark.parametrize('message,kind', [('fvp-video-double-click','video_double_click'), ('fvp-video-focus','video_focus')])
+def test_native_video_double_click_message_is_copied_and_unknown_messages_are_ignored(message, kind):
     class Source:
         def __init__(self):
-            self.args = (C.c_char_p * 1)(b"fvp-video-double-click")
+            self.args = (C.c_char_p * 1)(message.encode())
             self.message = mpv._ClientMessage(1, self.args)
             self.event = mpv._Event(16, 0, 0, C.cast(C.pointer(self.message), C.c_void_p))
             self.calls = 0
@@ -46,7 +47,39 @@ def test_native_video_double_click_message_is_copied_and_unknown_messages_are_ig
 
     player = mpv.MpvPlayer.__new__(mpv.MpvPlayer)
     player._lib, player._handle, player._generation = Source(), 1, 7
-    assert player.poll() == [mpv.PlayerEvent("video_double_click", 7)]
+    assert player.poll() == [mpv.PlayerEvent(kind, 7)]
+
+
+@pytest.mark.parametrize('platform', ['win32', 'linux'])
+@pytest.mark.parametrize('allow_sw', [False, True])
+def test_single_native_output_selects_embedded_gpu_and_explicit_windows_api(monkeypatch, tmp_path, platform, allow_sw):
+    from test_mpv_render import Function
+    options = {}
+    class Library:
+        def __init__(self):
+            self.mpv_client_api_version = Function(lambda: (2 << 16) + 2)
+            self.mpv_create = Function(lambda: 19)
+            self.mpv_client_name = Function(lambda h: b'test-player')
+            self.mpv_set_option_string = Function(lambda h, key, value: options.update({key.decode(): value.decode()}) or 0)
+        def __getattr__(self, name):
+            function = Function(lambda *args: 0)
+            setattr(self, name, function)
+            return function
+    # A real folder: on Windows the player registers it as a DLL directory.
+    monkeypatch.setattr(mpv, 'resolve_library', lambda library: str(tmp_path / 'libmpv.so.2'))
+    monkeypatch.setattr(mpv.C, 'CDLL', lambda path: Library())
+    monkeypatch.setattr(mpv.sys, 'platform', platform)
+    monkeypatch.setenv('FVP_GPU_SW', 'yes' if allow_sw else 'no')
+    player = mpv.MpvPlayer(123, hwdec='no', native_rendering=True)
+    try:
+        assert options['vo'] == 'gpu' and options['wid'] == '123' and options['hwdec'] == 'no'
+        if platform == 'win32':
+            assert options['gpu-api'] == 'd3d11'
+            assert options['d3d11-warp'] == ('auto' if allow_sw else 'no')
+        else:
+            assert options.get('gpu-sw') == ('yes' if allow_sw else None)
+    finally:
+        player.close()
 
 
 def test_restart_waits_for_asynchronous_position_and_retains_its_generation():

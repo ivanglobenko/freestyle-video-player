@@ -71,7 +71,7 @@ class PlayerProbe(QObject):
 
     def double_click_video(self):
         self.double_click_started = time.monotonic()
-        if sys.platform == "win32":
+        if sys.platform == "win32" and not hasattr(self.window.surface, "attach_player"):
             # Address the actual mpv child HWND. A Qt event on its parent alone
             # would miss regressions in the native mouse/client-message path.
             import ctypes as C

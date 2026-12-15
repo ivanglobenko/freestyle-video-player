@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "kind": "yolo11-seg-coco-presence",
+  "input_size": 640,
+  "classes": [
+    0,
+    8,
+    37
+  ],
+  "class_names": {
+    "0": "person",
+    "8": "boat",
+    "37": "surfboard"
+  },
+  "source": "https://raw.githubusercontent.com/aershov/freestyleparser/aaf72341eea41e49082a78b4ee68f0e3af7bd3e0/models/yolo11s-seg.pt",
+  "source_revision": "aaf72341eea41e49082a78b4ee68f0e3af7bd3e0",
+  "checkpoint_sha256": "1caa81c0195412efa411b632bcfb8c184939dddb6ae41f6a80c41b211ff257c3",
+  "license": "AGPL-3.0",
+  "ultralytics": "8.3.146",
+  "torch": "2.7.0+cpu",
+  "onnx": "1.17.0",
+  "files": {
+    "model.onnx": "cbdb6936d4e71ee4182abebf502b12d2036b97142241189dba8e20eeb46e6eda",
+    "LICENSE": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
+  }
+}

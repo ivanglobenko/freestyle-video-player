@@ -5,6 +5,9 @@
 #ifndef BundleDir
   #error BundleDir is required
 #endif
+#ifndef VariantSuffix
+  #define VariantSuffix ""
+#endif
 #ifndef OutputDir
   #error OutputDir is required
 #endif
@@ -12,6 +15,7 @@
 AppId={{70511E45-A64A-4807-9B4E-A4D313844B9F}
 AppName=Freestyle Video Player
 AppVersion={#AppVersion}
+LicenseFile=..\..\LICENSE
 DefaultDirName={localappdata}\Programs\FreestyleVideoPlayer
 DefaultGroupName=Freestyle Video Player
 PrivilegesRequired=lowest
@@ -19,7 +23,7 @@ ArchitecturesAllowed=x64os
 ArchitecturesInstallIn64BitMode=x64os
 MinVersion=10.0.19041
 OutputDir={#OutputDir}
-OutputBaseFilename=FreestyleVideoPlayer-{#AppVersion}-windows-x64-setup
+OutputBaseFilename=FreestyleVideoPlayer-{#AppVersion}-windows-x64{#VariantSuffix}-setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern

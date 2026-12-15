@@ -2,12 +2,21 @@
 
 from freestyle_video_player.application.i18n import tr
 
+import sys
 import time
 
-from PySide6.QtCore import QEvent, Qt
+from PySide6.QtCore import QEvent, Qt, QTimer
+from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import QDockWidget
 
 from freestyle_video_player.ui.localized_widgets import QDockWidget
+
+
+FULLSCREEN_ANIMATION_S = 1.0
+
+
+def animated_fullscreen():
+    return sys.platform == "darwin" and QGuiApplication.platformName() == "cocoa"
 
 
 class FullscreenWindowMixin:
@@ -16,6 +25,8 @@ class FullscreenWindowMixin:
         self._fullscreen_saved = None
         self._recording_osd = None
         self._video_click = None
+        self._fullscreen_changed_at = None
+        self._fullscreen_toggle_pending = False
 
     def video_double_click(self, origin):
         now = time.monotonic()
@@ -26,6 +37,17 @@ class FullscreenWindowMixin:
         self.toggle_fullscreen()
 
     def toggle_fullscreen(self):
+        # Cocoa animates the fullscreen change and silently ignores a second
+        # change during the animation ("not in fullscreen state"), leaving Qt
+        # convinced that the window is still fullscreen. Defer such a toggle.
+        if animated_fullscreen() and self._fullscreen_changed_at is not None:
+            wait = self._fullscreen_changed_at + FULLSCREEN_ANIMATION_S - time.monotonic()
+            if wait > 0:
+                if not self._fullscreen_toggle_pending:
+                    self._fullscreen_toggle_pending = True
+                    QTimer.singleShot(round(wait * 1000) + 1, self._deferred_fullscreen_toggle)
+                return
+        self._fullscreen_changed_at = time.monotonic()
         if self.isFullScreen():
             self.showMaximized() if self._was_maximized else self.showNormal()
         else:
@@ -33,6 +55,10 @@ class FullscreenWindowMixin:
             self.set_video_only(True)
             self.showFullScreen()
             self.refresh_recording_osd()
+
+    def _deferred_fullscreen_toggle(self):
+        self._fullscreen_toggle_pending = False
+        self.toggle_fullscreen()
 
     def changeEvent(self, event):
         super().changeEvent(event)

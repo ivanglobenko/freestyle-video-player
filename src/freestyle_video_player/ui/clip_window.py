@@ -176,6 +176,8 @@ class ClipWindowMixin:
             return
         for event in events:
             kind = event["kind"]
+            if getattr(self, "_multicam_window", None) and self._multicam_window.consume(event):
+                continue
             if self.onboarding_consume(event):
                 continue
             if self.processing_consume(event):
@@ -193,7 +195,7 @@ class ClipWindowMixin:
                 if should_restore:
                     self.restore_playlist(event.get("playlist"))
                 if event["shortcuts"] is not None:
-                    self.apply_clip_shortcuts(event["shortcuts"])
+                    self.apply_clip_shortcuts(event["shortcuts"], replace=True)
                 else:
                     feature.save_shortcuts(self.bindings)
                 snapshot = event["snapshot"]
@@ -257,6 +259,8 @@ class ClipWindowMixin:
             elif kind == "backup_saved":
                 self.clip_panel.state.setText(tr('Копия библиотеки: {v0}\nВидеоисходники в копию не входят.').format(v0=event['path']))
             elif kind in ("error", "library_error"):
+                if kind == "library_error" and hasattr(self, "classic_fallback"):
+                    self.classic_fallback()
                 self._voice_pending.pop(event.get("request_id"), None)
                 self.statusBar().showMessage(tr('Не сохранено: {v0}').format(v0=event['message']))
                 self.clip_panel.state.setText(event["message"])
@@ -310,10 +314,10 @@ class ClipWindowMixin:
                 feature.checkpoint(payload["position"], payload["speed"], payload["retro"])
         self.refresh_clip_controls()
 
-    def apply_clip_shortcuts(self, values):
+    def apply_clip_shortcuts(self, values, *, replace=False):
         from freestyle_video_player.ui.window import normalize_shortcuts
         try:
-            self.bindings = normalize_shortcuts({**self.bindings, **values})
+            self.bindings = normalize_shortcuts(values if replace else {**self.bindings, **values})
             self._bind_shortcuts()
         except ValueError as error:
             self.statusBar().showMessage(tr('Сочетания не применены: {v0}').format(v0=error))

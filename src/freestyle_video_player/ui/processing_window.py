@@ -2,12 +2,14 @@
 
 from freestyle_video_player.application.i18n import tr
 
-from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtCore import QPointF, QRectF, Qt, QTimer
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox,
                                QFileDialog, QFormLayout, QHBoxLayout, QLabel,
                                QPushButton, QVBoxLayout, QWidget)
 
+from freestyle_video_player.application.worker_service import WorkerService
+from freestyle_video_player.workers.multicam import multicam_probe_main
 from freestyle_video_player.application.player import Phase
 from freestyle_video_player.application.processing import ProcessingCoordinator
 from freestyle_video_player.domain.processing import analysis_config, next_activity
@@ -121,6 +123,42 @@ class AnalysisDialog(QDialog):
         self.buttons.rejected.connect(self.reject)
         layout.addWidget(self.buttons)
 
+    def preview_part(self, part, at, cache, loader):
+        """Decode a source frame so the ROI excludes borders of the video widget."""
+        worker = WorkerService(multicam_probe_main, {"cache": str(cache)})
+        token = ("camera_roi", id(self))
+        timer = QTimer(self)
+
+        def loaded(tag, images, error):
+            if tag != token:
+                return
+            if error:
+                self.status.setText(error)
+            else:
+                self.canvas.image = images[0]
+                self.canvas.update()
+
+        def poll():
+            for event in worker.poll():
+                if event["kind"] == "thumbnail":
+                    loader.load([event["path"]], token)
+                else:
+                    self.status.setText(event["message"] + tr(" Область можно оставить на весь кадр."))
+                timer.stop()
+                worker.close()
+                break
+
+        def finish():
+            timer.stop()
+            worker.close()
+            loader.loaded.disconnect(loaded)
+
+        loader.loaded.connect(loaded)
+        self.finished.connect(finish)
+        timer.timeout.connect(poll)
+        worker.request({"op": "thumbnail", "token": str(id(self)), "source": part, "at": at})
+        timer.start(40)
+
     def reset_roi(self):
         self.canvas.roi = [0, 0, 1, 1]
         self.canvas.update()
@@ -154,6 +192,7 @@ class ProcessingWindowMixin:
         exports = self.menuBar().addMenu(tr("Экспорт"))
         exports.addAction(tr("Экспортировать выбранные фрагменты"), self.export_selected)
         exports.addAction(tr("Выбрать папку экспорта…"), self.choose_export_root)
+        exports.addAction(tr('Убрать служебные файлы в скрытую папку'), self.organize_export_files)
         exports.addAction(tr("Отменить обработку"), self.cancel_processing)
         panel = QWidget()
         row = QHBoxLayout(panel)
@@ -182,6 +221,10 @@ class ProcessingWindowMixin:
         self.clip_panel.export_button.setAccessibleName(tr("Экспортировать выбранные фрагменты"))
         self.clip_panel.export_button.clicked.connect(self.export_selected)
         self.clip_panel.layout().insertWidget(self.clip_panel.layout().count() - 3, self.clip_panel.export_button)
+        self.clip_panel.export_all_button = QPushButton(tr('Экспортировать всё…'))
+        self.clip_panel.export_all_button.setToolTip(tr('Все фрагменты текущей записи, включая другие страницы списка'))
+        self.clip_panel.export_all_button.clicked.connect(self.export_all)
+        self.clip_panel.layout().insertWidget(self.clip_panel.layout().indexOf(self.clip_panel.export_button) + 1, self.clip_panel.export_all_button)
         self.export_panel = ExportStatusPanel()
         self.export_panel.cancel_requested.connect(self.processing.cancel_exports)
         self.clip_panel.layout().insertWidget(self.clip_panel.layout().indexOf(self.clip_panel.export_button) + 1, self.export_panel)
@@ -237,6 +280,10 @@ class ProcessingWindowMixin:
             dialog.canvas.update()
 
     def edit_analysis(self):
+        review = getattr(self, "_multicam_window", None)
+        if review:
+            review.edit_camera_analysis()
+            return
         try:
             feature = self.clip_feature
             if not feature.ready or not feature.snapshot or not feature.source_valid:
@@ -300,7 +347,22 @@ class ProcessingWindowMixin:
             self.save_processing_setting("export_root", root)
         return root
 
+    def organize_export_files(self):
+        root = self.processing.settings.get('export_root') or self.choose_export_root()
+        if root:
+            self.processing.organize_exports(root, retry=True)
+
     def export_selected(self):
+        self.export_clips(False)
+
+    def export_all(self):
+        self.export_clips(True)
+
+    def export_clips(self, all_clips):
+        review = getattr(self, "_multicam_window", None)
+        if review:
+            review.export(all_cuts=all_clips)
+            return
         try:
             if self._clip_closing or not self.clip_feature.ready:
                 return
@@ -309,11 +371,13 @@ class ProcessingWindowMixin:
             if self.processing.export_busy:
                 raise ValueError(tr("Экспорт уже идёт; дождитесь завершения или отмените его"))
             clip_ids = self.clip_panel.selected_ids()
-            if not clip_ids:
+            if all_clips and not (self.clip_feature.snapshot or {}).get('total_clips', 0):
+                raise ValueError(tr('Нет фрагментов для экспорта'))
+            if not all_clips and not clip_ids:
                 raise ValueError(tr("Выберите фрагменты в списке; Ctrl/Shift — несколько"))
             root = self.processing.settings.get("export_root") or self.choose_export_root()
             if root:
-                self.processing.export(clip_ids, root)
+                self.processing.export_all(root) if all_clips else self.processing.export(clip_ids, root)
                 self.refresh_export_controls()
                 self.statusBar().showMessage(tr("Экспорт поставлен в очередь"))
         except (RuntimeError, ValueError, OSError) as error:
@@ -329,8 +393,14 @@ class ProcessingWindowMixin:
         self.clip_panel.export_button.setEnabled(bool(self.clip_panel.selected_ids()) and self.clip_feature.ready
                                                 and not self._clip_closing and not busy
                                                 and not (self.voice and (self.voice.busy or self._voice_pending)))
+        self.clip_panel.export_all_button.setEnabled(bool((self.clip_feature.snapshot or {}).get('total_clips'))
+            and self.clip_feature.ready and not self._clip_closing and not busy
+            and not (self.voice and (self.voice.busy or self._voice_pending)))
 
     def cancel_processing(self):
+        review = getattr(self, "_multicam_window", None)
+        if review:
+            review.analysis.cancel()
         self.processing.cancel()
         self.restore_activity_speed()
         self.processing_label.setText(tr("Отменяем обработку… Сохранённые результаты остаются в библиотеке."))

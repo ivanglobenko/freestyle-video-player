@@ -15,7 +15,7 @@ def test_analysis_progress_uses_hours_minutes_seconds_in_all_languages(qapp, fak
     from freestyle_video_player.application.i18n import language, set_language
     from freestyle_video_player.ui.window import PlayerWindow
     original = language()
-    window = PlayerWindow(tmp_path, show_onboarding=False, backend_factory=lambda *a, **kw: fake_player)
+    window = PlayerWindow(tmp_path, show_onboarding=False, backend_factory=lambda *a, **kw: fake_player, unified=False)
     window.show()
     try:
         for code in ("ru", "en", "es"):
@@ -58,7 +58,7 @@ def test_microphone_choices_load_on_open_and_survive_refresh_and_restart(qapp, f
     for restarted in (False, True):
         capture = DeviceCapture(list(reversed(devices)) if restarted else list(devices))
         window = PlayerWindow(tmp_path, show_onboarding=False, backend_factory=lambda *a, **kw: fake_player,
-                              capture_factory=lambda: capture)
+                              capture_factory=lambda: capture, unified=False)
         window.show()
         try:
             pump(qapp, window, lambda: window.clip_feature.ready)
@@ -118,7 +118,7 @@ def test_video_double_click_toggles_once_and_ignores_other_widgets_and_stale_mes
     now = [10.0]
     monkeypatch.setattr(fullscreen, "time", SimpleNamespace(monotonic=lambda: now[0]))
     window = PlayerWindow(tmp_path, show_onboarding=False, enable_clips=False,
-                          backend_factory=lambda *a, **kw: fake_player)
+                          backend_factory=lambda *a, **kw: fake_player, unified=False)
     window.show()
     try:
         window.open_media("sample.mp4")
@@ -160,7 +160,7 @@ def test_manual_seek_resumes_cached_navigation_as_soon_as_position_is_known(qapp
                                                                          tmp_path, target, next_position):
     from freestyle_video_player.application.player import Phase, PlayerEvent
     from freestyle_video_player.ui.window import PlayerWindow
-    window = PlayerWindow(tmp_path, show_onboarding=False, backend_factory=lambda *a, **kw: fake_player)
+    window = PlayerWindow(tmp_path, show_onboarding=False, backend_factory=lambda *a, **kw: fake_player, unified=False)
     window.show()
     try:
         window.open_media(authored_media / "vfr_lossless.mkv")

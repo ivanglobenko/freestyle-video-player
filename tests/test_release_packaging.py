@@ -102,7 +102,8 @@ def test_workflow_describes_all_native_targets_and_checks_installed_apps():
     import yaml
     root = Path(__file__).resolve().parents[1]
     workflow = yaml.safe_load((root / ".github/workflows/build-installers.yml").read_text(encoding="utf-8"))
-    targets = workflow["jobs"]["installers"]["strategy"]["matrix"]["include"]
+    assert workflow["jobs"]["installers"]["strategy"]["matrix"]["include"] == "${{ fromJSON(needs.platforms.outputs.matrix) }}"
+    targets = json.loads((root / ".github/installer-targets.json").read_text(encoding="utf-8"))
     assert {target["id"] for target in targets} == {"windows-x64", "macos-arm64", "macos-x64", "linux-x64"}
     assert workflow["permissions"] == {"contents": "read"}
     commands = "\n".join(step.get("run", "") for step in workflow["jobs"]["installers"]["steps"])

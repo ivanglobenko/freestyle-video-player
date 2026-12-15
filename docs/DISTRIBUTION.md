@@ -43,9 +43,18 @@ Whisper small многоязычный. Новые задания распозн
 
 ## Состав установки
 
-Общий [сборщик](../tools/build_release.py) требует рабочий libmpv и **обе** подготовленные модели. В пакет включаются Python, Qt/Multimedia/OpenGL, необходимые native-библиотеки, ONNX Runtime, CTranslate2, Silero VAD, Whisper small с токенизатором и YOLO11 ONNX. После установки не требуется отдельно устанавливать Python, FFmpeg, Torch или скачивать модели. Модели ищутся в bundle автоматически; явно выбранные пользователем пути имеют приоритет.
+Начиная с 0.9 выпускаются **два варианта**:
 
-Перед упаковкой проверяются manifest и хеши моделей, API libmpv и содержимое native-входов. В собранном приложении `--self-test REPORT.json` проверяет **встроенный**, а не системный libmpv, spawn, настоящий CPU inference Whisper/Silero/YOLO, H.264 encode/decode, AAC и переводы. Ошибка прекращает сборку установщика.
+- **Обычный (lite)** — основной. Модели речи и детектора в него не входят: при первом запуске приложение предлагает скачать их (около 530 МБ: Whisper small — 486 МБ, YOLO11 — 41 МБ); позже это можно сделать в **Настройки → Модели…**. Загрузка идёт в фоне и после обрыва продолжается с того же места; каждый файл сверяется с закреплёнными размером и SHA-256 из [`data/models.json`](../src/freestyle_video_player/data/models.json), модель появляется только после полной проверки. Модели сохраняются в папке данных пользователя (`models/`) и переживают переустановку. Без моделей работают просмотр, клипы, экспорт и запись голосовых заметок; расшифровку можно запустить после загрузки.
+- **Офлайн (`-offline` в имени файла)** — обе модели встроены, сеть не нужна. Собирается только для релизов (тег `v*`).
+
+Whisper скачивается с Hugging Face (закреплённая ревизия `Systran/faster-whisper-small`), детектор — из релиза [`models-v1`](https://github.com/ivanglobenko/freestyle-video-player/releases/tag/models-v1) этого репозитория. Его один раз публикует workflow **Publish detector model**: он заново конвертирует закреплённый checkpoint и сверяет хеш с каталогом.
+
+Локальная сборка: `python tools/build_release.py --native … [--variant full]`; по умолчанию `lite`.
+
+[Сборщик](../tools/build_release.py) включает Python, Qt, libmpv, кодеки, Silero VAD и библиотеки для запуска Whisper и YOLO. Для сборки `full` дополнительно нужны обе подготовленные модели. В этом варианте сборщик проверяет их манифесты и контрольные суммы и помещает веса в пакет.
+
+Перед упаковкой установщика сборщик запускает приложение с `--self-test REPORT.json`. Для обоих вариантов проверяются встроенный libmpv, запуск дочернего процесса, Silero VAD, кодирование и декодирование H.264, наличие кодировщика AAC и переводы. Вариант `lite` дополнительно проверяет каталог загрузки моделей и загрузку библиотек CTranslate2 и ONNX Runtime. Вариант `full` запускает Whisper и YOLO на CPU со встроенными весами. Ошибка останавливает сборку.
 
 Официальный Windows-архив Vulkan Runtime 1.4.363.0 сохранён вместе с лицензией и provenance в отдельной ветке `offline-build-inputs`, commit `1adfad401403718d7c09a3dcd5642ed6a68be916`. CI получает именно этот commit и повторно сверяет исходный SHA-256 архива перед извлечением x64 DLL. Для локальной подготовки можно передать такой архив через `tools/prepare_windows_native.py --vulkan-archive PATH`; проверка хеша остаётся обязательной. Это устраняет зависимость CI от ответа 403 сервера загрузок LunarG.
 
@@ -62,20 +71,26 @@ Windows Authenticode и Apple Developer ID/notarization не настроены.
 
 ## GitHub Actions
 
-Исходники уже размещены в репозитории; 8 ноября 2026 года владелец разрешил для него Actions. Для ручного запуска откройте **Actions → Build offline installers → Run workflow** и выберите ветку `build/offline-0.7.0`. [Workflow](../.github/workflows/build-installers.yml) также автоматически запускается при новом push ветки `build/offline-*`. На остальных ветках автоматического запуска нет. Сборочные задания имеют только `contents: read` и не создают Release.
+[Workflow](../.github/workflows/build-installers.yml) **Tests and installers** запускается так:
+
+- push в любую ветку — только тесты на Ubuntu, без моделей и установщиков;
+- тег `v*` (например, `v0.9.0`) — установщики всех платформ и **черновик** GitHub Release с ними и общим `SHA256SUMS.txt`; публикует черновик владелец;
+- вручную: **Actions → Tests and installers → Run workflow** — установщики без Release (`linux` — только Linux).
+
+Сборочные задания имеют только `contents: read`; право `contents: write` есть лишь у задания черновика релиза и у заданий отчётности.
 
 Начало и итог сборки сохраняются в отдельной ветке `build-results` (`latest.json` и `runs/ID-ПОПЫТКА.json`). Два коротких задания отчётности имеют `actions: read` для статусов/диагностики и `contents: write` для этой ветки; исходные ветки они не изменяют. Это позволяет читать результаты через Git/SSH с deploy key, когда подключение к API недоступно. Отчёт содержит статусы шагов, ссылки на artifacts и ограниченный конец лога неуспешного задания. Токен не включается в отчёт. Ссылка на artifact требует обычного доступа пользователя к репозиторию на GitHub.
 
 1. Ubuntu запускает тесты. Отдельная задача готовит и кеширует модели: закреплённый Whisper commit и проверенный checkpoint YOLO; Torch/Ultralytics используются только в изолированной подготовке.
 2. Windows 2022, macOS 15 ARM64/Intel и Ubuntu 24.04 запускают собственные тесты, затем PyInstaller на своей ОС. Windows libmpv закреплён на upstream release `20261107`; SHA-256 проверяется по digest GitHub asset. Базовый x86_64 выбирается отдельно от x86_64-v3. В `native` также включается x64 `vulkan-1.dll` из официального [LunarG Runtime 1.4.363.0](https://vulkan.lunarg.com/sdk/home/) с закреплённым SHA-256 архива и лицензией: эта DLL нужна для загрузки libmpv даже при другом способе вывода видео.
 3. Проверяется установленная/распакованная версия. Дополнительно настоящий видеодвижок проходит 13 шагов open/play/pause/speed/seek/frame-step/fullscreen и двойного щелчка на синтетическом видео; Linux использует Xvfb. Windows также проверяет сохранность контрольного файла библиотеки после удаления приложения.
-4. Только успешные задания публикуют приватные/репозиторные Actions artifacts с установщиками и JSON-отчётами. Срок хранения — семь дней; модели промежуточной задачи — один день. Результаты Windows/macOS не заменяются Linux-тестами.
+4. Только успешные задания публикуют Actions artifacts с установщиками и JSON-отчётами. Срок хранения — один день: постоянное место для установщиков — GitHub Releases, которые не расходуют квоту artifacts. Результаты Windows/macOS не заменяются Linux-тестами.
 
 Для локальной сборки на соответствующей ОС:
 
 ```sh
 python -m pip install '.[dev]'
-python tools/build_release.py --native PATH --speech-model models/weights/whisper-small --detector-model models/weights/yolo11s-seg --work artifacts/my-build --output dist/release
+python tools/build_release.py --variant full --native PATH --speech-model models/weights/whisper-small --detector-model models/weights/yolo11s-seg --work artifacts/my-build --output dist/release
 ```
 
 `PATH` — папка x64 DLL на Windows, файл `libmpv.2.dylib` на macOS или `libmpv.so.2` на Linux. Каталог `--work` должен быть новым; сборщик не очищает прежние сборки. Windows требует Inno Setup 6, macOS — `codesign`/`hdiutil`, Linux — `dpkg-deb`. `--codesign-identity` принимает уже установленный Developer ID; автоматической загрузки сертификатов или нотарификации нет.

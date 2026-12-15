@@ -4,9 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "freestyle-video-player"
-version = "0.7.1"
+version = "0.9.4"
 description = "Локальный плеер для разбора тренировок по фристайл-каякингу"
 readme = "README.md"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
 requires-python = ">=3.12,<3.15"
 dependencies = ["PySide6-Essentials==6.10.3", "PySide6-Addons==6.10.3", "psutil==7.2.2", "av==19.0.2", "Pillow==13.0.0", "faster-whisper==1.2.1", "onnxruntime==1.23.2", "ctranslate2==4.8.5", "numpy==2.5.4", "tokenizers==0.23.3", "huggingface-hub==2.4.0"]
 
@@ -22,7 +24,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "freestyle_video_player.adapters" = ["migrations/*.sql"]
-"freestyle_video_player" = ["data/*.json", "data/*.svg"]
+"freestyle_video_player" = ["data/*.json", "data/*.svg", "data/models/*/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

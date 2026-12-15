@@ -7,7 +7,9 @@ import unicodedata
 
 
 PARSER_VERSION = 3
-DEFAULT_NOTE_SETTINGS = {"require_trick": True, "require_description": False, "default_athlete": "Без имени"}
+DEFAULT_NOTE_SETTINGS = {"require_trick": True, "require_description": False, "default_athlete": "Без имени", "language": "auto"}
+# Spoken language of voice notes, passed to Whisper; "auto" lets it detect per note.
+NOTE_LANGUAGES = ("auto", "ru", "en", "es")
 DIRECTIONS = {"левый": "left", "левая": "left", "левое": "left", "left": "left",
               "правый": "right", "правая": "right", "правое": "right", "right": "right",
               "izquierda": "left", "izquierdo": "left", "derecha": "right", "derecho": "right"}
@@ -51,6 +53,8 @@ def note_settings(values=None):
     for key in ("require_trick", "require_description"):
         if not isinstance(config[key], bool):
             raise ValueError(tr("Обязательность поля должна быть включена или выключена"))
+    if config["language"] not in NOTE_LANGUAGES:
+        raise ValueError(tr("Неизвестный язык заметок"))
     name = config["default_athlete"]
     if not isinstance(name, str) or len(name) > 200 or not normalized(name):
         raise ValueError(tr("Укажите имя по умолчанию (до 200 символов), например «Без имени»"))

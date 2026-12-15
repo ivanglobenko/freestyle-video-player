@@ -44,6 +44,17 @@ class ProcessingRepository:
     def prepare_export(self, token, clip_ids, export_root):
         if not clip_ids or len(clip_ids) > 50:
             raise ValueError(tr("Выберите от 1 до 50 фрагментов"))
+        return self._prepare_exports(token, clip_ids, export_root)
+
+    def prepare_all_export(self, token, export_root):
+        session = self._session(token)
+        ids = [row[0] for row in self.connection.execute(
+            'SELECT id FROM clips WHERE session_id=? AND deleted_at IS NULL ORDER BY created_at', (session['id'],))]
+        if not ids:
+            raise ValueError(tr('Нет фрагментов для экспорта'))
+        return self._prepare_exports(token, ids, export_root)
+
+    def _prepare_exports(self, token, clip_ids, export_root):
         session = self._session(token)
         settings = self.note_settings()
         plans = []
@@ -51,6 +62,10 @@ class ProcessingRepository:
             clip = self._clip(clip_id)
             if clip["session_id"] != session["id"] or clip["deleted_at"]:
                 raise ValueError(tr("Фрагмент отменён или относится к другой записи"))
+            paired = self.connection.execute("SELECT id FROM multicam_cuts WHERE clip_id=?", (clip_id,)).fetchone()
+            if paired:
+                plans.extend(self._multicam_plans(paired[0], export_root))
+                continue
             note = clip.get("note")
             note = self.note(note["id"]) if note else None
             fields = apply_note_defaults(note["fields"] if note else {}, settings)
@@ -89,9 +104,39 @@ class ProcessingRepository:
         rows = self.connection.execute("SELECT id,state,result_json,error FROM export_jobs WHERE clip_id=? ORDER BY updated_at DESC", (clip_id,)).fetchall()
         return [{**dict(row), "result": json.loads(row["result_json"]) if row["result_json"] else None} for row in rows]
 
+    def exports_to_organize(self, root):
+        root = Path(root).resolve()
+        jobs = []
+        for row in self.connection.execute("SELECT id,result_json FROM export_jobs WHERE state='verified' AND result_json IS NOT NULL"):
+            result = json.loads(row['result_json'])
+            video, metadata = Path(result['video_path']), Path(result['metadata_path'])
+            if (video.is_relative_to(root) and metadata.is_relative_to(root)
+                    and metadata.name.endswith('.fvp.json')):
+                jobs.append({'id': row['id'], 'result': result})
+        return {'root': str(root), 'jobs': jobs}
+
+    def commit_export_paths(self, moved):
+        from freestyle_video_player.adapters.library import now
+        with self.transaction():
+            for item in moved:
+                row = self.connection.execute("SELECT result_json FROM export_jobs WHERE id=? AND state='verified'", (item['id'],)).fetchone()
+                if not row or not row[0]:
+                    continue
+                previous = json.loads(row[0])
+                result = item['result']
+                if (previous['metadata_path'] == item['previous_metadata_path']
+                        and previous['video_path'] == result['video_path']
+                        and previous['video_sha256'] == result['video_sha256']):
+                    self.connection.execute('UPDATE export_jobs SET result_json=?,updated_at=? WHERE id=?',
+                                            (pack(result), now(), item['id']))
+        return len(moved)
+
     def start_analysis(self, token, config, model_sha256, start=0.0):
         session = self._session(token)
         source = self._source(session["source_revision_id"], session["path"])
+        return self._start_source_analysis(source, config, model_sha256, start)
+
+    def _start_source_analysis(self, source, config, model_sha256, start=0.0):
         from freestyle_video_player.adapters.files import assert_identity
         assert_identity(source["path"], source["identity"])
         config = analysis_config(config)

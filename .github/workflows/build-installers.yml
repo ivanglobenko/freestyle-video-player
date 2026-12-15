@@ -1,15 +1,48 @@
-name: Build offline installers
+name: Tests and installers
+
+# Every push runs the Linux test suite only. Installers for all platforms are
+# built for version tags (v*) and on manual dispatch; tags also get a draft
+# GitHub Release, whose storage does not count against Actions artifact quota.
 
 on:
   workflow_dispatch:
+    inputs:
+      platforms:
+        type: choice
+        default: all
+        options: [all, linux]
+        description: Platforms to validate
   push:
-    branches:
-      - 'build/offline-*'
+    branches: ['**']
+    tags: ['v*']
 
 permissions:
   contents: read
 
 jobs:
+  platforms:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.select.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: select
+        env:
+          FVP_TARGET_MODE: ${{ inputs.platforms || 'all' }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          targets = json.loads(Path('.github/installer-targets.json').read_text(encoding='utf-8'))
+          if os.environ['FVP_TARGET_MODE'] == 'linux' or os.environ['GITHUB_REF_NAME'].startswith('build/offline-linux-'):
+              targets = [target for target in targets if target['id'] == 'linux-x64']
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+              output.write('matrix=' + json.dumps(targets) + '\n')
+          PY
   report-start:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -44,8 +77,11 @@ jobs:
       - run: python -m pip check
 
   models:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    outputs:
+      cache-key: ${{ steps.model-key.outputs.value }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -53,11 +89,17 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+      - name: Compute model cache key once for every OS
+        id: model-key
+        env:
+          FVP_MODEL_CACHE_KEY: offline-models-v2-${{ hashFiles('tools/prepare_speech_model.py', 'tools/prepare_detector_model.py') }}
+        run: echo "value=$FVP_MODEL_CACHE_KEY" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v5
         id: models
         with:
           path: models/weights
-          key: offline-models-v1-${{ hashFiles('tools/prepare_speech_model.py', 'tools/prepare_detector_model.py') }}
+          key: ${{ steps.model-key.outputs.value }}
+          enableCrossOsArchive: true
       - name: Prepare pinned multilingual Whisper
         run: python tools/prepare_speech_model.py --output models/weights/whisper-small
       - name: Install isolated model converter
@@ -69,28 +111,13 @@ jobs:
           .model-venv/bin/python tools/prepare_detector_model.py --output models/weights/yolo11s-seg
       - name: Check detector hashes
         run: python tools/prepare_detector_model.py --output models/weights/yolo11s-seg
-      - uses: actions/upload-artifact@v6
-        with:
-          name: offline-models
-          path: models/weights
-          compression-level: 0
-          retention-days: 1
-          if-no-files-found: error
 
   installers:
-    needs: [tests, models]
+    needs: [platforms, tests, models]
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - id: windows-x64
-            os: windows-2022
-          - id: macos-arm64
-            os: macos-15
-          - id: macos-x64
-            os: macos-15-intel
-          - id: linux-x64
-            os: ubuntu-24.04
+        include: ${{ fromJSON(needs.platforms.outputs.matrix) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     env:
@@ -105,10 +132,12 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install '.[dev]'
-      - uses: actions/download-artifact@v7
+      - uses: actions/cache/restore@v5
         with:
-          name: offline-models
           path: models/weights
+          key: ${{ needs.models.outputs.cache-key }}
+          enableCrossOsArchive: true
+          fail-on-cache-miss: true
       - name: Install native Linux build dependencies
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libmpv2 libegl1 libopengl0 libgl1 libpulse0 libxcb-cursor0 libxkbcommon-x11-0 libxcb-icccm4 libxcb-keysyms1 libxcb-xkb1 xvfb xauth libgl1-mesa-dri
@@ -137,6 +166,34 @@ jobs:
           }
       - name: Run source tests on this OS
         run: python -m pytest -q
+      - name: Test native Linux source before packaging
+        if: runner.os == 'Linux'
+        env:
+          FVP_MPV_LIBRARY: /usr/lib/x86_64-linux-gnu/libmpv.so.2
+          # xvfb-run defaults to an 8-bit 640x480 screen, too poor for pixel
+          # checks. Two GL contexts on Xvfb's llvmpipe render the second camera
+          # black, so CI checks the software two-camera output there.
+          FVP_MULTICAM_RENDERER: software
+        run: |
+          xvfb-run -a -s "-screen 0 1920x1080x24" python tools/run_native_probe.py --source --report dist/release/source-linux-probe.json
+          xvfb-run -a -s "-screen 0 1920x1080x24" python tools/run_native_probe.py --source --multicam --report dist/release/source-linux-multicam.json
+      - name: Test native macOS source before packaging
+        if: runner.os == 'macOS'
+        run: |
+          export FVP_MPV_LIBRARY="$(brew --prefix mpv)/lib/libmpv.2.dylib"
+          python tools/run_native_probe.py --source --report dist/release/source-macos-probe.json
+          python tools/run_native_probe.py --source --multicam --report dist/release/source-macos-multicam.json
+      - name: Test native Windows source before packaging
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $engines = @(Get-ChildItem artifacts/windows-native/native -File | Where-Object { $_.Name -in @('mpv-2.dll', 'libmpv-2.dll') })
+          if ($engines.Count -ne 1) { throw 'Expected exactly one native video engine DLL' }
+          $env:FVP_MPV_LIBRARY = $engines[0].FullName
+          python tools/run_native_probe.py --source --report dist/release/source-windows-probe.json
+          if ($LASTEXITCODE -ne 0) { throw 'Source Windows playback probe failed' }
+          python tools/run_native_probe.py --source --multicam --report dist/release/source-windows-multicam.json
+          if ($LASTEXITCODE -ne 0) { throw 'Source Windows two-camera probe failed' }
       - name: Build Windows installer and verify bundled runtimes
         if: runner.os == 'Windows'
         run: python tools/build_release.py --native artifacts/windows-native/native --work artifacts/build-windows --output dist/release
@@ -163,38 +220,68 @@ jobs:
           if ($result.ExitCode -ne 0) { throw 'Installed application self-test failed' }
           python tools/run_native_probe.py --executable "$destination/FreestyleVideoPlayer.exe" --report dist/release/native-windows-probe.json
           if ($LASTEXITCODE -ne 0) { throw 'Native Windows playback probe failed' }
+          python tools/run_native_probe.py --executable "$destination/FreestyleVideoPlayer.exe" --report dist/release/native-windows-multicam.json --multicam
+          if ($LASTEXITCODE -ne 0) { throw 'Native Windows two-camera probe failed' }
           $result = Start-Process -FilePath (Join-Path $destination 'unins000.exe') -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -Wait -PassThru
           if ($result.ExitCode -ne 0 -or -not (Test-Path $sentinel)) { throw 'Uninstall did not preserve library' }
       - name: Test extracted Linux installer
         if: runner.os == 'Linux'
+        env:
+          FVP_MULTICAM_RENDERER: software
         run: |
           dpkg-deb -x dist/release/*.deb artifacts/installed-linux
           artifacts/installed-linux/opt/freestyle-video-player/FreestyleVideoPlayer --self-test dist/release/installed-linux-self-test.json
-          xvfb-run -a python tools/run_native_probe.py --executable artifacts/installed-linux/opt/freestyle-video-player/FreestyleVideoPlayer --report dist/release/native-linux-probe.json
+          xvfb-run -a -s "-screen 0 1920x1080x24" python tools/run_native_probe.py --executable artifacts/installed-linux/opt/freestyle-video-player/FreestyleVideoPlayer --report dist/release/native-linux-probe.json
+          xvfb-run -a -s "-screen 0 1920x1080x24" python tools/run_native_probe.py --executable artifacts/installed-linux/opt/freestyle-video-player/FreestyleVideoPlayer --report dist/release/native-linux-multicam.json --multicam
       - name: Test mounted macOS distribution
         if: runner.os == 'macOS'
         run: |
           hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/freestyle-dmg" dist/release/*.dmg
           "$RUNNER_TEMP/freestyle-dmg/FreestyleVideoPlayer.app/Contents/MacOS/FreestyleVideoPlayer" --self-test "$GITHUB_WORKSPACE/dist/release/installed-macos-self-test.json"
           python tools/run_native_probe.py --executable "$RUNNER_TEMP/freestyle-dmg/FreestyleVideoPlayer.app/Contents/MacOS/FreestyleVideoPlayer" --report dist/release/native-macos-probe.json
+          python tools/run_native_probe.py --executable "$RUNNER_TEMP/freestyle-dmg/FreestyleVideoPlayer.app/Contents/MacOS/FreestyleVideoPlayer" --report dist/release/native-macos-multicam.json --multicam
           hdiutil detach "$RUNNER_TEMP/freestyle-dmg"
+      # The offline variant bundles both models. Built for releases only and
+      # after the installed-app checks above, which use the lite installers.
+      - name: Build offline Windows installer with bundled models
+        if: runner.os == 'Windows' && startsWith(github.ref, 'refs/tags/v')
+        run: python tools/build_release.py --variant full --native artifacts/windows-native/native --work artifacts/build-windows-full --output dist/release
+      - name: Build offline macOS DMG with bundled models
+        if: runner.os == 'macOS' && startsWith(github.ref, 'refs/tags/v')
+        run: python tools/build_release.py --variant full --native "$(brew --prefix mpv)/lib/libmpv.2.dylib" --work artifacts/build-macos-full --output dist/release
+      - name: Build offline Linux archive and deb with bundled models
+        if: runner.os == 'Linux' && startsWith(github.ref, 'refs/tags/v')
+        run: python tools/build_release.py --variant full --native /usr/lib/x86_64-linux-gnu/libmpv.so.2 --work artifacts/build-linux-full --output dist/release
       - uses: actions/upload-artifact@v6
+        id: installers-upload
+        continue-on-error: true
         if: success()
         with:
           name: FreestyleVideoPlayer-${{ matrix.id }}
           path: dist/release
           compression-level: 0
-          retention-days: 7
+          retention-days: 1
           if-no-files-found: error
+      - name: Preserve verified installers if artifact storage is unavailable
+        if: steps.installers-upload.outcome == 'failure'
+        uses: actions/cache/save@v5
+        with:
+          path: dist/release
+          key: verified-installers-${{ github.sha }}-${{ matrix.id }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Report installer upload failure
+        if: steps.installers-upload.outcome == 'failure'
+        shell: bash
+        run: exit 1
       - uses: actions/upload-artifact@v6
         if: failure()
         with:
           name: build-failure-${{ matrix.id }}
           path: |
             dist/release/*.json
+            dist/release/*.png
             artifacts/build-*/build-inventory.json
             artifacts/build-*/pyinstaller/player/warn-*.txt
-          retention-days: 7
+          retention-days: 1
 
   report-finish:
     if: always()
@@ -213,3 +300,32 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BUILD_NEEDS: ${{ toJSON(needs) }}
         run: python3 tools/publish_ci_report.py --phase finished
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [installers]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: FreestyleVideoPlayer-*
+          path: release
+          merge-multiple: true
+      - name: Create or update the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          shopt -s nullglob
+          files=(release/*.exe release/*.dmg release/*.deb release/*.tar.gz)
+          if [ ${#files[@]} -eq 0 ]; then echo 'No installers were produced' >&2; exit 1; fi
+          (cd release && sha256sum "${files[@]#release/}" > SHA256SUMS.txt)
+          files+=(release/SHA256SUMS.txt)
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" "${files[@]}" --draft --verify-tag --title "Freestyle Video Player ${TAG#v}" --generate-notes --repo "$GITHUB_REPOSITORY"
+          fi

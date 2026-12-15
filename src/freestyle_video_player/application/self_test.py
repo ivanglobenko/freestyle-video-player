@@ -18,7 +18,17 @@ def model_root():
         for candidate in (base / "models", base):
             if (candidate / "whisper-small/manifest.json").is_file() and (candidate / "yolo11s-seg/manifest.json").is_file():
                 return candidate
+    if build_variant() == "lite":
+        return None
     raise FileNotFoundError("Both bundled models (Whisper small and YOLO11) are required")
+
+
+def build_variant():
+    """"full" bundles the models; "lite" downloads them on demand."""
+    inventory = Path(getattr(sys, "_MEIPASS", "")) / "build-inventory.json"
+    if getattr(sys, "frozen", False) and inventory.is_file():
+        return json.loads(inventory.read_text(encoding="utf-8")).get("variant", "full")
+    return "full"
 
 
 def run(report_path):
@@ -40,13 +50,25 @@ def run(report_path):
         import numpy as np
         from PIL import Image
         models = model_root()
-        checks["whisper_digest"] = validate_model(models / "whisper-small")
+        checks["variant"] = build_variant()
         checks["silero_probability"] = Silero().probability(np.zeros(512, dtype=np.float32))
-        detector = PresenceDetector(models / "yolo11s-seg")
-        checks["yolo_confidence"] = detector.score(Image.new("RGB", (640, 640)), [0, 0, 1, 1])
-        if not all(math.isfinite(checks[name]) and 0 <= checks[name] <= 1 for name in ("silero_probability", "yolo_confidence")):
+        if models is None:
+            # Lite build: models are downloaded later. Check that the pinned
+            # catalog is complete and that both inference runtimes load.
+            from freestyle_video_player.adapters import model_store
+            import ctranslate2
+            import onnxruntime
+            checks["model_catalog"] = {name: model_store.download_size(name) for name in model_store.catalog()}
+            if set(checks["model_catalog"]) != {"whisper-small", "yolo11s-seg"}:
+                raise ValueError("Incomplete model download catalog")
+            checks["runtimes"] = {"ctranslate2": ctranslate2.__version__, "onnxruntime": onnxruntime.__version__}
+        else:
+            checks["whisper_digest"] = validate_model(models / "whisper-small")
+            detector = PresenceDetector(models / "yolo11s-seg")
+            checks["yolo_confidence"] = detector.score(Image.new("RGB", (640, 640)), [0, 0, 1, 1])
+            del detector
+        if not all(math.isfinite(checks[name]) and 0 <= checks[name] <= 1 for name in ("silero_probability", "yolo_confidence") if name in checks):
             raise ValueError("Model inference returned invalid confidence")
-        del detector
         from freestyle_video_player.workers.probe import run_worker_probe
         checks["spawn"] = run_worker_probe()
         from freestyle_video_player.application.worker_service import WorkerService
@@ -58,25 +80,26 @@ def run(report_path):
             with wave.open(str(audio), "wb") as target:
                 target.setparams((1, 2, 16000, 0, "NONE", "not compressed"))
                 target.writeframes(b"\0\0" * 8000)
-            worker = WorkerService(stt_main)
-            try:
-                worker.request({"op": "transcribe", "job": {"id": "self-test", "audio_file": str(audio),
-                    "audio_sha256": hashlib.sha256(audio.read_bytes()).hexdigest(),
-                    "model_path": str(models / "whisper-small"), "language": "en"}})
-                deadline = time.monotonic() + 120
-                while time.monotonic() < deadline:
-                    messages = worker.poll()
-                    terminal = next((value for value in messages if value["kind"] in ("stt_result", "stt_error", "worker_error")), None)
-                    if terminal:
-                        if terminal["kind"] != "stt_result":
-                            raise RuntimeError(terminal.get("message", "Speech worker failed"))
-                        checks["speech_cpu_inference"] = {key: terminal["result"][key] for key in ("compute_type", "device", "elapsed_seconds")}
-                        break
-                    time.sleep(.02)
-                else:
-                    raise TimeoutError("Speech worker self-test timed out")
-            finally:
-                worker.close()
+            if models is not None:
+                worker = WorkerService(stt_main)
+                try:
+                    worker.request({"op": "transcribe", "job": {"id": "self-test", "audio_file": str(audio),
+                        "audio_sha256": hashlib.sha256(audio.read_bytes()).hexdigest(),
+                        "model_path": str(models / "whisper-small"), "language": "en"}})
+                    deadline = time.monotonic() + 120
+                    while time.monotonic() < deadline:
+                        messages = worker.poll()
+                        terminal = next((value for value in messages if value["kind"] in ("stt_result", "stt_error", "worker_error")), None)
+                        if terminal:
+                            if terminal["kind"] != "stt_result":
+                                raise RuntimeError(terminal.get("message", "Speech worker failed"))
+                            checks["speech_cpu_inference"] = {key: terminal["result"][key] for key in ("compute_type", "device", "elapsed_seconds")}
+                            break
+                        time.sleep(.02)
+                    else:
+                        raise TimeoutError("Speech worker self-test timed out")
+                finally:
+                    worker.close()
             video = folder / "encoder.mp4"
             with av.open(str(video), "w") as container:
                 stream = container.add_stream("libx264", rate=10)

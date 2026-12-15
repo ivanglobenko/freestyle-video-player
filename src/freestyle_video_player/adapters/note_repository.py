@@ -231,7 +231,7 @@ class NoteRepository:
         if clip["deleted_at"] or not note["audio_path"]:
             raise ValueError(tr("Нет доступного аудио для распознавания"))
         job = uuid4().hex
-        config = {"language": "auto", "dictionary": self.dictionary(), "parser_version": PARSER_VERSION,
+        config = {"language": self.note_settings()["language"], "dictionary": self.dictionary(), "parser_version": PARSER_VERSION,
                   "note_settings": self.note_settings()}
         with self.transaction():
             self.connection.execute("INSERT INTO stt_jobs VALUES(?,?,?,?,?,?,?,?,?,?)",

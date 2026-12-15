@@ -41,8 +41,14 @@ def main(argv=None):
     parser.add_argument("--worker-smoke", action="store_true", help="Spawn/JSON roundtrip без запуска GUI")
     parser.add_argument("--self-test", type=Path, metavar="REPORT.json", help="Verify bundled runtimes/models without opening the GUI")
     parser.add_argument("--probe", action="store_true", help="Автоматическая проверка транспорта в видимом окне")
+    parser.add_argument("--probe-multicam", action="store_true", help="Проверка двух камер на четырёх синтетических частях")
     parser.add_argument("--quit-after", type=float, help="Закрыть окно через N секунд (инструмент разработки)")
     args = parser.parse_args(argv)
+    is_probe = args.probe or args.probe_multicam
+    if args.probe_multicam and (args.probe or len(args.media) != 4 or not args.diagnostics):
+        parser.error("Для --probe-multicam нужны четыре части и --diagnostics REPORT.json")
+    if args.probe_multicam and (args.data_dir / "Library/library.sqlite").exists():
+        parser.error("Для --probe-multicam укажите новый каталог --data-dir")
     if args.self_test:
         from freestyle_video_player.application.self_test import run
         return run(args.self_test)
@@ -60,7 +66,7 @@ def main(argv=None):
     if args.quit_after is not None and (not math.isfinite(args.quit_after) or args.quit_after <= 0):
         parser.error("--quit-after должен быть положительным")
     inputs = []
-    if args.probe:
+    if is_probe:
         # Hash before entering the event loop; opening a video in normal UI never waits on this.
         for value in args.media:
             path = Path(value)
@@ -92,23 +98,27 @@ def main(argv=None):
     from importlib.resources import files
     app.setWindowIcon(QIcon(str(files("freestyle_video_player").joinpath("data/icon.svg"))))
     window = PlayerWindow(args.data_dir, library=args.mpv_library, hwdec=args.hwdec,
-                          enable_clips=not args.probe, restore_session=not args.media and not args.probe)
+                          enable_clips=not args.probe, restore_session=not args.media and not is_probe,
+                          show_onboarding=not is_probe)
     window.show()
     probe_outcome = {}
-    if args.probe:
-        from freestyle_video_player.ui.probe import PlayerProbe
-
+    if is_probe:
         def finish(passed, results):
             probe_outcome.update(passed=passed, results=results)
             window.close()
 
-        window.probe = PlayerProbe(window, args.media, finish)
+        if args.probe_multicam:
+            from freestyle_video_player.ui.multicam_probe import MulticamProbe
+            window.probe = MulticamProbe(window, args.media, finish, args.diagnostics.parent)
+        else:
+            from freestyle_video_player.ui.probe import PlayerProbe
+            window.probe = PlayerProbe(window, args.media, finish)
     elif args.media:
-        QTimer.singleShot(0, lambda: window.open_files(args.media) if len(args.media) > 1 else window.open_media(args.media[0]))
+        QTimer.singleShot(0, lambda: window.open_videos(args.media))
     if args.quit_after:
         QTimer.singleShot(round(args.quit_after * 1000), window.close)
     app.exec()
-    if args.probe and "passed" not in probe_outcome:
+    if is_probe and "passed" not in probe_outcome:
         probe_outcome.update(passed=False, error="Проверка прервана до завершения")
     if args.diagnostics:
         report = window.diagnostics.report()
@@ -123,7 +133,7 @@ def main(argv=None):
         except (OSError, ValueError) as error:
             print(f"Не удалось записать диагностику: {error}", file=sys.stderr)
             return 2
-    return 0 if not args.probe or probe_outcome.get("passed") else 2
+    return 0 if not is_probe or probe_outcome.get("passed") else 2
 
 
 if __name__ == "__main__":

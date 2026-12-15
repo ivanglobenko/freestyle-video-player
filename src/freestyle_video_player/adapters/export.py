@@ -4,7 +4,6 @@ from freestyle_video_player.application.i18n import tr
 
 from bisect import bisect_left, bisect_right
 from fractions import Fraction
-import hashlib
 import json
 import math
 import os
@@ -12,19 +11,11 @@ from pathlib import Path
 import shutil
 
 import av
-from freestyle_video_player.adapters.files import assert_identity
+from freestyle_video_player.adapters.files import assert_identity, file_sha
 from freestyle_video_player.adapters.decoding import checked_video
+from freestyle_video_player.adapters.export_storage import asset_directory, directory, relative_path, storage_lock
 from freestyle_video_player.domain.clips import observed_range, rational
 from freestyle_video_player.domain.processing import path_component
-
-
-def file_sha(path, checkpoint=lambda: None):
-    digest = hashlib.sha256()
-    with Path(path).open("rb") as source:
-        for chunk in iter(lambda: source.read(1024 * 1024), b""):
-            checkpoint()
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def write_json(path, value):
@@ -71,6 +62,9 @@ def resolve_window(plan, checkpoint):
                 if ticks.denominator != 1:
                     raise ValueError(tr("В участке меняется временная база кадров"))
                 value = int(ticks)
+                if not saved and observed.get("out_exclusive") and value * base >= out - base / 2:
+                    next_pts = value
+                    break
                 if pts and value <= pts[-1]:
                     raise ValueError(tr("Повторные или разрывные PTS требуют отдельного профиля экспорта"))
                 if value * base > out + base / 2:
@@ -311,6 +305,11 @@ def publish_copy(source, destination, checkpoint):
 
 
 def export_clip(plan, checkpoint=lambda: None, emit=lambda *args: None):
+    with storage_lock(plan['export_root']):
+        return _export_clip(plan, checkpoint, emit)
+
+
+def _export_clip(plan, checkpoint, emit):
     source, note = plan["source"], plan["note"]
     assert_identity(source["path"], source["identity"])
     root = Path(plan["export_root"]).resolve()
@@ -321,22 +320,32 @@ def export_clip(plan, checkpoint=lambda: None, emit=lambda *args: None):
         if destination.exists() and not destination.resolve().is_relative_to(root):
             raise ValueError(tr("Каталог сохранения указывает за пределы выбранной папки"))
         destination.mkdir(exist_ok=True)
-    staging_root = root / ".fvp-staging"
-    if not staging_root.resolve().is_relative_to(root):
-        raise ValueError(tr("Каталог staging указывает за пределы выбранной папки"))
+    assets_destination = asset_directory(root, plan['id'])
+    staging_root = directory(root, '.freestyle/staging')
     staging = staging_root / plan["id"]
     staging.mkdir(parents=True, exist_ok=False)
-    base_name = f"{path_component(Path(source['path']).stem)[:42]}_{plan['clip']['id'][:8]}_r{plan['clip']['current_revision']}_{plan['id'][:8]}"
+    camera_suffix = (f"_cam{plan['pair']['camera'] + 1}" if plan.get("kind") == "multicam"
+                     and plan["pair"].get("cameras", 2) > 1 else "")
+    base_name = f"{path_component(Path(source['path']).stem)[:42]}_{plan['clip']['id'][:8]}{camera_suffix}_r{plan['clip']['current_revision']}_{plan['id'][:8]}"
     video_name = base_name + ".mp4"
     emit("resolving", None)
-    resolved = resolve_window(plan, checkpoint)
+    paired = plan.get("kind") == "multicam"
+    if paired:
+        from freestyle_video_player.adapters.multicam_export import resolve_multicam, encode_multicam
+        resolved = resolve_multicam(plan, checkpoint)
+    else:
+        resolved = resolve_window(plan, checkpoint)
     emit("encoding", 0)
-    audio_written = encode_mp4(plan, resolved, staging / video_name, checkpoint, lambda value: emit("encoding", value))
+    encoder = encode_multicam if paired else encode_mp4
+    audio_written = encoder(plan, resolved, staging / video_name, checkpoint, lambda value: emit("encoding", value))
     emit("encoding", 1)
     emit("verifying", 0)
     verification = verify_mp4(staging / video_name, resolved, checkpoint, audio_written, lambda value: emit("verifying", value))
     emit("publishing", None)
     assert_identity(source["path"], source["identity"])
+    if paired:
+        for span in plan["spans"]:
+            assert_identity(span["source"]["path"], span["source"]["identity"])
     files = [video_name]
     assets = {}
     for key, name in (("audio_file", base_name + ".note.wav"),):
@@ -354,24 +363,31 @@ def export_clip(plan, checkpoint=lambda: None, emit=lambda *args: None):
         assets["thumbnail"] = name
     # Frame times remain outside the IPC payload even for long clips.
     frames_name = base_name + ".frames.json"
-    write_json(staging / frames_name, {"time_base": resolved["time_base"], "pts": resolved["pts"], "end_pts": resolved["end_pts"]})
+    frame_times = {"time_base": resolved["time_base"], "pts": resolved["pts"], "end_pts": resolved["end_pts"]}
+    if paired:
+        frame_times["parts"] = [{"source": span["source"], "resolved": part} for span, part in zip(plan["spans"], resolved["parts"])]
+    write_json(staging / frames_name, frame_times)
     files.append(frames_name)
     assets["frame_times"] = frames_name
-    metadata_name = base_name + ".fvp.json"
-    manifest = {"schema_version": 1, "kind": "freestyle-video-player-export", "job_id": plan["id"],
-                "video": video_name, "profile": plan["profile"], "clip": plan["clip"], "note": note,
+    metadata_name = 'manifest.json'
+    video_relative = relative_path(destination / video_name, assets_destination)
+    manifest = {"schema_version": 2, "kind": "freestyle-video-player-export", "job_id": plan["id"],
+                'path_base': 'manifest', "video": video_relative, "profile": plan["profile"], "clip": plan["clip"], "note": note,
                 "source": source, "dictionary": plan["dictionary"], "note_settings": plan.get("note_settings"),
-                "resolved": {key: value for key, value in resolved.items() if key != "pts"},
+                "resolved": {key: value for key, value in resolved.items() if key not in ("pts", "parts", "part_pts")},
                 "verification": verification, "assets": assets,
-                "files": {name: file_sha(staging / name, checkpoint) for name in files}}
+                "files": {video_relative if name == video_name else name: file_sha(staging / name, checkpoint) for name in files}}
+    if paired:
+        manifest["pair"] = plan["pair"]
     write_json(staging / metadata_name, manifest)
-    # The sidecar is the final completion marker. Interrupted publication is
+    # The hidden manifest is the final completion marker. Interrupted publication is
     # never registered as verified and can be inspected in the staging folder.
     for name in [*files, metadata_name]:
         checkpoint()
-        publish_copy(staging / name, destination / name, checkpoint)
-    result = {"video_path": str(destination / video_name), "metadata_path": str(destination / metadata_name),
-              "video_sha256": manifest["files"][video_name], "verification": verification,
-              "metadata_sha256": file_sha(destination / metadata_name, checkpoint)}
+        folder = destination if name == video_name else assets_destination
+        publish_copy(staging / name, folder / name, checkpoint)
+    result = {"video_path": str(destination / video_name), "metadata_path": str(assets_destination / metadata_name),
+              "video_sha256": manifest["files"][video_relative], "verification": verification,
+              "metadata_sha256": file_sha(assets_destination / metadata_name, checkpoint)}
     shutil.rmtree(staging)  # Only this job's private, successfully published staging.
     return result

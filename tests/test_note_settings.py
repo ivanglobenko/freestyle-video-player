@@ -73,7 +73,7 @@ def test_export_without_any_note_uses_default_name_and_empty_trick_folder(librar
     result = export_clip(plan)
     path = Path(result["video_path"])
     assert path.parent == tmp_path / "exports" / "Гость" / "Без трюка"
-    manifest = json.loads(path.with_suffix(".fvp.json").read_text(encoding="utf-8"))
+    manifest = json.loads(Path(result['metadata_path']).read_text(encoding="utf-8"))
     assert manifest["note"]["fields"]["athlete"] == "Гость"
     assert not manifest["note"].get("audio_file")
     assert repository.note_for_clip(clip_id)["fields"]["athlete"] == "Гость"
@@ -119,3 +119,20 @@ def test_queued_export_keeps_its_folder_when_interface_language_changes(library,
         assert plan["note"]["fields"]["athlete"] == "Juan"
     finally:
         set_language(original)
+
+
+def test_chosen_note_language_reaches_speech_job_and_persists(library):
+    repository, _, _ = library
+    assert repository.note_settings()["language"] == "auto"
+    note, _ = audio(repository, clip(repository))
+    repository.finish_note(note["id"], "manual")
+    assert repository.queue_stt(note["id"], "local-model")["language"] == "auto"
+    settings = repository.save_note_settings({"require_trick": False, "require_description": False,
+                                              "default_athlete": "Juan", "language": "es"})
+    assert settings["language"] == "es"
+    job = repository.queue_stt(note["id"], "local-model")
+    assert job["language"] == "es"
+    stored = repository.connection.execute("SELECT config_json FROM stt_jobs WHERE id=?", (job["id"],)).fetchone()[0]
+    assert json.loads(stored)["language"] == "es"
+    with pytest.raises(ValueError):
+        note_settings({"language": "de"})
