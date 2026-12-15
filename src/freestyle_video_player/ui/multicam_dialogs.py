@@ -233,22 +233,28 @@ class CameraFilesDialog(QDialog):
                 continue
             self.pending.pop(event["token"])
             self.reading.pop(camera, None)
-            if event["kind"] == "camera_files":
-                results = {Path(item["path"]): item for item in event["items"]}
-                errors = {Path(item["path"]): item["message"] for item in event.get("errors", [])}
-                requested = {Path(path) for path in paths}
-                values = [results.get(Path(item["path"]), {**item, "_pending": False,
-                          "_error": errors.get(Path(item["path"])) or str(tr("Не удалось определить длительность части записи"))})
-                          if Path(item["path"]) in requested else item for item in self.items(camera)]
-                if not any(value.get("_pending") for value in values):
-                    dated = all(value.get("recorded_at") is not None for value in values)
-                    values.sort(key=lambda value: ((value["recorded_at"], natural_name(Path(value["path"]).name)) if dated
-                                                  else natural_name(Path(value["path"]).name)))
-                self.apply_items(camera, values)
-            else:
-                self.apply_failure(camera, paths, event["message"])
+            try:
+                self.apply_result(camera, paths, event)
+            except Exception as error:  # never leave the rows "Reading…" for good
+                self.apply_failure(camera, paths, f"{type(error).__name__}: {error}")
         if events:
             self.refresh_status()
+
+    def apply_result(self, camera, paths, event):
+        if event["kind"] == "camera_files":
+            results = {Path(item["path"]): item for item in event["items"]}
+            errors = {Path(item["path"]): item["message"] for item in event.get("errors", [])}
+            requested = {Path(path) for path in paths}
+            values = [results.get(Path(item["path"]), {**item, "_pending": False,
+                      "_error": errors.get(Path(item["path"])) or str(tr("Не удалось определить длительность части записи"))})
+                      if Path(item["path"]) in requested else item for item in self.items(camera)]
+            if not any(value.get("_pending") for value in values):
+                dated = all(value.get("recorded_at") is not None for value in values)
+                values.sort(key=lambda value: ((value["recorded_at"], natural_name(Path(value["path"]).name)) if dated
+                                              else natural_name(Path(value["path"]).name)))
+            self.apply_items(camera, values)
+        else:
+            self.apply_failure(camera, paths, event["message"])
 
     def save(self):
         if not self.ready():

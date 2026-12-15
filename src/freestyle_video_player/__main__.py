@@ -23,6 +23,29 @@ def default_data_dir():
     return base / "FreestyleVideoPlayer"
 
 
+def log_uncaught_errors(data_dir):
+    """A windowed build has no console: keep uncaught errors in logs/errors.log."""
+    import traceback
+
+    previous = sys.excepthook
+
+    def hook(kind, value, trace):
+        try:
+            folder = Path(data_dir) / "logs"
+            folder.mkdir(parents=True, exist_ok=True)
+            log = folder / "errors.log"
+            if log.is_file() and log.stat().st_size > 1024 * 1024:
+                log.replace(folder / "errors.old.log")
+            with log.open("a", encoding="utf-8") as stream:
+                stream.write(f"--- {datetime.now(timezone.utc).isoformat()} {__version__}\n")
+                stream.write("".join(traceback.format_exception(kind, value, trace)))
+        except OSError:
+            pass
+        previous(kind, value, trace)
+
+    sys.excepthook = hook
+
+
 def main(argv=None):
     multiprocessing.freeze_support()
     # Redirected Windows streams otherwise use the active ANSI code page,
@@ -45,6 +68,7 @@ def main(argv=None):
     parser.add_argument("--probe-multicam", action="store_true", help="Проверка двух камер на четырёх синтетических частях")
     parser.add_argument("--quit-after", type=float, help="Закрыть окно через N секунд (инструмент разработки)")
     args = parser.parse_args(argv)
+    log_uncaught_errors(args.data_dir)
     is_probe = args.probe or args.probe_multicam
     if args.probe_multicam and (args.probe or len(args.media) != 4 or not args.diagnostics):
         parser.error("Для --probe-multicam нужны четыре части и --diagnostics REPORT.json")
