@@ -303,6 +303,15 @@ class MulticamProbe(QObject):
             scale = desktop.width() / screen.geometry().width()
             image = desktop.copy(round(at.x() * scale), round(at.y() * scale),
                                  round(window.width() * scale), round(window.height() * scale))
+        elif sys.platform == "darwin" and window.window() is not window:
+            # The review is embedded in the player window. Cocoa captures the
+            # whole top-level window for a child view, so crop the review.
+            top = window.window()
+            whole = screen.grabWindow(int(top.winId())).toImage()
+            at = window.mapTo(top, QPoint(0, 0))
+            scale = whole.width() / top.width()
+            image = whole.copy(round(at.x() * scale), round(at.y() * scale),
+                               round(window.width() * scale), round(window.height() * scale))
         else:
             image = screen.grabWindow(int(window.winId())).toImage()
         if image.isNull():
