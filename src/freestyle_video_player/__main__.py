@@ -39,6 +39,7 @@ def main(argv=None):
     parser.add_argument("--data-dir", type=Path, default=default_data_dir())
     parser.add_argument("--diagnostics", type=Path, help="Локальный JSON-отчёт после закрытия окна")
     parser.add_argument("--worker-smoke", action="store_true", help="Spawn/JSON roundtrip без запуска GUI")
+    parser.add_argument("--read-check", action="store_true", help="Step-by-step reading of the given camera files, as the two-camera dialog does")
     parser.add_argument("--self-test", type=Path, metavar="REPORT.json", help="Verify bundled runtimes/models without opening the GUI")
     parser.add_argument("--probe", action="store_true", help="Автоматическая проверка транспорта в видимом окне")
     parser.add_argument("--probe-multicam", action="store_true", help="Проверка двух камер на четырёх синтетических частях")
@@ -52,6 +53,9 @@ def main(argv=None):
     if args.self_test:
         from freestyle_video_player.application.self_test import run
         return run(args.self_test)
+    if args.read_check:
+        from freestyle_video_player.workers.read_check import run_read_check
+        return run_read_check(args.media, sys.stdout)
     if args.worker_smoke:
         from freestyle_video_player.workers.probe import run_worker_probe
         try:
