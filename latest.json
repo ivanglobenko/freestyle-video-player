@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "repository": "ivanglobenko/freestyle-video-player",
-  "run_id": 49834427371,
+  "run_id": 49834439018,
   "attempt": 1,
   "source_sha": "49491805c07a1081de621ef502018080c07fed00",
   "phase": "started",
-  "updated_at": "2026-12-16T15:34:38.700188+00:00",
-  "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/49834427371",
+  "updated_at": "2026-12-16T15:34:42.671543+00:00",
+  "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/49834439018",
   "build_conclusion": "in_progress",
   "job_results": {
     "tests": null,
@@ -15,11 +15,11 @@
   },
   "jobs": [
     {
-      "id": 153550850095,
-      "name": "report-start",
+      "id": 153550880396,
+      "name": "platforms",
       "status": "in_progress",
       "conclusion": null,
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/49834427371/job/153550850095",
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/49834439018/job/153550880396",
       "steps": [
         {
           "name": "Set up job",
@@ -28,12 +28,12 @@
         },
         {
           "name": "Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
+          "status": "in_progress",
+          "conclusion": null
         },
         {
-          "name": "Record workflow start for SSH access",
-          "status": "in_progress",
+          "name": "Run python3 - <<'PY'",
+          "status": "pending",
           "conclusion": null
         },
         {
@@ -44,11 +44,11 @@
       ]
     },
     {
-      "id": 153550851095,
+      "id": 153550881466,
       "name": "tests",
       "status": "in_progress",
       "conclusion": null,
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/49834427371/job/153550851095",
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/49834439018/job/153550881466",
       "steps": [
         {
           "name": "Set up job",
@@ -98,20 +98,97 @@
       ]
     },
     {
-      "id": 153550854281,
+      "id": 153550881494,
       "name": "models",
-      "status": "completed",
-      "conclusion": "skipped",
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/49834427371/job/153550854281",
-      "steps": []
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/49834439018/job/153550881494",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v7",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Compute model cache key once for every OS",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/cache@v5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Prepare pinned multilingual Whisper",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install isolated model converter",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "Check detector hashes",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/cache@v5",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/setup-python@v7",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "pending",
+          "conclusion": null
+        }
+      ]
     },
     {
-      "id": 153550855339,
-      "name": "platforms",
-      "status": "completed",
-      "conclusion": "skipped",
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/49834427371/job/153550855339",
-      "steps": []
+      "id": 153550881550,
+      "name": "report-start",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/49834439018/job/153550881550",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Record workflow start for SSH access",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "pending",
+          "conclusion": null
+        }
+      ]
     }
   ],
   "artifacts": []
