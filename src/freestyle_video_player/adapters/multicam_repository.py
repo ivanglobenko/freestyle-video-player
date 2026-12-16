@@ -11,7 +11,7 @@ from uuid import uuid4
 from freestyle_video_player.application.i18n import tr
 from freestyle_video_player.adapters.files import SourceChanged, assert_identity, signature
 from freestyle_video_player.domain.clips import FrameRef, observed_range, rational
-from freestyle_video_player.domain.multicam import validate_project, cut_spans, seconds, track_from_recordings
+from freestyle_video_player.domain.multicam import anchor_span, validate_project, cut_spans, recorded_cameras, seconds, track_from_recordings
 from freestyle_video_player.domain.notes import apply_note_defaults, validate_required_fields
 from freestyle_video_player.domain.processing import ANALYSIS_POLICY, analysis_config
 
@@ -283,12 +283,11 @@ class MulticamRepository:
         clip_id, cut_id, command = uuid4().hex, uuid4().hex, uuid4().hex
         with self.transaction():
             session_id = None
-            for camera_index, camera in enumerate(spans):
-                for index, span in enumerate(camera):
+            for camera in spans:
+                for span in camera:
                     span["source"], session = self._camera_source(span["part"])
-                    if camera_index == index == 0:
-                        session_id = session
-            anchor = spans[0][0]
+                    session_id = session_id or session
+            anchor = anchor_span(spans)
             self.connection.execute("INSERT INTO clips VALUES(?,?,?,?,?,?,?)",
                 (clip_id, session_id, anchor["source"]["id"], 1, "manual", None, now()))
             self.connection.execute("INSERT INTO clip_revisions VALUES(?,?,?,?,?,?,?)",
@@ -367,7 +366,7 @@ class MulticamRepository:
             for camera in spans:
                 for span in camera:
                     span["source"], _ = self._camera_source(span["part"])
-            anchor = spans[0][0]
+            anchor = anchor_span(spans)
             revision = self.connection.execute("SELECT max(revision)+1 FROM clip_revisions WHERE clip_id=?", (clip["id"],)).fetchone()[0]
             self.connection.execute("INSERT INTO clip_revisions VALUES(?,?,?,?,?,?,?)",
                 (clip["id"], revision, pack(observed_span(anchor)), None, "pending", command, now()))
@@ -411,15 +410,17 @@ class MulticamRepository:
         fields = apply_note_defaults(note["fields"], settings)
         validate_required_fields(fields, settings)
         note = dict(note, fields=fields)
-        plans = []
+        plans, cameras = [], len(recorded_cameras(cut["spans"]))
         for camera, spans in enumerate(cut["spans"]):
+            if not spans:
+                continue
             for span in spans:
                 assert_identity(span["source"]["path"], span["source"]["identity"])
             plans.append({"id": uuid4().hex, "schema_version": 2, "kind": "multicam",
                 "profile": "h264-sdr-crf18-aac", "source": spans[0]["source"], "clip": cut["clip"],
                 "note": note, "dictionary": self.dictionary(), "note_settings": settings,
                 "unclassified_trick_folder": str(tr("Без трюка")), "export_root": str(Path(export_root).absolute()),
-                "spans": spans, "pair": {"id": cut["id"], "camera": camera, "cameras": len(cut["spans"]), "begin": cut["begin"],
+                "spans": spans, "pair": {"id": cut["id"], "camera": camera, "cameras": cameras, "begin": cut["begin"],
                                           "end": cut["end"], "timeline": cut["timeline"]}})
         return plans
 

@@ -215,10 +215,6 @@
     "en": "The library is open in another instance. Close it to edit clips.",
     "es": "La biblioteca está abierta en otra instancia. Ciérrela para editar los fragmentos."
   },
-  "В выбранном диапазоне нет непрерывной записи обеих камер. Измените границы фрагмента": {
-    "en": "Both cameras must cover the entire selected range. Adjust the clip boundaries",
-    "es": "Ambas cámaras deben cubrir todo el intervalo seleccionado. Ajuste los límites del fragmento"
-  },
   "В выбранном диапазоне нет непрерывной записи. Измените границы фрагмента": {
     "en": "The selected range has no continuous recording. Change the clip boundaries",
     "es": "El rango seleccionado no tiene una grabación continua. Cambie los límites del fragmento"
@@ -2994,5 +2990,17 @@
   "Сначала откройте запись первой камеры": {
     "en": "Open the first camera recording first",
     "es": "Primero abra la grabación de la primera cámara"
+  },
+  "В выбранном диапазоне нет непрерывной записи ни одной камеры. Измените границы фрагмента": {
+    "en": "Neither camera covers the entire selected range. Adjust the clip boundaries",
+    "es": "Ninguna cámara cubre todo el intervalo seleccionado. Ajuste los límites del fragmento"
+  },
+  "Фрагмент сохранён только с камеры {v0}: другая камера в это время не записывала": {
+    "en": "Clip saved from camera {v0} only: the other camera was not recording then",
+    "es": "Fragmento guardado solo de la cámara {v0}: la otra cámara no grababa en ese momento"
+  },
+  "Только камера {v0}": {
+    "en": "Camera {v0} only",
+    "es": "Solo cámara {v0}"
   }
 }

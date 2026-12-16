@@ -162,6 +162,11 @@ def activity_navigation(project, camera, runs, at):
 
 
 def cut_spans(project, begin, end):
+    """Per camera, the parts covering [begin, end); [] for a camera that does not record all of it.
+
+    A fragment needs one camera recording throughout; a camera that stopped or
+    had not started yet is left out instead of refusing the fragment.
+    """
     begin, end = seconds(begin), seconds(end)
     if end <= begin or end - begin > 86400:
         raise ValueError(tr("Конец должен быть позже начала; фрагмент — не длиннее суток"))
@@ -180,11 +185,21 @@ def cut_spans(project, begin, end):
             spans.append({"part": deepcopy(part), "begin": rational(left - start),
                           "end": rational(right - start), "timeline_start": rational(start)})
             cursor = right
-        if cursor != end:
-            raise ValueError(tr("В выбранном диапазоне нет непрерывной записи обеих камер. Измените границы фрагмента")
-                             if len(project["tracks"]) == 2 else tr("В выбранном диапазоне нет непрерывной записи. Измените границы фрагмента"))
-        result.append(spans)
+        result.append(spans if cursor == end else [])
+    if not any(result):
+        raise ValueError(tr("В выбранном диапазоне нет непрерывной записи ни одной камеры. Измените границы фрагмента")
+                         if len(project["tracks"]) == 2 else tr("В выбранном диапазоне нет непрерывной записи. Измените границы фрагмента"))
     return result
+
+
+def recorded_cameras(spans):
+    """Indexes of the cameras a fragment holds."""
+    return [camera for camera, parts in enumerate(spans) if parts]
+
+
+def anchor_span(spans):
+    """The first span of the first camera the fragment holds."""
+    return next(parts[0] for parts in spans if parts)
 
 
 def clock_text(value, milliseconds=False):

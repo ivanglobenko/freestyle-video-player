@@ -32,8 +32,11 @@ def test_camera_creation_times_and_half_open_part_boundaries():
     spans = cut_spans(value, F(5, 2), F(9, 2))
     assert len(spans[0]) == len(spans[1]) == 2
     assert spans[0][0]["begin"] == [5, 2] and spans[1][1]["end"] == [1, 2]
-    with pytest.raises(ValueError, match="непрерывной"):
-        cut_spans(value, 0, 2)
+    # Camera 2 starts at 1 s: the fragment keeps camera 1 alone.
+    only_first = cut_spans(value, 0, 2)
+    assert len(only_first[0]) == 1 and only_first[1] == []
+    with pytest.raises(ValueError, match="ни одной камеры"):
+        cut_spans(value, -2, 0)
 
 
 def test_real_recording_gaps_are_not_silently_concatenated():
@@ -41,8 +44,8 @@ def test_real_recording_gaps_are_not_silently_concatenated():
     value = project()
     value["tracks"][0] = gap
     assert locate(value, 0, 4) is None
-    with pytest.raises(ValueError, match="непрерывной"):
-        cut_spans(value, 2, 6)
+    only_second = cut_spans(value, 2, 6)
+    assert only_second[0] == [] and only_second[1]
     missing = recording("no-date", date=None)
     with pytest.raises(ValueError, match="время съёмки"):
         track_from_recordings([missing], False)
@@ -385,3 +388,30 @@ def test_retime_moves_both_cameras_keeps_note_and_undo_restores_range(authored_m
             reopened.retime_multicam_cut(cut["id"], [0, 1], [1, 1])
     finally:
         reopened.close()
+
+
+@pytest.mark.media
+def test_fragment_where_one_camera_was_not_recording_keeps_the_other(authored_media, tmp_path):
+    from freestyle_video_player.adapters.library import Library
+    from freestyle_video_player.adapters.export import export_clip
+    value = real_project(authored_media, tmp_path)
+    value["offset"] = [4, 1]  # camera 2 starts 4 s later and ends 4 s later
+    repository = Library(tmp_path / "Library")
+    try:
+        saved = repository.save_multicam_project(value)
+        total = sum(F(*part["duration"]) for part in value["tracks"][0]["parts"])
+        first = repository.create_multicam_cut(saved["id"], saved, F(1, 2), F(3, 2))
+        assert first["spans"][0] and first["spans"][1] == []
+        second = repository.create_multicam_cut(saved["id"], saved, total + 3, total + F(7, 2))
+        assert second["spans"][0] == [] and second["spans"][1]
+        for cut, camera in ((first, 0), (second, 1)):
+            note = repository.note_for_clip(cut["clip"]["id"])
+            repository.edit_note(note["id"], note["revision"], "Луп", {"trick": "Loop"})
+            plan, = repository.prepare_multicam_export([cut["id"]], tmp_path / "exports")
+            assert plan["pair"]["camera"] == camera and plan["pair"]["cameras"] == 1
+            result = export_clip(plan)
+            assert "_cam" not in Path(result["video_path"]).name
+        retimed = repository.retime_multicam_cut(first["id"], [1, 4], [5, 4])
+        assert next(cut for cut in retimed["cuts"] if cut["id"] == first["id"])["spans"][1] == []
+    finally:
+        repository.close()
