@@ -304,3 +304,11 @@ def test_export_preserves_source_audio_timing_with_nonzero_origin(tmp_path):
         assert np.corrcoef(decoded, expected)[0, 1] > .98
     finally:
         repository.close()
+
+
+def test_analysis_decodes_keyframes_only_when_they_fit_the_step(authored_media):
+    from freestyle_video_player.adapters.detection import decoder_threads, keyframes_suffice
+    source = str(authored_media / "offset_lossless.mkv")  # every frame is a keyframe
+    assert keyframes_suffice(source, 0, 1.0)
+    assert not keyframes_suffice(source, 0, 1e-4)
+    assert 2 <= decoder_threads() <= 8
