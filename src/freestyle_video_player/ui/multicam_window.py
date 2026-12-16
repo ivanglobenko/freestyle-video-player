@@ -324,7 +324,7 @@ class MulticamWindow(QWidget):
         self.owner.auto_voice.toggled.connect(self.auto_voice.setChecked)
         row.addWidget(self.auto_voice)
         layout.addWidget(self.clip_controls)
-        self.cuts = QListWidget()
+        self.cuts, self.cut_values = QListWidget(), {}
         self.cuts.setIconSize(QSize(96, 54))
         self.cuts.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.cuts.setMaximumHeight(130)
@@ -627,9 +627,10 @@ class MulticamWindow(QWidget):
                 return True
             from freestyle_video_player.ui.clip_panel import clip_text
             self.cuts.clear()
+            self.cut_values = {}
             for clip in value:
                 item = QListWidgetItem(clip_text(dict(clip, thumbnail_error=not clip["thumbnail_path"]), None))
-                item.setData(Qt.ItemDataRole.UserRole, {"id": clip["id"], "clip": clip})
+                self.keep_cut(item, {"id": clip["id"], "clip": clip})
                 self.cuts.addItem(item)
                 if clip["thumbnail_path"]:
                     self.owner.image_loader.load([clip["thumbnail_path"]], ("legacy_review", clip["id"]))
@@ -780,12 +781,14 @@ class MulticamWindow(QWidget):
             return
         for row in range(self.cuts.count()):
             item = self.cuts.item(row)
-            if item.data(Qt.ItemDataRole.UserRole)["id"] == tag[1]:
+            if self.cut_of(item)["id"] == tag[1]:
                 item.setIcon(QIcon(QPixmap.fromImage(images[0])))
                 break
 
     def add_camera(self):
-        if self.project and self.cameras == 1:
+        if not self.project:
+            self.statusBar().showMessage(tr("Сначала откройте запись первой камеры"))
+        elif self.cameras == 1:
             self.files(False, add_camera=True)
 
     def remove_camera(self):
@@ -801,14 +804,34 @@ class MulticamWindow(QWidget):
         self.pause()
         self.save_project(validate_project(value))
 
+    def busy_reason(self):
+        if self.owner.voice.busy:
+            return tr("Сначала остановите запись голосовой заметки")
+        if self.controller and self.controller.aligning:
+            return tr("Сначала закончите синхронизацию камер")
+        if self.reader.busy:
+            return tr("Дождитесь окончания чтения записей")
+        if self.pending:
+            return tr("Дождитесь завершения текущей операции")
+        return ""
+
     def files(self, fresh=False, add_camera=False):
-        if self.files_dialog or self.busy():
+        if self.files_dialog:
+            # It may be hidden behind the player window: bring it back.
+            self.files_dialog.showNormal()
+            self.files_dialog.raise_()
+            self.files_dialog.activateWindow()
+            return
+        if self.busy():
+            self.statusBar().showMessage(self.busy_reason() or tr("Дождитесь завершения текущей операции"))
             return
         self.pause()
         self.files_dialog = CameraFilesDialog(None if fresh else self.project, self, add_camera=add_camera)
         self.files_dialog.save_requested.connect(self.save_project)
         self.files_dialog.finished.connect(lambda result: setattr(self, "files_dialog", None))
         self.files_dialog.show()
+        self.files_dialog.raise_()
+        self.files_dialog.activateWindow()
 
     def save_project(self, value):
         self._unsaved_project = deepcopy(value)
@@ -855,11 +878,12 @@ class MulticamWindow(QWidget):
             self.submit("state", "save_multicam_state", self.project["id"], {key: self.project[key] for key in ("position", "draft", "primary", "pip", "secondary_visible", "activity_mode")})
 
     def refresh_cuts(self):
-        selected = {item.data(Qt.ItemDataRole.UserRole)["id"] for item in self.cuts.selectedItems()}
+        selected = {self.cut_of(item)["id"] for item in self.cuts.selectedItems()}
         select_first = not self.cuts.count() or bool(selected)
         current = self.cuts.currentItem()
-        current_id = current.data(Qt.ItemDataRole.UserRole)["id"] if current else None
+        current_id = self.cut_of(current)["id"] if current else None
         self.cuts.clear()
+        self.cut_values = {}
         rows = {}
         for cut in self.project.get("cuts", []):
             note = cut["clip"].get("note") or {}
@@ -870,7 +894,7 @@ class MulticamWindow(QWidget):
             if fields.get("athlete") or fields.get("trick"):
                 text += " · " + " / ".join(value for value in (fields.get("athlete"), fields.get("trick")) if value)
             item = QListWidgetItem(text)
-            item.setData(Qt.ItemDataRole.UserRole, cut)
+            self.keep_cut(item, cut)
             self.cuts.addItem(item)
             clip = cut["clip"]
             rows[(clip["id"], clip["current_revision"])] = (cut, item)
@@ -885,15 +909,25 @@ class MulticamWindow(QWidget):
     def selected_cut(self):
         current = self.cuts.currentItem()
         if current and current.isSelected():
-            return current.data(Qt.ItemDataRole.UserRole)
+            return self.cut_of(current)
         items = self.cuts.selectedItems()
         item = items[0] if items else self.cuts.item(0) if self.cuts.count() == 1 else None
-        return item.data(Qt.ItemDataRole.UserRole) if item else None
+        return self.cut_of(item) if item else None
+
+    def keep_cut(self, item, value):
+        # Qt item data cannot hold every Python int (Windows file ids,
+        # nanosecond times), so the list keeps only a key into this dict.
+        key = str(len(self.cut_values))
+        self.cut_values[key] = value
+        item.setData(Qt.ItemDataRole.UserRole, key)
+
+    def cut_of(self, item):
+        return self.cut_values[item.data(Qt.ItemDataRole.UserRole)]
 
     def review_cut(self, item):
         if self.legacy_source:
             return
-        cut = item.data(Qt.ItemDataRole.UserRole)
+        cut = self.cut_of(item)
         self.pause()
         self.controller.set_project(cut["timeline"], seconds(cut["begin"]))
         self.controller.primary(self.stage.primary)
@@ -1030,7 +1064,7 @@ class MulticamWindow(QWidget):
 
     def export(self, *, all_cuts=False):
         ids = ([cut['id'] for cut in (self.project or {}).get('cuts', [])] if all_cuts else
-               [item.data(Qt.ItemDataRole.UserRole)["id"] for item in self.cuts.selectedItems()])
+               [self.cut_of(item)["id"] for item in self.cuts.selectedItems()])
         if not self.project or not ids or self._closing or self.owner.voice.busy or self.owner.processing.export_busy:
             return
         folder = QFileDialog.getExistingDirectory(self, tr("Папка экспорта"), self.owner.processing.settings.get("export_root", ""))

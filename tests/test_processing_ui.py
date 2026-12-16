@@ -43,9 +43,9 @@ def test_export_from_ui_uses_spawn_and_keeps_batch_selection(qapp, authored_medi
         for row in (0, 2):
             item = review.cuts.item(row)
             item.setSelected(True)
-            selected.add(item.data(Qt.ItemDataRole.UserRole)["id"])
+            selected.add(review.cut_of(item)["id"])
         review.refresh_cuts()
-        assert {item.data(Qt.ItemDataRole.UserRole)["id"] for item in review.cuts.selectedItems()} == selected
+        assert {review.cut_of(item)["id"] for item in review.cuts.selectedItems()} == selected
         button.click()
         panel = review.export_panel
         assert panel.isVisible() and "Подготовка" in panel.title.text()

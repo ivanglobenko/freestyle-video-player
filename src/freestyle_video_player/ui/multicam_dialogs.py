@@ -38,6 +38,7 @@ class CameraFilesDialog(QDialog):
         layout.addLayout(form)
         columns = QHBoxLayout()
         self.lists, self.continuous = [], []
+        self.values, self.serial = {}, 0
         for camera in range(2):
             column = QVBoxLayout()
             column.addWidget(QLabel(tr("Камера {v0}").format(v0=camera + 1)))
@@ -102,15 +103,25 @@ class CameraFilesDialog(QDialog):
                 value.update(_pending=False, _error=str(tr("Не удалось определить длительность части записи")) + f": {error}")
                 detail = tr("Ошибка чтения")
             item = QListWidgetItem(f"{Path(value['path']).name} · {detail}")
-            item.setData(Qt.ItemDataRole.UserRole, value)
+            # Keep the values in Python: Qt cannot hold Windows file ids,
+            # nanosecond times and other ints beyond its own integer types.
+            self.serial += 1
+            self.values[self.serial] = value
+            item.setData(Qt.ItemDataRole.UserRole, str(self.serial))
             item.setToolTip(value["path"] + ("\n" + value["_error"] if value.get("_error") else ""))
             rows.append(item)
+        for key in self.keys(camera):
+            self.values.pop(key, None)
         self.lists[camera].clear()
         for item in rows:
             self.lists[camera].addItem(item)
 
+    def keys(self, camera):
+        return [int(self.lists[camera].item(index).data(Qt.ItemDataRole.UserRole))
+                for index in range(self.lists[camera].count())]
+
     def items(self, camera):
-        return [self.lists[camera].item(index).data(Qt.ItemDataRole.UserRole) for index in range(self.lists[camera].count())]
+        return [self.values[key] for key in self.keys(camera)]
 
     def remove_files(self, camera):
         if self.pending:
@@ -233,22 +244,28 @@ class CameraFilesDialog(QDialog):
                 continue
             self.pending.pop(event["token"])
             self.reading.pop(camera, None)
-            if event["kind"] == "camera_files":
-                results = {Path(item["path"]): item for item in event["items"]}
-                errors = {Path(item["path"]): item["message"] for item in event.get("errors", [])}
-                requested = {Path(path) for path in paths}
-                values = [results.get(Path(item["path"]), {**item, "_pending": False,
-                          "_error": errors.get(Path(item["path"])) or str(tr("Не удалось определить длительность части записи"))})
-                          if Path(item["path"]) in requested else item for item in self.items(camera)]
-                if not any(value.get("_pending") for value in values):
-                    dated = all(value.get("recorded_at") is not None for value in values)
-                    values.sort(key=lambda value: ((value["recorded_at"], natural_name(Path(value["path"]).name)) if dated
-                                                  else natural_name(Path(value["path"]).name)))
-                self.apply_items(camera, values)
-            else:
-                self.apply_failure(camera, paths, event["message"])
+            try:
+                self.apply_result(camera, paths, event)
+            except Exception as error:  # never leave the rows "Reading…" for good
+                self.apply_failure(camera, paths, f"{type(error).__name__}: {error}")
         if events:
             self.refresh_status()
+
+    def apply_result(self, camera, paths, event):
+        if event["kind"] == "camera_files":
+            results = {Path(item["path"]): item for item in event["items"]}
+            errors = {Path(item["path"]): item["message"] for item in event.get("errors", [])}
+            requested = {Path(path) for path in paths}
+            values = [results.get(Path(item["path"]), {**item, "_pending": False,
+                      "_error": errors.get(Path(item["path"])) or str(tr("Не удалось определить длительность части записи"))})
+                      if Path(item["path"]) in requested else item for item in self.items(camera)]
+            if not any(value.get("_pending") for value in values):
+                dated = all(value.get("recorded_at") is not None for value in values)
+                values.sort(key=lambda value: ((value["recorded_at"], natural_name(Path(value["path"]).name)) if dated
+                                              else natural_name(Path(value["path"]).name)))
+            self.apply_items(camera, values)
+        else:
+            self.apply_failure(camera, paths, event["message"])
 
     def save(self):
         if not self.ready():
