@@ -5,6 +5,7 @@ from freestyle_video_player.application.i18n import tr
 from fractions import Fraction
 import hashlib
 import json
+import os
 from pathlib import Path
 
 import av
@@ -84,16 +85,52 @@ def display_image(frame, stream):
     return image.rotate(frame.rotation, expand=True) if frame.rotation else image
 
 
+def decoder_threads():
+    """Most cores decode; two stay free so playback stays smooth meanwhile."""
+    return max(2, min(8, (os.cpu_count() or 2) - 2))
+
+
+def keyframes_suffice(path, start, step, seconds=30, gaps=8):
+    """Demux (no decode) the start of the region: True when every keyframe gap fits one sample step."""
+    with av.open(path) as container:
+        stream = container.streams.video[0]
+        origin = Fraction(container.start_time or 0, av.time_base)
+        if start > 0:
+            container.seek(int((origin + Fraction(str(start))) / stream.time_base), stream=stream, backward=True)
+        keys = []
+        for packet in container.demux(stream):
+            if packet.pts is None:
+                continue
+            t = float(packet.pts * packet.time_base - origin)
+            if packet.is_keyframe:
+                keys.append(t)
+                if len(keys) > gaps:
+                    break
+            if keys and t - keys[0] > seconds:
+                break
+    pairs = list(zip(keys, keys[1:]))
+    return len(pairs) >= 2 and all(0 < later - earlier <= step for earlier, later in pairs)
+
+
 def analyze(source, folder, config, start, checkpoint, emit, detector=None):
-    """Sequential decode is explicit analysis only; samples use actual PTS."""
+    """Sequential decode is explicit analysis only; samples use actual PTS.
+
+    The model looks at no more than 4 frames a second, so frames no other
+    frame refers to are never decoded, and when the camera writes keyframes
+    at least once per sample step only keyframes are decoded. Should a later
+    keyframe gap exceed the step, decoding returns to all reference frames.
+    """
     config = analysis_config(config)
     assert_identity(source["path"], source["identity"])
     detector = detector or PresenceDetector(folder)
     step = 1 / config["sample_hz"]
     chunk, covered, next_time = [], float(start), float(start)
+    keys_only = keyframes_suffice(source["path"], start, step)
     with av.open(source["path"]) as container:
         stream = container.streams.video[0]
-        stream.codec_context.thread_count = 2
+        context = stream.codec_context
+        context.thread_count, context.thread_type = decoder_threads(), "AUTO"
+        context.skip_frame = "NONKEY" if keys_only else "NONREF"
         origin = Fraction(container.start_time or 0, av.time_base)
         if start > 2:
             container.seek(int((origin + Fraction(str(start - 2))) / stream.time_base), stream=stream, backward=True)
@@ -105,13 +142,17 @@ def analyze(source, folder, config, start, checkpoint, emit, detector=None):
             t = float(frame.pts * frame.time_base - origin)
             if previous is not None and t < previous:
                 raise ValueError(tr("Разрыв времени: дальнейшее покрытие неизвестно"))
+            if keys_only and previous is not None and t - previous > step:
+                keys_only, context.skip_frame = False, "NONREF"
             previous = t
             if t + 1e-7 < next_time:
                 continue
             covered = max(covered, t)
             score = None if damaged else detector.score(display_image(frame, stream), config["roi"])
             chunk.append({"time": t, "score": score})
-            next_time = t + step
+            # Decoded frames land off the sample grid: keep the grid so the
+            # average rate stays as set, never closer than half a step.
+            next_time = max(next_time + step, t + step / 2)
             if len(chunk) >= 8:
                 assert_identity(source["path"], source["identity"])
                 emit(chunk, covered, "running")

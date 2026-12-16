@@ -22,7 +22,8 @@ from freestyle_video_player.application.multicam_analysis import MulticamAnalysi
 from freestyle_video_player.application.player import Phase, PlayerController
 from freestyle_video_player.domain.clips import rational
 from freestyle_video_player.application.worker_service import WorkerService
-from freestyle_video_player.domain.multicam import activity_navigation, bounds, clock_text, cut_spans, locate, seconds, validate_project
+from freestyle_video_player.domain.multicam import (activity_navigation, bounds, clock_text, cut_spans, locate, recorded_cameras,
+                                                    seconds, validate_project)
 from freestyle_video_player.ui.export_status import ExportStatusPanel
 from freestyle_video_player.ui.localized_widgets import (QCheckBox, QComboBox, QDoubleSpinBox,
     QLabel, QLineEdit, QPushButton, QWidget)
@@ -643,8 +644,10 @@ class MulticamWindow(QWidget):
             self.draft = None
             self.refresh_cuts()
             self.owner.clip_feature.refresh()
-            self.statusBar().showMessage(tr("Парный фрагмент сохранён: два ракурса, одна заметка") if len(value["spans"]) > 1
-                                         else tr("Фрагмент сохранён"))
+            cameras = recorded_cameras(value["spans"])
+            self.statusBar().showMessage(tr("Парный фрагмент сохранён: два ракурса, одна заметка") if len(cameras) > 1
+                                         else tr("Фрагмент сохранён только с камеры {v0}: другая камера в это время не записывала").format(v0=cameras[0] + 1)
+                                         if len(value["spans"]) > 1 else tr("Фрагмент сохранён"))
             if self.auto_voice.isChecked() and self.controller.epoch == purpose[1] and not self._closing:
                 self.record_note(value, purpose[2])
         elif purpose == "delete":
@@ -889,8 +892,11 @@ class MulticamWindow(QWidget):
             note = cut["clip"].get("note") or {}
             fields = note.get("fields", {})
             text = f"{clock_text(cut['begin'], True)} → {clock_text(cut['end'], True)}"
-            if len(cut["spans"]) > 1:
+            cameras = recorded_cameras(cut["spans"])
+            if len(cameras) > 1:
                 text += " · " + str(tr("Два ракурса"))
+            elif len(cut["spans"]) > 1:
+                text += " · " + str(tr("Только камера {v0}")).format(v0=cameras[0] + 1)
             if fields.get("athlete") or fields.get("trick"):
                 text += " · " + " / ".join(value for value in (fields.get("athlete"), fields.get("trick")) if value)
             item = QListWidgetItem(text)

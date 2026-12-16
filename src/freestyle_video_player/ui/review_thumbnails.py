@@ -8,7 +8,7 @@ from PySide6.QtGui import QIcon, QPixmap
 from freestyle_video_player.application.i18n import tr
 from freestyle_video_player.application.worker_service import WorkerService
 from freestyle_video_player.domain.clips import rational
-from freestyle_video_player.domain.multicam import seconds
+from freestyle_video_player.domain.multicam import anchor_span, seconds
 from freestyle_video_player.workers.multicam import multicam_probe_main
 
 
@@ -55,7 +55,7 @@ class ReviewThumbnails(QObject):
         if path:
             self.load_image(path)
             return
-        span = cut["spans"][0][0]
+        span = anchor_span(cut["spans"])
         try:
             if not self.worker or self.worker.reported_dead:
                 if self.worker:
