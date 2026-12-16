@@ -38,6 +38,7 @@ class CameraFilesDialog(QDialog):
         layout.addLayout(form)
         columns = QHBoxLayout()
         self.lists, self.continuous = [], []
+        self.values, self.serial = {}, 0
         for camera in range(2):
             column = QVBoxLayout()
             column.addWidget(QLabel(tr("Камера {v0}").format(v0=camera + 1)))
@@ -102,15 +103,25 @@ class CameraFilesDialog(QDialog):
                 value.update(_pending=False, _error=str(tr("Не удалось определить длительность части записи")) + f": {error}")
                 detail = tr("Ошибка чтения")
             item = QListWidgetItem(f"{Path(value['path']).name} · {detail}")
-            item.setData(Qt.ItemDataRole.UserRole, value)
+            # Keep the values in Python: Qt cannot hold Windows file ids,
+            # nanosecond times and other ints beyond its own integer types.
+            self.serial += 1
+            self.values[self.serial] = value
+            item.setData(Qt.ItemDataRole.UserRole, str(self.serial))
             item.setToolTip(value["path"] + ("\n" + value["_error"] if value.get("_error") else ""))
             rows.append(item)
+        for key in self.keys(camera):
+            self.values.pop(key, None)
         self.lists[camera].clear()
         for item in rows:
             self.lists[camera].addItem(item)
 
+    def keys(self, camera):
+        return [int(self.lists[camera].item(index).data(Qt.ItemDataRole.UserRole))
+                for index in range(self.lists[camera].count())]
+
     def items(self, camera):
-        return [self.lists[camera].item(index).data(Qt.ItemDataRole.UserRole) for index in range(self.lists[camera].count())]
+        return [self.values[key] for key in self.keys(camera)]
 
     def remove_files(self, camera):
         if self.pending:
