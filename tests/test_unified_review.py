@@ -180,12 +180,13 @@ def test_saved_thumbnail_survives_missing_recording_and_failed_thumbnail_retries
     service.executor.submit(service.library.create_multicam_cut, project_id, review.project, [1, 1], [2, 1]).result(5)
     moved = recording.rename(tmp_path / "offline.mkv")
     review.load_project(project_id)
-    pump(qapp, owner, lambda: review.cuts.count() == 2 and "Миниатюра недоступна" in review.cuts.item(0).toolTip())
-    assert review.cuts.item(0).icon().isNull() and not review.cuts.item(1).icon().isNull()
+    # Cards are in recording order: the first card is the first cut, its thumbnail survives.
+    pump(qapp, owner, lambda: review.cuts.count() == 2 and "Миниатюра недоступна" in review.cuts.item(1).toolTip())
+    assert review.cuts.item(1).icon().isNull() and not review.cuts.item(0).icon().isNull()
     assert review.project["cuts"][1]["clip"]["thumbnail_path"] == first_path
     moved.rename(recording)
     review.load_project(project_id)
-    pump(qapp, owner, lambda: not review.cuts.item(0).icon().isNull())
+    pump(qapp, owner, lambda: not review.cuts.item(1).icon().isNull())
     assert len(review.project["cuts"]) == 2
 
 

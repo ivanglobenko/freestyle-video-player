@@ -24,8 +24,14 @@ def with_cuts(qapp, fixture, authored_media, tmp_path, count=3):
     return owner, window, players
 
 
+def card_cut(window, row):
+    """The fragment shown on card ``row`` (cards are in recording order)."""
+    cut_id = window.cut_of(window.cuts.item(row))["id"]
+    return next(cut for cut in window.project["cuts"] if cut["id"] == cut_id)
+
+
 def note_of(window, row):
-    return window.project["cuts"][row]["clip"].get("note") or {}
+    return card_cut(window, row)["clip"].get("note") or {}
 
 
 def service(owner):
@@ -57,7 +63,7 @@ def test_changing_fragment_and_closing_save_and_required_fields_do_not_block(qap
     panel.athlete.setText("Анна")  # no trick: the fragment stays unfilled but the name is kept
     assert panel.unfilled.isVisible()
     QTest.keyClick(panel.athlete, Qt.Key.Key_Return)  # Enter: save and go to the next fragment
-    pump(qapp, owner, lambda: panel.note is not None and panel.note["clip_id"] == window.project["cuts"][1]["clip"]["id"])
+    pump(qapp, owner, lambda: panel.note is not None and panel.note["clip_id"] == card_cut(window, 1)["clip"]["id"])
     pump(qapp, owner, lambda: note_of(window, 0).get("fields", {}).get("athlete") == "Анна")
     assert window.cuts.item(0).data(CARD_ROLE)[3]  # «Заполнить»
     assert panel.title.text() == "Фрагмент 2 из 3" and window.cuts.currentRow() == 1
@@ -80,7 +86,7 @@ def test_description_takes_newlines_and_ctrl_enter_moves_on(qapp, camera_window,
     assert panel.description.toPlainText() == "first\nsecond" and window.cuts.currentRow() == 0
     QTest.keyClick(panel.description, Qt.Key.Key_Return, Qt.KeyboardModifier.ControlModifier)
     pump(qapp, owner, lambda: window.cuts.currentRow() == 1 and panel.note is not None
-         and panel.note["clip_id"] == window.project["cuts"][1]["clip"]["id"])
+         and panel.note["clip_id"] == card_cut(window, 1)["clip"]["id"])
     pump(qapp, owner, lambda: note_of(window, 0).get("fields", {}).get("description") == "first\nsecond")
     panel.previous.click()
     pump(qapp, owner, lambda: window.cuts.currentRow() == 0 and panel.description.toPlainText() == "first\nsecond")
@@ -95,11 +101,11 @@ def test_keys_stay_in_fields_and_esc_closes_panel_before_fullscreen(qapp, camera
     QTest.keyClick(window.stage.cards[0].surface, Qt.Key.Key_E)  # E opens the panel
     panel = window.note_panel
     pump(qapp, owner, lambda: panel.isVisible() and panel.note is not None)
-    begin = list(window.project["cuts"][0]["begin"])
+    begin = list(card_cut(window, 0)["begin"])
     panel.athlete.setFocus()
     QTest.keyClicks(panel.athlete, "Eli io")  # E, I, O and Space are letters here
     assert panel.athlete.text() == "Eli io" and panel.isVisible()
-    assert not window.controller.playing and window.project["cuts"][0]["begin"] == begin and window.draft is None
+    assert not window.controller.playing and card_cut(window, 0)["begin"] == begin and window.draft is None
     QTest.keyClick(panel.athlete, Qt.Key.Key_Escape)
     assert not panel.isVisible() and window.isFullScreen()
     pump(qapp, owner, lambda: note_of(window, 0).get("fields", {}).get("athlete") == "Eli io")

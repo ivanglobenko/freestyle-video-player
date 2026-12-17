@@ -1040,7 +1040,7 @@
     "es": "El fin es anterior al inicio. Avance o cancele la marca de inicio"
   },
   "Конец фрагмента": {
-    "en": "Clip end",
+    "en": "Fragment end",
     "es": "Fin del fragmento"
   },
   "Конец фрагмента раньше начала": {
@@ -1280,7 +1280,7 @@
     "es": "Inicio guardado"
   },
   "Начало фрагмента": {
-    "en": "Clip start",
+    "en": "Fragment start",
     "es": "Inicio del fragmento"
   },
   "Начало: {v0}": {
@@ -3290,5 +3290,13 @@
   "Это последний фрагмент": {
     "en": "This is the last fragment",
     "es": "Este es el último fragmento"
+  },
+  "Вся заметка": {
+    "en": "Whole note",
+    "es": "Nota completa"
+  },
+  "Фрагмент {v0} сохранён: какой трюк?": {
+    "en": "Fragment {v0} saved: which trick?",
+    "es": "Fragmento {v0} guardado: ¿qué truco?"
   }
 }

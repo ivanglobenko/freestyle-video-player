@@ -301,10 +301,26 @@ class NotePanel(QFrame):
         self.title.setText(self.counter())
         self.status.setText(tr("Загружаем заметку…"))
         self.setEnabled(True)
-        self.host.owner.open_note(cut["clip"], parent=self.host)
+        self.request_note()
         note = cut["clip"].get("note")
         if note and note.get("id"):
             self.load(note)
+
+    def request_note(self):
+        """Read the note from the library; the answer arrives through ``load``."""
+        try:
+            self.voice.note_for_clip(self.cut["clip"]["id"])
+        except (RuntimeError, ValueError) as error:
+            self.status.setText(str(error))
+
+    def quick(self, cut, field, value):
+        """Set one field from the after-clip card; saved like any other edit."""
+        self.show_cut(cut)
+        self.applying = True
+        self.set_value(field, value)
+        self.applying = False
+        self.mark(field)
+        self.refresh_chips()
 
     def counter(self):
         cuts = self.host.cuts
@@ -338,7 +354,8 @@ class NotePanel(QFrame):
             return
         fresh = not same or note["revision"] > self.note["revision"]
         self.note = note
-        values = {"text": note.get("edited_text", ""), **note.get("fields", {})}
+        fields = note.get("fields", {})
+        values = {"text": note.get("edited_text", ""), **{name: fields.get(name, "") for name in FIELDS}}
         default = self.voice.note_settings["default_athlete"]
         if (values.get("athlete") or "").strip().casefold() == default.casefold():
             values["athlete"] = ""  # shown as the placeholder; saving fills it in again
@@ -466,7 +483,7 @@ class NotePanel(QFrame):
             self.refuse(event["message"], self.saving_note, self.saving_values)
             if self.note and self.saving_note == self.note["id"]:
                 # Likely a newer revision (a transcription): fetch it, merge, save again.
-                self.host.owner.open_note(self.cut["clip"], parent=self.host)
+                self.request_note()
         elif kind in ("note", "note_saved") and self.note and event["note"]["id"] == self.note["id"]:
             had = self.dirty
             self.load(event["note"])
@@ -488,6 +505,9 @@ class NotePanel(QFrame):
                 chip = Chip(name)
                 chip.clicked.connect(lambda checked=False, value=name, call=callback: call(value))
                 flow.addWidget(chip)
+        card = getattr(self.host, "clip_card", None)
+        if card is not None and card.isVisible():
+            card.fill()
         self.athlete_chips.setVisible(bool(values.get("athletes")))
         self.trick_chips.setVisible(bool(values.get("tricks")))
         self.refresh_chips()

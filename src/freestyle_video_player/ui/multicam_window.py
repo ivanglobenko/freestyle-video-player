@@ -11,7 +11,7 @@ import time
 from uuid import uuid4
 
 from PySide6 import QtWidgets as NativeWidgets
-from PySide6.QtCore import QEvent, QItemSelectionModel, QSize, Qt, QTimer
+from PySide6.QtCore import QEvent, QItemSelectionModel, QPoint, QRect, QSize, Qt, QTimer
 from PySide6.QtGui import QAction, QActionGroup, QIcon, QPixmap, QKeySequence, QShortcut
 from PySide6.QtWidgets import (QApplication, QAbstractItemView, QFileDialog, QHBoxLayout, QInputDialog,
     QListWidget, QListWidgetItem, QMenu, QMessageBox, QSizePolicy, QToolButton, QVBoxLayout)
@@ -33,6 +33,7 @@ from freestyle_video_player.ui.multicam_dialogs import CameraFilesDialog
 from freestyle_video_player.ui.multicam_stage import MulticamStage
 from freestyle_video_player.ui.processing_window import AnalysisDialog
 from freestyle_video_player.ui.voice_window import MicrophoneComboBox
+from freestyle_video_player.ui.fullscreen_overlay import ClipCard, FullscreenBar
 from freestyle_video_player.ui.note_panel import NotePanel
 from freestyle_video_player.ui.review_sources import ReviewSources
 from freestyle_video_player.ui.review_widgets import (CARD_ROLE, ActionButton, ResponsiveRow, TimelineSlider, icon,
@@ -352,6 +353,10 @@ class MulticamWindow(QWidget):
         layout = outer
         self.note_panel = NotePanel(self)
         body.addWidget(self.note_panel)
+        # Fullscreen controls float over the video (see fullscreen_overlay).
+        self.fullscreen_bar = FullscreenBar(self)
+        self.clip_card = ClipCard(self)
+        self._last_cursor, self._bar_until = None, 0.
         self.clip_panel.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         self.transport.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         self.header.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
@@ -833,6 +838,7 @@ class MulticamWindow(QWidget):
             self.statusBar().showMessage(tr("Парный фрагмент сохранён: два ракурса, одна заметка") if len(cameras) > 1
                                          else tr("Фрагмент сохранён только с камеры {v0}: другая камера в это время не записывала").format(v0=cameras[0] + 1)
                                          if len(value["spans"]) > 1 else tr("Фрагмент сохранён"))
+            self.show_clip_card(value)
             if self.auto_voice.isChecked() and self.controller.epoch == purpose[1] and not self._closing:
                 self.record_note(value, purpose[2])
         elif purpose == "delete":
@@ -1122,7 +1128,8 @@ class MulticamWindow(QWidget):
         self.cuts.clear()
         self.cut_values = {}
         rows = {}
-        for cut in self.project.get("cuts", []):
+        # Cards read left to right in recording order, like the marks on the scale.
+        for cut in sorted(self.project.get("cuts", []), key=lambda value: seconds(value["begin"])):
             note = cut["clip"].get("note") or {}
             fields = note.get("fields", {})
             text = f"{clock_text(cut['begin'], True)} → {clock_text(cut['end'], True)}"
@@ -1306,6 +1313,52 @@ class MulticamWindow(QWidget):
         else:
             self.statusBar().showMessage(tr('Выберите фрагмент для заметки'))
 
+    def open_note_for(self, cut):
+        for row in range(self.cuts.count()):
+            if self.cut_of(self.cuts.item(row))["id"] == cut["id"]:
+                self.cuts.setCurrentItem(self.cuts.item(row), QItemSelectionModel.SelectionFlag.ClearAndSelect)
+        self.open_note()
+
+    def quick_note(self, cut, field, value):
+        self.note_panel.quick(cut, field, value)
+
+    def show_clip_card(self, cut):
+        """After a fragment is saved in fullscreen: a short card with frequent tricks, kayakers and the grade."""
+        if not self.isFullScreen() or self.note_panel.isVisible() or self.alignment_view.active:
+            return
+        if not self.note_panel.suggestions.get("tricks"):
+            self.note_panel.voice_request_suggestions()
+        rows = [row for row in range(self.cuts.count()) if self.cut_of(self.cuts.item(row))["id"] == cut["id"]]
+        self.clip_card.show_for(cut, rows[0] + 1 if rows else self.cuts.count())
+        self.update_overlays()
+
+    def update_overlays(self):
+        """Fullscreen: the bottom bar appears on mouse movement and hides after 2.5 s without it."""
+        from PySide6.QtGui import QCursor
+        bar, card = self.fullscreen_bar, self.clip_card
+        allowed = (self.isFullScreen() and not self._closed and not self.alignment_view.active
+                   and not self.note_panel.isVisible())
+        if not allowed:
+            bar.hide()
+            card.dismiss()
+            return
+        now, cursor = time.monotonic(), QCursor.pos()
+        if self._last_cursor is None:
+            self._last_cursor = cursor
+        elif cursor != self._last_cursor:
+            self._last_cursor, self._bar_until = cursor, now + 2.5
+        area = QRect(self.owner.mapToGlobal(QPoint(0, 0)), self.owner.size())
+        if now < self._bar_until or bar.hovered() or card.hovered() or bar.slider.isSliderDown():
+            bar.place(area)
+            bar.sync()
+            if not bar.isVisible():
+                bar.show()
+                bar.raise_()
+        else:
+            bar.hide()
+        if card.isVisible():
+            card.place(area, bar.isVisible())
+
     def toggle_note_panel(self):
         if self.note_panel.isVisible():
             self.note_panel.close_panel()
@@ -1460,6 +1513,11 @@ class MulticamWindow(QWidget):
         if self.controller:
             self._scrub_playing = self.controller.playing
             self.pause()
+
+    def scrub_to(self, value):
+        self.seek(value / 1000)
+        if self.controller and getattr(self, "_scrub_playing", False) and not self.owner.voice.busy:
+            self.controller.play()
 
     def scrub_end(self):
         self.seek(self.slider.value() / 1000)
@@ -1623,6 +1681,9 @@ class MulticamWindow(QWidget):
             return
         fullscreen = self.isFullScreen()
         self.refresh_chrome()
+        from PySide6.QtGui import QCursor
+        self._last_cursor, self._bar_until = QCursor.pos(), 0.  # only the picture until the mouse moves
+        self.update_overlays()
         self.stage.configure(self.stage.primary, self.stage.pip, fullscreen)
         focus_video_surface(self.stage.cards[self.stage.primary].surface)
         self.update_view_bar()
@@ -1690,6 +1751,7 @@ class MulticamWindow(QWidget):
                 self.recording_osd()
                 if self.alignment_view.active:
                     self.alignment_view.refresh()
+                self.update_overlays()
             except (RuntimeError, ValueError, OSError) as error:
                 self.backend_error(str(error))
         self.in_label.setText(("● " + str(tr("Начало: {v0}").format(v0=clock_text(self.draft, True)))) if self.draft is not None else tr("IN не задан"))
@@ -1782,6 +1844,9 @@ class MulticamWindow(QWidget):
         if self.files_dialog:
             self.files_dialog.reject()
         self._closed = True
+        for overlay in (self.fullscreen_bar, self.clip_card):
+            overlay.hide()
+            overlay.deleteLater()
         self.remove_menus()
         self.owner.statusBar().removeWidget(self.export_panel)
         QApplication.instance().removeEventFilter(self)

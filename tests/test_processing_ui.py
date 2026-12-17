@@ -28,7 +28,7 @@ def test_export_from_ui_uses_spawn_and_keeps_batch_selection(qapp, authored_medi
         from note_panel_helpers import fill_note
         for row in (0, 2):
             panel = fill_note(qapp, window, review, row, athlete="Иван", trick="Pan Am")
-            assert panel.note["clip_id"] == review.project["cuts"][row]["clip"]["id"]
+            assert panel.note["clip_id"] == review.cut_of(review.cuts.item(row))["clip"]["id"]
         panel.close_panel()
         review.cuts.clearSelection()
         review.refresh_cuts()
