@@ -78,8 +78,13 @@ class VoiceCoordinator:
     def note_for_clip(self, clip_id):
         return self._submit("show", "note_for_clip", clip_id)
 
-    def save_note(self, note_id, revision, text, fields):
+    def save_note(self, note_id, revision, text, fields, partial=False):
+        if partial:
+            return self._submit("edit", "edit_note", note_id, revision, text, fields, True)
         return self._submit("edit", "edit_note", note_id, revision, text, fields)
+
+    def suggestions(self):
+        return self._submit("suggestions", "note_suggestions")
 
     def save_settings(self, values):
         return self._submit("settings", "save_voice_settings", values)
@@ -201,6 +206,8 @@ class VoiceCoordinator:
             self.note_settings = value
             self.note_settings_customized = True
             self.events.append({"kind": "note_settings", "values": value, "request_id": event["id"]})
+        elif purpose == "suggestions":
+            self.events.append({"kind": "note_suggestions", "values": value, "request_id": event["id"]})
         elif purpose in ("show", "edit"):
             self.clips.refresh()
             self.events.append({"kind": "note_open" if purpose == "show" else "note_saved", "note": value, "request_id": event["id"]})

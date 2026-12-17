@@ -113,6 +113,25 @@ class NoteRepository:
             raise ValueError(tr("Некорректный путь записи"))
         return expected
 
+    def note_suggestions(self, limit=12):
+        """Frequent athletes and tricks of this library's saved notes, then dictionary tricks."""
+        athletes, tricks = {}, {}
+        default = self.note_settings()["default_athlete"].casefold()
+        rows = self.connection.execute(
+            "SELECT n.fields_json FROM notes n JOIN clips c ON c.id=n.clip_id WHERE c.deleted_at IS NULL "
+            "ORDER BY n.updated_at DESC LIMIT 5000").fetchall()
+        for (packed,) in rows:
+            fields = json.loads(packed)
+            for counts, value in ((athletes, fields.get("athlete", "")), (tricks, fields.get("trick", ""))):
+                value = " ".join(str(value).split())
+                if value and not (counts is athletes and value.casefold() == default):
+                    counts[value] = counts.get(value, 0) + 1
+        ranked = lambda counts: [name for name, _ in sorted(counts.items(), key=lambda item: -item[1])]
+        names = [entry["name"] for entry in self.dictionary()["entries"]]
+        frequent = ranked(tricks)
+        frequent += [name for name in names if name.casefold() not in {value.casefold() for value in frequent}]
+        return {"athletes": ranked(athletes)[:limit], "tricks": frequent[:limit], "dictionary": names}
+
     def note_for_clip(self, clip_id):
         row = self.connection.execute("SELECT id FROM notes WHERE clip_id=? ORDER BY created_at DESC LIMIT 1", (clip_id,)).fetchone()
         return self.note(row[0]) if row else self.prepare_note(clip_id, recording=False)
@@ -194,7 +213,9 @@ class NoteRepository:
                 self.fail_note(row[0], str(error))
         self.interrupt_stt()
 
-    def edit_note(self, note_id, expected_revision, text, fields):
+    def edit_note(self, note_id, expected_revision, text, fields, partial=False):
+        """Save a manual edit. ``partial`` (the side panel's autosave) keeps an
+        unfinished note: required fields are checked again at export."""
         note = self.note(note_id)
         if note["revision"] != expected_revision:
             raise ValueError(tr("Заметка изменилась. Текст в редакторе сохранён; обновите версию перед повтором"))
@@ -203,7 +224,8 @@ class NoteRepository:
         clean = {key: str(fields.get(key, ""))[:10000] for key in ("athlete", "trick", "direction", "description", "rating")}
         clean["athlete"], clean["trick"] = clean["athlete"].strip(), clean["trick"].strip()
         clean = apply_note_defaults(clean, self.note_settings())
-        validate_required_fields(clean, self.note_settings())
+        if not partial:
+            validate_required_fields(clean, self.note_settings())
         if clean["direction"] not in ("", "left", "right") or clean["rating"] not in ("", "good", "bad"):
             raise ValueError(tr("Неизвестная метка"))
         clean["origin"] = "manual"

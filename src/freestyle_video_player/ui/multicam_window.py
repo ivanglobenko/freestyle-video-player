@@ -33,6 +33,7 @@ from freestyle_video_player.ui.multicam_dialogs import CameraFilesDialog
 from freestyle_video_player.ui.multicam_stage import MulticamStage
 from freestyle_video_player.ui.processing_window import AnalysisDialog
 from freestyle_video_player.ui.voice_window import MicrophoneComboBox
+from freestyle_video_player.ui.note_panel import NotePanel
 from freestyle_video_player.ui.review_sources import ReviewSources
 from freestyle_video_player.ui.review_widgets import (CARD_ROLE, ActionButton, ResponsiveRow, TimelineSlider, icon,
                                                       setup_card_strip)
@@ -147,6 +148,7 @@ class MulticamWindow(QWidget):
         self._build()
         self.cuts.itemSelectionChanged.connect(self.refresh_export_controls)
         self.cuts.itemSelectionChanged.connect(self.update_markers)
+        self.cuts.itemSelectionChanged.connect(self.sync_note_panel)
         self.refresh_export_controls()
         self.update_camera_controls()
         QApplication.instance().installEventFilter(self)
@@ -209,6 +211,17 @@ class MulticamWindow(QWidget):
         self.alignment_view = AlignmentView(self)
         self.alignment_view.finished.connect(self.finish_alignment)
         self.alignment_view.primary_changed.connect(self.alignment_primary)
+        # Everything below the top bar: the video column and the note panel on its right.
+        body = QHBoxLayout()
+        body.setContentsMargins(0, 0, 0, 0)
+        body.setSpacing(0)
+        column_widget = QWidget(self)
+        column = QVBoxLayout(column_widget)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(0)
+        body.addWidget(column_widget, 1)
+        layout.addLayout(body, 1)
+        outer, layout = layout, column
         layout.addWidget(self.alignment_view.top)
         # 3. Video.
         self.stage = MulticamStage()
@@ -336,6 +349,9 @@ class MulticamWindow(QWidget):
         delete_key.activated.connect(self.delete_selected)
         self.clip_panel.layout().addWidget(self.cuts)
         layout.addWidget(self.clip_panel)
+        layout = outer
+        self.note_panel = NotePanel(self)
+        body.addWidget(self.note_panel)
         self.clip_panel.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         self.transport.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         self.header.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
@@ -543,7 +559,7 @@ class MulticamWindow(QWidget):
             'retro_30': lambda: self.retro.setValue(30), 'toggle_secondary': self.secondary.toggle,
             'open': self.owner.choose_file,
             "voice_stop": lambda: self.owner.voice.stop(), "voice_cancel": lambda: self.owner.voice.stop("cancel"),
-            "voice_record": self.record_selected}
+            "voice_record": self.record_selected, "note_panel": self.toggle_note_panel}
         self._shortcut_keys = {}
         for action, callback in self._shortcut_callbacks.items():
             key = self.bindings.get(action)
@@ -604,6 +620,14 @@ class MulticamWindow(QWidget):
             event.accept()
             if event.type() == QEvent.Type.KeyPress:
                 self.finish_alignment(False)
+            return True
+        if (self.note_panel.isVisible() and event.type() in (QEvent.Type.ShortcutOverride, QEvent.Type.KeyPress)
+                and isinstance(watched, NativeWidgets.QWidget) and watched.window() is self.window()
+                and event.key() == Qt.Key.Key_Escape and not event.modifiers()):
+            # Esc closes the note panel first and only then leaves fullscreen.
+            event.accept()
+            if event.type() == QEvent.Type.KeyPress:
+                self.note_panel.close_panel()
             return True
         if (not self._closed and event.type() in (QEvent.Type.ShortcutOverride, QEvent.Type.KeyPress)
                 and isinstance(watched, NativeWidgets.QWidget) and watched.window() is self.window() and self.isVisible()):
@@ -726,6 +750,8 @@ class MulticamWindow(QWidget):
             dialog = self.owner._note_dialog
             if isinstance(purpose, tuple) and purpose[0] == "retime" and dialog and dialog.cut and dialog.cut["id"] == purpose[1]:
                 dialog.cut_retimed(None, event["error"])
+            if isinstance(purpose, tuple) and purpose[0] == "retime":
+                self.note_panel.cut_retimed(None, event["error"])
             if purpose in ("save", "state"):
                 self._failed_save = True
                 self.retry_save.show()
@@ -822,6 +848,7 @@ class MulticamWindow(QWidget):
             dialog = self.owner._note_dialog
             if dialog and dialog.cut and dialog.cut["id"] == purpose[1]:
                 dialog.cut_retimed(cut)
+            self.note_panel.cut_retimed(cut)
         if self._closing and not self.pending:
             QTimer.singleShot(0, self.close)
         return True
@@ -1080,6 +1107,14 @@ class MulticamWindow(QWidget):
             self.submit("state", "save_multicam_state", self.project["id"], {key: self.project[key] for key in ("position", "draft", "primary", "pip", "secondary_visible", "activity_mode")})
 
     def refresh_cuts(self):
+        self._rebuilding_cuts = True
+        try:
+            self._refresh_cuts()
+        finally:
+            self._rebuilding_cuts = False
+        self.sync_note_panel()
+
+    def _refresh_cuts(self):
         selected = {self.cut_of(item)["id"] for item in self.cuts.selectedItems()}
         select_first = not self.cuts.count() or bool(selected)
         current = self.cuts.currentItem()
@@ -1174,6 +1209,9 @@ class MulticamWindow(QWidget):
         self.statusBar().showMessage(tr("Просмотр сохранённого совмещения фрагмента"))
 
     def mark_in(self):
+        if self.note_panel.isVisible() and self.note_panel.cut and self.controller:
+            self.note_panel.set_bound("begin", seconds(self.controller.position))
+            return
         if not self.can_mark():
             return
         self.restore_activity_speed()
@@ -1192,6 +1230,9 @@ class MulticamWindow(QWidget):
                     and not self._closing and not self.owner.voice.busy and not self.controller.error)
 
     def mark_out(self):
+        if self.note_panel.isVisible() and self.note_panel.cut and self.controller:
+            self.note_panel.set_bound("end", seconds(self.controller.position))
+            return
         if self.draft is not None:
             self.create_cut(self.draft, rational(seconds(self.controller.position)))
 
@@ -1255,11 +1296,56 @@ class MulticamWindow(QWidget):
 
     def open_note(self):
         cut = self.selected_cut()
-        if cut:
+        if cut and not self.legacy_source:
+            self.pause()
+            self.note_panel.open_for(cut)
+            self.note_panel_opened()
+        elif cut:
             self.pause()
             self.owner.open_note(cut["clip"], parent=self)
         else:
             self.statusBar().showMessage(tr('Выберите фрагмент для заметки'))
+
+    def toggle_note_panel(self):
+        if self.note_panel.isVisible():
+            self.note_panel.close_panel()
+        else:
+            self.open_note()
+
+    def note_panel_opened(self):
+        self.refresh_chrome()
+        field = self.note_panel.athlete if not self.note_panel.athlete.text() else self.note_panel.trick
+        field.setFocus(Qt.FocusReason.OtherFocusReason)
+
+    def note_panel_closed(self):
+        self.refresh_chrome()
+        focus_video_surface(self.stage.cards[self.stage.primary].surface)
+
+    def sync_note_panel(self):
+        """The open panel follows the selected card."""
+        if getattr(self, "_rebuilding_cuts", False) or not hasattr(self, "note_panel"):
+            return
+        panel = self.note_panel
+        if not panel.isVisible():
+            return
+        ids = {cut["id"] for cut in (self.project or {}).get("cuts", [])}
+        if panel.cut and panel.cut["id"] not in ids:
+            panel.cut_removed(ids)
+            return
+        cut = self.selected_cut()
+        if cut:
+            panel.show_cut(cut)
+        panel.title.setText(panel.counter()) if panel.cut else None
+
+    def focus_cut(self, row):
+        """Select a card and show its start (the note panel's previous / next)."""
+        item = self.cuts.item(row)
+        self.cuts.setCurrentItem(item, QItemSelectionModel.SelectionFlag.ClearAndSelect)
+        self.cuts.scrollToItem(item)
+        cut = self.cut_of(item)
+        if self.controller and not self.legacy_source:
+            self.pause()
+            self.seek(float(seconds(cut["begin"])))
 
     def record_selected(self):
         cut = self.selected_cut()
@@ -1277,6 +1363,7 @@ class MulticamWindow(QWidget):
             self.statusBar().showMessage(str(error))
 
     def consume_voice(self, event):
+        self.note_panel.consume(event)
         if event["kind"] in ("voice_state", "voice_message", "voice_error"):
             self.voice_status.setText(event["message"])
             self.statusBar().showMessage(event["message"])
@@ -1519,8 +1606,16 @@ class MulticamWindow(QWidget):
     def refresh_chrome(self):
         """Show the review controls that fit the window state; none while aligning cameras."""
         fullscreen, aligning = self.isFullScreen(), self.alignment_view.active
+        notes = self.note_panel.isVisible() and not aligning
         for widget in self.chrome:
-            widget.setVisible(not fullscreen and not aligning)
+            # With the note panel open in fullscreen, the transport and the cards return under the video.
+            widget.setVisible(not aligning and (not fullscreen or notes and widget is not self.header))
+        self.clip_controls.setVisible(not fullscreen)
+        for name in ("note", "record", "delete"):
+            # The panel has its own dictation, deletion and close buttons.
+            self.action_buttons[name].setVisible(not notes and (name != "record" or not self.owner.voice.busy))
+        self.note_panel.refresh_mode()
+        self.clip_controls.fit()
         self.update_camera_controls()
 
     def window_state_changed(self):
@@ -1609,13 +1704,18 @@ class MulticamWindow(QWidget):
             play.setIcon(icon("pause" if playing else "play", theme.ACCENT_TEXT))
         self.out_button.setEnabled(self.can_mark() and self.draft is not None)
         self.microphone.setEnabled(not self.owner.voice.busy)
-        recording = bool(self.owner.voice.busy)
-        if self.action_buttons["record"].isHidden() != recording:
-            # While a voice note is recorded, «Завершить» and «Отменить» take its place.
-            self.action_buttons["record"].setVisible(not recording)
-            self.action_buttons["voice_stop"].setVisible(recording)
-            self.action_buttons["voice_cancel"].setVisible(recording)
+        recording, notes = bool(self.owner.voice.busy), self.note_panel.isVisible()
+        state = (recording, notes)
+        if getattr(self, "_record_buttons", None) != state:
+            # While a voice note is recorded, «Завершить» and «Отменить» take the place of «Надиктовать»;
+            # with the note panel open they are in the panel.
+            self._record_buttons = state
+            self.action_buttons["record"].setVisible(not recording and not notes)
+            self.action_buttons["voice_stop"].setVisible(recording and not notes)
+            self.action_buttons["voice_cancel"].setVisible(recording and not notes)
             self.clip_controls.fit()
+        if notes:
+            self.note_panel.refresh_record()
 
         self.update_view_bar()
         self.refresh_export_controls()
@@ -1660,6 +1760,7 @@ class MulticamWindow(QWidget):
             self.owner.voice.stop("close")
         if self.alignment_view.active:
             self.finish_alignment(False)
+        self.note_panel.flush()
         if not self._closing:
             self.pause()
             self._closing = True

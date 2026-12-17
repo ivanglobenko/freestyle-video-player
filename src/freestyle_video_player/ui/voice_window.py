@@ -395,6 +395,9 @@ class VoiceWindowMixin:
                 parent = pending[0] if pending else (multicam or self)
                 if parent is not self and (parent is not multicam or parent._closing):
                     continue
+                if parent is multicam and not multicam.legacy_source:
+                    multicam.note_panel.load(event["note"])  # the review window edits notes in its side panel
+                    continue
                 if self._note_dialog:
                     self.raise_note_dialog(self._note_dialog)
                     continue

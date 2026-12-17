@@ -266,10 +266,10 @@ def test_common_note_owner_and_voice_resume_ignore_later_manual_transport(qapp, 
     window.create_cut([1, 4], [3, 4])
     pump(qapp, owner, lambda: window.cuts.count() == 1 and not window.pending)
     window.open_note()
-    pump(qapp, owner, lambda: owner._note_dialog is not None)
-    assert owner._note_dialog.parentWidget() is window
-    owner._note_dialog.close()
-    pump(qapp, owner, lambda: owner._note_dialog is None)
+    pump(qapp, owner, lambda: window.note_panel.note is not None)
+    assert window.note_panel.isVisible() and owner._note_dialog is None
+    window.note_panel.close_panel()
+    assert not window.note_panel.isVisible()
     recorded = []
     monkeypatch.setattr(owner, "begin_voice", lambda clip, lease: recorded.append((clip, lease)))
     cut = window.project["cuts"][0]

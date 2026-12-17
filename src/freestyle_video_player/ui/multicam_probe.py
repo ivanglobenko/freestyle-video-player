@@ -83,7 +83,7 @@ class MulticamProbe(QObject):
              and Path(self.window.project["cuts"][0]["clip"]["thumbnail_path"]).is_file()),
             ("optional_note_fields", self.note_settings, lambda: not self.window.pending),
             ('note_editor_fullscreen', self.single_fullscreen, lambda: self.window.isFullScreen() and not self.window.view_bar.isVisible()),
-            ('open_paired_note_editor', lambda: self.window.action_buttons["note"].click(), self.note_opened),
+            ('open_paired_note_editor', self.window.toggle_note_panel, self.note_opened),
             ('save_paired_note', self.save_note, self.note_saved),
             ("spawn_two_camera_export", self.export, self.exported),
             ('restore_secondary_preview', lambda: self.key(self.window.stage.cards[0].surface, Qt.Key.Key_2,
@@ -415,18 +415,18 @@ class MulticamProbe(QObject):
         return True
 
     def note_opened(self):
-        dialog = self.owner._note_dialog
-        return bool(dialog and dialog.isVisible() and dialog.parentWidget() is self.window)
+        panel = self.window.note_panel
+        return bool(panel.isVisible() and panel.note is not None)
 
     def save_note(self):
-        dialog = self.owner._note_dialog
-        dialog.text.setPlainText('Shared note from two-camera editor')
-        dialog.trick.setText('Pan Am')
-        dialog.save()
+        panel = self.window.note_panel
+        panel.text.setPlainText('Shared note from two-camera editor')
+        panel.trick.setText('Pan Am')
+        panel.close_panel()  # closing saves
 
     def note_saved(self):
         note = self.window.project['cuts'][0]['clip'].get('note') or {}
-        return self.owner._note_dialog is None and note.get('edited_text') == 'Shared note from two-camera editor'
+        return not self.window.note_panel.isVisible() and note.get('edited_text') == 'Shared note from two-camera editor'
 
     def export(self):
         cut = self.window.project["cuts"][0]

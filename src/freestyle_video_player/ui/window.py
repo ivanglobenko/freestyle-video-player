@@ -43,6 +43,7 @@ ACTION_NAMES.update(CLIP_ACTION_NAMES)
 ACTION_NAMES.update(VOICE_ACTION_NAMES)
 ACTION_NAMES.update({"next_file": tr("Следующая запись"), "previous_file": tr("Предыдущая запись")})
 ACTION_NAMES['toggle_secondary'] = tr('Второй ракурс (две камеры)')
+ACTION_NAMES['note_panel'] = tr('Панель заметки')
 
 INPUT_WIDGETS = (NativeWidgets.QLineEdit, NativeWidgets.QTextEdit, NativeWidgets.QPlainTextEdit, QAbstractSpinBox, NativeWidgets.QComboBox)
 
@@ -585,7 +586,7 @@ class PlayerWindow(ModelsWindowMixin, OnboardingWindowMixin, FullscreenWindowMix
         self._shortcuts = []
         for name, key in self.bindings.items():
             # The review area handles every action while it is shown.
-            if not key or name == 'toggle_secondary' or self._multicam_window:
+            if not key or name in ('toggle_secondary', 'note_panel') or self._multicam_window:
                 continue
             shortcut = QShortcut(QKeySequence(key), self)
             shortcut.setAutoRepeat(name in ("back", "forward", "step_back", "step_forward"))

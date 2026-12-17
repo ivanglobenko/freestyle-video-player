@@ -252,41 +252,42 @@ def test_note_dialog_moves_fragment_time_and_deletes_fragment(qapp, unified, aut
     pump(qapp, owner, lambda: review.cuts.count() == 1 and not review.pending)
     cut_id = review.project["cuts"][0]["id"]
 
-    review.cuts.setCurrentRow(0)
-    review.action_buttons["note"].click()
-    pump(qapp, owner, lambda: owner._note_dialog is not None)
-    dialog = owner._note_dialog
-    assert dialog.cut["id"] == cut_id and dialog.cut_begin.text() == "00:00:00.400"
-    dialog.cut_begin.setText("0,2")
-    dialog.cut_end.setText("0:01.5")
+    from note_panel_helpers import open_panel
+    panel = open_panel(qapp, owner, review, 0)
+    assert panel.cut["id"] == cut_id and panel.begin.text() == "00:00:00.400"
+    panel.begin.setText("0,2")
+    panel.end.setText("0:01.5")
     pump(qapp, owner, review.can_mark)
-    dialog.apply_time.click()
-    pump(qapp, owner, lambda: dialog.cut_request is None and not review.pending)
-    assert dialog.status.text() == "Время фрагмента изменено"
+    panel.retime_from_fields("end")
+    pump(qapp, owner, lambda: panel.retime_request is None and not review.pending)
+    assert panel.status.text() == "Время фрагмента изменено"
     cut, = review.project["cuts"]
-    assert (cut["begin"], cut["end"]) == ([1, 5], [3, 2]) and dialog.cut_end.text() == "00:00:01.500"
+    assert (cut["begin"], cut["end"]) == ([1, 5], [3, 2]) and panel.end.text() == "00:00:01.500"
     assert review.cuts.item(0).text().startswith("00:00:00.200 → 00:00:01.500")
 
-    dialog.cut_begin.setText("00:00:02")
-    dialog.apply_time.click()
-    assert "позже начала" in dialog.status.text() and dialog.cut_request is None
+    panel.begin.setText("00:00:02")
+    panel.retime_from_fields("begin")
+    assert "позже начала" in panel.status.text() and panel.retime_request is None
 
+    # With the panel open, I moves the fragment's start to the current frame.
     review.seek(.8)
     settle(review.controller, review.ports)
-    dialog.cut_begin.setText("")
-    next(button for button in dialog.findChildren(type(dialog.apply_time)) if button.text() == "Сейчас").click()
-    assert dialog.cut_begin.text() == "00:00:00.800"
+    pump(qapp, owner, review.can_mark)
+    review.mark_in()
+    pump(qapp, owner, lambda: panel.retime_request is None and not review.pending)
+    assert panel.begin.text() == "00:00:00.800" and review.draft is None
+    assert review.project["cuts"][0]["begin"] == [4, 5]
 
     monkeypatch.setattr(QMessageBox, "question", lambda *args: QMessageBox.StandardButton.Yes)
     pump(qapp, owner, review.can_mark)
-    dialog.delete_cut.click()
-    pump(qapp, owner, lambda: owner._note_dialog is None and review.cuts.count() == 0 and not review.pending)
+    panel.delete()  # «Ещё → Удалить фрагмент с заметкой…»
+    pump(qapp, owner, lambda: not panel.isVisible() and review.cuts.count() == 0 and not review.pending)
     review.undo()
     pump(qapp, owner, lambda: review.cuts.count() == 1 and not review.pending)
     review.undo()
     pump(qapp, owner, lambda: not review.pending)
     cut, = review.project["cuts"]
-    assert (cut["begin"], cut["end"]) == ([2, 5], [6, 5])
+    assert (cut["begin"], cut["end"]) == ([1, 5], [3, 2])
 
 
 @pytest.mark.qt

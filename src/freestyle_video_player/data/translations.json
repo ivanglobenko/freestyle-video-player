@@ -3186,5 +3186,109 @@
   "Строка «Сейчас: …» в том же меню объясняет паузу: например, участок ещё не проверен или начат фрагмент.": {
     "en": "The «Now: …» line in the same menu explains a pause: for example, the part is not checked yet or a fragment was started.",
     "es": "La línea «Ahora: …» del mismo menú explica la pausa: por ejemplo, la parte aún no se ha revisado o se ha empezado un fragmento."
+  },
+  "Ещё": {
+    "en": "More",
+    "es": "Más"
+  },
+  "Загружаем заметку…": {
+    "en": "Loading the note…",
+    "es": "Cargando la nota…"
+  },
+  "Закрыть заметку": {
+    "en": "Close the note",
+    "es": "Cerrar la nota"
+  },
+  "Заметка другого фрагмента не сохранена: {v0}": {
+    "en": "The note of another fragment was not saved: {v0}",
+    "es": "La nota de otro fragmento no se guardó: {v0}"
+  },
+  "Заполнить поля из текста": {
+    "en": "Fill fields from the text",
+    "es": "Rellenar campos desde el texto"
+  },
+  "К видео": {
+    "en": "Back to video",
+    "es": "Volver al vídeo"
+  },
+  "Конец — текущий кадр": {
+    "en": "End at the current frame",
+    "es": "Fin en el fotograma actual"
+  },
+  "Л": {
+    "en": "L",
+    "es": "I"
+  },
+  "Начало — текущий кадр": {
+    "en": "Start at the current frame",
+    "es": "Inicio en el fotograma actual"
+  },
+  "Не заполнено: {v0}": {
+    "en": "Not filled in: {v0}",
+    "es": "Sin completar: {v0}"
+  },
+  "Описание": {
+    "en": "Description",
+    "es": "Descripción"
+  },
+  "Оценка": {
+    "en": "Grade",
+    "es": "Valoración"
+  },
+  "П": {
+    "en": "R",
+    "es": "D"
+  },
+  "Панель заметки": {
+    "en": "Note panel",
+    "es": "Panel de notas"
+  },
+  "Поля заполнены из текста": {
+    "en": "Fields filled from the text",
+    "es": "Campos rellenados desde el texto"
+  },
+  "Предыдущий фрагмент": {
+    "en": "Previous fragment",
+    "es": "Fragmento anterior"
+  },
+  "Следующий фрагмент": {
+    "en": "Next fragment",
+    "es": "Siguiente fragmento"
+  },
+  "Сохранено": {
+    "en": "Saved",
+    "es": "Guardado"
+  },
+  "Сохраняется автоматически": {
+    "en": "Saved automatically",
+    "es": "Se guarda automáticamente"
+  },
+  "Сторона": {
+    "en": "Side",
+    "es": "Lado"
+  },
+  "Текст заметки": {
+    "en": "Note text",
+    "es": "Texto de la nota"
+  },
+  "Удалить фрагмент с заметкой…": {
+    "en": "Delete the fragment with its note…",
+    "es": "Eliminar el fragmento con su nota…"
+  },
+  "Фрагмент": {
+    "en": "Fragment",
+    "es": "Fragmento"
+  },
+  "Фрагмент {v0} из {v1}": {
+    "en": "Fragment {v0} of {v1}",
+    "es": "Fragmento {v0} de {v1}"
+  },
+  "Это первый фрагмент": {
+    "en": "This is the first fragment",
+    "es": "Este es el primer fragmento"
+  },
+  "Это последний фрагмент": {
+    "en": "This is the last fragment",
+    "es": "Este es el último fragmento"
   }
 }

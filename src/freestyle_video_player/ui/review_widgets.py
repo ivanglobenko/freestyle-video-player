@@ -9,7 +9,8 @@ from PySide6.QtWidgets import (QHBoxLayout, QListView, QListWidget, QSizePolicy,
                                QStyledItemDelegate, QStyleOptionSlider, QToolButton)
 
 from freestyle_video_player.ui import theme
-from freestyle_video_player.ui.localized_widgets import QWidget
+from freestyle_video_player.application.i18n import Text
+from freestyle_video_player.ui.localized_widgets import QWidget, remember
 
 # 24×24 outline icons; "currentColor" is replaced by the requested colour.
 ICONS = {
@@ -105,7 +106,9 @@ class ActionButton(QToolButton):
         self.refresh_icon()
 
     def setText(self, value):
-        super().setText(value)
+        if isinstance(value, Text):
+            remember(self, "setText", value)  # re-rendered on a language switch
+        super().setText(str(value))
         self.update_tooltip()
         self.apply_padding()
 

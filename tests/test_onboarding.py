@@ -120,22 +120,22 @@ def test_settings_dialog_controls_manual_validation_and_default_name(qapp, autho
         pump(qapp, window, review.can_mark)
         review.mark_out()
         pump(qapp, window, lambda: review.cuts.count() == 1 and not review.pending)
-        review.action_buttons["note"].click()
-        pump(qapp, window, lambda: window._note_dialog is not None)
-        dialog = window._note_dialog
-        assert "необязательно" in dialog.trick_label.text()
-        assert dialog.description_label.text() == "Описание *"
-        assert dialog.athlete.text() == "Гость"
-        dialog.save()
-        assert not dialog.saving and "Укажите описание" in dialog.status.text()
-        dialog.athlete.clear()
-        dialog.description.setPlainText("Хороший вылет")
-        dialog.save()
-        pump(qapp, window, lambda: window._note_dialog is None and not window.voice.requests)
-        review.action_buttons["note"].click()
-        pump(qapp, window, lambda: window._note_dialog is not None)
-        assert window._note_dialog.athlete.text() == "Гость"
-        assert window._note_dialog.trick.text() == ""
-        window._note_dialog.reject()
+        from note_panel_helpers import open_panel, save_panel
+        panel = open_panel(qapp, window, review)
+        assert panel.trick_label.text() == "Трюк"
+        assert panel.description_label.text() == "Описание *"
+        # The default name is the field's placeholder; saving fills it in.
+        assert panel.athlete.text() == "" and "Гость" in panel.athlete.placeholderText()
+        assert panel.unfilled.isVisible() and "описание" in panel.unfilled.text()
+        panel.description.setPlainText("Хороший вылет")
+        save_panel(qapp, window, panel)
+        assert not panel.unfilled.isVisible()
+        panel.close_panel()
+        pump(qapp, window, lambda: not window.voice.requests)
+        panel = open_panel(qapp, window, review)
+        assert panel.athlete.text() == "" and "Гость" in panel.athlete.placeholderText()
+        assert review.project["cuts"][0]["clip"]["note"]["fields"]["athlete"] == "Гость"
+        assert panel.trick.text() == ""
+        panel.close_panel()
     finally:
         finish(qapp, window)
