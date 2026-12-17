@@ -11,7 +11,7 @@ import time
 from uuid import uuid4
 
 from PySide6 import QtWidgets as NativeWidgets
-from PySide6.QtCore import QEvent, QItemSelectionModel, QPoint, QSize, Qt, QTimer
+from PySide6.QtCore import QEvent, QItemSelectionModel, QSize, Qt, QTimer
 from PySide6.QtGui import QIcon, QPixmap, QKeySequence, QShortcut
 from PySide6.QtWidgets import (QApplication, QAbstractItemView, QAbstractSpinBox, QFileDialog,
     QHBoxLayout, QListWidget, QListWidgetItem, QMenu, QMessageBox, QSlider, QVBoxLayout)
@@ -27,7 +27,8 @@ from freestyle_video_player.domain.multicam import (activity_navigation, bounds,
 from freestyle_video_player.ui.export_status import ExportStatusPanel
 from freestyle_video_player.ui.localized_widgets import (QCheckBox, QComboBox, QDoubleSpinBox,
     QLabel, QLineEdit, QPushButton, QWidget)
-from freestyle_video_player.ui.multicam_dialogs import CameraAlignmentDialog, CameraFilesDialog
+from freestyle_video_player.ui.alignment_view import AlignmentView
+from freestyle_video_player.ui.multicam_dialogs import CameraFilesDialog
 from freestyle_video_player.ui.multicam_stage import MulticamStage
 from freestyle_video_player.ui.processing_window import AnalysisDialog
 from freestyle_video_player.ui.voice_window import MicrophoneComboBox
@@ -104,7 +105,8 @@ class MulticamWindow(QWidget):
         self._native_failed = False
         self.project, self.controller = None, None
         self.ports, self.pending, self.shortcuts = [], {}, []
-        self.files_dialog = self.alignment_dialog = None
+        self.files_dialog = None
+        self._alignment_view_state = None
         self.draft = None
         self._closed = self._closing = self._close_saved = self._close_parent = False
         self._failed_save = False
@@ -209,10 +211,15 @@ class MulticamWindow(QWidget):
         self.fullscreen_view_button.clicked.connect(self.toggle_fullscreen)
         views.addWidget(self.fullscreen_view_button)
         layout.addWidget(self.view_bar)
+        self.alignment_view = AlignmentView(self)
+        self.alignment_view.finished.connect(self.finish_alignment)
+        self.alignment_view.primary_changed.connect(self.alignment_primary)
+        layout.addWidget(self.alignment_view.top)
         self.stage = MulticamStage()
         self.stage.double_clicked.connect(lambda: self.double_click("qt"))
         self.stage.pip_changed.connect(self.pip_changed)
         layout.addWidget(self.stage, 1)
+        layout.addWidget(self.alignment_view.bottom)
         self.transport = QWidget()
         row = QHBoxLayout(self.transport)
         row.setContentsMargins(0, 0, 0, 0)
@@ -244,12 +251,6 @@ class MulticamWindow(QWidget):
         self.view_controls = QWidget()
         row = QHBoxLayout(self.view_controls)
         row.setContentsMargins(0, 0, 0, 0)
-        row.addWidget(QLabel(tr("Основная камера и звук")))
-        self.primary = QComboBox()
-        for camera in range(2):
-            self.primary.addItem(tr("Камера {v0}").format(v0=camera + 1), camera)
-        self.primary.activated.connect(self.change_primary)
-        row.addWidget(self.primary)
         self.secondary = QCheckBox(tr('Показывать второй ракурс'))
         self.secondary.setChecked(True)
         self.secondary.toggled.connect(self.change_secondary)
@@ -450,6 +451,13 @@ class MulticamWindow(QWidget):
             self.statusBar().showMessage(str(error))
 
     def eventFilter(self, watched, event):
+        if (self.alignment_view.active and event.type() in (QEvent.Type.ShortcutOverride, QEvent.Type.KeyPress)
+                and isinstance(watched, NativeWidgets.QWidget) and watched.window() is self.window()
+                and event.key() == Qt.Key.Key_Escape):
+            event.accept()
+            if event.type() == QEvent.Type.KeyPress:
+                self.finish_alignment(False)
+            return True
         if (not self._closed and event.type() in (QEvent.Type.ShortcutOverride, QEvent.Type.KeyPress)
                 and isinstance(watched, NativeWidgets.QWidget) and watched.window() is self.window() and self.isVisible()):
             key = QKeySequence(event.keyCombination()).toString(QKeySequence.SequenceFormat.PortableText)
@@ -674,7 +682,6 @@ class MulticamWindow(QWidget):
         self.project = project
         self.thumbnails.errors.clear()
         self.draft = project.get("draft")
-        self.primary.setCurrentIndex(project.get("primary", 0))
         self.secondary.blockSignals(True)
         self.secondary.setChecked(project.get('secondary_visible', True))
         self.secondary.blockSignals(False)
@@ -698,9 +705,10 @@ class MulticamWindow(QWidget):
     def update_camera_controls(self):
         """Two-camera controls appear only once a second camera is added."""
         two = self.cameras == 2
+        aligning = self.alignment_view.active
         for widget in (self.one_view, self.two_views, self.single_gpu, self.view_controls,
                        self.align_button, self.remove_camera_button):
-            widget.setVisible(two and not self.isFullScreen() if widget is self.view_controls else two)
+            widget.setVisible(two and not self.isFullScreen() and not aligning if widget is self.view_controls else two)
         self.add_camera_button.setVisible(not two)
         self.add_camera_button.setEnabled(self.project is not None)
         self.files_button.setText(tr("Файлы камер…") if two else tr("Части записи…"))
@@ -847,27 +855,52 @@ class MulticamWindow(QWidget):
             self.save_state()
 
     def alignment(self):
-        if not self.project or not self.controller or self.pending or self.owner.voice.busy or self.alignment_dialog:
+        """«Совместить камеры»: both cameras side by side in this window, each with its own controls."""
+        if (not self.project or self.cameras != 2 or not self.controller or self.alignment_view.active
+                or self.files_dialog or self._closing):
             return
+        if self.busy():
+            self.statusBar().showMessage(self.busy_reason() or tr("Дождитесь завершения текущей операции"))
+            return
+        if self.isFullScreen():
+            self.toggle_fullscreen()
         self.pause()
-        self.stage.configure(self.stage.primary, self.stage.pip, secondary_visible=True)
-        self.alignment_dialog = CameraAlignmentDialog(self.controller, self)
-        self.alignment_dialog.aligned.connect(self.save_project)
-        self.alignment_dialog.finished.connect(self.alignment_finished)
-        self.alignment_dialog.show()
-        # Leave the camera images visible while operating the two timelines.
-        area = self.screen().availableGeometry()
-        dialog = self.alignment_dialog
-        point = self.stage.mapToGlobal(QPoint(0, self.stage.height() + 4))
-        dialog.move(max(area.left(), min(point.x(), area.right() - dialog.width() + 1)),
-                    max(area.top(), min(point.y(), area.bottom() - dialog.height() + 1)))
+        self._alignment_view_state = (self.stage.primary, self.secondary.isChecked())
+        self.controller.begin_alignment()
+        self.stage.configure(self.stage.primary, self.stage.pip, False, secondary_visible=True)
+        self.alignment_view.start(self.controller, self.stage.primary)
+        self.refresh_chrome()
 
-    def alignment_finished(self, result):
-        self.alignment_dialog = None
-        # Cancelling restores timing; view choices made while aligning remain.
-        self.controller.primary(self.stage.primary)
-        self.controller.show_secondary(self.secondary.isChecked())
-        self.stage.configure(self.stage.primary, self.stage.pip, secondary_visible=self.secondary.isChecked())
+    def alignment_primary(self, camera):
+        if self.alignment_view.active:
+            self.stage.configure(camera, self.stage.pip)
+            self.controller.primary(camera)
+
+    def finish_alignment(self, apply):
+        """Apply saves the new offset (only when the cameras moved apart) and the primary camera.
+
+        Cancel, Esc and ✕ bring back the previous offset, position, primary camera and view.
+        """
+        if not self.alignment_view.active:
+            return
+        primary, secondary = self._alignment_view_state
+        if apply:
+            project = self.controller.align_current(self.alignment_view.primary())
+            if project is None:
+                self.statusBar().showMessage(tr("Дождитесь кадров обеих камер"))
+                return
+            primary = project["primary"]
+        else:
+            self.controller.cancel_alignment()
+        self.alignment_view.stop()
+        self._alignment_view_state = None
+        self.stage.configure(primary, self.stage.pip, secondary_visible=secondary)
+        self.controller.primary(primary)
+        self.controller.show_secondary(secondary)
+        self.refresh_chrome()
+        if apply:
+            self.save_project(project)
+        focus_video_surface(self.stage.cards[self.stage.primary].surface)
 
     def save_state(self):
         if not self.project or not self.controller or self._closed or "state" in self.pending.values():
@@ -1287,15 +1320,22 @@ class MulticamWindow(QWidget):
     def toggle_fullscreen(self):
         self.owner.toggle_fullscreen()
 
+    def refresh_chrome(self):
+        """Show the review controls that fit the window state; none while aligning cameras."""
+        fullscreen, aligning = self.isFullScreen(), self.alignment_view.active
+        for widget in self.chrome:
+            widget.setVisible(not fullscreen and not aligning
+                              and (widget is not self.export_panel or self.export_panel._last is not None))
+        self.view_bar.setVisible(not aligning)
+        self.layout().setContentsMargins(*(0, 0, 0, 0) if fullscreen or aligning else (9, 9, 9, 9))
+        self.update_camera_controls()
+
     def window_state_changed(self):
         if not hasattr(self, "chrome") or self._closed:
             return
         fullscreen = self.isFullScreen()
-        for widget in self.chrome:
-            widget.setVisible(not fullscreen and (widget is not self.export_panel or self.export_panel._last is not None))
-        self.layout().setContentsMargins(*(0, 0, 0, 0) if fullscreen else (9, 9, 9, 9))
+        self.refresh_chrome()
         self.stage.configure(self.stage.primary, self.stage.pip, fullscreen)
-        self.update_camera_controls()
         focus_video_surface(self.stage.cards[self.stage.primary].surface)
         self.update_view_bar()
 
@@ -1361,6 +1401,8 @@ class MulticamWindow(QWidget):
                     else:
                         self.statusBar().showMessage(self.controller.error)
                 self.recording_osd()
+                if self.alignment_view.active:
+                    self.alignment_view.refresh()
             except (RuntimeError, ValueError, OSError) as error:
                 self.backend_error(str(error))
         self.in_label.setText(tr("Начало: {v0}").format(v0=clock_text(self.draft, True)) if self.draft is not None else tr("IN не задан"))
@@ -1408,6 +1450,8 @@ class MulticamWindow(QWidget):
             return
         if self.owner.voice.busy:
             self.owner.voice.stop("close")
+        if self.alignment_view.active:
+            self.finish_alignment(False)
         if not self._closing:
             self.pause()
             self._closing = True
@@ -1426,9 +1470,8 @@ class MulticamWindow(QWidget):
         if self.pending or self.owner.voice.busy or self._failed_save:
             event.ignore()
             return
-        for dialog in (self.files_dialog, self.alignment_dialog):
-            if dialog:
-                dialog.reject()
+        if self.files_dialog:
+            self.files_dialog.reject()
         self._closed = True
         QApplication.instance().removeEventFilter(self)
         self.timer.stop()

@@ -64,9 +64,9 @@ class MulticamProbe(QObject):
             ("native_secondary_double_click_enter", lambda: self.double_click(1),
              lambda: self.window.isFullScreen() and time.monotonic() - self.click_at >= .6),
             ("leave_fullscreen", lambda: self.key(self.window.stage.cards[0].surface, Qt.Key.Key_Escape), lambda: not self.window.isFullScreen()),
-            ('duration_preset_hotkey', lambda: self.key(self.window.primary, Qt.Key.Key_2, Qt.KeyboardModifier.ControlModifier),
+            ('duration_preset_hotkey', lambda: self.key(self.window.speed, Qt.Key.Key_2, Qt.KeyboardModifier.ControlModifier),
              lambda: self.window.retro.value() == 20 and self.window.secondary.isChecked()),
-            ('hide_secondary_preview', lambda: self.key(self.window.primary, Qt.Key.Key_2,
+            ('hide_secondary_preview', lambda: self.key(self.window.speed, Qt.Key.Key_2,
                 Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier),
              lambda: self.settled() and not self.window.stage.cards[1].isVisible()),
             ('single_regular_player_output', lambda: self.window.single_gpu.setChecked(True), self.single_output_ready),
@@ -179,7 +179,7 @@ class MulticamProbe(QObject):
         self.key(self.window.speed, Qt.Key.Key_Space)
 
     def pause(self):
-        self.key(self.window.primary, Qt.Key.Key_Space)
+        self.key(self.window.speed, Qt.Key.Key_Space)
         self.pause_observed = False
 
     def key(self, widget, key, modifiers=Qt.KeyboardModifier.NoModifier):
@@ -192,7 +192,7 @@ class MulticamProbe(QObject):
 
     def seek_key(self, key, delta):
         self.key_target = self.window.controller.position + delta
-        self.key(self.window.primary, key)
+        self.key(self.window.speed, key)
 
     def seek_key_ready(self):
         return self.settled() and abs(self.window.controller.position - self.key_target) < .06
@@ -212,10 +212,10 @@ class MulticamProbe(QObject):
 
     def manual_previews(self):
         self.window.alignment()
-        dialog = self.window.alignment_dialog
-        dialog.sliders[0].setValue(1520)
-        dialog.sliders[1].setValue(720)
-        dialog.flush_scrubs()
+        view = self.window.alignment_view
+        view.sliders[0].setValue(1520)
+        view.sliders[1].setValue(720)
+        view.flush_scrubs()
 
     def alignment_ready(self):
         controller = self.window.controller
@@ -223,7 +223,7 @@ class MulticamProbe(QObject):
                 and all(c.can_control and c.state.phase.value != "seeking" for c in controller.controllers))
 
     def save_alignment(self):
-        self.window.alignment_dialog.align()
+        self.window.finish_alignment(True)
         value = self.window.controller.project
         if abs(float(seconds(value["offset"])) - .8) > .04:
             raise ValueError("Native matching-frame alignment did not preserve the selected camera positions")

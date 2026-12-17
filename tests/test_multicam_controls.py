@@ -72,7 +72,6 @@ def test_single_output_switch_preserves_position_draft_and_play_intent(qapp, cam
     assert calls[-2][0] is not None and calls[-1][0] is None
     settle(window.controller, players[-2:])
     assert window.controller.controllers[0].state.desired_playing
-    window.primary.setCurrentIndex(1)
     window.change_primary(1)
     window.sync_output_mode()
     settle(window.controller, players[-2:])

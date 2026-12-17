@@ -117,6 +117,36 @@ def locate(project, camera, at):
     return None
 
 
+def camera_length(project, camera):
+    """Camera time where the camera's last part ends."""
+    last = project["tracks"][camera]["parts"][-1]
+    return seconds(last["start"]) + seconds(last["duration"])
+
+
+def frame_length(part):
+    rate = seconds(part.get("rate", [25, 1]))
+    return 1 / rate if rate > 0 else Fraction(1, 25)
+
+
+def nearest_camera_time(project, camera, elapsed):
+    """The camera time of the nearest existing frame: ``elapsed`` itself when recorded.
+
+    Before the first part it is the first frame, after the last part (or in a
+    gap between parts) the closest part edge, keeping one frame inside it.
+    """
+    elapsed = seconds(elapsed)
+    best = None
+    for part in project["tracks"][camera]["parts"]:
+        start, duration = seconds(part["start"]), seconds(part["duration"])
+        last = start + max(Fraction(0), duration - frame_length(part))
+        value = min(max(elapsed, start), last)
+        if start <= elapsed < start + duration:
+            return elapsed
+        if best is None or abs(value - elapsed) < abs(best - elapsed):
+            best = value
+    return best
+
+
 def camera_time(project, camera, part_index, local):
     return (seconds(project["tracks"][camera]["parts"][part_index]["start"]) + seconds(local)
             + (seconds(project["offset"]) if camera else 0))

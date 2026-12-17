@@ -3002,5 +3002,61 @@
   "Только камера {v0}": {
     "en": "Camera {v0} only",
     "es": "Solo cámara {v0}"
+  },
+  "Время камеры {v0}": {
+    "en": "Camera {v0} time",
+    "es": "Tiempo de la cámara {v0}"
+  },
+  "Время камеры: введите и нажмите Enter или перейдите к другому полю": {
+    "en": "Camera time: type it and press Enter or move to another field",
+    "es": "Tiempo de la cámara: escríbalo y pulse Intro o pase a otro campo"
+  },
+  "Двигать обе камеры вместе": {
+    "en": "Move both cameras together",
+    "es": "Mover ambas cámaras a la vez"
+  },
+  "Дождитесь кадров обеих камер": {
+    "en": "Wait for frames from both cameras",
+    "es": "Espere a los fotogramas de ambas cámaras"
+  },
+  "Закрыть без изменений (Esc)": {
+    "en": "Close without changes (Esc)",
+    "es": "Cerrar sin cambios (Esc)"
+  },
+  "Играть": {
+    "en": "Play",
+    "es": "Reproducir"
+  },
+  "Кадр вперёд": {
+    "en": "Next frame",
+    "es": "Fotograma siguiente"
+  },
+  "Кадр назад": {
+    "en": "Previous frame",
+    "es": "Fotograma anterior"
+  },
+  "Найдите один и тот же момент на обеих камерах": {
+    "en": "Find the same moment on both cameras",
+    "es": "Busque el mismo momento en ambas cámaras"
+  },
+  "Основная камера: её звук слышен, по ней идёт общий отсчёт": {
+    "en": "Main camera: its sound is heard and it drives the shared clock",
+    "es": "Cámara principal: se oye su sonido y marca el tiempo común"
+  },
+  "Основная, звук с неё": {
+    "en": "Main, sound from it",
+    "es": "Principal, con su sonido"
+  },
+  "Перемотка, шаг и воспроизведение сдвигают обе камеры на одно и то же время": {
+    "en": "Seeking, stepping and playback move both cameras by the same amount of time",
+    "es": "Avanzar, retroceder y reproducir mueven ambas cámaras el mismo tiempo"
+  },
+  "Совместить по этим кадрам": {
+    "en": "Align on these frames",
+    "es": "Alinear con estos fotogramas"
+  },
+  "часть {v0} из {v1}": {
+    "en": "part {v0} of {v1}",
+    "es": "parte {v0} de {v1}"
   }
 }

@@ -74,7 +74,7 @@ def test_hidden_camera_is_paused_and_does_not_block_loading_or_shared_seeks():
 
 @pytest.mark.qt
 def test_alignment_sliders_handle_ten_minute_offset_and_independent_part_seeks(qapp):
-    from freestyle_video_player.ui.multicam_dialogs import CameraAlignmentDialog
+    from freestyle_video_player.ui.alignment_view import AlignmentView
     from freestyle_video_player.domain.multicam import seconds
     value = project()
     for track in value['tracks']:
@@ -98,30 +98,39 @@ def test_alignment_sliders_handle_ten_minute_offset_and_independent_part_seeks(q
         raise AssertionError('Alignment did not settle')
     controller.set_project(value, at=650)
     ready()
-    dialog = CameraAlignmentDialog(controller)
-    dialog.show()
+    controller.begin_alignment()
+    view = AlignmentView()
+    view.start(controller, 0)
     try:
         qapp.processEvents()
-        dialog.sliders[0].setValue(750000)
-        dialog.sliders[1].setValue(150000)
-        dialog.flush_scrubs()
-        controller.tick()
-        dialog.refresh()
-        assert '00:12:30' in dialog.fields[0].text()
-        assert '00:02:30' in dialog.fields[1].text()
+        view.sliders[0].setValue(750000)
+        view.sliders[1].setValue(150000)
+        assert '00:12:30' in view.fields[0].text()
+        assert '00:02:30' in view.fields[1].text()
+        view.flush_scrubs()
         ready()
-        dialog.refresh()
+        view.refresh()
         assert controller.elapsed(0) == 750 and controller.elapsed(1) == 150
-        assert '00:12:30' in dialog.actual[0].text()
-        dialog.jump(1, 60)
+        assert '00:12:30' in view.fields[0].text()
+        assert 'часть 2 из 2' in view.files[0].text()
+        view.press(1, 60)
         ready()
         assert controller.elapsed(1) == 210 and controller.elapsed(0) == 750
-        dialog.jump(1, -60)
+        view.press(1, -60)
         ready()
-        dialog.align()
-        assert seconds(controller.project['offset']) == 600
+        # Typed time applies on Enter or leaving the field; there is no «Показать».
+        view.fields[1].setText('00:02:40')
+        view.fields[1].editingFinished.emit()
+        ready()
+        assert controller.elapsed(1) == 160
+        view.fields[1].setText('00:02:30')
+        view.fields[1].editingFinished.emit()
+        ready()
+        view.refresh()
+        assert view.apply.isEnabled() and '00:10:00' in view.shift.text()
+        assert seconds(controller.align_current(view.primary())['offset']) == 600
     finally:
-        dialog.reject()
+        view.stop()
 
 
 def test_multicam_reuses_ordinary_analysis_without_changing_active_tokens(library, authored_media, tmp_path):
@@ -176,12 +185,11 @@ def test_hidden_view_keeps_paired_cut_and_persists_visibility(qapp, camera_windo
     assert not window.secondary.isChecked() and not window.stage.cards[1].isVisible()
     window.alignment()
     settle(window.controller, players[3:])
-    assert window.stage.cards[1].isVisible()
-    window.secondary.setChecked(True)
-    window.alignment_dialog.reject()
-    assert window.controller.project['secondary_visible'] is True
-    assert window.stage.cards[1].isVisible()
-    window.secondary.setChecked(False)
+    assert window.stage.cards[1].isVisible() and not window.transport.isVisible()
+    # Cancel brings back the previous view: one camera.
+    window.finish_alignment(False)
+    assert window.controller.project['secondary_visible'] is False
+    assert not window.stage.cards[1].isVisible() and window.transport.isVisible()
     window.toggle_fullscreen()
     qapp.processEvents()
     assert not window.stage.cards[1].isVisible()

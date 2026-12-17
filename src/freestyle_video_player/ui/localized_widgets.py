@@ -131,7 +131,8 @@ class LocalizedMixin:
 
 
 for _name in ("QLabel", "QPushButton", "QCheckBox", "QComboBox", "QDialog", "QMainWindow", "QWidget", "QFrame",
-              "QLineEdit", "QPlainTextEdit", "QTextEdit", "QMenu", "QMenuBar", "QDockWidget", "QDoubleSpinBox", "QDialogButtonBox", "QStatusBar", "QProgressBar", "QToolButton"):
+              "QLineEdit", "QPlainTextEdit", "QTextEdit", "QMenu", "QMenuBar", "QDockWidget", "QDoubleSpinBox", "QDialogButtonBox", "QStatusBar", "QProgressBar", "QToolButton",
+              "QRadioButton", "QScrollArea"):
     globals()[_name] = type(_name, (LocalizedMixin, getattr(QtWidgets, _name)), {"__module__": __name__})
 
 
