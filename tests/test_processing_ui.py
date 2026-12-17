@@ -37,8 +37,8 @@ def test_export_from_ui_uses_spawn_and_keeps_batch_selection(qapp, authored_medi
             pump(qapp, window, lambda: window._note_dialog is None)
         review.cuts.clearSelection()
         review.refresh_cuts()
-        button = review.action_buttons["export"]
-        assert not button.isEnabled() and review.export_all_button.isEnabled()
+        button = review.export_selected_action  # «Экспорт…» opens a menu with these actions
+        assert not button.isEnabled() and review.export_all_action.isEnabled()
         selected = set()
         for row in (0, 2):
             item = review.cuts.item(row)
@@ -46,11 +46,11 @@ def test_export_from_ui_uses_spawn_and_keeps_batch_selection(qapp, authored_medi
             selected.add(review.cut_of(item)["id"])
         review.refresh_cuts()
         assert {review.cut_of(item)["id"] for item in review.cuts.selectedItems()} == selected
-        button.click()
+        button.trigger()
         panel = review.export_panel
         assert panel.isVisible() and "Подготовка" in panel.title.text()
         assert panel.progress.maximum() == 0 and not button.isEnabled()
-        assert not review.export_all_button.isEnabled()
+        assert not review.export_all_action.isEnabled()
         pump(qapp, window, lambda: not window.processing.export_busy, timeout=30)
         assert window.processing.export_progress.state == "complete", window.processing.export_progress.errors
         pump(qapp, window, lambda: panel.progress.value() == 100)

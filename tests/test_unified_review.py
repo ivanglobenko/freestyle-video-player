@@ -51,8 +51,8 @@ def test_recording_opens_as_one_camera_session_then_second_camera_is_added(qapp,
     owner.open_videos([first])
     pump(qapp, owner, lambda: opened(review))
     assert review.cameras == 1 and review.project["name"] == "training.mkv"
-    assert review.add_camera_button.isVisible() and review.files_button.text() == "Части записи…"
-    assert not review.align_button.isVisible() and not review.view_controls.isVisible() and not review.two_views.isVisible()
+    assert review.two_views.isVisible() and review.files_button.text() == "Выбрать файлы…"
+    assert not review.align_button.isVisible() and not review.remove_camera_button.isVisible()
     settle(review.controller, review.ports)
     assert review.controller.preview_cameras == (0,)
 
@@ -86,20 +86,19 @@ def test_recording_opens_as_one_camera_session_then_second_camera_is_added(qapp,
     second = tmp_path / "camera-2.mkv"
     shutil.copyfile(authored_media / "cfr25_lossless.mkv", second)
     owner.voice.state = "preparing"  # busy: the button explains instead of doing nothing
-    review.add_camera_button.click()
+    review.two_views.click()
     assert review.files_dialog is None and "голосовой заметки" in review.statusBar().currentMessage()
     owner.voice.state = "idle"
-    review.add_camera_button.click()
+    review.two_views.click()
     dialog = review.files_dialog
-    review.add_camera_button.click()  # a second click reuses the open dialog
+    review.two_views.click()  # a second click reuses the open dialog
     assert review.files_dialog is dialog
     dialog.add_paths(1, [second])
     pump(qapp, owner, lambda: not dialog.pending)
     dialog.auto.setChecked(False)
     dialog.buttons.button(QDialogButtonBox.StandardButton.Save).click()
     pump(qapp, owner, lambda: review.cameras == 2 and not review.pending)
-    assert review.align_button.isVisible() and review.view_controls.isVisible() and not review.add_camera_button.isVisible()
-    assert review.files_button.text() == "Файлы камер…"
+    assert review.align_button.isVisible() and review.remove_camera_button.isVisible() and review.two_views.isChecked()
     assert len(review.project["cuts"]) == 1 and len(review.project["cuts"][0]["spans"]) == 1
     two_camera_id = review.project["id"]
 
@@ -121,7 +120,7 @@ def test_recording_opens_as_one_camera_session_then_second_camera_is_added(qapp,
     export_root.mkdir()
     monkeypatch.setattr(QFileDialog, "getExistingDirectory", lambda *args: str(export_root))
     review.cuts.clearSelection()
-    review.export_all_button.click()
+    review.export_all_action.trigger()
     pump(qapp, owner, lambda: len(list(export_root.rglob("*.mp4"))) == 3 and not owner.processing.export_busy, timeout=60)
     outputs = [path.stem for path in export_root.rglob("*.mp4")]
     assert sum("_cam1" in name for name in outputs) == sum("_cam2" in name for name in outputs) == 1
@@ -156,7 +155,8 @@ def test_shortcuts_and_menu_actions_reach_the_review_area(qapp, unified):
         dialog.go(3)
         assert review.in_button.property("tourTarget") and review.retro_button.property("tourTarget")
         dialog.go(0)
-        assert review.sessions.property("tourTarget") and owner.open_button.property("tourTarget")
+        # The sessions list moved to «Файл → Недавние записи»; the tour points at the visible buttons.
+        assert review.files_button.property("tourTarget") and review.two_views.property("tourTarget")
     finally:
         dialog.reject()
     QTest.keyClick(review.sessions, Qt.Key.Key_Space)
@@ -226,7 +226,7 @@ def test_relink_camera_part_preserves_saved_pair_and_export(qapp, unified, autho
     exports = tmp_path / "verified"
     exports.mkdir()
     monkeypatch.setattr(QFileDialog, "getExistingDirectory", lambda *args: str(exports))
-    review.export_all_button.click()
+    review.export_all_action.trigger()
     pump(qapp, owner, lambda: owner.processing.export_progress and not owner.processing.export_busy, timeout=30)
     assert owner.processing.export_progress.state == "complete", owner.processing.export_progress.errors
     assert len(list(exports.rglob("*.mp4"))) == 2

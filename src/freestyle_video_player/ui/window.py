@@ -18,6 +18,7 @@ from freestyle_video_player.adapters.mpv import MpvPlayer
 from freestyle_video_player.application.diagnostics import Diagnostics
 from freestyle_video_player.application.player import Phase, PlayerController, PlayerEvent
 from freestyle_video_player.application.settings import DEFAULT_SHORTCUTS, SettingsStore
+from freestyle_video_player.ui.theme import STYLE
 from freestyle_video_player.ui.clip_window import CLIP_ACTION_NAMES, ClipWindowMixin
 from freestyle_video_player.ui.playlist_window import PlaylistWindowMixin
 from freestyle_video_player.ui.voice_window import VOICE_ACTION_NAMES, VoiceWindowMixin
@@ -139,42 +140,6 @@ class ShortcutDialog(QDialog):
         self.accept()
 
 
-STYLE = """
-QMainWindow, QDialog { background: #141a22; color: #edf2f7; }
-QWidget { font-family: 'Segoe UI', sans-serif; font-size: 13px; color: #edf2f7; }
-QLabel#brand { color: #71d8c0; font-size: 25px; font-weight: 700; letter-spacing: 3px; }
-QLabel#muted, QLabel#file { color: #9cabbc; }
-QLabel#messageTitle { font-size: 22px; font-weight: 600; }
-QLabel#messageDetail { color: #a9b6c6; font-size: 14px; }
-QFrame#screen { background: #090d12; border: 1px solid #293544; border-radius: 10px; }
-QFrame#video { background: black; border: none; }
-QPushButton { background: #253140; border: 1px solid #344456; border-radius: 7px; padding: 10px 16px; }
-QPushButton:hover { background: #334458; }
-QPushButton:disabled { color: #637184; background: #1b2430; border-color: #293544; }
-QPushButton#primary { background: #59c9ad; color: #10221e; border: none; font-weight: 600; }
-QPushButton#primary:hover { background: #7adbc3; }
-QPushButton#play { min-width: 118px; background: #edf2f7; color: #17202a; font-weight: 600; }
-QPushButton#play:disabled { background: #253140; color: #637184; }
-QSlider::groove:horizontal { height: 5px; background: #344456; border-radius: 2px; }
-QSlider::sub-page:horizontal { background: #59c9ad; border-radius: 2px; }
-QSlider::handle:horizontal { background: #d9f8ee; border: none; width: 13px; margin: -4px 0; border-radius: 6px; }
-QComboBox, QKeySequenceEdit, QDoubleSpinBox { background: #253140; color: #edf2f7; border: 1px solid #344456; padding: 8px; border-radius: 5px; }
-QComboBox QAbstractItemView { background: #253140; color: #edf2f7; }
-QLineEdit, QPlainTextEdit, QTableWidget { background: #1b2531; color: #edf2f7; border: 1px solid #344456; border-radius: 5px; padding: 6px; selection-background-color: #35665b; }
-QWidget#shortcutContents, QWidget#shortcutViewport { background: #141a22; }
-QScrollArea#shortcutScroll { background: #141a22; border: 1px solid #344456; }
-QHeaderView::section { background: #253140; color: #edf2f7; padding: 6px; border: none; }
-QProgressBar { background: #253140; border: 1px solid #344456; border-radius: 3px; max-height: 12px; }
-QProgressBar::chunk { background: #59c9ad; border-radius: 2px; }
-QMenuBar { background: #141a22; color: #a9b6c6; }
-QMenu { background: #253140; color: #edf2f7; padding: 6px; }
-QMenu::item:selected { background: #334458; }
-QListWidget { background:#141a22; border:1px solid #344456; }
-QListWidget::item { padding:6px; }
-QListWidget::item:selected { background:#253b42; }
-QStatusBar { background: #10161e; color: #9cabbc; }
-QWidget[tourTarget="true"], QPushButton#primary[tourTarget="true"] { border: 2px solid #71d8c0; border-radius: 5px; }
-"""
 
 
 class PlayerWindow(ModelsWindowMixin, OnboardingWindowMixin, FullscreenWindowMixin, ProcessingWindowMixin, VoiceWindowMixin, PlaylistWindowMixin, ClipWindowMixin, QMainWindow):
@@ -337,7 +302,7 @@ class PlayerWindow(ModelsWindowMixin, OnboardingWindowMixin, FullscreenWindowMix
         self.media_info = QLabel(tr("Обычный просмотр"))
         self.media_info.setObjectName("muted")
         layout.addWidget(self.media_info)
-        file_menu = self.menuBar().addMenu(tr("Файл"))
+        file_menu = self.file_menu = self.menuBar().addMenu(tr("Файл"))
         file_menu.addAction(tr("Открыть видео…"), self.choose_file)
         file_menu.addAction(tr("Выбрать libmpv…"), self.choose_library)
         file_menu.addSeparator()
@@ -418,21 +383,27 @@ class PlayerWindow(ModelsWindowMixin, OnboardingWindowMixin, FullscreenWindowMix
         return bool(self.unified or self._multicam_window)
 
     def set_review_chrome(self, active):
-        """Hide the classic transport, clip toolbars and docks around the review area."""
+        """Hide the classic header, transport, clip toolbars and docks around the review area."""
+        layout = self.centralWidget().layout()
         if active and self._review_chrome is None:
-            layout = self.centralWidget().layout()
             widgets = [layout.itemAt(index).widget() for index in range(layout.count())]
-            widgets = [widget for widget in widgets if widget is not None and widget not in (self.header_widget, self.video_screen)]
+            widgets = [widget for widget in widgets if widget is not None and widget is not self.video_screen]
             widgets += self.findChildren(QDockWidget)
             if self.multicam_button:
                 widgets.append(self.multicam_button)
             self._review_chrome = [(widget, widget.isHidden()) for widget in widgets]
             for widget in widgets:
                 widget.hide()
+            # The review area fills the window edge to edge.
+            self._classic_margins = layout.contentsMargins()
+            layout.setContentsMargins(0, 0, 0, 0)
+            self.video_screen.layout().setContentsMargins(0, 0, 0, 0)
         elif not active and self._review_chrome is not None:
             for widget, hidden in self._review_chrome:
                 widget.setVisible(not hidden)
             self._review_chrome = None
+            layout.setContentsMargins(self._classic_margins)
+            self.video_screen.layout().setContentsMargins(1, 1, 1, 1)
 
     def classic_fallback(self):
         """The library could not open: keep plain viewing available."""
@@ -468,9 +439,10 @@ class PlayerWindow(ModelsWindowMixin, OnboardingWindowMixin, FullscreenWindowMix
     def tour_target(self, name):
         review = self._multicam_window
         if review:
-            mapping = {"file_queue": review.sessions, "menuBar": review.analyze_button,
-                       "processing_label": review.analysis_status, "activity_mode": review.activity_mode,
-                       "activity_status": review.activity_status, "mark_in_button": review.in_button,
+            # Sessions, autoskip and its status moved to the main menu (Файл, Автопропуск).
+            mapping = {"open_button": review.files_button, "file_queue": review.two_views, "menuBar": self.menuBar(),
+                       "processing_label": self.menuBar(), "activity_mode": self.menuBar(),
+                       "activity_status": self.menuBar(), "mark_in_button": review.in_button,
                        "mark_out_button": review.out_button, "retro_button": review.retro_button,
                        "auto_voice": review.auto_voice, "note_edit_target": review.action_buttons["note"],
                        "note_record_target": review.action_buttons["record"], "export_target": review.action_buttons["export"]}

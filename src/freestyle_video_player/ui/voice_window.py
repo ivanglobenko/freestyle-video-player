@@ -110,7 +110,7 @@ class VoiceWindowMixin:
         self.clip_panel.record_button = QPushButton(tr("Записать голосовую заметку"))
         self.clip_panel.record_button.clicked.connect(lambda: self.voice_action("voice_record"))
         self.clip_panel.layout().insertWidget(self.clip_panel.layout().count() - 3, self.clip_panel.record_button)
-        menu = self.menuBar().addMenu(tr("Заметки"))
+        menu = self.notes_menu = self.menuBar().addMenu(tr("Заметки"))
         self.note_settings_action = menu.addAction(tr("Настройки заметок…"), self.edit_note_settings)
         menu.addSeparator()
         menu.addAction(tr("Выбрать модель речи…"), self.choose_speech_model)

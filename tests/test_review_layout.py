@@ -1,0 +1,151 @@
+"""Stage 2 layout: which buttons show in one- and two-camera mode, and that at
+1280×650 and up nothing in the review window overlaps or is cut off."""
+import os
+
+import pytest
+from PySide6.QtCore import QRect
+
+from test_clip_ui import pump
+from test_multicam import real_project
+from test_multicam_ui import camera_window, settle  # noqa: F401  (fixture)
+from freestyle_video_player.ui.review_widgets import ActionButton
+
+SHOTS = os.environ.get("REVIEW_SHOTS")
+
+
+def two_cameras(qapp, fixture, authored_media, tmp_path):
+    owner, window, players = fixture
+    window.auto_voice.setChecked(False)
+    window.save_project(real_project(authored_media, tmp_path))
+    pump(qapp, owner, lambda: window.project is not None and not window.pending and not window.analysis.busy)
+    settle(window.controller, players[1:])
+    return owner, window, players
+
+
+def rect_in(widget, ancestor):
+    return QRect(widget.mapTo(ancestor, widget.rect().topLeft()), widget.size())
+
+
+def visible_controls(window):
+    rows = (window.header_row, window.clip_controls)
+    result = []
+    for row in rows:
+        for index in range(row.row.count()):
+            widget = row.row.itemAt(index).widget()
+            if widget is not None and widget.isVisible():
+                result.append(widget)
+    result += [button for button in window.transport_buttons.values()]
+    result += [window.time, window.slider, window.speed, window.fullscreen_button, window.cuts, window.stage]
+    return result
+
+
+def assert_no_overlap(window):
+    controls = visible_controls(window)
+    area = window.rect()
+    for widget in controls:
+        rect = rect_in(widget, window)
+        assert area.contains(rect), (widget, rect, area)
+        assert rect.width() >= widget.minimumSizeHint().width() or rect.width() >= 24, (widget, rect)
+    for row in (window.header_row, window.clip_controls):
+        shown = [w for w in controls if w.parentWidget() is row]
+        for left, right in zip(shown, shown[1:]):
+            assert rect_in(left, window).right() < rect_in(right, window).left(), (left.text(), right.text())
+        for widget in shown:
+            if isinstance(widget, ActionButton) and not widget.compact:
+                assert widget.width() >= widget.sizeHint().width(), widget.text()
+    assert window.stage.height() > 150
+
+
+def shot(window, name):
+    if SHOTS:
+        window.owner.grab().save(os.path.join(SHOTS, name))
+
+
+@pytest.mark.qt
+def test_one_camera_shows_files_and_views_only(qapp, camera_window, authored_media, tmp_path):
+    owner, window, players = camera_window
+    assert window.files_button.isVisible() and window.one_view.isVisible() and window.two_views.isVisible()
+    assert not window.align_button.isVisible() and not window.remove_camera_button.isVisible()
+    assert not window.relink_button.isVisible() and not window.retry_save.isVisible()
+    # No FREESTYLE title, no big «Открыть видео…» and no list of sessions in the window.
+    assert not owner.header_widget.isVisible()
+    assert not window.sessions.isVisible() and not window.activity_mode.isVisible() and not window.microphone.isVisible()
+    titles = [action.text() for action in owner.file_menu.actions()]
+    assert "Недавние записи" in titles
+    autoskip = {action.text(): action for action in owner.autoskip_menu.actions()}
+    autoskip["К следующему каякеру"].trigger()
+    assert window.activity_mode.currentData() == "skip"
+    assert "Ускорять один ракурс" in [action.text() for action in owner.settings_menu.actions()]
+    assert "Микрофон" in [action.text() for action in owner.notes_menu.actions()]
+    window.retro_menu.aboutToShow.emit()
+    thirty = next(action for action in window.retro_menu.actions() if action.text().startswith("30 с"))
+    thirty.trigger()
+    assert window.retro.value() == 30 and window.retro_button.text() == "Последние 30 с"
+
+
+@pytest.mark.qt
+@pytest.mark.parametrize("size", [(1280, 650), (1440, 810), (1920, 1080)])
+def test_two_camera_window_has_no_overlap(qapp, camera_window, authored_media, tmp_path, size):
+    owner, window, players = two_cameras(qapp, camera_window, authored_media, tmp_path)
+    assert window.align_button.isVisible() and window.remove_camera_button.isVisible()
+    for begin, end in (([1, 4], [3, 4]), ([1, 1], [3, 2])):
+        window.create_cut(begin, end)
+        pump(qapp, owner, lambda: not window.pending)
+    owner.resize(*size)
+    pump(qapp, owner, lambda: owner.width() == size[0])
+    qapp.processEvents()
+    assert_no_overlap(window)
+    assert len(window.slider.markers) == 2
+    shot(window, f"layout-{size[0]}x{size[1]}.png")
+
+
+@pytest.mark.qt
+def test_narrow_window_turns_buttons_into_icons_and_recording_swaps_dictation(qapp, camera_window, authored_media, tmp_path):
+    owner, window, players = two_cameras(qapp, camera_window, authored_media, tmp_path)
+    owner.resize(1280, 650)
+    pump(qapp, owner, lambda: owner.width() == 1280)
+    window.resize(700, window.height())  # far below the supported size: icons with tooltips
+    window.clip_controls.fit()
+    compact = [button for button in window.clip_controls.buttons() if button.compact]
+    assert compact and all(button.toolTip() for button in compact)
+    owner.resize(1920, 1080)
+    pump(qapp, owner, lambda: owner.width() == 1920)
+    qapp.processEvents()
+    assert not any(button.compact for button in window.clip_controls.buttons())
+    owner.voice.state = "preparing"  # busy: a voice note is being recorded
+    window.tick()
+    assert window.action_buttons["voice_stop"].isVisible() and not window.action_buttons["record"].isVisible()
+    owner.voice.state = "idle"
+    window.tick()
+    assert window.action_buttons["record"].isVisible() and not window.action_buttons["voice_stop"].isVisible()
+
+
+@pytest.mark.qt
+def test_export_progress_is_one_line_in_the_status_bar(qapp, camera_window, authored_media, tmp_path):
+    owner, window, players = two_cameras(qapp, camera_window, authored_media, tmp_path)
+    owner.resize(1280, 650)
+    pump(qapp, owner, lambda: owner.width() == 1280)
+    from test_export_feedback import Clips, Worker
+    from freestyle_video_player.application.processing import ProcessingCoordinator
+    coordinator = ProcessingCoordinator(Clips(tmp_path))
+    coordinator.worker = Worker()
+    coordinator.export(["clip-a", "clip-b"], tmp_path)
+    window.export_panel.apply(coordinator.export_progress.snapshot())
+    qapp.processEvents()
+    assert window.export_panel.isVisible() and window.export_panel.cancel.isVisible()
+    assert window.export_panel.parentWidget() is not window and window.export_panel.height() <= 30
+    assert_no_overlap(window)
+    shot(window, "layout-export.png")
+
+
+@pytest.mark.qt
+def test_timeline_mark_click_selects_fragment(qapp, camera_window, authored_media, tmp_path):
+    owner, window, players = two_cameras(qapp, camera_window, authored_media, tmp_path)
+    for begin, end in (([1, 4], [3, 4]), ([1, 1], [3, 2])):
+        window.create_cut(begin, end)
+        pump(qapp, owner, lambda: not window.pending)
+    window.cuts.clearSelection()
+    target = window.project["cuts"][1]["id"]
+    window.slider.marker_clicked.emit(target)
+    assert [window.cut_of(item)["id"] for item in window.cuts.selectedItems()] == [target]
+    assert [marker[3] for marker in window.slider.markers if marker[2] == target] == [True]

@@ -183,13 +183,13 @@ class ProcessingWindowMixin:
         self._auto_fast = False
         if not enabled:
             return
-        menu = self.menuBar().addMenu(tr("Автопропуск"))
+        menu = self.autoskip_menu = self.menuBar().addMenu(tr("Автопропуск"))
         self.analysis_action = menu.addAction(tr("Область и анализ…"), self.edit_analysis)
         menu.addAction(tr("Выбрать модель…"), self.choose_detector)
         menu.addAction(tr("Как подготовить модель…"), self.detector_help)
         menu.addSeparator()
         menu.addAction(tr("Отменить обработку"), self.cancel_processing)
-        exports = self.menuBar().addMenu(tr("Экспорт"))
+        exports = self.export_menu = self.menuBar().addMenu(tr("Экспорт"))
         exports.addAction(tr("Экспортировать выбранные фрагменты"), self.export_selected)
         exports.addAction(tr("Выбрать папку экспорта…"), self.choose_export_root)
         exports.addAction(tr('Убрать служебные файлы в скрытую папку'), self.organize_export_files)
@@ -432,7 +432,9 @@ class ProcessingWindowMixin:
         busy = bool(self.processing.active or self.processing.queue or self.processing.requests)
         self.processing_cancel.setEnabled(busy and not self._clip_closing)
         self.refresh_export_controls()
-        self.analysis_action.setEnabled(bool(self.clip_feature.snapshot) and not busy and not suspended and not self._clip_closing)
+        review = getattr(self, "_multicam_window", None)
+        self.analysis_action.setEnabled((bool(self.clip_feature.snapshot) or bool(review and review.project))
+                                        and not busy and not suspended and not self._clip_closing)
         # STT keeps the heavy processing worker paused, while navigation over
         # already committed coverage can resume with the video immediately.
         self.apply_activity_navigation(bool(self.voice and (self.voice.busy or self._voice_pending)))

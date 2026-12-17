@@ -70,7 +70,7 @@ class MulticamProbe(QObject):
                 Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier),
              lambda: self.settled() and not self.window.stage.cards[1].isVisible()),
             ('single_regular_player_output', lambda: self.window.single_gpu.setChecked(True), self.single_output_ready),
-            ('single_fullscreen_controls', self.single_fullscreen, lambda: self.window.isFullScreen() and self.window.view_bar.isVisible()),
+            ('single_fullscreen_controls', self.single_fullscreen, lambda: self.window.isFullScreen() and not self.window.view_bar.isVisible()),
             ('single_regular_output_pixels', lambda: None, self.single_picture),
             ('leave_single_fullscreen', lambda: self.key(self.window.stage.cards[0].surface, Qt.Key.Key_Escape),
              lambda: not self.window.isFullScreen()),
@@ -82,8 +82,8 @@ class MulticamProbe(QObject):
              and not self.window.cuts.item(0).icon().isNull()
              and Path(self.window.project["cuts"][0]["clip"]["thumbnail_path"]).is_file()),
             ("optional_note_fields", self.note_settings, lambda: not self.window.pending),
-            ('note_editor_fullscreen', self.single_fullscreen, lambda: self.window.isFullScreen() and self.window.view_bar.isVisible()),
-            ('open_paired_note_editor', lambda: self.window.note_view_button.click(), self.note_opened),
+            ('note_editor_fullscreen', self.single_fullscreen, lambda: self.window.isFullScreen() and not self.window.view_bar.isVisible()),
+            ('open_paired_note_editor', lambda: self.window.action_buttons["note"].click(), self.note_opened),
             ('save_paired_note', self.save_note, self.note_saved),
             ("spawn_two_camera_export", self.export, self.exported),
             ('restore_secondary_preview', lambda: self.key(self.window.stage.cards[0].surface, Qt.Key.Key_2,
@@ -438,7 +438,7 @@ class MulticamProbe(QObject):
         self.export_root = self.report_dir / 'multicam-export' / self.window.project['id']
         QFileDialog.getExistingDirectory = staticmethod(lambda *args, **kwargs: str(self.export_root))
         try:
-            self.window.export_all_view_button.click()
+            self.window.export_all_action.trigger()
         finally:
             QFileDialog.getExistingDirectory = choose
 

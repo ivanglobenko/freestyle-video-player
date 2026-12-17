@@ -19,16 +19,18 @@ def ready(qapp, fixture, authored_media, tmp_path):
 
 
 @pytest.mark.qt
-def test_visible_view_controls_remain_in_fullscreen_and_keep_paired_recording(qapp, camera_window, authored_media, tmp_path):
+def test_view_switch_is_hidden_in_fullscreen_and_keeps_paired_recording(qapp, camera_window, authored_media, tmp_path):
+    # The top bar (files, views) is not shown in fullscreen any more; the view
+    # still changes there with Ctrl+Shift+2 and fragments keep both cameras.
     owner, window, players = ready(qapp, camera_window, authored_media, tmp_path)
     window.toggle_fullscreen()
     qapp.processEvents()
-    assert window.view_bar.isVisible() and window.two_views.isChecked()
+    assert not window.view_bar.isVisible() and window.two_views.isChecked()
     window.one_view.click()
     settle(window.controller, players[1:])
     assert window.one_view.isChecked() and not window.two_views.isChecked()
     assert not window.stage.cards[1].isVisible()
-    assert window.view_bar.isVisible() and not window.transport.isVisible()
+    assert not window.view_bar.isVisible() and not window.transport.isVisible()
     pump(qapp, owner, lambda: not window.pending)
     window.create_cut([1, 4], [3, 4])
     pump(qapp, owner, lambda: window.cuts.count() == 1 and not window.pending)
@@ -128,7 +130,7 @@ def test_note_editor_opens_above_fullscreen_saves_shared_note_and_reuses_existin
     window.cuts.clearSelection()  # A single cut remains an unambiguous note target.
     window.toggle_fullscreen()
     qapp.processEvents()
-    window.note_view_button.click()
+    window.action_buttons['note'].click()
     window.open_note()  # Coalesce a second click before SQL responds.
     pump(qapp, owner, lambda: owner._note_dialog is not None)
     dialog = owner._note_dialog
@@ -156,6 +158,6 @@ def test_export_all_camera_button_needs_no_selection(qapp, camera_window, author
     called = []
     monkeypatch.setattr('freestyle_video_player.ui.multicam_window.QFileDialog.getExistingDirectory', lambda *a: str(tmp_path))
     monkeypatch.setattr(owner.processing, 'export_all_multicam', lambda *a: called.append(a))
-    window.export_all_button.click()
+    window.export_all_action.trigger()  # «Экспорт…» → «Экспортировать всё…»
     assert called == [(window.project['id'], str(tmp_path))]
     assert not window.cuts.selectedItems()

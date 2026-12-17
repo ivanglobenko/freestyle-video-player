@@ -82,7 +82,7 @@ def test_fullscreen_clip_and_audio_indicators_follow_committed_capture_and_short
         assert review.cuts.isVisible()
         window.toggle_fullscreen()
         qapp.processEvents()
-        assert review.cuts.isHidden()
+        assert not review.cuts.isVisible()  # the card strip sits in the hidden fragment panel
         review.seek(.6)
         settle(review.controller, review.ports)
         surface = review.stage.cards[0].surface

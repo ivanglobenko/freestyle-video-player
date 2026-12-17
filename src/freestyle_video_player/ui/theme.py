@@ -37,8 +37,12 @@ QPushButton:checked, QToolButton:checked {{ background: {ACCENT}; color: {ACCENT
 QPushButton#primary {{ background: {ACCENT}; color: {ACCENT_TEXT}; border: 1px solid {ACCENT}; font-weight: 600; }}
 QPushButton#primary:hover {{ background: #8fe3cf; }}
 QPushButton#primary:disabled {{ background: #2a4a45; color: #6f8a85; border-color: #2a4a45; }}
-QPushButton#play {{ background: {TEXT}; color: {ACCENT_TEXT}; border-color: {TEXT}; font-weight: 600; }}
-QPushButton#play:disabled {{ background: {BUTTON}; color: #5f6f7a; }}
+QPushButton#play, QToolButton#play {{ background: {TEXT}; color: {ACCENT_TEXT}; border-color: {TEXT}; font-weight: 600; }}
+QPushButton#play:disabled, QToolButton#play:disabled {{ background: {BUTTON}; color: #5f6f7a; }}
+QToolButton#primary {{ background: {ACCENT}; color: {ACCENT_TEXT}; border-color: {ACCENT}; font-weight: 600; }}
+QToolButton#primary:disabled {{ background: #2a4a46; color: #6f8f88; border-color: #2a4a46; }}
+QToolButton[transport="true"] {{ padding: 0; }}
+
 QPushButton::menu-indicator, QToolButton::menu-indicator {{ image: none; width: 0; }}
 QSlider::groove:horizontal {{ height: 6px; background: #3a4a55; border-radius: 3px; }}
 QSlider::sub-page:horizontal {{ background: {ACCENT}; border-radius: 3px; }}
