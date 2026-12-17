@@ -57,13 +57,17 @@ a = Analysis([str(root / "src/freestyle_video_player/__main__.py")], pathex=[str
                        "pandas", "scipy", "matplotlib", "tkinter", "IPython", "sympy", "cv2", "torchvision", "polars", "pyarrow"],
              noarchive=False)
 pyz = PYZ(a.pure)
-exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="FreestyleVideoPlayer", debug=False,
+# The application icon: .ico for the Windows exe (and its shortcuts), .icns for the macOS bundle.
+icons = root / "packaging/icons"
+app_icon = str(icons / ("freestyle-icon.icns" if sys.platform == "darwin" else "freestyle-icon.ico"))
+exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="FreestyleVideoPlayer", debug=False, icon=app_icon,
           bootloader_ignore_signals=False, strip=False, upx=False, console=sys.platform == "linux",
           target_arch=None, codesign_identity=config.get("codesign_identity"),
           entitlements_file=str(root / "packaging/macos/entitlements.plist") if sys.platform == "darwin" else None)
 coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name="FreestyleVideoPlayer")
 if sys.platform == "darwin":
     app = BUNDLE(coll, name="FreestyleVideoPlayer.app", bundle_identifier="org.freestylevideoplayer.desktop",
+                 icon=str(icons / "freestyle-icon.icns"),
                  info_plist={"CFBundleName": "Freestyle Video Player", "CFBundleShortVersionString": config["version"],
                              "NSHighResolutionCapable": True,
                              "NSMicrophoneUsageDescription": "Record voice notes for the training clips you select.",

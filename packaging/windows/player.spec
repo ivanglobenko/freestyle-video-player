@@ -30,7 +30,7 @@ a = Analysis(
 pyz = PYZ(a.pure)
 exe = EXE(
     pyz, a.scripts, [], exclude_binaries=True, name="FreestyleVideoPlayer",
-    debug=False, bootloader_ignore_signals=False, strip=False, upx=False,
+    icon=str(root / "packaging/icons/freestyle-icon.ico"), debug=False, bootloader_ignore_signals=False, strip=False, upx=False,
     console=True,
 )
 coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name="FreestyleVideoPlayer")

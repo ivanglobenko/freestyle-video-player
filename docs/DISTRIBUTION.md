@@ -52,6 +52,8 @@ Whisper скачивается с Hugging Face (закреплённая рев�
 
 Локальная сборка: `python tools/build_release.py --native … [--variant full]`; по умолчанию `lite`.
 
+Иконка приложения: окно и Linux-пакет берут `src/freestyle_video_player/data/icon.svg`; exe, установщик Windows и его ярлыки — `packaging/icons/freestyle-icon.ico` (16–256 px); пакет macOS — `packaging/icons/freestyle-icon.icns`, собранный из SVG командой `QT_QPA_PLATFORM=offscreen python tools/make_icons.py`.
+
 [Сборщик](../tools/build_release.py) включает Python, Qt, libmpv, кодеки, Silero VAD и библиотеки для запуска Whisper и YOLO. Для сборки `full` дополнительно нужны обе подготовленные модели. В этом варианте сборщик проверяет их манифесты и контрольные суммы и помещает веса в пакет.
 
 Перед упаковкой установщика сборщик запускает приложение с `--self-test REPORT.json`. Для обоих вариантов проверяются встроенный libmpv, запуск дочернего процесса, Silero VAD, кодирование и декодирование H.264, наличие кодировщика AAC и переводы. Вариант `lite` дополнительно проверяет каталог загрузки моделей и загрузку библиотек CTranslate2 и ONNX Runtime. Вариант `full` запускает Whisper и YOLO на CPU со встроенными весами. Ошибка останавливает сборку.
