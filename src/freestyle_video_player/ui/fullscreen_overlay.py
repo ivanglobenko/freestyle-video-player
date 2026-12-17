@@ -78,6 +78,7 @@ class FullscreenBar(OverlayWindow):
         self.mark = ActionButton(tr("Начало фрагмента"), primary=True)
         self.mark.clicked.connect(host.mark_toggle)
         self.notes = ActionButton(tr("Заметки"), "note")
+        self.notes.set_icon_in_full(True)
         self.notes.clicked.connect(host.toggle_note_panel)
         row.addWidget(self.mark)
         row.addWidget(self.notes)
@@ -161,7 +162,7 @@ class ClipCard(OverlayWindow):
                 widget = flow.takeAt(0).widget()
                 if widget:
                     widget.deleteLater()
-        for name in values.get("tricks", [])[:8]:
+        for name in values.get("tricks", [])[:6]:
             self.add(self.tricks, name, "trick")
         for name in values.get("athletes", [])[:5]:
             self.add(self.people, name, "athlete")
@@ -211,6 +212,9 @@ class ClipCard(OverlayWindow):
     def place(self, area: QRect, bar_visible):
         width = min(800, area.width() - 80)
         self.setFixedWidth(width)
-        self.adjustSize()
+        layout = self.layout()
+        # The chip rows wrap: ask the layout for the height at this width (adjustSize ignores wrapping).
+        height = layout.totalHeightForWidth(width) if layout.hasHeightForWidth() else layout.totalSizeHint().height()
+        self.setFixedHeight(height)
         bottom = area.bottom() - (BAR_HEIGHT if bar_visible else 0) - 32
         self.move(QPoint(area.left() + (area.width() - width) // 2, bottom - self.height()))

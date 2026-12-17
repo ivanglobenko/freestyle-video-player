@@ -80,8 +80,9 @@ def test_card_after_a_fragment_takes_no_focus_fills_the_note_and_stays_while_use
     assert card.windowFlags() & Qt.WindowType.WindowDoesNotAcceptFocus
     assert QApplication.focusWidget() is focus and not window.note_panel.isVisible()
     pump(qapp, owner, lambda: card.tricks.count() > 0 and card.timer.isActive())
-    chip = next(card.tricks.itemAt(i).widget() for i in range(card.tricks.count())
-                if card.tricks.itemAt(i).widget().text() == "Pan Am")
+    assert card.tricks.count() <= 6  # the most frequent ones, as in the design
+    chip = card.tricks.itemAt(0).widget()
+    trick = chip.text()
     assert chip.focusPolicy() == Qt.FocusPolicy.NoFocus
     chip.click()
     good = next(card.people.itemAt(i).widget() for i in range(card.people.count())
@@ -89,7 +90,7 @@ def test_card_after_a_fragment_takes_no_focus_fills_the_note_and_stays_while_use
     good.click()
     pump(qapp, owner, lambda: QApplication.focusWidget() is focus)
     window.note_panel.flush()
-    pump(qapp, owner, lambda: (window.project["cuts"][0]["clip"].get("note") or {}).get("fields", {}).get("trick") == "Pan Am"
+    pump(qapp, owner, lambda: (window.project["cuts"][0]["clip"].get("note") or {}).get("fields", {}).get("trick") == trick
          and window.project["cuts"][0]["clip"]["note"]["fields"]["rating"] == "good")
     monkeypatch.setattr(type(card), "hovered", lambda self: True)
     card.expire()
@@ -101,7 +102,7 @@ def test_card_after_a_fragment_takes_no_focus_fills_the_note_and_stays_while_use
     window.show_clip_card(window.project["cuts"][0])
     card.whole.click()  # «Вся заметка» opens the side panel
     pump(qapp, owner, lambda: window.note_panel.isVisible() and window.note_panel.note is not None)
-    assert not card.isVisible() and window.note_panel.trick.text() == "Pan Am"
+    assert not card.isVisible() and window.note_panel.trick.text() == trick
 
 
 @pytest.mark.qt

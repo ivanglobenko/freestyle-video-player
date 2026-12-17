@@ -320,6 +320,8 @@ class MulticamWindow(QWidget):
                 button.clicked.connect(callback)
             self.clip_controls.addWidget(button)
             self.action_buttons[name] = button
+        for name in ("note", "record", "voice_stop", "voice_cancel"):
+            self.action_buttons[name].set_icon_in_full(True)  # the design keeps icons on the note and voice buttons
         for order, name in enumerate(("record", "voice_stop", "voice_cancel", "note", "export", "delete", "undo"), 2):
             self.action_buttons[name].shrink_order = order
         self.retro_button.shrink_order = 1
@@ -584,7 +586,7 @@ class MulticamWindow(QWidget):
                 text += f" ({self.bindings[name]})"
             button.setToolTip(text)
         for button, action in ((self.in_button, "mark_in"), (self.out_button, "mark_out"), (self.retro_button, "retro"),
-                               (self.action_buttons["record"], "voice_record"), (self.action_buttons["voice_stop"], "voice_stop"),
+                               (self.action_buttons["note"], "note_panel"), (self.action_buttons["record"], "voice_record"), (self.action_buttons["voice_stop"], "voice_stop"),
                                (self.action_buttons["voice_cancel"], "voice_cancel"), (self.action_buttons["undo"], "undo")):
             button.set_key(self.bindings.get(action, "") if action not in ("undo", "voice_stop", "voice_cancel") else "")
             if action in ("undo", "voice_stop", "voice_cancel") and self.bindings.get(action):

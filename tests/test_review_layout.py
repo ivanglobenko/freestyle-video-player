@@ -149,3 +149,30 @@ def test_timeline_mark_click_selects_fragment(qapp, camera_window, authored_medi
     window.slider.marker_clicked.emit(target)
     assert [window.cut_of(item)["id"] for item in window.cuts.selectedItems()] == [target]
     assert [marker[3] for marker in window.slider.markers if marker[2] == target] == [True]
+
+
+@pytest.mark.qt
+def test_fragment_cards_narrow_to_fit_the_strip(qapp, camera_window, authored_media, tmp_path):
+    """As in the design, seven cards fit the strip at 1440 px, also with the note panel open."""
+    from freestyle_video_player.ui.review_widgets import CARD_MIN_WIDTH, CARD_SIZE
+    owner, window, players = camera_window
+    owner.resize(1440, 810)
+    window.auto_voice.setChecked(False)
+    window.save_project(real_project(authored_media, tmp_path))
+    pump(qapp, owner, lambda: window.project is not None and not window.pending)
+    for index in range(7):
+        pump(qapp, owner, window.can_mark)
+        window.create_cut([1 + index * 3, 20], [2 + index * 3, 20])
+        pump(qapp, owner, lambda: not window.pending)
+    pump(qapp, owner, lambda: window.cuts.count() == 7)
+    qapp.processEvents()
+    wide = window.cuts.visualItemRect(window.cuts.item(0)).width()
+    assert CARD_MIN_WIDTH <= wide <= CARD_SIZE.width()
+    assert window.cuts.horizontalScrollBar().maximum() == 0
+    window.focus_cut(0)
+    window.toggle_note_panel()
+    pump(qapp, owner, lambda: window.note_panel.isVisible())
+    for _ in range(5):
+        qapp.processEvents()
+    assert window.cuts.visualItemRect(window.cuts.item(0)).width() < wide
+    assert window.cuts.horizontalScrollBar().maximum() == 0

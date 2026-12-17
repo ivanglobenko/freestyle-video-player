@@ -182,7 +182,7 @@ class NotePanel(QFrame):
                        self.trick_chips):
             form.addWidget(widget)
         marks_box = QWidget()
-        marks = FlowLayout(marks_box, spacing=16)
+        marks = FlowLayout(marks_box, spacing=12)
         self.direction_buttons, self.rating_buttons = {}, {}
         for title, values, store in ((tr("Сторона"), (("left", tr("Л"), tr("Левый")), ("right", tr("П"), tr("Правый"))),
                                       self.direction_buttons),
@@ -199,6 +199,8 @@ class NotePanel(QFrame):
                 chip = Chip(label)
                 if hint:
                     chip.setToolTip(hint)
+                    chip.set_extra_style("QToolButton { padding: 0; min-height: 0; }")
+                    chip.setFixedWidth(40)  # Л / П: square, so side and grade share a row
                 chip.clicked.connect(lambda checked=False, group=store, key=value: self.pick(group, key))
                 store[value] = chip
                 row.addWidget(chip)
@@ -219,6 +221,7 @@ class NotePanel(QFrame):
         form.addWidget(self.text_label)
         form.addWidget(self.text)
         self.record = ActionButton(tr("Надиктовать"), "mic")
+        self.record.set_icon_in_full(True)
         self.record.clicked.connect(self.host.record_selected)
         self.voice_stop = ActionButton(tr("Завершить запись"), "stop")
         self.voice_stop.clicked.connect(lambda: self.voice.stop())
@@ -227,6 +230,8 @@ class NotePanel(QFrame):
         for button in (self.record, self.voice_stop, self.voice_cancel):
             button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
             form.addWidget(button)
+        self.voice_stop.hide()  # shown only while a voice note is being recorded
+        self.voice_cancel.hide()
         form.addStretch(1)
         self.scroll = QScrollArea()
         self.scroll.setWidget(body)
@@ -501,7 +506,7 @@ class NotePanel(QFrame):
                 widget = flow.takeAt(0).widget()
                 if widget:
                     widget.deleteLater()
-            for name in items[:8]:
+            for name in items[:6]:  # as in the design: the most frequent first, the field covers the rest
                 chip = Chip(name)
                 chip.clicked.connect(lambda checked=False, value=name, call=callback: call(value))
                 flow.addWidget(chip)

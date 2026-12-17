@@ -2,7 +2,7 @@
 shrinks its buttons to icons, the timeline with fragment marks and the cards.
 """
 
-from PySide6.QtCore import QByteArray, QPointF, QRect, QRectF, QSize, Qt, Signal
+from PySide6.QtCore import QByteArray, QEvent, QPointF, QRect, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QIcon, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import (QHBoxLayout, QListView, QListWidget, QSizePolicy, QSlider, QStyle,
@@ -79,16 +79,31 @@ class ActionButton(QToolButton):
     def __init__(self, text, icon_name=None, key="", parent=None, primary=False):
         super().__init__(parent)
         self.icon_name, self.key, self.compact, self.primary = icon_name, key, False, primary
+        self.icon_in_full = False  # as in the design: text only; the icon is for the narrow (icon-only) form
         self.extra_style = ""
         self.shrink_order = 0  # ResponsiveRow turns higher numbers into icons first
         self.setText(text)
-        self.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon if icon_name else Qt.ToolButtonStyle.ToolButtonTextOnly)
+        self.refresh_style()
         self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         self.setFixedHeight(theme.BUTTON_HEIGHT)
         self.setFocusPolicy(Qt.FocusPolicy.TabFocus)
         if primary:
             self.setObjectName("primary")
         self.refresh_icon()
+        self.apply_padding()
+
+    def refresh_style(self):
+        if self.compact:
+            style = Qt.ToolButtonStyle.ToolButtonIconOnly
+        elif self.icon_name and (self.icon_in_full or not self.text()):
+            style = Qt.ToolButtonStyle.ToolButtonTextBesideIcon
+        else:
+            style = Qt.ToolButtonStyle.ToolButtonTextOnly
+        self.setToolButtonStyle(style)
+
+    def set_icon_in_full(self, value):
+        self.icon_in_full = bool(value)
+        self.refresh_style()
         self.apply_padding()
 
     def refresh_icon(self):
@@ -109,6 +124,8 @@ class ActionButton(QToolButton):
         if isinstance(value, Text):
             remember(self, "setText", value)  # re-rendered on a language switch
         super().setText(str(value))
+        if hasattr(self, "compact"):
+            self.refresh_style()
         self.update_tooltip()
         self.apply_padding()
 
@@ -143,8 +160,7 @@ class ActionButton(QToolButton):
         compact = bool(compact and self.icon_name)
         if compact != self.compact:
             self.compact = compact
-            self.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonIconOnly if compact else
-                                    Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+            self.refresh_style()
             self.apply_padding()
             self.update()
 
@@ -232,11 +248,10 @@ class ResponsiveRow(QWidget):
     def _full_width(button):
         was = button.compact
         button.compact = False
-        button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        button.refresh_style()
         width = button.sizeHint().width()
         button.compact = was
-        if was:
-            button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonIconOnly)
+        button.refresh_style()
         return width
 
     def fit(self):
@@ -328,14 +343,31 @@ class TimelineSlider(QSlider):
 
 
 CARD_ROLE = Qt.ItemDataRole.UserRole + 1
-CARD_SIZE = QSize(196, 74)
+CARD_SIZE = QSize(188, 74)
+CARD_MIN_WIDTH = 136
 
 
 class CutCardDelegate(QStyledItemDelegate):
-    """A fragment card: start time, trick (or «Без трюка»), athlete (or «Заполнить»)."""
+    """A fragment card: start time, trick (or «Без трюка»), athlete (or «Заполнить»).
+
+    Cards narrow (down to CARD_MIN_WIDTH) so that the row fits the strip, as in the design;
+    only when even narrow cards do not fit does the strip scroll.
+    """
+
+    def __init__(self, view):
+        super().__init__(view)
+        self.view = view
+        view.viewport().installEventFilter(self)
+
+    def eventFilter(self, watched, event):
+        if event.type() == QEvent.Type.Resize:
+            self.view.doItemsLayout()
+        return False
 
     def sizeHint(self, option, index):
-        return CARD_SIZE
+        count = max(1, self.view.count())
+        fit = self.view.viewport().width() // count - 2 * self.view.spacing()
+        return QSize(max(CARD_MIN_WIDTH, min(CARD_SIZE.width(), fit)), CARD_SIZE.height())
 
     def paint(self, painter, option, index):
         data = index.data(CARD_ROLE) or ("", index.data(Qt.ItemDataRole.DisplayRole) or "", "", False)
@@ -349,7 +381,7 @@ class CutCardDelegate(QStyledItemDelegate):
         painter.drawRoundedRect(rect, theme.RADIUS, theme.RADIUS)
         decoration = index.data(Qt.ItemDataRole.DecorationRole)
         text_right = rect.right() - 10
-        if isinstance(decoration, QIcon) and not decoration.isNull():
+        if isinstance(decoration, QIcon) and not decoration.isNull() and rect.width() >= 170:  # narrow: text only
             thumb = QRect(int(rect.right() - 62), int(rect.top() + 8), 54, 30)
             decoration.paint(painter, thumb)
             text_right = thumb.left() - 6

@@ -47,6 +47,8 @@ def test_panel_shrinks_the_video_and_autosaves_after_a_pause(qapp, camera_window
     qapp.processEvents()
     assert window.stage.width() < width and window.stage.geometry().right() < panel.geometry().left() + 2
     assert panel.title.text() == "Фрагмент 1 из 3" and owner._note_dialog is None
+    # Not recording: only «Надиктовать», no stop/cancel buttons.
+    assert panel.record.isVisible() and not panel.voice_stop.isVisible() and not panel.voice_cancel.isVisible()
     panel.trick.setText("Loop")
     assert panel.dirty and panel.timer.isActive() and panel.save_request is None
     pump(qapp, owner, lambda: note_of(window, 0).get("fields", {}).get("trick") == "Loop", timeout=5)
