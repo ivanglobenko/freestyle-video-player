@@ -9,6 +9,7 @@ import time
 
 from PySide6.QtCore import QCoreApplication, QEvent, QObject, QPoint, Qt, QTimer
 from PySide6.QtGui import QKeyEvent
+from PySide6.QtWidgets import QApplication
 
 from freestyle_video_player.domain.multicam import automatic_offset, camera_time, seconds
 from freestyle_video_player.ui.probe import PlayerProbe
@@ -394,7 +395,10 @@ class MulticamProbe(QObject):
                         "chrome_fullscreen": getattr(window, "_chrome_fullscreen", None),
                         "view_bar": window.view_bar.isVisible(), "note_panel": window.note_panel.isVisible(),
                         "wanted": getattr(owner, "_fullscreen_wanted", None),
-                        "pending": getattr(owner, "_fullscreen_toggle_pending", None)})
+                        "pending": getattr(owner, "_fullscreen_toggle_pending", None),
+                        "changes": getattr(owner, "_fullscreen_log", None), "now": round(time.monotonic(), 2),
+                        "last_key": (self.result.get("keyboard_inputs") or [None])[-1],
+                        "focus": type(QApplication.focusWidget()).__name__})
         except (AttributeError, RuntimeError) as error:
             return f"no summary: {error}"
 

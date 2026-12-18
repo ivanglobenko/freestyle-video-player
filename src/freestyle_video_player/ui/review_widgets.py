@@ -255,19 +255,28 @@ class ResponsiveRow(QWidget):
         return width
 
     def fit(self):
-        """Turn buttons into icons one at a time, rarely used ones (high ``shrink_order``) first."""
+        """Turn buttons into icons one at a time, rarely used ones (high ``shrink_order``) first.
+
+        The row's layout measures itself: it counts every widget, spacing and spacer
+        exactly as it will place them (on Windows a hand-made sum came out too small)."""
         candidates = sorted((button for button in self.buttons() if button.icon_name and not button.isHidden()),
                             key=lambda button: -button.shrink_order)
-        icons = []
-        while candidates and self.needed(False, icons) > self.width():
-            icons.append(candidates.pop(0))
         for button in self.buttons():
-            button.set_compact(button in icons)
+            button.set_compact(False)
+        icons = []
+        while candidates and self.layout_width() > self.width():
+            button = candidates.pop(0)
+            button.set_compact(True)
+            icons.append(button)
+        self._fitted = self.signature()
+
+    def layout_width(self):
         for index in range(self.row.count()):
             widget = self.row.itemAt(index).widget()
             if widget is not None:
                 widget.updateGeometry()  # the layout caches each widget's size: take the current one
-        self._fitted = self.signature()
+        self.row.invalidate()
+        return self.row.sizeHint().width()
 
     def refit_if_changed(self):
         """Re-fit when a size changed without a layout request (seen with styles on Windows)."""

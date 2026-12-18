@@ -27,6 +27,7 @@ class FullscreenWindowMixin:
         self._video_click = None
         self._fullscreen_changed_at = None
         self._fullscreen_toggle_pending = False
+        self._fullscreen_log = []  # the last changes, for a probe failure on macOS
 
     def video_double_click(self, origin):
         now = time.monotonic()
@@ -36,6 +37,12 @@ class FullscreenWindowMixin:
         self._video_click = (now, origin)
         self.toggle_fullscreen()
 
+    def note_fullscreen(self, what):
+        log = getattr(self, "_fullscreen_log", None)
+        if log is not None:
+            log.append((round(time.monotonic(), 2), what, self.isFullScreen()))
+            del log[:-12]
+
     def toggle_fullscreen(self):
         # Cocoa animates the fullscreen change and silently ignores a second
         # change during the animation ("not in fullscreen state"), leaving Qt
@@ -44,11 +51,13 @@ class FullscreenWindowMixin:
             wait = self._fullscreen_changed_at + FULLSCREEN_ANIMATION_S - time.monotonic()
             if wait > 0:
                 if not self._fullscreen_toggle_pending:
+                    self.note_fullscreen("deferred")
                     self._fullscreen_toggle_pending = True
                     QTimer.singleShot(round(wait * 1000) + 1, self._deferred_fullscreen_toggle)
                 return
         self._fullscreen_changed_at = time.monotonic()
         wanted = not self.isFullScreen()
+        self.note_fullscreen("enter" if wanted else "leave")
         if not wanted:
             self.showMaximized() if self._was_maximized else self.showNormal()
         else:
@@ -67,15 +76,18 @@ class FullscreenWindowMixin:
         wanted = getattr(self, "_fullscreen_wanted", None)
         if wanted is None or self._fullscreen_toggle_pending:
             return
-        if self.isFullScreen() == wanted or self._fullscreen_retries >= 3:
+        if self.isFullScreen() == wanted or self._fullscreen_retries >= 6:
+            self.note_fullscreen("done" if self.isFullScreen() == wanted else "gave up")
             self._fullscreen_wanted, self._fullscreen_retries = None, 0
             return
         self._fullscreen_retries += 1
+        self.note_fullscreen("retry")
         self._fullscreen_changed_at = None  # the animation is over: change now
         self.toggle_fullscreen()
 
     def _deferred_fullscreen_toggle(self):
         self._fullscreen_toggle_pending = False
+        self._fullscreen_log = []  # the last changes, for a probe failure on macOS
         self._fullscreen_retries = 0
         self.toggle_fullscreen()
 
