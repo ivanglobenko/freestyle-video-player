@@ -80,6 +80,7 @@ def test_recording_opens_as_one_camera_session_then_second_camera_is_added(qapp,
     assert not list((owner.clip_feature.root / "cache/frame-index").glob("*.bin"))
 
     primary = review.controller.controllers[0]
+    settle(review.controller, review.ports)  # stepping waits for the primary camera's frame
     review.step(1)
     assert ("command", primary.state.generation, ("frame-step",)) in review.ports[0].calls
 
