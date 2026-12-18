@@ -4,35 +4,80 @@
   "run_id": 50286331182,
   "attempt": 1,
   "source_sha": "b7fc0e9bced038a602b2a5a777610fb4d4cb7d9b",
-  "phase": "started",
-  "updated_at": "2026-12-18T11:31:31.021902+00:00",
+  "phase": "finished",
+  "updated_at": "2026-12-18T12:19:20.117629+00:00",
   "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50286331182",
-  "build_conclusion": "in_progress",
+  "build_conclusion": "failure",
   "job_results": {
-    "tests": null,
-    "models": null,
-    "installers": null
+    "tests": "success",
+    "models": "success",
+    "installers": "failure"
   },
   "jobs": [
     {
       "id": 155105109369,
       "name": "tests",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50286331182/job/155105109369",
       "steps": [
         {
           "name": "Set up job",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v7",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install Qt runtime dependencies for offscreen tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m pip install '.[dev]'",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m pytest -q",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m pip check",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v7",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
         }
       ]
     },
     {
       "id": 155105109739,
       "name": "models",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50286331182/job/155105109739",
       "steps": [
         {
@@ -62,27 +107,772 @@
         },
         {
           "name": "Prepare pinned multilingual Whisper",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Install isolated model converter",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Check detector hashes",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Post Run actions/cache@v5",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Post Run actions/setup-python@v7",
-          "status": "pending",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 155105109841,
+      "name": "platforms",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50286331182/job/155105109841",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python3 - <<'PY'",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 155105109860,
+      "name": "report-start",
+      "status": "in_progress",
+      "conclusion": "success",
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50286331182/job/155105109860",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Record workflow start for SSH access",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 155106394254,
+      "name": "installers (linux-x64, ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50286331182/job/155106394254",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v7",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m pip install '.[dev]'",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/cache/restore@v5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install native Linux build dependencies",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install native macOS video engine",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Fetch pinned Windows runtime archive",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Prepare pinned Windows video engine and runtime",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Install Inno Setup if needed",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run source tests on this OS",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Test native Linux source before packaging",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Test native macOS source before packaging",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Test native Windows source before packaging",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Build Windows installer and verify bundled runtimes",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Build macOS app and DMG and verify bundled runtimes",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Build Linux archive and deb and verify bundled runtimes",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Test Windows install, offline startup and uninstall data preservation",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Test extracted Linux installer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Test mounted macOS distribution",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Build offline Windows installer with bundled models",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Build offline macOS DMG with bundled models",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Build offline Linux archive and deb with bundled models",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Preserve verified installers if artifact storage is unavailable",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Report installer upload failure",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/setup-python@v7",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 155106394286,
+      "name": "installers (macos-x64, macos-15-intel)",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50286331182/job/155106394286",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v7",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m pip install '.[dev]'",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/cache/restore@v5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install native Linux build dependencies",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Install native macOS video engine",
+          "status": "completed",
+          "conclusion": "cancelled"
+        },
+        {
+          "name": "Fetch pinned Windows runtime archive",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Prepare pinned Windows video engine and runtime",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Install Inno Setup if needed",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run source tests on this OS",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Test native Linux source before packaging",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Test native macOS source before packaging",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Test native Windows source before packaging",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Build Windows installer and verify bundled runtimes",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Build macOS app and DMG and verify bundled runtimes",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Build Linux archive and deb and verify bundled runtimes",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Test Windows install, offline startup and uninstall data preservation",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Test extracted Linux installer",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Test mounted macOS distribution",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Build offline Windows installer with bundled models",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Build offline macOS DMG with bundled models",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Build offline Linux archive and deb with bundled models",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Preserve verified installers if artifact storage is unavailable",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Report installer upload failure",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/setup-python@v7",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 155106394305,
+      "name": "installers (windows-x64, windows-2022)",
+      "status": "completed",
+      "conclusion": "failure",
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50286331182/job/155106394305",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v7",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m pip install '.[dev]'",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/cache/restore@v5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install native Linux build dependencies",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Install native macOS video engine",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Fetch pinned Windows runtime archive",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Prepare pinned Windows video engine and runtime",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install Inno Setup if needed",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run source tests on this OS",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "name": "Test native Linux source before packaging",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Test native macOS source before packaging",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Test native Windows source before packaging",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Build Windows installer and verify bundled runtimes",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Build macOS app and DMG and verify bundled runtimes",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Build Linux archive and deb and verify bundled runtimes",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Test Windows install, offline startup and uninstall data preservation",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Test extracted Linux installer",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Test mounted macOS distribution",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Build offline Windows installer with bundled models",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Build offline macOS DMG with bundled models",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Build offline Linux archive and deb with bundled models",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Preserve verified installers if artifact storage is unavailable",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Report installer upload failure",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Fetch pinned Windows runtime archive",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v7",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "log_tail": "\\/\\/github\\.com\\/\\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\\\"\"\r\n2026-12-18T11:35:29.1052424Z Removing includeIf entries pointing to credentials config files\r\n2026-12-18T11:35:29.1061088Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --name-only --get-regexp ^includeIf\\.gitdir:\r\n2026-12-18T11:35:29.1314165Z includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/artifacts/windows-runtime/.git.path\r\n2026-12-18T11:35:29.1315347Z includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/artifacts/windows-runtime/.git/worktrees/*.path\r\n2026-12-18T11:35:29.1316628Z includeif.gitdir:/github/workspace/artifacts/windows-runtime/.git.path\r\n2026-12-18T11:35:29.1317310Z includeif.gitdir:/github/workspace/artifacts/windows-runtime/.git/worktrees/*.path\r\n2026-12-18T11:35:29.1345270Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --get-all includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/artifacts/windows-runtime/.git.path\r\n2026-12-18T11:35:29.1599877Z D:\\a\\_temp\\git-credentials-bd1ffcc0-dc7f-4f2a-a10b-2bea31f89048.config\r\n2026-12-18T11:35:29.1635007Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --unset includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/artifacts/windows-runtime/.git.path D:\\a\\_temp\\git-credentials-bd1ffcc0-dc7f-4f2a-a10b-2bea31f89048.config\r\n2026-12-18T11:35:29.1918839Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --get-all includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/artifacts/windows-runtime/.git/worktrees/*.path\r\n2026-12-18T11:35:29.2170613Z D:\\a\\_temp\\git-credentials-bd1ffcc0-dc7f-4f2a-a10b-2bea31f89048.config\r\n2026-12-18T11:35:29.2204390Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --unset includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/artifacts/windows-runtime/.git/worktrees/*.path D:\\a\\_temp\\git-credentials-bd1ffcc0-dc7f-4f2a-a10b-2bea31f89048.config\r\n2026-12-18T11:35:29.2481313Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --get-all includeif.gitdir:/github/workspace/artifacts/windows-runtime/.git.path\r\n2026-12-18T11:35:29.2731050Z /github/runner_temp/git-credentials-bd1ffcc0-dc7f-4f2a-a10b-2bea31f89048.config\r\n2026-12-18T11:35:29.2763449Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --unset includeif.gitdir:/github/workspace/artifacts/windows-runtime/.git.path /github/runner_temp/git-credentials-bd1ffcc0-dc7f-4f2a-a10b-2bea31f89048.config\r\n2026-12-18T11:35:29.3050067Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --get-all includeif.gitdir:/github/workspace/artifacts/windows-runtime/.git/worktrees/*.path\r\n2026-12-18T11:35:29.3307553Z /github/runner_temp/git-credentials-bd1ffcc0-dc7f-4f2a-a10b-2bea31f89048.config\r\n2026-12-18T11:35:29.3340288Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --unset includeif.gitdir:/github/workspace/artifacts/windows-runtime/.git/worktrees/*.path /github/runner_temp/git-credentials-bd1ffcc0-dc7f-4f2a-a10b-2bea31f89048.config\r\n2026-12-18T11:35:29.3621040Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" submodule foreach --recursive \"git config --local --show-origin --name-only --get-regexp remote.origin.url\"\r\n2026-12-18T11:35:29.7934484Z Removing credentials config 'D:\\a\\_temp\\git-credentials-bd1ffcc0-dc7f-4f2a-a10b-2bea31f89048.config'\r\n2026-12-18T11:35:29.7944607Z ##[endgroup]\r\n2026-12-18T11:35:29.8203766Z ##[group]Run python tools/prepare_windows_native.py --output artifacts/windows-native --vulkan-archive artifacts/windows-runtime/vulkan-runtime-1.4.363.0.zip\r\n2026-12-18T11:35:29.8205043Z \u001b[36;1mpython tools/prepare_windows_native.py --output artifacts/windows-native --vulkan-archive artifacts/windows-runtime/vulkan-runtime-1.4.363.0.zip\u001b[0m\r\n2026-12-18T11:35:29.8245522Z shell: C:\\Program Files\\PowerShell\\7\\pwsh.EXE -command \". '{0}'\"\r\n2026-12-18T11:35:29.8245876Z env:\r\n2026-12-18T11:35:29.8246065Z   QT_QPA_PLATFORM: offscreen\r\n2026-12-18T11:35:29.8246299Z   HF_HUB_OFFLINE: 1\r\n2026-12-18T11:35:29.8246499Z   TRANSFORMERS_OFFLINE: 1\r\n2026-12-18T11:35:29.8246801Z   pythonLocation: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-12-18T11:35:29.8247262Z   PKG_CONFIG_PATH: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64/lib/pkgconfig\r\n2026-12-18T11:35:29.8247720Z   Python_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-12-18T11:35:29.8248165Z   Python2_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-12-18T11:35:29.8248566Z   Python3_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-12-18T11:35:29.8251280Z   GITHUB_TOKEN: ***\r\n2026-12-18T11:35:29.8251493Z ##[endgroup]\r\n2026-12-18T11:35:31.5502393Z \r\n2026-12-18T11:35:31.5503063Z 7-Zip 26.06 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-11-06\r\n2026-12-18T11:35:31.5503457Z \r\n2026-12-18T11:35:31.5503620Z Scanning the drive for archives:\r\n2026-12-18T11:35:31.5503957Z 1 file, 31735570 bytes (31 MiB)\r\n2026-12-18T11:35:31.5504159Z \r\n2026-12-18T11:35:31.5504477Z Extracting archive: artifacts\\windows-native\\mpv-dev-x86_64-20261107-git-9028187538.7z\r\n2026-12-18T11:35:32.8233402Z --\r\n2026-12-18T11:35:32.8233972Z Path = artifacts\\windows-native\\mpv-dev-x86_64-20261107-git-9028187538.7z\r\n2026-12-18T11:35:32.8234460Z Type = 7z\r\n2026-12-18T11:35:32.8234784Z Physical Size = 31735570\r\n2026-12-18T11:35:32.8235492Z Headers Size = 355\r\n2026-12-18T11:35:32.8236203Z Method = LZMA2:27 LZMA:20 BCJ2\r\n2026-12-18T11:35:32.8236595Z Solid = +\r\n2026-12-18T11:35:32.8236827Z Blocks = 2\r\n2026-12-18T11:35:32.8236944Z \r\n2026-12-18T11:35:32.8237031Z Everything is Ok\r\n2026-12-18T11:35:32.8237155Z \r\n2026-12-18T11:35:32.8237236Z Folders: 2\r\n2026-12-18T11:35:32.8237406Z Files: 6\r\n2026-12-18T11:35:32.8237579Z Size:       121815806\r\n2026-12-18T11:35:32.8237787Z Compressed: 31735570\r\n2026-12-18T11:35:32.8977845Z D:\\a\\freestyle-video-player\\freestyle-video-player\\artifacts\\windows-native\\native\r\n2026-12-18T11:35:33.0359305Z ##[group]Run if (-not (Test-Path 'C:\\Program Files (x86)\\Inno Setup 6\\ISCC.exe')) {\r\n2026-12-18T11:35:33.0360001Z \u001b[36;1mif (-not (Test-Path 'C:\\Program Files (x86)\\Inno Setup 6\\ISCC.exe')) {\u001b[0m\r\n2026-12-18T11:35:33.0360460Z \u001b[36;1m  choco install innosetup --no-progress -y\u001b[0m\r\n2026-12-18T11:35:33.0360833Z \u001b[36;1m  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\u001b[0m\r\n2026-12-18T11:35:33.0361140Z \u001b[36;1m}\u001b[0m\r\n2026-12-18T11:35:33.0402859Z shell: C:\\Program Files\\PowerShell\\7\\pwsh.EXE -command \". '{0}'\"\r\n2026-12-18T11:35:33.0403219Z env:\r\n2026-12-18T11:35:33.0403415Z   QT_QPA_PLATFORM: offscreen\r\n2026-12-18T11:35:33.0403665Z   HF_HUB_OFFLINE: 1\r\n2026-12-18T11:35:33.0403874Z   TRANSFORMERS_OFFLINE: 1\r\n2026-12-18T11:35:33.0404183Z   pythonLocation: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-12-18T11:35:33.0404662Z   PKG_CONFIG_PATH: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64/lib/pkgconfig\r\n2026-12-18T11:35:33.0405327Z   Python_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-12-18T11:35:33.0405754Z   Python2_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-12-18T11:35:33.0406158Z   Python3_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-12-18T11:35:33.0406481Z ##[endgroup]\r\n2026-12-18T11:35:33.3668991Z ##[group]Run python -m pytest -q\r\n2026-12-18T11:35:33.3669373Z \u001b[36;1mpython -m pytest -q\u001b[0m\r\n2026-12-18T11:35:33.3709324Z shell: C:\\Program Files\\PowerShell\\7\\pwsh.EXE -command \". '{0}'\"\r\n2026-12-18T11:35:33.3709683Z env:\r\n2026-12-18T11:35:33.3709879Z   QT_QPA_PLATFORM: offscreen\r\n2026-12-18T11:35:33.3710121Z   HF_HUB_OFFLINE: 1\r\n2026-12-18T11:35:33.3710323Z   TRANSFORMERS_OFFLINE: 1\r\n2026-12-18T11:35:33.3710633Z   pythonLocation: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-12-18T11:35:33.3711108Z   PKG_CONFIG_PATH: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64/lib/pkgconfig\r\n2026-12-18T11:35:33.3711578Z   Python_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-12-18T11:35:33.3712012Z   Python2_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-12-18T11:35:33.3712418Z   Python3_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-12-18T11:35:33.3712741Z ##[endgroup]\r\n2026-12-18T11:36:05.4933789Z ........................................................................ [ 20%]\r\n2026-12-18T11:36:26.4043259Z ........................................................................ [ 41%]\r\n2026-12-18T11:37:02.6790106Z ........................................................................ [ 62%]\r\n2026-12-18T11:37:35.1658513Z ...............................................................s........ [ 83%]\r\n2026-12-18T11:38:37.8580250Z ........F.................................................               [100%]\r\n2026-12-18T11:38:37.8581249Z ================================== FAILURES ===================================\r\n2026-12-18T11:38:37.8582667Z ________________ test_two_camera_window_has_no_overlap[size2] _________________\r\n2026-12-18T11:38:37.8583394Z \r\n2026-12-18T11:38:37.8583884Z qapp = <PySide6.QtWidgets.QApplication(0x2220c3ea790) at 0x000002220D6A0B40>\r\n2026-12-18T11:38:37.8586292Z camera_window = (<freestyle_video_player.ui.window.PlayerWindow(0x2223a05a5e0) at 0x000002223670FC40>, <freestyle_video_player.ui.mult...02222CB87860>, <conftest.FakePlayer object at 0x000002221B0AFB90>, <conftest.FakePlayer object at 0x000002223B3B3A10>])\r\n2026-12-18T11:38:37.8588535Z authored_media = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/pytest-0/m2-authored0/media')\r\n2026-12-18T11:38:37.8589869Z tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/pytest-0/test_two_camera_window_has_no_2')\r\n2026-12-18T11:38:37.8590733Z size = (1920, 1080)\r\n2026-12-18T11:38:37.8590912Z \r\n2026-12-18T11:38:37.8591024Z     @pytest.mark.qt\r\n2026-12-18T11:38:37.8591474Z     @pytest.mark.parametrize(\"size\", [(1280, 650), (1440, 810), (1920, 1080)])\r\n2026-12-18T11:38:37.8592319Z     def test_two_camera_window_has_no_overlap(qapp, camera_window, authored_media, tmp_path, size):\r\n2026-12-18T11:38:37.8593235Z         owner, window, players = two_cameras(qapp, camera_window, authored_media, tmp_path)\r\n2026-12-18T11:38:37.8594097Z         assert window.align_button.isVisible() and window.remove_camera_button.isVisible()\r\n2026-12-18T11:38:37.8594817Z         for begin, end in (([1, 4], [3, 4]), ([1, 1], [3, 2])):\r\n2026-12-18T11:38:37.8614811Z             window.create_cut(begin, end)\r\n2026-12-18T11:38:37.8615359Z             pump(qapp, owner, lambda: not window.pending)\r\n2026-12-18T11:38:37.8615820Z         owner.resize(*size)\r\n2026-12-18T11:38:37.8616219Z         pump(qapp, owner, lambda: owner.width() == size[0])\r\n2026-12-18T11:38:37.8616960Z         for _ in range(5):  # let deferred re-layouts (key chips, retro text) settle, as on slower runners\r\n2026-12-18T11:38:37.8617643Z             qapp.processEvents()\r\n2026-12-18T11:38:37.8617999Z             owner._tick()\r\n2026-12-18T11:38:37.8618318Z >       assert_no_overlap(window)\r\n2026-12-18T11:38:37.8618879Z \r\n2026-12-18T11:38:37.8619116Z tests\\test_review_layout.py:99: \r\n2026-12-18T11:38:37.8619574Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n2026-12-18T11:38:37.8619936Z \r\n2026-12-18T11:38:37.8622574Z window = <freestyle_video_player.ui.multicam_window.MulticamWindow(0x2223a024e50) at 0x000002222ED18440>\r\n2026-12-18T11:38:37.8623259Z \r\n2026-12-18T11:38:37.8623414Z     def assert_no_overlap(window):\r\n2026-12-18T11:38:37.8623815Z         controls = visible_controls(window)\r\n2026-12-18T11:38:37.8624217Z         area = window.rect()\r\n2026-12-18T11:38:37.8624580Z         for widget in controls:\r\n2026-12-18T11:38:37.8624943Z             rect = rect_in(widget, window)\r\n2026-12-18T11:38:37.8625391Z             assert area.contains(rect), (widget, rect, area)\r\n2026-12-18T11:38:37.8626126Z             assert rect.width() >= widget.minimumSizeHint().width() or rect.width() >= 24, (widget, rect)\r\n2026-12-18T11:38:37.8626880Z         for row in (window.header_row, window.clip_controls):\r\n2026-12-18T11:38:37.8627473Z             shown = [w for w in controls if w.parentWidget() is row]\r\n2026-12-18T11:38:37.8628007Z             for left, right in zip(shown, shown[1:]):\r\n2026-12-18T11:38:37.8628748Z                 assert rect_in(left, window).right() < rect_in(right, window).left(), (left.text(), right.text())\r\n2026-12-18T11:38:37.8629445Z             for widget in shown:\r\n2026-12-18T11:38:37.8629933Z                 if isinstance(widget, ActionButton) and not widget.compact:\r\n2026-12-18T11:38:37.8630611Z >                   assert widget.width() >= widget.sizeHint().width(), widget.text()\r\n2026-12-18T11:38:37.8631385Z E                   AssertionError: \\u041f\\u043e\\u0441\\u043b\\u0435\\u0434\\u043d\\u0438\\u0435 20 \\u0441\r\n2026-12-18T11:38:37.8632003Z E                   assert 261 >= 282\r\n2026-12-18T11:38:37.8632605Z E                    +  where 261 = <built-in method width of ActionButton object at 0x000002222EC0C900>()\r\n2026-12-18T11:38:37.8634016Z E                    +    where <built-in method width of ActionButton object at 0x000002222EC0C900> = <freestyle_video_player.ui.review_widgets.ActionButton(0x2223c95ab70) at 0x000002222EC0C900>.width\r\n2026-12-18T11:38:37.8635469Z E                    +  and   282 = <built-in method width of PySide6.QtCore.QSize object at 0x000002223CFC8640>()\r\n2026-12-18T11:38:37.8636656Z E                    +    where <built-in method width of PySide6.QtCore.QSize object at 0x000002223CFC8640> = PySide6.QtCore.QSize(282, 44).width\r\n2026-12-18T11:38:37.8637615Z E                    +      where PySide6.QtCore.QSize(282, 44) = sizeHint()\r\n2026-12-18T11:38:37.8638578Z E                    +        where sizeHint = <freestyle_video_player.ui.review_widgets.ActionButton(0x2223c95ab70) at 0x000002222EC0C900>.sizeHint\r\n2026-12-18T11:38:37.8639346Z \r\n2026-12-18T11:38:37.8639519Z tests\\test_review_layout.py:55: AssertionError\r\n2026-12-18T11:38:37.8640029Z =========================== short test summary info ===========================\r\n2026-12-18T11:38:37.8644939Z FAILED tests/test_review_layout.py::test_two_camera_window_has_no_overlap[size2] - AssertionError: \\u041f\\u043e\\u0441\\u043b\\u0435\\u0434\\u043d\\u0438\\u0435 20 \\u0441\\nassert 261 >= 282\\n +  where 261 = <built-in method width of ActionButton object at 0x000002222EC0C900>()\\n +    where <built-in method width of ActionButton object at 0x000002222EC0C900> = <freestyle_video_player.ui.review_widgets.ActionButton(0x2223c95ab70) at 0x000002222EC0C900>.width\\n +  and   282 = <built-in method width of PySide6.QtCore.QSize object at 0x000002223CFC8640>()\\n +    where <built-in method width of PySide6.QtCore.QSize object at 0x000002223CFC8640> = PySide6.QtCore.QSize(282, 44).width\\n +      where PySide6.QtCore.QSize(282, 44) = sizeHint()\\n +        where sizeHint = <freestyle_video_player.ui.review_widgets.ActionButton(0x2223c95ab70) at 0x000002222EC0C900>.sizeHint\r\n2026-12-18T11:38:37.8649703Z 1 failed, 344 passed, 1 skipped in 183.04s (0:03:03)\r\n2026-12-18T11:38:38.5524363Z ##[error]Process completed with exit code 1.\r\n2026-12-18T11:38:38.5777069Z ##[group]Run actions/upload-artifact@v6\r\n2026-12-18T11:38:38.5777432Z with:\r\n2026-12-18T11:38:38.5777646Z   name: build-failure-windows-x64\r\n2026-12-18T11:38:38.5778283Z   path: dist/release/*.json\ndist/release/*.png\nartifacts/build-*/build-inventory.json\nartifacts/build-*/pyinstaller/player/warn-*.txt\n\r\n2026-12-18T11:38:38.5778893Z   retention-days: 1\r\n2026-12-18T11:38:38.5779109Z   if-no-files-found: warn\r\n2026-12-18T11:38:38.5779340Z   compression-level: 6\r\n2026-12-18T11:38:38.5779566Z   overwrite: false\r\n2026-12-18T11:38:38.5779791Z   include-hidden-files: false\r\n2026-12-18T11:38:38.5780023Z env:\r\n2026-12-18T11:38:38.5780209Z   QT_QPA_PLATFORM: offscreen\r\n2026-12-18T11:38:38.5780439Z   HF_HUB_OFFLINE: 1\r\n2026-12-18T11:38:38.5780649Z   TRANSFORMERS_OFFLINE: 1\r\n2026-12-18T11:38:38.5780958Z   pythonLocation: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-12-18T11:38:38.5781442Z   PKG_CONFIG_PATH: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64/lib/pkgconfig\r\n2026-12-18T11:38:38.5781963Z   Python_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-12-18T11:38:38.5782384Z   Python2_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-12-18T11:38:38.5782796Z   Python3_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-12-18T11:38:38.5783127Z ##[endgroup]\r\n2026-12-18T11:38:38.7607223Z Multiple search paths detected. Calculating the least common ancestor of all paths\r\n2026-12-18T11:38:38.7612132Z The least common ancestor is D:\\a\\freestyle-video-player\\freestyle-video-player. This will be the root directory of the artifact\r\n2026-12-18T11:38:38.7625208Z ##[warning]No files were found with the provided path: dist/release/*.json\ndist/release/*.png\nartifacts/build-*/build-inventory.json\nartifacts/build-*/pyinstaller/player/warn-*.txt. No artifacts will be uploaded.\r\n2026-12-18T11:38:38.7887388Z Post job cleanup.\r\n2026-12-18T11:38:38.9721735Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" version\r\n2026-12-18T11:38:38.9979964Z git version 2.56.1.windows.2\r\n2026-12-18T11:38:39.0057403Z Temporarily overriding HOME='D:\\a\\_temp\\31fbecb0-00c4-41fc-87ab-6d9512485aea' before making global git config changes\r\n2026-12-18T11:38:39.0058734Z Adding repository directory to the temporary git global config as a safe directory\r\n2026-12-18T11:38:39.0070542Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --global --add safe.directory D:\\a\\freestyle-video-player\\freestyle-video-player\\artifacts\\windows-runtime\r\n2026-12-18T11:38:39.0351421Z Removing SSH command configuration\r\n2026-12-18T11:38:39.0362166Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --name-only --get-regexp core\\.sshCommand\r\n2026-12-18T11:38:39.0644155Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" submodule foreach --recursive \"sh -c \\\"git config --local --name-only --get-regexp 'core\\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\\\"\"\r\n2026-12-18T11:38:39.5486413Z Removing HTTP extra header\r\n2026-12-18T11:38:39.5495930Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --name-only --get-regexp http\\.https\\:\\/\\/github\\.com\\/\\.extraheader\r\n2026-12-18T11:38:39.5806625Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" submodule foreach --recursive \"sh -c \\\"git config --local --name-only --get-regexp 'http\\.https\\:\\/\\/github\\.com\\/\\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\\\"\"\r\n2026-12-18T11:38:40.0648357Z Removing includeIf entries pointing to credentials config files\r\n2026-12-18T11:38:40.0660410Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --name-only --get-regexp ^includeIf\\.gitdir:\r\n2026-12-18T11:38:40.0912247Z includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/artifacts/windows-runtime/.git.path\r\n2026-12-18T11:38:40.0913711Z includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/artifacts/windows-runtime/.git/worktrees/*.path\r\n2026-12-18T11:38:40.0945560Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --get-all includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/artifacts/windows-runtime/.git.path\r\n2026-12-18T11:38:40.1190911Z D:\\a\\_temp\\git-credentials-bd1ffcc0-dc7f-4f2a-a10b-2bea31f89048.config\r\n2026-12-18T11:38:40.1224109Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --unset includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/artifacts/windows-runtime/.git.path D:\\a\\_temp\\git-credentials-bd1ffcc0-dc7f-4f2a-a10b-2bea31f89048.config\r\n2026-12-18T11:38:40.1492199Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --get-all includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/artifacts/windows-runtime/.git/worktrees/*.path\r\n2026-12-18T11:38:40.1733973Z D:\\a\\_temp\\git-credentials-bd1ffcc0-dc7f-4f2a-a10b-2bea31f89048.config\r\n2026-12-18T11:38:40.1768042Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --unset includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/artifacts/windows-runtime/.git/worktrees/*.path D:\\a\\_temp\\git-credentials-bd1ffcc0-dc7f-4f2a-a10b-2bea31f89048.config\r\n2026-12-18T11:38:40.2051683Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" submodule foreach --recursive \"git config --local --show-origin --name-only --get-regexp remote.origin.url\"\r\n2026-12-18T11:38:40.6585071Z Removing credentials config 'D:\\a\\_temp\\git-credentials-bd1ffcc0-dc7f-4f2a-a10b-2bea31f89048.config'\r\n2026-12-18T11:38:40.6877581Z Post job cleanup.\r\n2026-12-18T11:38:40.8796310Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" version\r\n2026-12-18T11:38:40.9054243Z git version 2.56.1.windows.2\r\n2026-12-18T11:38:40.9111420Z Temporarily overriding HOME='D:\\a\\_temp\\0e27ddc7-00fd-423f-93e0-af7bf0bf697a' before making global git config changes\r\n2026-12-18T11:38:40.9112999Z Adding repository directory to the temporary git global config as a safe directory\r\n2026-12-18T11:38:40.9122594Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --global --add safe.directory D:\\a\\freestyle-video-player\\freestyle-video-player\r\n2026-12-18T11:38:40.9460555Z Removing SSH command configuration\r\n2026-12-18T11:38:40.9472015Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --name-only --get-regexp core\\.sshCommand\r\n2026-12-18T11:38:40.9758141Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" submodule foreach --recursive \"sh -c \\\"git config --local --name-only --get-regexp 'core\\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\\\"\"\r\n2026-12-18T11:38:41.4279943Z Removing HTTP extra header\r\n2026-12-18T11:38:41.4291049Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --name-only --get-regexp http\\.https\\:\\/\\/github\\.com\\/\\.extraheader\r\n2026-12-18T11:38:41.4583206Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" submodule foreach --recursive \"sh -c \\\"git config --local --name-only --get-regexp 'http\\.https\\:\\/\\/github\\.com\\/\\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\\\"\"\r\n2026-12-18T11:38:41.9553861Z Removing includeIf entries pointing to credentials config files\r\n2026-12-18T11:38:41.9566248Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --name-only --get-regexp ^includeIf\\.gitdir:\r\n2026-12-18T11:38:41.9813688Z includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/.git.path\r\n2026-12-18T11:38:41.9814580Z includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/.git/worktrees/*.path\r\n2026-12-18T11:38:41.9844976Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --get-all includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/.git.path\r\n2026-12-18T11:38:42.0090752Z D:\\a\\_temp\\git-credentials-104a4491-0f97-4e89-a55b-60f7a81cb7e8.config\r\n2026-12-18T11:38:42.0126005Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --unset includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/.git.path D:\\a\\_temp\\git-credentials-104a4491-0f97-4e89-a55b-60f7a81cb7e8.config\r\n2026-12-18T11:38:42.0399330Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --get-all includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/.git/worktrees/*.path\r\n2026-12-18T11:38:42.0642732Z D:\\a\\_temp\\git-credentials-104a4491-0f97-4e89-a55b-60f7a81cb7e8.config\r\n2026-12-18T11:38:42.0676210Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --unset includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/.git/worktrees/*.path D:\\a\\_temp\\git-credentials-104a4491-0f97-4e89-a55b-60f7a81cb7e8.config\r\n2026-12-18T11:38:42.0972886Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" submodule foreach --recursive \"git config --local --show-origin --name-only --get-regexp remote.origin.url\"\r\n2026-12-18T11:38:42.5673039Z Removing credentials config 'D:\\a\\_temp\\git-credentials-104a4491-0f97-4e89-a55b-60f7a81cb7e8.config'\r\n2026-12-18T11:38:42.5849839Z Cleaning up orphan processes\r\n"
+    },
+    {
+      "id": 155106394324,
+      "name": "installers (macos-arm64, macos-15)",
+      "status": "completed",
+      "conclusion": "failure",
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50286331182/job/155106394324",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v7",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m pip install '.[dev]'",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/cache/restore@v5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install native Linux build dependencies",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Install native macOS video engine",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Fetch pinned Windows runtime archive",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Prepare pinned Windows video engine and runtime",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Install Inno Setup if needed",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run source tests on this OS",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Test native Linux source before packaging",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Test native macOS source before packaging",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "name": "Test native Windows source before packaging",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Build Windows installer and verify bundled runtimes",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Build macOS app and DMG and verify bundled runtimes",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Build Linux archive and deb and verify bundled runtimes",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Test Windows install, offline startup and uninstall data preservation",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Test extracted Linux installer",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Test mounted macOS distribution",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Build offline Windows installer with bundled models",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Build offline macOS DMG with bundled models",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Build offline Linux archive and deb with bundled models",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Preserve verified installers if artifact storage is unavailable",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Report installer upload failure",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v7",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "log_tail": "ibidi (1.0.18)\n2026-12-18T11:35:13.4088510Z ✔︎ Bottle Manifest vulkan-headers (1.4.363.0)\n2026-12-18T11:35:13.6022280Z ✔︎ Bottle libass (0.17.5_1)\n2026-12-18T11:35:13.6267610Z ✔︎ Bottle Manifest vulkan-loader (1.4.363.0)\n2026-12-18T11:35:14.2654580Z ✔︎ Bottle libunibreak (8.0.1)\n2026-12-18T11:35:14.2757980Z ✔︎ Bottle Manifest libplacebo (7.387.0)\n2026-12-18T11:35:14.2860670Z ✔︎ Bottle Manifest luajit (2.1.1795877850)\n2026-12-18T11:35:15.3933600Z ✔︎ Bottle libudfread (1.2.0)\n2026-12-18T11:35:15.7134590Z ✔︎ Bottle libbluray (1.5.0)\n2026-12-18T11:35:15.7236090Z ✔︎ Bottle Manifest mujs (1.3.11)\n2026-12-18T11:35:15.7336490Z ✔︎ Bottle Manifest libsamplerate (0.2.2)\n2026-12-18T11:35:15.7438010Z ✔︎ Bottle Manifest libogg (1.3.6)\n2026-12-18T11:35:16.0009750Z ✔︎ Bottle shaderc (2026.5)\n2026-12-18T11:35:16.9996250Z ✔︎ Bottle vulkan-headers (1.4.363.0)\n2026-12-18T11:35:17.0100350Z ✔︎ Bottle Manifest flac (1.5.0)\n2026-12-18T11:35:17.1607960Z ✔︎ Bottle vulkan-loader (1.4.363.0)\n2026-12-18T11:35:17.1709650Z ✔︎ Bottle Manifest libvorbis (1.3.7)\n2026-12-18T11:35:17.6239090Z ✔︎ Bottle libplacebo (7.387.0)\n2026-12-18T11:35:18.7745040Z ✔︎ Bottle luajit (2.1.1795877850)\n2026-12-18T11:35:18.7846600Z ✔︎ Bottle Manifest libsndfile (1.2.2_1)\n2026-12-18T11:35:18.7949160Z ✔︎ Bottle Manifest rubberband (4.0.0)\n2026-12-18T11:35:19.0124920Z ✔︎ Bottle mujs (1.3.11)\n2026-12-18T11:35:19.0234440Z ✔︎ Bottle Manifest uchardet (0.0.8)\n2026-12-18T11:35:19.4128300Z ✔︎ Bottle libsamplerate (0.2.2)\n2026-12-18T11:35:19.4229990Z ✔︎ Bottle Manifest zimg (3.0.6)\n2026-12-18T11:35:20.3070640Z ✔︎ Bottle libogg (1.3.6)\n2026-12-18T11:35:20.3173300Z ✔︎ Bottle Manifest vapoursynth (82)\n2026-12-18T11:35:20.4888360Z ✔︎ Bottle flac (1.5.0)\n2026-12-18T11:35:21.0032040Z ✔︎ Bottle libvorbis (1.3.7)\n2026-12-18T11:35:21.0133430Z ✔︎ Bottle Manifest curl-impersonate (2.4.2)\n2026-12-18T11:35:21.0235490Z ✔︎ Bottle Manifest deno (2.9.9)\n2026-12-18T11:35:22.0963730Z ✔︎ Bottle libsndfile (1.2.2_1)\n2026-12-18T11:35:22.3477780Z ✔︎ Bottle rubberband (4.0.0)\n2026-12-18T11:35:22.3581260Z ✔︎ Bottle Manifest yt-dlp (2026.12.12)\n2026-12-18T11:35:22.3683070Z ✔︎ Bottle Manifest molten-vk (1.4.2)\n2026-12-18T11:35:22.9441600Z ✔︎ Bottle uchardet (0.0.8)\n2026-12-18T11:35:23.8382950Z ✔︎ Bottle zimg (3.0.6)\n2026-12-18T11:35:24.0450420Z ✔︎ Bottle vapoursynth (82)\n2026-12-18T11:35:24.4248640Z ✔︎ Bottle curl-impersonate (2.4.2)\n2026-12-18T11:35:25.5443980Z ✔︎ Bottle yt-dlp (2026.12.12)\n2026-12-18T11:35:25.5948420Z ✔︎ Bottle deno (2.9.9)\n2026-12-18T11:35:25.6052650Z ✔︎ Bottle molten-vk (1.4.2)\n2026-12-18T11:35:25.9543360Z \u001b[32m==>\u001b[0m \u001b[1mInstalling dependencies for mpv:\u001b[0m \u001b[32mdav1d\u001b[39m, \u001b[32mmpg123\u001b[39m, \u001b[32mlame\u001b[39m, \u001b[32mlibvmaf\u001b[39m, \u001b[32mlibvpx\u001b[39m, \u001b[32mopus\u001b[39m, \u001b[32msdl3\u001b[39m, \u001b[32msdl2-compat\u001b[39m, \u001b[32msvt-av1\u001b[39m, \u001b[32mx264\u001b[39m, \u001b[32mx265\u001b[39m, \u001b[32mffmpeg\u001b[39m, \u001b[32mlibb2\u001b[39m, \u001b[32mlibarchive\u001b[39m, \u001b[32mfribidi\u001b[39m, \u001b[32mlibunibreak\u001b[39m, \u001b[32mlibass\u001b[39m, \u001b[32mlibudfread\u001b[39m, \u001b[32mlibbluray\u001b[39m, \u001b[32mshaderc\u001b[39m, \u001b[32mvulkan-headers\u001b[39m, \u001b[32mvulkan-loader\u001b[39m, \u001b[32mlibplacebo\u001b[39m, \u001b[32mluajit\u001b[39m, \u001b[32mmujs\u001b[39m, \u001b[32mlibsamplerate\u001b[39m, \u001b[32mlibogg\u001b[39m, \u001b[32mflac\u001b[39m, \u001b[32mlibvorbis\u001b[39m, \u001b[32mlibsndfile\u001b[39m, \u001b[32mrubberband\u001b[39m, \u001b[32muchardet\u001b[39m, \u001b[32mzimg\u001b[39m, \u001b[32mvapoursynth\u001b[39m, \u001b[32mcurl-impersonate\u001b[39m, \u001b[32mdeno\u001b[39m, \u001b[32myt-dlp\u001b[39m and \u001b[32mmolten-vk\u001b[39m\u001b[0m\n2026-12-18T11:35:25.9546340Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32mdav1d\u001b[39m (1.5.5)\u001b[0m\n2026-12-18T11:35:25.9669710Z \u001b[34m==>\u001b[0m \u001b[1mPouring dav1d--1.5.5.arm64_sequoia.bottle.tar.gz\u001b[0m\n2026-12-18T11:35:27.7471150Z 🍺  /opt/homebrew/Cellar/dav1d/1.5.5: 16 files, 978.3KB\n2026-12-18T11:35:27.7473550Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32mmpg123\u001b[39m (1.34.1)\u001b[0m\n2026-12-18T11:35:27.7556760Z \u001b[34m==>\u001b[0m \u001b[1mPouring mpg123--1.34.1.arm64_sequoia.bottle.tar.gz\u001b[0m\n2026-12-18T11:35:29.4901170Z 🍺  /opt/homebrew/Cellar/mpg123/1.34.1: 34 files, 2MB\n2026-12-18T11:35:29.4919940Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32mlame\u001b[39m (4.1)\u001b[0m\n2026-12-18T11:35:29.5061250Z \u001b[34m==>\u001b[0m \u001b[1mPouring lame--4.1.arm64_sequoia.bottle.tar.gz\u001b[0m\n2026-12-18T11:35:31.3219320Z 🍺  /opt/homebrew/Cellar/lame/4.1: 35 files, 2.3MB\n2026-12-18T11:35:31.3223060Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32mlibvmaf\u001b[39m (3.2.1)\u001b[0m\n2026-12-18T11:35:31.3348860Z \u001b[34m==>\u001b[0m \u001b[1mPouring libvmaf--3.2.1.arm64_sequoia.bottle.tar.gz\u001b[0m\n2026-12-18T11:35:33.0638320Z 🍺  /opt/homebrew/Cellar/libvmaf/3.2.1: 243 files, 8.2MB\n2026-12-18T11:35:33.0643680Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32mlibvpx\u001b[39m (1.17.0)\u001b[0m\n2026-12-18T11:35:33.0672520Z \u001b[34m==>\u001b[0m \u001b[1mPouring libvpx--1.17.0.arm64_sequoia.bottle.1.tar.gz\u001b[0m\n2026-12-18T11:35:34.7602100Z 🍺  /opt/homebrew/Cellar/libvpx/1.17.0: 22 files, 4.4MB\n2026-12-18T11:35:34.7603890Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32mopus\u001b[39m (1.6.1)\u001b[0m\n2026-12-18T11:35:34.7656390Z \u001b[34m==>\u001b[0m \u001b[1mPouring opus--1.6.1.arm64_sequoia.bottle.tar.gz\u001b[0m\n2026-12-18T11:35:36.5618410Z 🍺  /opt/homebrew/Cellar/opus/1.6.1: 16 files, 1.1MB\n2026-12-18T11:35:36.5619790Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32msdl3\u001b[39m (3.4.22)\u001b[0m\n2026-12-18T11:35:36.5657040Z \u001b[34m==>\u001b[0m \u001b[1mPouring sdl3--3.4.22.arm64_sequoia.bottle.tar.gz\u001b[0m\n2026-12-18T11:35:38.1913240Z 🍺  /opt/homebrew/Cellar/sdl3/3.4.22: 103 files, 6.3MB\n2026-12-18T11:35:38.2017500Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32msdl2-compat\u001b[39m (2.32.76)\u001b[0m\n2026-12-18T11:35:38.2041170Z \u001b[34m==>\u001b[0m \u001b[1mPouring sdl2-compat--2.32.76.arm64_sequoia.bottle.tar.gz\u001b[0m\n2026-12-18T11:35:40.0266220Z 🍺  /opt/homebrew/Cellar/sdl2-compat/2.32.76: 117 files, 3.3MB\n2026-12-18T11:35:40.0272050Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32msvt-av1\u001b[39m (4.3.0)\u001b[0m\n2026-12-18T11:35:40.0350630Z \u001b[34m==>\u001b[0m \u001b[1mPouring svt-av1--4.3.0.arm64_sequoia.bottle.tar.gz\u001b[0m\n2026-12-18T11:35:41.7759790Z 🍺  /opt/homebrew/Cellar/svt-av1/4.3.0: 23 files, 3.4MB\n2026-12-18T11:35:41.7764190Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32mx264\u001b[39m (r3222)\u001b[0m\n2026-12-18T11:35:41.7798710Z \u001b[34m==>\u001b[0m \u001b[1mPouring x264--r3222.arm64_sequoia.bottle.tar.gz\u001b[0m\n2026-12-18T11:35:43.5911040Z 🍺  /opt/homebrew/Cellar/x264/r3222: 12 files, 4.4MB\n2026-12-18T11:35:43.5914580Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32mx265\u001b[39m (4.4)\u001b[0m\n2026-12-18T11:35:43.5969450Z \u001b[34m==>\u001b[0m \u001b[1mPouring x265--4.4.arm64_sequoia.bottle.tar.gz\u001b[0m\n2026-12-18T11:35:45.3109020Z 🍺  /opt/homebrew/Cellar/x265/4.4: 12 files, 17.8MB\n2026-12-18T11:35:45.3112240Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32mffmpeg\u001b[39m (9.1_1)\u001b[0m\n2026-12-18T11:35:45.5664120Z \u001b[34m==>\u001b[0m \u001b[1mPouring ffmpeg--9.1_1.arm64_sequoia.bottle.tar.gz\u001b[0m\n2026-12-18T11:35:48.2145720Z 🍺  /opt/homebrew/Cellar/ffmpeg/9.1_1: 291 files, 55.8MB\n2026-12-18T11:35:48.2147910Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32mlibb2\u001b[39m (0.98.1)\u001b[0m\n2026-12-18T11:35:48.2190400Z \u001b[34m==>\u001b[0m \u001b[1mPouring libb2--0.98.1.arm64_sequoia.bottle.tar.gz\u001b[0m\n2026-12-18T11:35:49.9660650Z 🍺  /opt/homebrew/Cellar/libb2/0.98.1: 9 files, 112.7KB\n2026-12-18T11:35:49.9762280Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32mlibarchive\u001b[39m (3.8.11)\u001b[0m\n2026-12-18T11:35:50.0054610Z \u001b[34m==>\u001b[0m \u001b[1mPouring libarchive--3.8.11.arm64_sequoia.bottle.1.tar.gz\u001b[0m\n2026-12-18T11:35:51.8094540Z 🍺  /opt/homebrew/Cellar/libarchive/3.8.11: 65 files, 4.1MB\n2026-12-18T11:35:51.8121730Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32mfribidi\u001b[39m (1.0.18)\u001b[0m\n2026-12-18T11:35:51.8198760Z \u001b[34m==>\u001b[0m \u001b[1mPouring fribidi--1.0.18.arm64_sequoia.bottle.tar.gz\u001b[0m\n2026-12-18T11:35:53.5369460Z 🍺  /opt/homebrew/Cellar/fribidi/1.0.18: 69 files, 763.6KB\n2026-12-18T11:35:53.5455790Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32mlibunibreak\u001b[39m (8.0.1)\u001b[0m\n2026-12-18T11:35:53.5458150Z \u001b[34m==>\u001b[0m \u001b[1mPouring libunibreak--8.0.1.arm64_sequoia.bottle.tar.gz\u001b[0m\n2026-12-18T11:35:55.1113160Z 🍺  /opt/homebrew/Cellar/libunibreak/8.0.1: 17 files, 344.6KB\n2026-12-18T11:35:55.1116230Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32mlibass\u001b[39m (0.17.5_1)\u001b[0m\n2026-12-18T11:35:55.2605650Z \u001b[34m==>\u001b[0m \u001b[1mPouring libass--0.17.5_1.arm64_sequoia.bottle.tar.gz\u001b[0m\n2026-12-18T11:35:56.9128970Z 🍺  /opt/homebrew/Cellar/libass/0.17.5_1: 12 files, 621.7KB\n2026-12-18T11:35:56.9130970Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32mlibudfread\u001b[39m (1.2.0)\u001b[0m\n2026-12-18T11:35:56.9279710Z \u001b[34m==>\u001b[0m \u001b[1mPouring libudfread--1.2.0.arm64_sequoia.bottle.tar.gz\u001b[0m\n2026-12-18T11:35:58.5213310Z 🍺  /opt/homebrew/Cellar/libudfread/1.2.0: 13 files, 137.8KB\n2026-12-18T11:35:58.5217850Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32mlibbluray\u001b[39m (1.5.0)\u001b[0m\n2026-12-18T11:35:58.5927480Z \u001b[34m==>\u001b[0m \u001b[1mPouring libbluray--1.5.0.arm64_sequoia.bottle.tar.gz\u001b[0m\n2026-12-18T11:36:00.5657470Z 🍺  /opt/homebrew/Cellar/libbluray/1.5.0: 22 files, 1.2MB\n2026-12-18T11:36:00.5658920Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32mshaderc\u001b[39m (2026.5)\u001b[0m\n2026-12-18T11:36:00.5710650Z \u001b[34m==>\u001b[0m \u001b[1mPouring shaderc--2026.5.arm64_sequoia.bottle.tar.gz\u001b[0m\n2026-12-18T11:36:02.5772840Z 🍺  /opt/homebrew/Cellar/shaderc/2026.5: 21 files, 31.4MB\n2026-12-18T11:36:02.5871880Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32mvulkan-headers\u001b[39m (1.4.363.0)\u001b[0m\n2026-12-18T11:36:02.5888260Z \u001b[34m==>\u001b[0m \u001b[1mPouring vulkan-headers--1.4.363.0.all.bottle.1.tar.gz\u001b[0m\n2026-12-18T11:36:04.5033900Z 🍺  /opt/homebrew/Cellar/vulkan-headers/1.4.363.0: 72 files, 42.4MB\n2026-12-18T11:36:04.5038240Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32mvulkan-loader\u001b[39m (1.4.363.0)\u001b[0m\n2026-12-18T11:36:04.5199380Z \u001b[34m==>\u001b[0m \u001b[1mPouring vulkan-loader--1.4.363.0.arm64_sequoia.bottle.tar.gz\u001b[0m\n2026-12-18T11:36:06.3555760Z 🍺  /opt/homebrew/Cellar/vulkan-loader/1.4.363.0: 15 files, 1.4MB\n2026-12-18T11:36:06.3581850Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32mlibplacebo\u001b[39m (7.387.0)\u001b[0m\n2026-12-18T11:36:06.4745660Z \u001b[34m==>\u001b[0m \u001b[1mPouring libplacebo--7.387.0.arm64_sequoia.bottle.tar.gz\u001b[0m\n2026-12-18T11:36:08.1638610Z 🍺  /opt/homebrew/Cellar/libplacebo/7.387.0: 43 files, 1.7MB\n2026-12-18T11:36:08.1648350Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32mluajit\u001b[39m (2.1.1795877850)\u001b[0m\n2026-12-18T11:36:08.1702150Z \u001b[34m==>\u001b[0m \u001b[1mPouring luajit--2.1.1795877850.arm64_sequoia.bottle.tar.gz\u001b[0m\n2026-12-18T11:36:09.8421230Z 🍺  /opt/homebrew/Cellar/luajit/2.1.1795877850: 56 files, 2.2MB\n2026-12-18T11:36:09.8424940Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32mmujs\u001b[39m (1.3.11)\u001b[0m\n2026-12-18T11:36:09.8469150Z \u001b[34m==>\u001b[0m \u001b[1mPouring mujs--1.3.11.arm64_sequoia.bottle.tar.gz\u001b[0m\n2026-12-18T11:36:11.3339810Z 🍺  /opt/homebrew/Cellar/mujs/1.3.11: 12 files, 1.3MB\n2026-12-18T11:36:11.3350070Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32mlibsamplerate\u001b[39m (0.2.2)\u001b[0m\n2026-12-18T11:36:11.3399850Z \u001b[34m==>\u001b[0m \u001b[1mPouring libsamplerate--0.2.2.arm64_sequoia.bottle.1.tar.gz\u001b[0m\n2026-12-18T11:36:13.0017720Z 🍺  /opt/homebrew/Cellar/libsamplerate/0.2.2: 33 files, 3.2MB\n2026-12-18T11:36:13.0022990Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32mlibogg\u001b[39m (1.3.6)\u001b[0m\n2026-12-18T11:36:13.0114310Z \u001b[34m==>\u001b[0m \u001b[1mPouring libogg--1.3.6.arm64_sequoia.bottle.tar.gz\u001b[0m\n2026-12-18T11:36:14.5860820Z 🍺  /opt/homebrew/Cellar/libogg/1.3.6: 103 files, 531.8KB\n2026-12-18T11:36:14.5872500Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32mflac\u001b[39m (1.5.0)\u001b[0m\n2026-12-18T11:36:14.5993550Z \u001b[34m==>\u001b[0m \u001b[1mPouring flac--1.5.0.arm64_sequoia.bottle.tar.gz\u001b[0m\n2026-12-18T11:36:16.4469270Z 🍺  /opt/homebrew/Cellar/flac/1.5.0: 40 files, 1.9MB\n2026-12-18T11:36:16.4519650Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32mlibvorbis\u001b[39m (1.3.7)\u001b[0m\n2026-12-18T11:36:16.4624760Z \u001b[34m==>\u001b[0m \u001b[1mPouring libvorbis--1.3.7.arm64_sequoia.bottle.1.tar.gz\u001b[0m\n2026-12-18T11:36:18.3135330Z 🍺  /opt/homebrew/Cellar/libvorbis/1.3.7: 158 files, 2.4MB\n2026-12-18T11:36:18.3167050Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32mlibsndfile\u001b[39m (1.2.2_1)\u001b[0m\n2026-12-18T11:36:18.3714060Z \u001b[34m==>\u001b[0m \u001b[1mPouring libsndfile--1.2.2_1.arm64_sequoia.bottle.tar.gz\u001b[0m\n2026-12-18T11:36:20.1163080Z 🍺  /opt/homebrew/Cellar/libsndfile/1.2.2_1: 55 files, 1.8MB\n2026-12-18T11:36:20.1170740Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32mrubberband\u001b[39m (4.0.0)\u001b[0m\n2026-12-18T11:36:20.2019140Z \u001b[34m==>\u001b[0m \u001b[1mPouring rubberband--4.0.0.arm64_sequoia.bottle.tar.gz\u001b[0m\n2026-12-18T11:36:22.0689110Z 🍺  /opt/homebrew/Cellar/rubberband/4.0.0: 15 files, 2MB\n2026-12-18T11:36:22.0692960Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32muchardet\u001b[39m (0.0.8)\u001b[0m\n2026-12-18T11:36:22.0735220Z \u001b[34m==>\u001b[0m \u001b[1mPouring uchardet--0.0.8.arm64_sequoia.bottle.tar.gz\u001b[0m\n2026-12-18T11:36:23.8121080Z 🍺  /opt/homebrew/Cellar/uchardet/0.0.8: 18 files, 635.6KB\n2026-12-18T11:36:23.8222650Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32mzimg\u001b[39m (3.0.6)\u001b[0m\n2026-12-18T11:36:23.8326450Z \u001b[34m==>\u001b[0m \u001b[1mPouring zimg--3.0.6.arm64_sequoia.bottle.tar.gz\u001b[0m\n2026-12-18T11:36:25.4106910Z 🍺  /opt/homebrew/Cellar/zimg/3.0.6: 28 files, 1.2MB\n2026-12-18T11:36:25.4108880Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32mvapoursynth\u001b[39m (82)\u001b[0m\n2026-12-18T11:36:25.4709280Z \u001b[34m==>\u001b[0m \u001b[1mPouring vapoursynth--82.arm64_sequoia.bottle.tar.gz\u001b[0m\n2026-12-18T11:36:27.2743770Z 🍺  /opt/homebrew/Cellar/vapoursynth/82: 41 files, 5MB\n2026-12-18T11:36:27.2749010Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32mcurl-impersonate\u001b[39m (2.4.2)\u001b[0m\n2026-12-18T11:36:27.2949160Z \u001b[34m==>\u001b[0m \u001b[1mPouring curl-impersonate--2.4.2.arm64_sequoia.bottle.tar.gz\u001b[0m\n2026-12-18T11:36:28.9232170Z 🍺  /opt/homebrew/Cellar/curl-impersonate/2.4.2: 95 files, 15.9MB\n2026-12-18T11:36:28.9235640Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32mdeno\u001b[39m (2.9.9)\u001b[0m\n2026-12-18T11:36:29.0110870Z \u001b[34m==>\u001b[0m \u001b[1mPouring deno--2.9.9.arm64_sequoia.bottle.tar.gz\u001b[0m\n2026-12-18T11:36:33.4739850Z 🍺  /opt/homebrew/Cellar/deno/2.9.9: 12 files, 137.2MB\n2026-12-18T11:36:33.4830790Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32myt-dlp\u001b[39m (2026.12.12)\u001b[0m\n2026-12-18T11:36:33.7025010Z \u001b[34m==>\u001b[0m \u001b[1mPouring yt-dlp--2026.12.12.arm64_sequoia.bottle.tar.gz\u001b[0m\n2026-12-18T11:36:37.8207060Z 🍺  /opt/homebrew/Cellar/yt-dlp/2026.12.12: 1,734 files, 21.7MB\n2026-12-18T11:36:37.8261100Z \u001b[32m==>\u001b[0m \u001b[1mInstalling mpv dependency: \u001b[32mmolten-vk\u001b[39m (1.4.2)\u001b[0m\n2026-12-18T11:36:37.8368660Z \u001b[34m==>\u001b[0m \u001b[1mPouring molten-vk--1.4.2.arm64_sequoia.bottle.tar.gz\u001b[0m\n2026-12-18T11:36:39.4231860Z 🍺  /opt/homebrew/Cellar/molten-vk/1.4.2: 84 files, 87.3MB\n2026-12-18T11:36:39.4234610Z \u001b[32m==>\u001b[0m \u001b[1mInstalling \u001b[32mmpv\u001b[39m\u001b[0m\n2026-12-18T11:36:39.4243310Z \u001b[34m==>\u001b[0m \u001b[1mPouring mpv--0.42.0_1.arm64_sequoia.bottle.tar.gz\u001b[0m\n2026-12-18T11:36:41.2927010Z 🍺  /opt/homebrew/Cellar/mpv/0.42.0_1: 34 files, 12.2MB\n2026-12-18T11:36:41.2935800Z \u001b[32m==>\u001b[0m \u001b[1mCaveats\u001b[0m\n2026-12-18T11:36:41.2937470Z Bash completion has been installed to:\n2026-12-18T11:36:41.2937870Z   /opt/homebrew/etc/bash_completion.d\n2026-12-18T11:36:41.2938330Z \u001b[34m==>\u001b[0m \u001b[1mmpv\u001b[0m\n2026-12-18T11:36:41.2938980Z The global configuration directory is now /opt/homebrew/etc/mpv/\n2026-12-18T11:36:41.2939960Z You may need to migrate any data in previous /opt/homebrew/etc/mpv/mpv/\n2026-12-18T11:36:41.3297510Z ##[group]Run python -m pytest -q\n2026-12-18T11:36:41.3297840Z \u001b[36;1mpython -m pytest -q\u001b[0m\n2026-12-18T11:36:41.3805090Z shell: /bin/bash -e {0}\n2026-12-18T11:36:41.3805420Z env:\n2026-12-18T11:36:41.3805680Z   QT_QPA_PLATFORM: offscreen\n2026-12-18T11:36:41.3805970Z   HF_HUB_OFFLINE: 1\n2026-12-18T11:36:41.3806170Z   TRANSFORMERS_OFFLINE: 1\n2026-12-18T11:36:41.3806560Z   pythonLocation: /Users/runner/hostedtoolcache/Python/3.12.10/arm64\n2026-12-18T11:36:41.3807130Z   PKG_CONFIG_PATH: /Users/runner/hostedtoolcache/Python/3.12.10/arm64/lib/pkgconfig\n2026-12-18T11:36:41.3807580Z   Python_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.12.10/arm64\n2026-12-18T11:36:41.3808080Z   Python2_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.12.10/arm64\n2026-12-18T11:36:41.3808620Z   Python3_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.12.10/arm64\n2026-12-18T11:36:41.3808940Z ##[endgroup]\n2026-12-18T11:37:04.5097320Z ........................................................................ [ 20%]\n2026-12-18T11:37:16.5641440Z ........................................................................ [ 41%]\n2026-12-18T11:37:42.9123710Z ........................................................................ [ 62%]\n2026-12-18T11:38:07.1964660Z ...............................................................s........ [ 83%]\n2026-12-18T11:39:03.5872040Z .......................................................s..               [100%]\n2026-12-18T11:39:03.5874910Z 344 passed, 2 skipped in 141.12s (0:02:21)\n2026-12-18T11:39:04.6790370Z ##[group]Run export FVP_MPV_LIBRARY=\"$(brew --prefix mpv)/lib/libmpv.2.dylib\"\n2026-12-18T11:39:04.6791100Z \u001b[36;1mexport FVP_MPV_LIBRARY=\"$(brew --prefix mpv)/lib/libmpv.2.dylib\"\u001b[0m\n2026-12-18T11:39:04.6791610Z \u001b[36;1mpython tools/run_native_probe.py --source --report dist/release/source-macos-probe.json\u001b[0m\n2026-12-18T11:39:04.6792780Z \u001b[36;1mpython tools/run_native_probe.py --source --multicam --report dist/release/source-macos-multicam.json\u001b[0m\n2026-12-18T11:39:04.7288150Z shell: /bin/bash -e {0}\n2026-12-18T11:39:04.7288510Z env:\n2026-12-18T11:39:04.7288670Z   QT_QPA_PLATFORM: offscreen\n2026-12-18T11:39:04.7288960Z   HF_HUB_OFFLINE: 1\n2026-12-18T11:39:04.7289280Z   TRANSFORMERS_OFFLINE: 1\n2026-12-18T11:39:04.7289550Z   pythonLocation: /Users/runner/hostedtoolcache/Python/3.12.10/arm64\n2026-12-18T11:39:04.7290120Z   PKG_CONFIG_PATH: /Users/runner/hostedtoolcache/Python/3.12.10/arm64/lib/pkgconfig\n2026-12-18T11:39:04.7290820Z   Python_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.12.10/arm64\n2026-12-18T11:39:04.7291250Z   Python2_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.12.10/arm64\n2026-12-18T11:39:04.7291760Z   Python3_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.12.10/arm64\n2026-12-18T11:39:04.7292150Z ##[endgroup]\n2026-12-18T11:39:08.4903890Z qt.qpa.fonts: Populating font family aliases took 185 ms. Replace uses of missing font family \"Segoe UI\" with one that exists to avoid this cost. \n2026-12-18T11:39:20.6367910Z 2026-12-18 11:39:20.635 Python[7247:25781] not in fullscreen state\n2026-12-18T11:39:42.3922650Z Traceback (most recent call last):\n2026-12-18T11:39:42.3935950Z {\"native_failure_evidence\": [{\"kind\": null, \"current_step\": null, \"last_pixel_check\": null, \"framebuffers\": null, \"camera_states\": null, \"visuals\": null}], \"exit_code\": 2}\n2026-12-18T11:39:42.3961450Z   File \"/Users/runner/work/freestyle-video-player/freestyle-video-player/tools/run_native_probe.py\", line 89, in <module>\n2026-12-18T11:39:42.4135350Z     main()\n2026-12-18T11:39:42.4138250Z   File \"/Users/runner/work/freestyle-video-player/freestyle-video-player/tools/run_native_probe.py\", line 75, in main\n2026-12-18T11:39:42.4139240Z     raise RuntimeError(\"Native playback probe failed: \" + json.dumps(failures, ensure_ascii=False))\n2026-12-18T11:39:42.4140510Z RuntimeError: Native playback probe failed: [{\"name\": \"video_double_click_leave\", \"passed\": false, \"elapsed_s\": 20.045073166999998, \"error\": \"timeout\"}]\n2026-12-18T11:39:42.5964050Z ##[error]Process completed with exit code 1.\n2026-12-18T11:39:42.6475790Z ##[group]Run actions/upload-artifact@v6\n2026-12-18T11:39:42.6476090Z with:\n2026-12-18T11:39:42.6476300Z   name: build-failure-macos-arm64\n2026-12-18T11:39:42.6476850Z   path: dist/release/*.json\ndist/release/*.png\nartifacts/build-*/build-inventory.json\nartifacts/build-*/pyinstaller/player/warn-*.txt\n\n2026-12-18T11:39:42.6477380Z   retention-days: 1\n2026-12-18T11:39:42.6477590Z   if-no-files-found: warn\n2026-12-18T11:39:42.6477780Z   compression-level: 6\n2026-12-18T11:39:42.6477940Z   overwrite: false\n2026-12-18T11:39:42.6478100Z   include-hidden-files: false\n2026-12-18T11:39:42.6478270Z env:\n2026-12-18T11:39:42.6478420Z   QT_QPA_PLATFORM: offscreen\n2026-12-18T11:39:42.6478670Z   HF_HUB_OFFLINE: 1\n2026-12-18T11:39:42.6478870Z   TRANSFORMERS_OFFLINE: 1\n2026-12-18T11:39:42.6479220Z   pythonLocation: /Users/runner/hostedtoolcache/Python/3.12.10/arm64\n2026-12-18T11:39:42.6479750Z   PKG_CONFIG_PATH: /Users/runner/hostedtoolcache/Python/3.12.10/arm64/lib/pkgconfig\n2026-12-18T11:39:42.6480240Z   Python_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.12.10/arm64\n2026-12-18T11:39:42.6480650Z   Python2_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.12.10/arm64\n2026-12-18T11:39:42.6481080Z   Python3_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.12.10/arm64\n2026-12-18T11:39:42.6481390Z ##[endgroup]\n2026-12-18T11:39:43.3733750Z Multiple search paths detected. Calculating the least common ancestor of all paths\n2026-12-18T11:39:43.3736130Z The least common ancestor is /Users/runner/work/freestyle-video-player/freestyle-video-player. This will be the root directory of the artifact\n2026-12-18T11:39:43.3736920Z With the provided path, there will be 1 file uploaded\n2026-12-18T11:39:43.3741160Z Artifact name is valid!\n2026-12-18T11:39:43.3741370Z Root directory input is valid!\n2026-12-18T11:39:43.8050140Z Beginning upload of artifact content to blob storage\n2026-12-18T11:39:44.1324240Z Uploaded bytes 8564\n2026-12-18T11:39:44.2098140Z Finished uploading artifact content to blob storage!\n2026-12-18T11:39:44.2111790Z SHA256 digest of uploaded artifact zip is 4fc0547ebc9991eb7a04717a23f3bdacaa8890742179c24cdee69ce32783a041\n2026-12-18T11:39:44.2114560Z Finalizing artifact upload\n2026-12-18T11:39:44.7186500Z Artifact build-failure-macos-arm64.zip successfully finalized. Artifact ID 17221922111\n2026-12-18T11:39:44.7187460Z Artifact build-failure-macos-arm64 has been successfully uploaded! Final size is 8564 bytes. Artifact ID is 17221922111\n2026-12-18T11:39:44.7197410Z Artifact download URL: https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50286331182/artifacts/17221922111\n2026-12-18T11:39:44.7439050Z Post job cleanup.\n2026-12-18T11:39:44.8713220Z [command]/opt/homebrew/bin/git version\n2026-12-18T11:39:44.8966540Z git version 2.56.1\n2026-12-18T11:39:44.9031680Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/081e2364-9056-4e56-9419-f788eeb4b7e2/.gitconfig'\n2026-12-18T11:39:44.9051920Z Temporarily overriding HOME='/Users/runner/work/_temp/081e2364-9056-4e56-9419-f788eeb4b7e2' before making global git config changes\n2026-12-18T11:39:44.9054070Z Adding repository directory to the temporary git global config as a safe directory\n2026-12-18T11:39:44.9061060Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/freestyle-video-player/freestyle-video-player\n2026-12-18T11:39:44.9210290Z Removing SSH command configuration\n2026-12-18T11:39:44.9222630Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\\.sshCommand\n2026-12-18T11:39:44.9309520Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'core\\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\"\n2026-12-18T11:39:45.0549340Z Removing HTTP extra header\n2026-12-18T11:39:45.0558310Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\\.https\\:\\/\\/github\\.com\\/\\.extraheader\n2026-12-18T11:39:45.0639350Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'http\\.https\\:\\/\\/github\\.com\\/\\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\"\n2026-12-18T11:39:45.2156040Z Removing includeIf entries pointing to credentials config files\n2026-12-18T11:39:45.2195510Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\\.gitdir:\n2026-12-18T11:39:45.2238090Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url\n2026-12-18T11:39:45.3727270Z Cleaning up orphan processes\n"
+    },
+    {
+      "id": 155130437750,
+      "name": "report-finish",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50286331182/job/155130437750",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Record results and failed-job diagnostics for SSH access",
+          "status": "in_progress",
           "conclusion": null
         },
         {
@@ -93,27 +883,28 @@
       ]
     },
     {
-      "id": 155105109841,
-      "name": "platforms",
-      "status": "in_progress",
-      "conclusion": null,
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50286331182/job/155105109841",
-      "steps": [
-        {
-          "name": "Set up job",
-          "status": "in_progress",
-          "conclusion": null
-        }
-      ]
-    },
-    {
-      "id": 155105109860,
-      "name": "report-start",
-      "status": "queued",
-      "conclusion": null,
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50286331182/job/155105109860",
+      "id": 155130441376,
+      "name": "release",
+      "status": "completed",
+      "conclusion": "skipped",
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50286331182/job/155130441376",
       "steps": []
     }
   ],
-  "artifacts": []
+  "artifacts": [
+    {
+      "id": 17222219015,
+      "name": "FreestyleVideoPlayer-linux-x64",
+      "size_in_bytes": 2079659899,
+      "expired": false,
+      "url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50286331182/artifacts/17222219015"
+    },
+    {
+      "id": 17221922111,
+      "name": "build-failure-macos-arm64",
+      "size_in_bytes": 8564,
+      "expired": false,
+      "url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50286331182/artifacts/17221922111"
+    }
+  ]
 }
