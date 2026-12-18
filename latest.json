@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "repository": "ivanglobenko/freestyle-video-player",
-  "run_id": 50237996420,
+  "run_id": 50238000961,
   "attempt": 1,
   "source_sha": "98dadb699a9d252bbbcb09ead9d29f52adc6afd1",
   "phase": "started",
-  "updated_at": "2026-12-18T06:11:45.879452+00:00",
-  "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50237996420",
+  "updated_at": "2026-12-18T06:11:49.344109+00:00",
+  "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50238000961",
   "build_conclusion": "in_progress",
   "job_results": {
     "tests": null,
@@ -15,11 +15,11 @@
   },
   "jobs": [
     {
-      "id": 154943494067,
+      "id": 154943509521,
       "name": "tests",
       "status": "in_progress",
       "conclusion": null,
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50237996420/job/154943494067",
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50238000961/job/154943509521",
       "steps": [
         {
           "name": "Set up job",
@@ -69,11 +69,45 @@
       ]
     },
     {
-      "id": 154943494474,
+      "id": 154943509741,
+      "name": "platforms",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50238000961/job/154943509741",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python3 - <<'PY'",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 154943509765,
       "name": "report-start",
       "status": "in_progress",
       "conclusion": null,
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50237996420/job/154943494474",
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50238000961/job/154943509765",
       "steps": [
         {
           "name": "Set up job",
@@ -98,20 +132,63 @@
       ]
     },
     {
-      "id": 154943496024,
+      "id": 154943509877,
       "name": "models",
-      "status": "completed",
-      "conclusion": "skipped",
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50237996420/job/154943496024",
-      "steps": []
-    },
-    {
-      "id": 154943497346,
-      "name": "platforms",
-      "status": "completed",
-      "conclusion": "skipped",
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50237996420/job/154943497346",
-      "steps": []
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50238000961/job/154943509877",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v7",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "Compute model cache key once for every OS",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Run actions/cache@v5",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Prepare pinned multilingual Whisper",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Install isolated model converter",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Check detector hashes",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/setup-python@v7",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "pending",
+          "conclusion": null
+        }
+      ]
     }
   ],
   "artifacts": []
