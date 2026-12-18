@@ -1,25 +1,25 @@
 {
   "schema_version": 1,
   "repository": "ivanglobenko/freestyle-video-player",
-  "run_id": 50238000961,
+  "run_id": 50245726376,
   "attempt": 1,
-  "source_sha": "98dadb699a9d252bbbcb09ead9d29f52adc6afd1",
-  "phase": "finished",
-  "updated_at": "2026-12-18T06:59:57.413817+00:00",
-  "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50238000961",
-  "build_conclusion": "failure",
+  "source_sha": "82287bc83b81cd884daeb5d03561005c15e29ec6",
+  "phase": "started",
+  "updated_at": "2026-12-18T07:09:16.723795+00:00",
+  "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50245726376",
+  "build_conclusion": "in_progress",
   "job_results": {
-    "tests": "success",
-    "models": "success",
-    "installers": "failure"
+    "tests": null,
+    "models": null,
+    "installers": null
   },
   "jobs": [
     {
-      "id": 154943509521,
+      "id": 154968784654,
       "name": "tests",
-      "status": "completed",
-      "conclusion": "success",
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50238000961/job/154943509521",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50245726376/job/154968784654",
       "steps": [
         {
           "name": "Set up job",
@@ -38,842 +38,27 @@
         },
         {
           "name": "Install Qt runtime dependencies for offscreen tests",
-          "status": "completed",
-          "conclusion": "success"
+          "status": "in_progress",
+          "conclusion": null
         },
         {
           "name": "Run python -m pip install '.[dev]'",
-          "status": "completed",
-          "conclusion": "success"
+          "status": "pending",
+          "conclusion": null
         },
         {
           "name": "Run python -m pytest -q",
-          "status": "completed",
-          "conclusion": "success"
+          "status": "pending",
+          "conclusion": null
         },
         {
           "name": "Run python -m pip check",
-          "status": "completed",
-          "conclusion": "success"
+          "status": "pending",
+          "conclusion": null
         },
         {
           "name": "Post Run actions/setup-python@v7",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Post Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Complete job",
-          "status": "completed",
-          "conclusion": "success"
-        }
-      ]
-    },
-    {
-      "id": 154943509741,
-      "name": "platforms",
-      "status": "completed",
-      "conclusion": "success",
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50238000961/job/154943509741",
-      "steps": [
-        {
-          "name": "Set up job",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run python3 - <<'PY'",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Post Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Complete job",
-          "status": "completed",
-          "conclusion": "success"
-        }
-      ]
-    },
-    {
-      "id": 154943509765,
-      "name": "report-start",
-      "status": "completed",
-      "conclusion": "success",
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50238000961/job/154943509765",
-      "steps": [
-        {
-          "name": "Set up job",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Record workflow start for SSH access",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Post Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Complete job",
-          "status": "completed",
-          "conclusion": "success"
-        }
-      ]
-    },
-    {
-      "id": 154943509877,
-      "name": "models",
-      "status": "completed",
-      "conclusion": "success",
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50238000961/job/154943509877",
-      "steps": [
-        {
-          "name": "Set up job",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/setup-python@v7",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Compute model cache key once for every OS",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/cache@v5",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Prepare pinned multilingual Whisper",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Install isolated model converter",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Check detector hashes",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Post Run actions/cache@v5",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Post Run actions/setup-python@v7",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Post Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Complete job",
-          "status": "completed",
-          "conclusion": "success"
-        }
-      ]
-    },
-    {
-      "id": 154944658677,
-      "name": "installers (macos-arm64, macos-15)",
-      "status": "completed",
-      "conclusion": "failure",
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50238000961/job/154944658677",
-      "steps": [
-        {
-          "name": "Set up job",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/setup-python@v7",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run python -m pip install '.[dev]'",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/cache/restore@v5",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Install native Linux build dependencies",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Install native macOS video engine",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Fetch pinned Windows runtime archive",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Prepare pinned Windows video engine and runtime",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Install Inno Setup if needed",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Run source tests on this OS",
-          "status": "completed",
-          "conclusion": "failure"
-        },
-        {
-          "name": "Test native Linux source before packaging",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Test native macOS source before packaging",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Test native Windows source before packaging",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Build Windows installer and verify bundled runtimes",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Build macOS app and DMG and verify bundled runtimes",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Build Linux archive and deb and verify bundled runtimes",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Test Windows install, offline startup and uninstall data preservation",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Test extracted Linux installer",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Test mounted macOS distribution",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Build offline Windows installer with bundled models",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Build offline macOS DMG with bundled models",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Build offline Linux archive and deb with bundled models",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Run actions/upload-artifact@v6",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Preserve verified installers if artifact storage is unavailable",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Report installer upload failure",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Run actions/upload-artifact@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Post Run actions/setup-python@v7",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Post Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Complete job",
-          "status": "completed",
-          "conclusion": "success"
-        }
-      ],
-      "log_tail": "on\n2026-12-18T06:17:54.6243770Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-hi2ooovx' might leak.\n2026-12-18T06:17:54.6244790Z     warnings.warn(\n2026-12-18T06:17:54.6244990Z \n2026-12-18T06:17:54.6245330Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.6246400Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-3lh_94_m' might leak.\n2026-12-18T06:17:54.6247230Z     warnings.warn(\n2026-12-18T06:17:54.6247480Z \n2026-12-18T06:17:54.6247890Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.6248940Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-ktr9h7ia' might leak.\n2026-12-18T06:17:54.6250060Z     warnings.warn(\n2026-12-18T06:17:54.6250250Z \n2026-12-18T06:17:54.6250580Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.6251780Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-2lrzih4x' might leak.\n2026-12-18T06:17:54.6252860Z     warnings.warn(\n2026-12-18T06:17:54.6253030Z \n2026-12-18T06:17:54.6253440Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.6254660Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-gnbhq3n4' might leak.\n2026-12-18T06:17:54.6256130Z     warnings.warn(\n2026-12-18T06:17:54.6256780Z \n2026-12-18T06:17:54.6257270Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.6258420Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-2d3phw9p' might leak.\n2026-12-18T06:17:54.6259410Z     warnings.warn(\n2026-12-18T06:17:54.6259610Z \n2026-12-18T06:17:54.6259930Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.6261040Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-sr21sn4w' might leak.\n2026-12-18T06:17:54.6262050Z     warnings.warn(\n2026-12-18T06:17:54.6262290Z \n2026-12-18T06:17:54.6262620Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.6263600Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-1a5bnq4o' might leak.\n2026-12-18T06:17:54.6264390Z     warnings.warn(\n2026-12-18T06:17:54.6264500Z \n2026-12-18T06:17:54.6264720Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.6265800Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-m6se4txh' might leak.\n2026-12-18T06:17:54.6266670Z     warnings.warn(\n2026-12-18T06:17:54.6266770Z \n2026-12-18T06:17:54.6267040Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.6268150Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-z_isvxzn' might leak.\n2026-12-18T06:17:54.6269170Z     warnings.warn(\n2026-12-18T06:17:54.6269360Z \n2026-12-18T06:17:54.6269680Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.6270710Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-f1ynvykq' might leak.\n2026-12-18T06:17:54.6271720Z     warnings.warn(\n2026-12-18T06:17:54.6271830Z \n2026-12-18T06:17:54.6272060Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.6273040Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-rksekf8a' might leak.\n2026-12-18T06:17:54.7758060Z     warnings.warn(\n2026-12-18T06:17:54.7759160Z \n2026-12-18T06:17:54.7759790Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.7762300Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-8g0472r5' might leak.\n2026-12-18T06:17:54.7765940Z     warnings.warn(\n2026-12-18T06:17:54.7767340Z \n2026-12-18T06:17:54.7767990Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.7771910Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-bc8his5n' might leak.\n2026-12-18T06:17:54.7774820Z     warnings.warn(\n2026-12-18T06:17:54.7775190Z \n2026-12-18T06:17:54.7775520Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.7780650Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-p4n_4rtd' might leak.\n2026-12-18T06:17:54.7783210Z     warnings.warn(\n2026-12-18T06:17:54.7783490Z \n2026-12-18T06:17:54.7784160Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.7787340Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-1ui5zd0o' might leak.\n2026-12-18T06:17:54.7789850Z     warnings.warn(\n2026-12-18T06:17:54.7790210Z \n2026-12-18T06:17:54.7791030Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.7794180Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-ghmlt_dm' might leak.\n2026-12-18T06:17:54.7795730Z     warnings.warn(\n2026-12-18T06:17:54.7796040Z \n2026-12-18T06:17:54.7796320Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.7797360Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-x5apauke' might leak.\n2026-12-18T06:17:54.7798350Z     warnings.warn(\n2026-12-18T06:17:54.7798520Z \n2026-12-18T06:17:54.7798810Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.7799850Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-ayu92gq5' might leak.\n2026-12-18T06:17:54.7800670Z     warnings.warn(\n2026-12-18T06:17:54.7800910Z \n2026-12-18T06:17:54.7801150Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.7802190Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-_td8n0yc' might leak.\n2026-12-18T06:17:54.7803070Z     warnings.warn(\n2026-12-18T06:17:54.7803230Z \n2026-12-18T06:17:54.7803470Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.7804560Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-q0x51zan' might leak.\n2026-12-18T06:17:54.7805380Z     warnings.warn(\n2026-12-18T06:17:54.7805480Z \n2026-12-18T06:17:54.7805710Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.7806770Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-shfmhtg7' might leak.\n2026-12-18T06:17:54.7808150Z     warnings.warn(\n2026-12-18T06:17:54.7808580Z \n2026-12-18T06:17:54.7808820Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.7809900Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-h_vrlf7u' might leak.\n2026-12-18T06:17:54.7810830Z     warnings.warn(\n2026-12-18T06:17:54.7810970Z \n2026-12-18T06:17:54.7811200Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.7812300Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-dfw1q0hn' might leak.\n2026-12-18T06:17:54.7813240Z     warnings.warn(\n2026-12-18T06:17:54.7813390Z \n2026-12-18T06:17:54.7813620Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.7814610Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-ktl4mkmt' might leak.\n2026-12-18T06:17:54.7815530Z     warnings.warn(\n2026-12-18T06:17:54.7815730Z \n2026-12-18T06:17:54.7815980Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.7817040Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-xklxcg5e' might leak.\n2026-12-18T06:17:54.7817900Z     warnings.warn(\n2026-12-18T06:17:54.7818050Z \n2026-12-18T06:17:54.7818330Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.7819470Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-l2aloet9' might leak.\n2026-12-18T06:17:54.7820440Z     warnings.warn(\n2026-12-18T06:17:54.7820570Z \n2026-12-18T06:17:54.7820830Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.7821960Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-yirdfm44' might leak.\n2026-12-18T06:17:54.7822980Z     warnings.warn(\n2026-12-18T06:17:54.7823090Z \n2026-12-18T06:17:54.7823340Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.7824550Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-2rgxee58' might leak.\n2026-12-18T06:17:54.7825640Z     warnings.warn(\n2026-12-18T06:17:54.7825760Z \n2026-12-18T06:17:54.7826040Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.7827230Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-gkniraxg' might leak.\n2026-12-18T06:17:54.7828530Z     warnings.warn(\n2026-12-18T06:17:54.7828650Z \n2026-12-18T06:17:54.7828910Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.7830260Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-9yt9mi3r' might leak.\n2026-12-18T06:17:54.7831100Z     warnings.warn(\n2026-12-18T06:17:54.7831200Z \n2026-12-18T06:17:54.7831430Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.7832460Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-41xw6dru' might leak.\n2026-12-18T06:17:54.7833300Z     warnings.warn(\n2026-12-18T06:17:54.7833410Z \n2026-12-18T06:17:54.7833660Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.7834680Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-poe8imzc' might leak.\n2026-12-18T06:17:54.7835570Z     warnings.warn(\n2026-12-18T06:17:54.7835690Z \n2026-12-18T06:17:54.7835940Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.7836970Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-c9ouvq7q' might leak.\n2026-12-18T06:17:54.7837870Z     warnings.warn(\n2026-12-18T06:17:54.7837990Z \n2026-12-18T06:17:54.7838260Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.7839470Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-wcgx9ac9' might leak.\n2026-12-18T06:17:54.7840380Z     warnings.warn(\n2026-12-18T06:17:54.7840500Z \n2026-12-18T06:17:54.7840780Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.7841850Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-rl5edmkh' might leak.\n2026-12-18T06:17:54.7842680Z     warnings.warn(\n2026-12-18T06:17:54.7842780Z \n2026-12-18T06:17:54.7843040Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.7844140Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-lmh3srwl' might leak.\n2026-12-18T06:17:54.7845030Z     warnings.warn(\n2026-12-18T06:17:54.7845140Z \n2026-12-18T06:17:54.7845410Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.7846470Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-djtqmwom' might leak.\n2026-12-18T06:17:54.7847360Z     warnings.warn(\n2026-12-18T06:17:54.7847480Z \n2026-12-18T06:17:54.7847730Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.7848790Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-pjxdmdac' might leak.\n2026-12-18T06:17:54.7850380Z     warnings.warn(\n2026-12-18T06:17:54.7850520Z \n2026-12-18T06:17:54.7850800Z tests/test_multicam_ui.py::test_close_waits_for_older_checkpoint_then_saves_final_camera_position\n2026-12-18T06:17:54.7851870Z   /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-vz6fbl7x' might leak.\n2026-12-18T06:17:54.7852830Z     warnings.warn(\n2026-12-18T06:17:54.7852950Z \n2026-12-18T06:17:54.7853400Z -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n2026-12-18T06:17:54.7853810Z =========================== short test summary info ============================\n2026-12-18T06:17:54.7856040Z FAILED tests/test_fullscreen_overlay.py::test_card_after_a_fragment_takes_no_focus_fills_the_note_and_stays_while_used - assert (None is <freestyle_video_player.ui.localized_widgets.QFrame(0x133fab710) at 0x1225101c0>)\n2026-12-18T06:17:54.7861040Z  +  where None = <built-in method focusWidget of Shiboken.ObjectType object at 0x1550d5410>()\n2026-12-18T06:17:54.7862680Z  +    where <built-in method focusWidget of Shiboken.ObjectType object at 0x1550d5410> = QApplication.focusWidget\n2026-12-18T06:17:54.7864080Z 1 failed, 341 passed, 2 skipped, 65 warnings in 102.66s (0:01:42)\n2026-12-18T06:17:55.5577740Z ##[error]Process completed with exit code 1.\n2026-12-18T06:17:55.5817120Z ##[group]Run actions/upload-artifact@v6\n2026-12-18T06:17:55.5817390Z with:\n2026-12-18T06:17:55.5817560Z   name: build-failure-macos-arm64\n2026-12-18T06:17:55.5818060Z   path: dist/release/*.json\ndist/release/*.png\nartifacts/build-*/build-inventory.json\nartifacts/build-*/pyinstaller/player/warn-*.txt\n\n2026-12-18T06:17:55.5818580Z   retention-days: 1\n2026-12-18T06:17:55.5818750Z   if-no-files-found: warn\n2026-12-18T06:17:55.5818930Z   compression-level: 6\n2026-12-18T06:17:55.5819110Z   overwrite: false\n2026-12-18T06:17:55.5819280Z   include-hidden-files: false\n2026-12-18T06:17:55.5819470Z env:\n2026-12-18T06:17:55.5819620Z   QT_QPA_PLATFORM: offscreen\n2026-12-18T06:17:55.5819800Z   HF_HUB_OFFLINE: 1\n2026-12-18T06:17:55.5819960Z   TRANSFORMERS_OFFLINE: 1\n2026-12-18T06:17:55.5820240Z   pythonLocation: /Users/runner/hostedtoolcache/Python/3.12.10/arm64\n2026-12-18T06:17:55.5820680Z   PKG_CONFIG_PATH: /Users/runner/hostedtoolcache/Python/3.12.10/arm64/lib/pkgconfig\n2026-12-18T06:17:55.5821200Z   Python_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.12.10/arm64\n2026-12-18T06:17:55.5821590Z   Python2_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.12.10/arm64\n2026-12-18T06:17:55.5821960Z   Python3_ROOT_DIR: /Users/runner/hostedtoolcache/Python/3.12.10/arm64\n2026-12-18T06:17:55.5822260Z ##[endgroup]\n2026-12-18T06:17:56.0478700Z Multiple search paths detected. Calculating the least common ancestor of all paths\n2026-12-18T06:17:56.0482780Z The least common ancestor is /Users/runner/work/freestyle-video-player/freestyle-video-player. This will be the root directory of the artifact\n2026-12-18T06:17:56.0494220Z ##[warning]No files were found with the provided path: dist/release/*.json\ndist/release/*.png\nartifacts/build-*/build-inventory.json\nartifacts/build-*/pyinstaller/player/warn-*.txt. No artifacts will be uploaded.\n2026-12-18T06:17:56.0696500Z Post job cleanup.\n2026-12-18T06:17:56.2266320Z [command]/opt/homebrew/bin/git version\n2026-12-18T06:17:56.2558530Z git version 2.56.1\n2026-12-18T06:17:56.2580230Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/04c09771-095a-44d2-8f61-2cc8346d7bbb/.gitconfig'\n2026-12-18T06:17:56.2591740Z Temporarily overriding HOME='/Users/runner/work/_temp/04c09771-095a-44d2-8f61-2cc8346d7bbb' before making global git config changes\n2026-12-18T06:17:56.2596330Z Adding repository directory to the temporary git global config as a safe directory\n2026-12-18T06:17:56.2606790Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/freestyle-video-player/freestyle-video-player\n2026-12-18T06:17:56.2717340Z Removing SSH command configuration\n2026-12-18T06:17:56.2721440Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\\.sshCommand\n2026-12-18T06:17:56.2904470Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'core\\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\"\n2026-12-18T06:17:56.4511180Z Removing HTTP extra header\n2026-12-18T06:17:56.4516790Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\\.https\\:\\/\\/github\\.com\\/\\.extraheader\n2026-12-18T06:17:56.4610810Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'http\\.https\\:\\/\\/github\\.com\\/\\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\"\n2026-12-18T06:17:56.6323030Z Removing includeIf entries pointing to credentials config files\n2026-12-18T06:17:56.6429030Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\\.gitdir:\n2026-12-18T06:17:56.6732710Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url\n2026-12-18T06:17:56.7685610Z Cleaning up orphan processes\n"
-    },
-    {
-      "id": 154944658687,
-      "name": "installers (macos-x64, macos-15-intel)",
-      "status": "completed",
-      "conclusion": "cancelled",
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50238000961/job/154944658687",
-      "steps": [
-        {
-          "name": "Set up job",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/setup-python@v7",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run python -m pip install '.[dev]'",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/cache/restore@v5",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Install native Linux build dependencies",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Install native macOS video engine",
-          "status": "completed",
-          "conclusion": "cancelled"
-        },
-        {
-          "name": "Fetch pinned Windows runtime archive",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Prepare pinned Windows video engine and runtime",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Install Inno Setup if needed",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Run source tests on this OS",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Test native Linux source before packaging",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Test native macOS source before packaging",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Test native Windows source before packaging",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Build Windows installer and verify bundled runtimes",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Build macOS app and DMG and verify bundled runtimes",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Build Linux archive and deb and verify bundled runtimes",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Test Windows install, offline startup and uninstall data preservation",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Test extracted Linux installer",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Test mounted macOS distribution",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Build offline Windows installer with bundled models",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Build offline macOS DMG with bundled models",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Build offline Linux archive and deb with bundled models",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Run actions/upload-artifact@v6",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Preserve verified installers if artifact storage is unavailable",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Report installer upload failure",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Run actions/upload-artifact@v6",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Post Run actions/setup-python@v7",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Post Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Complete job",
-          "status": "completed",
-          "conclusion": "success"
-        }
-      ]
-    },
-    {
-      "id": 154944658693,
-      "name": "installers (windows-x64, windows-2022)",
-      "status": "completed",
-      "conclusion": "failure",
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50238000961/job/154944658693",
-      "steps": [
-        {
-          "name": "Set up job",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/setup-python@v7",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run python -m pip install '.[dev]'",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/cache/restore@v5",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Install native Linux build dependencies",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Install native macOS video engine",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Fetch pinned Windows runtime archive",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Prepare pinned Windows video engine and runtime",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Install Inno Setup if needed",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run source tests on this OS",
-          "status": "completed",
-          "conclusion": "failure"
-        },
-        {
-          "name": "Test native Linux source before packaging",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Test native macOS source before packaging",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Test native Windows source before packaging",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Build Windows installer and verify bundled runtimes",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Build macOS app and DMG and verify bundled runtimes",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Build Linux archive and deb and verify bundled runtimes",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Test Windows install, offline startup and uninstall data preservation",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Test extracted Linux installer",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Test mounted macOS distribution",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Build offline Windows installer with bundled models",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Build offline macOS DMG with bundled models",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Build offline Linux archive and deb with bundled models",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Run actions/upload-artifact@v6",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Preserve verified installers if artifact storage is unavailable",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Report installer upload failure",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Run actions/upload-artifact@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Post Fetch pinned Windows runtime archive",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Post Run actions/setup-python@v7",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Post Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Complete job",
-          "status": "completed",
-          "conclusion": "success"
-        }
-      ],
-      "log_tail": " object at 0x000002A6E12130B0>])\r\n2026-12-18T06:18:52.8906595Z authored_media = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/pytest-0/m2-authored0/media')\r\n2026-12-18T06:18:52.8907460Z tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/pytest-0/test_bar_marks_fragment_and_op0')\r\n2026-12-18T06:18:52.8907889Z \r\n2026-12-18T06:18:52.8908030Z     @pytest.mark.qt\r\n2026-12-18T06:18:52.8908463Z     def test_bar_marks_fragment_and_opens_notes(qapp, camera_window, authored_media, tmp_path):\r\n2026-12-18T06:18:52.8909049Z         owner, window, players = fullscreen(qapp, camera_window, authored_media, tmp_path)\r\n2026-12-18T06:18:52.8909522Z         move_mouse(window)\r\n2026-12-18T06:18:52.8909833Z         bar = window.fullscreen_bar\r\n2026-12-18T06:18:52.8910127Z         bar.sync()\r\n2026-12-18T06:18:52.8910721Z         assert bar.mark.text() == \"\\u041d\\u0430\\u0447\\u0430\\u043b\\u043e \\u0444\\u0440\\u0430\\u0433\\u043c\\u0435\\u043d\\u0442\\u0430\" and bar.mark.key == \"K\" and bar.notes.key == \"E\"\r\n2026-12-18T06:18:52.8911380Z         pump(qapp, owner, window.can_mark)\r\n2026-12-18T06:18:52.8911698Z         bar.mark.click()\r\n2026-12-18T06:18:52.8911985Z         bar.sync()\r\n2026-12-18T06:18:52.8912499Z >       assert window.draft is not None and bar.mark.text() == \"\\u041a\\u043e\\u043d\\u0435\\u0446 \\u0444\\u0440\\u0430\\u0433\\u043c\\u0435\\u043d\\u0442\\u0430\"\r\n2026-12-18T06:18:52.8913072Z E       assert (None is not None)\r\n2026-12-18T06:18:52.8913598Z E        +  where None = <freestyle_video_player.ui.multicam_window.MulticamWindow(0x2a6e3b30f80) at 0x000002A6E1177180>.draft\r\n2026-12-18T06:18:52.8914002Z \r\n2026-12-18T06:18:52.8914687Z tests\\test_fullscreen_overlay.py:59: AssertionError\r\n2026-12-18T06:18:52.9129106Z _ test_card_after_a_fragment_takes_no_focus_fills_the_note_and_stays_while_used _\r\n2026-12-18T06:18:52.9129612Z \r\n2026-12-18T06:18:52.9132795Z qapp = <PySide6.QtWidgets.QApplication(0x2a6d5122de0) at 0x000002A6DDB54480>\r\n2026-12-18T06:18:52.9133902Z camera_window = (<freestyle_video_player.ui.window.PlayerWindow(0x2a6e35a5e30) at 0x000002A6DE6F0040>, <freestyle_video_player.ui.mult...02A6DFDB3CB0>, <conftest.FakePlayer object at 0x000002A6DFD107A0>, <conftest.FakePlayer object at 0x000002A6DFD0E1E0>])\r\n2026-12-18T06:18:52.9135371Z authored_media = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/pytest-0/m2-authored0/media')\r\n2026-12-18T06:18:52.9136142Z tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/pytest-0/test_card_after_a_fragment_tak0')\r\n2026-12-18T06:18:52.9136747Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002A6E27241A0>\r\n2026-12-18T06:18:52.9137015Z \r\n2026-12-18T06:18:52.9137116Z     @pytest.mark.qt\r\n2026-12-18T06:18:52.9137566Z     def test_card_after_a_fragment_takes_no_focus_fills_the_note_and_stays_while_used(qapp, camera_window, authored_media,\r\n2026-12-18T06:18:52.9138222Z                                                                                         tmp_path, monkeypatch):\r\n2026-12-18T06:18:52.9138868Z         owner, window, players = fullscreen(qapp, camera_window, authored_media, tmp_path)\r\n2026-12-18T06:18:52.9139490Z         focus = QApplication.focusWidget()\r\n2026-12-18T06:18:52.9139911Z         window.create_cut([1, 4], [3, 4])\r\n2026-12-18T06:18:52.9140513Z >       pump(qapp, owner, lambda: window.cuts.count() == 1 and not window.pending)\r\n2026-12-18T06:18:52.9140955Z \r\n2026-12-18T06:18:52.9141141Z tests\\test_fullscreen_overlay.py:77: \r\n2026-12-18T06:18:52.9141640Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n2026-12-18T06:18:52.9142017Z \r\n2026-12-18T06:18:52.9142423Z qapp = <PySide6.QtWidgets.QApplication(0x2a6d5122de0) at 0x000002A6DDB54480>\r\n2026-12-18T06:18:52.9143112Z window = <freestyle_video_player.ui.window.PlayerWindow(0x2a6e35a5e30) at 0x000002A6DE6F0040>\r\n2026-12-18T06:18:52.9143818Z predicate = <function test_card_after_a_fragment_takes_no_focus_fills_the_note_and_stays_while_used.<locals>.<lambda> at 0x000002A6E270ED40>\r\n2026-12-18T06:18:52.9144345Z timeout = 15\r\n2026-12-18T06:18:52.9144493Z \r\n2026-12-18T06:18:52.9144646Z     def pump(qapp, window, predicate, timeout=15):\r\n2026-12-18T06:18:52.9144966Z         deadline = time.monotonic() + timeout\r\n2026-12-18T06:18:52.9145260Z         while time.monotonic() < deadline:\r\n2026-12-18T06:18:52.9145558Z             qapp.processEvents()\r\n2026-12-18T06:18:52.9145852Z             window._tick()\r\n2026-12-18T06:18:52.9146098Z             if predicate():\r\n2026-12-18T06:18:52.9146349Z                 return\r\n2026-12-18T06:18:52.9146581Z             time.sleep(0.005)\r\n2026-12-18T06:18:52.9146914Z >       raise AssertionError(window.statusBar().currentMessage())\r\n2026-12-18T06:18:52.9147449Z E       AssertionError: \\u0413\\u043e\\u0442\\u043e\\u0432\\u043e \\u043a \\u043f\\u0440\\u043e\\u0441\\u043c\\u043e\\u0442\\u0440\\u0443\r\n2026-12-18T06:18:52.9147827Z \r\n2026-12-18T06:18:52.9147934Z tests\\test_clip_ui.py:16: AssertionError\r\n2026-12-18T06:18:52.9148319Z _____________________ test_source_archive_keeps_the_icons _____________________\r\n2026-12-18T06:18:52.9148583Z \r\n2026-12-18T06:18:52.9148961Z tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/pytest-0/test_source_archive_keeps_the_0')\r\n2026-12-18T06:18:52.9149568Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002A6DFCF16D0>\r\n2026-12-18T06:18:52.9149867Z \r\n2026-12-18T06:18:52.9150033Z     def test_source_archive_keeps_the_icons(tmp_path, monkeypatch):\r\n2026-12-18T06:18:52.9150412Z         from tools import build_release\r\n2026-12-18T06:18:52.9150738Z         monkeypatch.setattr(build_release, \"ROOT\", ROOT)\r\n2026-12-18T06:18:52.9151048Z         added = []\r\n2026-12-18T06:18:52.9151263Z     \r\n2026-12-18T06:18:52.9151425Z         class Archive:\r\n2026-12-18T06:18:52.9151625Z             def __init__(self, *args, **kwargs):\r\n2026-12-18T06:18:52.9151856Z                 pass\r\n2026-12-18T06:18:52.9152296Z     \r\n2026-12-18T06:18:52.9153209Z             def __enter__(self):\r\n2026-12-18T06:18:52.9153487Z                 return self\r\n2026-12-18T06:18:52.9153764Z     \r\n2026-12-18T06:18:52.9154012Z             def __exit__(self, *args):\r\n2026-12-18T06:18:52.9154321Z                 return False\r\n2026-12-18T06:18:52.9154557Z     \r\n2026-12-18T06:18:52.9154794Z             def add(self, item, arcname, filter):\r\n2026-12-18T06:18:52.9155106Z                 if Path(item).name != \"packaging\":\r\n2026-12-18T06:18:52.9155438Z                     return\r\n2026-12-18T06:18:52.9155721Z                 for path in sorted(Path(item).rglob(\"*\")):\r\n2026-12-18T06:18:52.9156137Z                     member = tarfile.TarInfo(arcname + \"/\" + str(path.relative_to(item)))\r\n2026-12-18T06:18:52.9156690Z                     member.type = tarfile.DIRTYPE if path.is_dir() else tarfile.REGTYPE\r\n2026-12-18T06:18:52.9157074Z                     if filter(member):\r\n2026-12-18T06:18:52.9157373Z                         added.append(member.name)\r\n2026-12-18T06:18:52.9157653Z     \r\n2026-12-18T06:18:52.9157998Z         monkeypatch.setattr(build_release.tarfile, \"open\", Archive)\r\n2026-12-18T06:18:52.9158354Z         build_release.source_archive(tmp_path)\r\n2026-12-18T06:18:52.9158749Z >       assert {\"freestyle-video-player/packaging/icons/freestyle-icon.ico\",\r\n2026-12-18T06:18:52.9159256Z                 \"freestyle-video-player/packaging/icons/freestyle-icon.icns\"} <= set(added)\r\n2026-12-18T06:18:52.9159975Z E       AssertionError: assert {'freestyle-v...yle-icon.ico'} <= {'freestyle-v...g/macos', ...}\r\n2026-12-18T06:18:52.9160470Z E         \r\n2026-12-18T06:18:52.9160709Z E         Extra items in the left set:\r\n2026-12-18T06:18:52.9161116Z E         'freestyle-video-player/packaging/icons/freestyle-icon.icns'\r\n2026-12-18T06:18:52.9161872Z E         'freestyle-video-player/packaging/icons/freestyle-icon.ico'\r\n2026-12-18T06:18:52.9162253Z \r\n2026-12-18T06:18:52.9162442Z tests\\test_icons.py:62: AssertionError\r\n2026-12-18T06:18:52.9162982Z ________________ test_two_camera_window_has_no_overlap[size2] _________________\r\n2026-12-18T06:18:52.9163425Z \r\n2026-12-18T06:18:52.9163794Z qapp = <PySide6.QtWidgets.QApplication(0x2a6d5122de0) at 0x000002A6DDB54480>\r\n2026-12-18T06:18:52.9165096Z camera_window = (<freestyle_video_player.ui.window.PlayerWindow(0x2a6851470e0) at 0x000002A6E691ACC0>, <freestyle_video_player.ui.mult...02A6F38AA1E0>, <conftest.FakePlayer object at 0x000002A6F396CAD0>, <conftest.FakePlayer object at 0x000002A681BF09E0>])\r\n2026-12-18T06:18:52.9166236Z authored_media = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/pytest-0/m2-authored0/media')\r\n2026-12-18T06:18:52.9167020Z tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/pytest-0/test_two_camera_window_has_no_2')\r\n2026-12-18T06:18:52.9167537Z size = (1920, 1080)\r\n2026-12-18T06:18:52.9167663Z \r\n2026-12-18T06:18:52.9167779Z     @pytest.mark.qt\r\n2026-12-18T06:18:52.9168101Z     @pytest.mark.parametrize(\"size\", [(1280, 650), (1440, 810), (1920, 1080)])\r\n2026-12-18T06:18:52.9168583Z     def test_two_camera_window_has_no_overlap(qapp, camera_window, authored_media, tmp_path, size):\r\n2026-12-18T06:18:52.9169089Z         owner, window, players = two_cameras(qapp, camera_window, authored_media, tmp_path)\r\n2026-12-18T06:18:52.9169565Z         assert window.align_button.isVisible() and window.remove_camera_button.isVisible()\r\n2026-12-18T06:18:52.9169960Z         for begin, end in (([1, 4], [3, 4]), ([1, 1], [3, 2])):\r\n2026-12-18T06:18:52.9170247Z             window.create_cut(begin, end)\r\n2026-12-18T06:18:52.9170546Z             pump(qapp, owner, lambda: not window.pending)\r\n2026-12-18T06:18:52.9170846Z         owner.resize(*size)\r\n2026-12-18T06:18:52.9171095Z         pump(qapp, owner, lambda: owner.width() == size[0])\r\n2026-12-18T06:18:52.9171405Z         qapp.processEvents()\r\n2026-12-18T06:18:52.9171651Z >       assert_no_overlap(window)\r\n2026-12-18T06:18:52.9171813Z \r\n2026-12-18T06:18:52.9171904Z tests\\test_review_layout.py:97: \r\n2026-12-18T06:18:52.9172500Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n2026-12-18T06:18:52.9172745Z \r\n2026-12-18T06:18:52.9173045Z window = <freestyle_video_player.ui.multicam_window.MulticamWindow(0x2a685149960) at 0x000002A681C64940>\r\n2026-12-18T06:18:52.9173385Z \r\n2026-12-18T06:18:52.9173516Z     def assert_no_overlap(window):\r\n2026-12-18T06:18:52.9173795Z         controls = visible_controls(window)\r\n2026-12-18T06:18:52.9174114Z         area = window.rect()\r\n2026-12-18T06:18:52.9174399Z         for widget in controls:\r\n2026-12-18T06:18:52.9174689Z             rect = rect_in(widget, window)\r\n2026-12-18T06:18:52.9175003Z             assert area.contains(rect), (widget, rect, area)\r\n2026-12-18T06:18:52.9175443Z             assert rect.width() >= widget.minimumSizeHint().width() or rect.width() >= 24, (widget, rect)\r\n2026-12-18T06:18:52.9175877Z         for row in (window.header_row, window.clip_controls):\r\n2026-12-18T06:18:52.9176207Z             shown = [w for w in controls if w.parentWidget() is row]\r\n2026-12-18T06:18:52.9176523Z             for left, right in zip(shown, shown[1:]):\r\n2026-12-18T06:18:52.9176952Z                 assert rect_in(left, window).right() < rect_in(right, window).left(), (left.text(), right.text())\r\n2026-12-18T06:18:52.9177338Z             for widget in shown:\r\n2026-12-18T06:18:52.9177646Z                 if isinstance(widget, ActionButton) and not widget.compact:\r\n2026-12-18T06:18:53.0251221Z >                   assert widget.width() >= widget.sizeHint().width(), widget.text()\r\n2026-12-18T06:18:53.0252013Z E                   AssertionError: \\u041f\\u043e\\u0441\\u043b\\u0435\\u0434\\u043d\\u0438\\u0435 20 \\u0441\r\n2026-12-18T06:18:53.0252620Z E                   assert 261 >= 282\r\n2026-12-18T06:18:53.0253067Z E                    +  where 261 = <built-in method width of ActionButton object at 0x000002A68218B980>()\r\n2026-12-18T06:18:53.0253924Z E                    +    where <built-in method width of ActionButton object at 0x000002A68218B980> = <freestyle_video_player.ui.review_widgets.ActionButton(0x2a6febabb90) at 0x000002A68218B980>.width\r\n2026-12-18T06:18:53.0254801Z E                    +  and   282 = <built-in method width of PySide6.QtCore.QSize object at 0x000002A6848D70C0>()\r\n2026-12-18T06:18:53.0255464Z E                    +    where <built-in method width of PySide6.QtCore.QSize object at 0x000002A6848D70C0> = PySide6.QtCore.QSize(282, 44).width\r\n2026-12-18T06:18:53.0255991Z E                    +      where PySide6.QtCore.QSize(282, 44) = sizeHint()\r\n2026-12-18T06:18:53.0256545Z E                    +        where sizeHint = <freestyle_video_player.ui.review_widgets.ActionButton(0x2a6febabb90) at 0x000002A68218B980>.sizeHint\r\n2026-12-18T06:18:53.0256947Z \r\n2026-12-18T06:18:53.0257097Z tests\\test_review_layout.py:55: AssertionError\r\n2026-12-18T06:18:53.0257444Z =========================== short test summary info ===========================\r\n2026-12-18T06:18:53.0258075Z FAILED tests/test_fullscreen_overlay.py::test_bar_marks_fragment_and_opens_notes - assert (None is not None)\r\n2026-12-18T06:18:53.0258776Z  +  where None = <freestyle_video_player.ui.multicam_window.MulticamWindow(0x2a6e3b30f80) at 0x000002A6E1177180>.draft\r\n2026-12-18T06:18:53.0259760Z FAILED tests/test_fullscreen_overlay.py::test_card_after_a_fragment_takes_no_focus_fills_the_note_and_stays_while_used - AssertionError: \\u0413\\u043e\\u0442\\u043e\\u0432\\u043e \\u043a \\u043f\\u0440\\u043e\\u0441\\u043c\\u043e\\u0442\\u0440\\u0443\r\n2026-12-18T06:18:53.0260889Z FAILED tests/test_icons.py::test_source_archive_keeps_the_icons - AssertionError: assert {'freestyle-v...yle-icon.ico'} <= {'freestyle-v...g/macos', ...}\r\n2026-12-18T06:18:53.0261472Z   \r\n2026-12-18T06:18:53.0261676Z   Extra items in the left set:\r\n2026-12-18T06:18:53.0261986Z   'freestyle-video-player/packaging/icons/freestyle-icon.icns'\r\n2026-12-18T06:18:53.0262395Z   'freestyle-video-player/packaging/icons/freestyle-icon.ico'\r\n2026-12-18T06:18:53.0265193Z FAILED tests/test_review_layout.py::test_two_camera_window_has_no_overlap[size2] - AssertionError: \\u041f\\u043e\\u0441\\u043b\\u0435\\u0434\\u043d\\u0438\\u0435 20 \\u0441\\nassert 261 >= 282\\n +  where 261 = <built-in method width of ActionButton object at 0x000002A68218B980>()\\n +    where <built-in method width of ActionButton object at 0x000002A68218B980> = <freestyle_video_player.ui.review_widgets.ActionButton(0x2a6febabb90) at 0x000002A68218B980>.width\\n +  and   282 = <built-in method width of PySide6.QtCore.QSize object at 0x000002A6848D70C0>()\\n +    where <built-in method width of PySide6.QtCore.QSize object at 0x000002A6848D70C0> = PySide6.QtCore.QSize(282, 44).width\\n +      where PySide6.QtCore.QSize(282, 44) = sizeHint()\\n +        where sizeHint = <freestyle_video_player.ui.review_widgets.ActionButton(0x2a6febabb90) at 0x000002A68218B980>.sizeHint\r\n2026-12-18T06:18:53.0268567Z 4 failed, 339 passed, 1 skipped in 174.64s (0:02:54)\r\n2026-12-18T06:18:53.8220334Z ##[error]Process completed with exit code 1.\r\n2026-12-18T06:18:53.8446601Z ##[group]Run actions/upload-artifact@v6\r\n2026-12-18T06:18:53.8446993Z with:\r\n2026-12-18T06:18:53.8447215Z   name: build-failure-windows-x64\r\n2026-12-18T06:18:53.8447799Z   path: dist/release/*.json\ndist/release/*.png\nartifacts/build-*/build-inventory.json\nartifacts/build-*/pyinstaller/player/warn-*.txt\n\r\n2026-12-18T06:18:53.8448306Z   retention-days: 1\r\n2026-12-18T06:18:53.8448508Z   if-no-files-found: warn\r\n2026-12-18T06:18:53.8448743Z   compression-level: 6\r\n2026-12-18T06:18:53.8448930Z   overwrite: false\r\n2026-12-18T06:18:53.8449135Z   include-hidden-files: false\r\n2026-12-18T06:18:53.8449341Z env:\r\n2026-12-18T06:18:53.8449518Z   QT_QPA_PLATFORM: offscreen\r\n2026-12-18T06:18:53.8449733Z   HF_HUB_OFFLINE: 1\r\n2026-12-18T06:18:53.8449913Z   TRANSFORMERS_OFFLINE: 1\r\n2026-12-18T06:18:53.8450188Z   pythonLocation: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-12-18T06:18:53.8450580Z   PKG_CONFIG_PATH: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64/lib/pkgconfig\r\n2026-12-18T06:18:53.8450995Z   Python_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-12-18T06:18:53.8451343Z   Python2_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-12-18T06:18:53.8451678Z   Python3_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\r\n2026-12-18T06:18:53.8451955Z ##[endgroup]\r\n2026-12-18T06:18:54.0245701Z Multiple search paths detected. Calculating the least common ancestor of all paths\r\n2026-12-18T06:18:54.0250054Z The least common ancestor is D:\\a\\freestyle-video-player\\freestyle-video-player. This will be the root directory of the artifact\r\n2026-12-18T06:18:54.0266436Z ##[warning]No files were found with the provided path: dist/release/*.json\ndist/release/*.png\nartifacts/build-*/build-inventory.json\nartifacts/build-*/pyinstaller/player/warn-*.txt. No artifacts will be uploaded.\r\n2026-12-18T06:18:54.0543853Z Post job cleanup.\r\n2026-12-18T06:18:54.2377763Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" version\r\n2026-12-18T06:18:54.2650291Z git version 2.56.1.windows.2\r\n2026-12-18T06:18:54.2716216Z Temporarily overriding HOME='D:\\a\\_temp\\42341d83-4193-4429-9eec-7dea8a053d2c' before making global git config changes\r\n2026-12-18T06:18:54.2717230Z Adding repository directory to the temporary git global config as a safe directory\r\n2026-12-18T06:18:54.2728522Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --global --add safe.directory D:\\a\\freestyle-video-player\\freestyle-video-player\\artifacts\\windows-runtime\r\n2026-12-18T06:18:54.3060105Z Removing SSH command configuration\r\n2026-12-18T06:18:54.3071974Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --name-only --get-regexp core\\.sshCommand\r\n2026-12-18T06:18:54.3375901Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" submodule foreach --recursive \"sh -c \\\"git config --local --name-only --get-regexp 'core\\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\\\"\"\r\n2026-12-18T06:18:54.8490872Z Removing HTTP extra header\r\n2026-12-18T06:18:54.8501814Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --name-only --get-regexp http\\.https\\:\\/\\/github\\.com\\/\\.extraheader\r\n2026-12-18T06:18:54.8840072Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" submodule foreach --recursive \"sh -c \\\"git config --local --name-only --get-regexp 'http\\.https\\:\\/\\/github\\.com\\/\\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\\\"\"\r\n2026-12-18T06:18:55.3960632Z Removing includeIf entries pointing to credentials config files\r\n2026-12-18T06:18:55.3974615Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --name-only --get-regexp ^includeIf\\.gitdir:\r\n2026-12-18T06:18:55.4241030Z includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/artifacts/windows-runtime/.git.path\r\n2026-12-18T06:18:55.4242188Z includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/artifacts/windows-runtime/.git/worktrees/*.path\r\n2026-12-18T06:18:55.4276841Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --get-all includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/artifacts/windows-runtime/.git.path\r\n2026-12-18T06:18:55.4531997Z D:\\a\\_temp\\git-credentials-bdfbf0bd-87ea-4f41-be0a-ad15d820acf2.config\r\n2026-12-18T06:18:55.4572646Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --unset includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/artifacts/windows-runtime/.git.path D:\\a\\_temp\\git-credentials-bdfbf0bd-87ea-4f41-be0a-ad15d820acf2.config\r\n2026-12-18T06:18:55.4865089Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --get-all includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/artifacts/windows-runtime/.git/worktrees/*.path\r\n2026-12-18T06:18:55.5125818Z D:\\a\\_temp\\git-credentials-bdfbf0bd-87ea-4f41-be0a-ad15d820acf2.config\r\n2026-12-18T06:18:55.5166089Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --unset includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/artifacts/windows-runtime/.git/worktrees/*.path D:\\a\\_temp\\git-credentials-bdfbf0bd-87ea-4f41-be0a-ad15d820acf2.config\r\n2026-12-18T06:18:55.5467632Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" submodule foreach --recursive \"git config --local --show-origin --name-only --get-regexp remote.origin.url\"\r\n2026-12-18T06:18:56.0352995Z Removing credentials config 'D:\\a\\_temp\\git-credentials-bdfbf0bd-87ea-4f41-be0a-ad15d820acf2.config'\r\n2026-12-18T06:18:56.0639910Z Post job cleanup.\r\n2026-12-18T06:18:56.2397564Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" version\r\n2026-12-18T06:18:56.2671586Z git version 2.56.1.windows.2\r\n2026-12-18T06:18:56.2729711Z Temporarily overriding HOME='D:\\a\\_temp\\d8e913da-6462-415b-aaf9-7bf8d084beb5' before making global git config changes\r\n2026-12-18T06:18:56.2730794Z Adding repository directory to the temporary git global config as a safe directory\r\n2026-12-18T06:18:56.2740606Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --global --add safe.directory D:\\a\\freestyle-video-player\\freestyle-video-player\r\n2026-12-18T06:18:56.3030830Z Removing SSH command configuration\r\n2026-12-18T06:18:56.3042278Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --name-only --get-regexp core\\.sshCommand\r\n2026-12-18T06:18:56.3344822Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" submodule foreach --recursive \"sh -c \\\"git config --local --name-only --get-regexp 'core\\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\\\"\"\r\n2026-12-18T06:18:56.8120401Z Removing HTTP extra header\r\n2026-12-18T06:18:56.8131219Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --name-only --get-regexp http\\.https\\:\\/\\/github\\.com\\/\\.extraheader\r\n2026-12-18T06:18:56.8429338Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" submodule foreach --recursive \"sh -c \\\"git config --local --name-only --get-regexp 'http\\.https\\:\\/\\/github\\.com\\/\\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\\\"\"\r\n2026-12-18T06:18:57.3199397Z Removing includeIf entries pointing to credentials config files\r\n2026-12-18T06:18:57.3211733Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --name-only --get-regexp ^includeIf\\.gitdir:\r\n2026-12-18T06:18:57.3469231Z includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/.git.path\r\n2026-12-18T06:18:57.3471557Z includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/.git/worktrees/*.path\r\n2026-12-18T06:18:57.3507696Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --get-all includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/.git.path\r\n2026-12-18T06:18:57.3762043Z D:\\a\\_temp\\git-credentials-1262b7bf-660e-4a41-befa-14ad67153bd6.config\r\n2026-12-18T06:18:57.3800917Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --unset includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/.git.path D:\\a\\_temp\\git-credentials-1262b7bf-660e-4a41-befa-14ad67153bd6.config\r\n2026-12-18T06:18:57.4092996Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --get-all includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/.git/worktrees/*.path\r\n2026-12-18T06:18:57.4352611Z D:\\a\\_temp\\git-credentials-1262b7bf-660e-4a41-befa-14ad67153bd6.config\r\n2026-12-18T06:18:57.4398481Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --unset includeif.gitdir:D:/a/freestyle-video-player/freestyle-video-player/.git/worktrees/*.path D:\\a\\_temp\\git-credentials-1262b7bf-660e-4a41-befa-14ad67153bd6.config\r\n2026-12-18T06:18:57.4691783Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" submodule foreach --recursive \"git config --local --show-origin --name-only --get-regexp remote.origin.url\"\r\n2026-12-18T06:18:57.9904564Z Removing credentials config 'D:\\a\\_temp\\git-credentials-1262b7bf-660e-4a41-befa-14ad67153bd6.config'\r\n2026-12-18T06:18:58.0106878Z Cleaning up orphan processes\r\n"
-    },
-    {
-      "id": 154944658704,
-      "name": "installers (linux-x64, ubuntu-24.04)",
-      "status": "completed",
-      "conclusion": "failure",
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50238000961/job/154944658704",
-      "steps": [
-        {
-          "name": "Set up job",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/setup-python@v7",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run python -m pip install '.[dev]'",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/cache/restore@v5",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Install native Linux build dependencies",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Install native macOS video engine",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Fetch pinned Windows runtime archive",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Prepare pinned Windows video engine and runtime",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Install Inno Setup if needed",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Run source tests on this OS",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Test native Linux source before packaging",
-          "status": "completed",
-          "conclusion": "failure"
-        },
-        {
-          "name": "Test native macOS source before packaging",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Test native Windows source before packaging",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Build Windows installer and verify bundled runtimes",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Build macOS app and DMG and verify bundled runtimes",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Build Linux archive and deb and verify bundled runtimes",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Test Windows install, offline startup and uninstall data preservation",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Test extracted Linux installer",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Test mounted macOS distribution",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Build offline Windows installer with bundled models",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Build offline macOS DMG with bundled models",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Build offline Linux archive and deb with bundled models",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Run actions/upload-artifact@v6",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Preserve verified installers if artifact storage is unavailable",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Report installer upload failure",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Run actions/upload-artifact@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Post Run actions/setup-python@v7",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Post Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Complete job",
-          "status": "completed",
-          "conclusion": "success"
-        }
-      ],
-      "log_tail": "x-en-us (0.8.0+real5prealpha+1-15ubuntu5) ...\n2026-12-18T06:15:10.8447607Z Setting up libx265-199:amd64 (3.5-2build1) ...\n2026-12-18T06:15:10.8468855Z Setting up libva-wayland2:amd64 (2.20.0-2ubuntu0.2) ...\n2026-12-18T06:15:10.8493249Z Setting up libsndio7.0:amd64 (1.9.0-0.3build3) ...\n2026-12-18T06:15:10.8518778Z Setting up libbdplus0:amd64 (0.2.0-3build1) ...\n2026-12-18T06:15:10.8542503Z Setting up libvidstab1.1:amd64 (1.1.0-2build1) ...\n2026-12-18T06:15:10.8572804Z Setting up libvpx9:amd64 (1.14.0-1ubuntu2.3) ...\n2026-12-18T06:15:10.8598469Z Setting up libsrt1.5-gnutls:amd64 (1.5.3-1build2) ...\n2026-12-18T06:15:10.8619496Z Setting up libflite1:amd64 (2.2-6build3) ...\n2026-12-18T06:15:10.8642232Z Setting up libdav1d7:amd64 (1.4.1-1build1) ...\n2026-12-18T06:15:10.8665616Z Setting up liblua5.2-0:amd64 (5.2.4-3build2) ...\n2026-12-18T06:15:10.8689067Z Setting up libva-drm2:amd64 (2.20.0-2ubuntu0.2) ...\n2026-12-18T06:15:10.8712878Z Setting up ocl-icd-libopencl1:amd64 (2.3.2-1build1) ...\n2026-12-18T06:15:10.8734574Z Setting up libasyncns0:amd64 (0.8-6build4) ...\n2026-12-18T06:15:10.8762278Z Setting up libvdpau1:amd64 (1.5-2build1) ...\n2026-12-18T06:15:10.8795425Z Setting up libbs2b0:amd64 (3.1.0+dfsg-7build1) ...\n2026-12-18T06:15:10.8826001Z Setting up libtheora0:amd64 (1.1.1+dfsg.1-16.1build3) ...\n2026-12-18T06:15:10.8848378Z Setting up libegl1:amd64 (1.7.0-1build1) ...\n2026-12-18T06:15:10.8872288Z Setting up libdecor-0-0:amd64 (0.2.2-1build2) ...\n2026-12-18T06:15:10.8898472Z Setting up libzimg2:amd64 (3.0.5+ds1-1build1) ...\n2026-12-18T06:15:10.8923224Z Setting up libopenal-data (1:1.23.1-4build1) ...\n2026-12-18T06:15:10.8954385Z Setting up libflac12t64:amd64 (1.4.3+ds-2.1ubuntu2) ...\n2026-12-18T06:15:10.9504362Z Setting up mesa-va-drivers:amd64 (25.2.8-0ubuntu0.24.04.5) ...\n2026-12-18T06:15:10.9526365Z Setting up libbluray2:amd64 (1:1.3.4-1build1) ...\n2026-12-18T06:15:10.9551250Z Setting up libsamplerate0:amd64 (0.2.2-4build1) ...\n2026-12-18T06:15:10.9578195Z Setting up libva-x11-2:amd64 (2.20.0-2ubuntu0.2) ...\n2026-12-18T06:15:10.9597299Z Setting up libpipewire-0.3-0t64:amd64 (1.0.5-1ubuntu3.3) ...\n2026-12-18T06:15:10.9622774Z Setting up libdecor-0-plugin-1-gtk:amd64 (0.2.2-1build2) ...\n2026-12-18T06:15:10.9647284Z Setting up libopenmpt0t64:amd64 (0.7.3-1.1build3) ...\n2026-12-18T06:15:10.9666720Z Setting up libzvbi-common (0.2.42-2) ...\n2026-12-18T06:15:10.9931794Z Setting up libmp3lame0:amd64 (3.100-6build1) ...\n2026-12-18T06:15:10.9954608Z Setting up i965-va-driver:amd64 (2.4.1+dfsg1-1ubuntu0.2) ...\n2026-12-18T06:15:10.9979552Z Setting up libvorbisenc2:amd64 (1.3.7-1build3) ...\n2026-12-18T06:15:11.0001936Z Setting up libdvdnav4:amd64 (6.1.1-3build1) ...\n2026-12-18T06:15:11.0029515Z Setting up libiec61883-0:amd64 (1.2.0-6build1) ...\n2026-12-18T06:15:11.0049999Z Setting up libserd-0-0:amd64 (0.32.2-1) ...\n2026-12-18T06:15:11.0069732Z Setting up python3-websockets (10.4-1) ...\n2026-12-18T06:15:11.1481940Z Setting up libavc1394-0:amd64 (0.5.4-5build3) ...\n2026-12-18T06:15:11.1501021Z Setting up mesa-vdpau-drivers:amd64 (25.2.8-0ubuntu0.24.04.5) ...\n2026-12-18T06:15:11.1526254Z Setting up liblapack3:amd64 (3.12.0-3build1.1) ...\n2026-12-18T06:15:11.1581518Z update-alternatives: using /usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3 to provide /usr/lib/x86_64-linux-gnu/liblapack.so.3 (liblapack.so.3-x86_64-linux-gnu) in auto mode\n2026-12-18T06:15:11.1598626Z Setting up libzvbi0t64:amd64 (0.2.42-2) ...\n2026-12-18T06:15:11.1627176Z Setting up libavutil58:amd64 (7:6.1.1-3ubuntu5) ...\n2026-12-18T06:15:11.1647835Z Setting up libopenal1:amd64 (1:1.23.1-4build1) ...\n2026-12-18T06:15:11.1668651Z Setting up libass9:amd64 (1:0.17.1-2build1) ...\n2026-12-18T06:15:11.1748864Z Setting up libswresample4:amd64 (7:6.1.1-3ubuntu5) ...\n2026-12-18T06:15:11.1774180Z Setting up va-driver-all:amd64 (2.20.0-2ubuntu0.2) ...\n2026-12-18T06:15:11.1795030Z Setting up yt-dlp (2024.04.09-1) ...\n2026-12-18T06:15:12.6848347Z Setting up libavcodec60:amd64 (7:6.1.1-3ubuntu5) ...\n2026-12-18T06:15:12.6875511Z Setting up librubberband2:amd64 (3.3.0+dfsg-2build1) ...\n2026-12-18T06:15:12.6899639Z Setting up libjack-jackd2-0:amd64 (1.9.21~dfsg-3ubuntu3) ...\n2026-12-18T06:15:12.6928300Z Setting up vdpau-driver-all:amd64 (1.5-2build1) ...\n2026-12-18T06:15:12.7030000Z Setting up libsord-0-0:amd64 (0.16.16-2build1) ...\n2026-12-18T06:15:12.7050202Z Setting up libpostproc57:amd64 (7:6.1.1-3ubuntu5) ...\n2026-12-18T06:15:12.7076791Z Setting up libsratom-0-0:amd64 (0.6.16-1build1) ...\n2026-12-18T06:15:12.7098928Z Setting up libsndfile1:amd64 (1.2.2-1ubuntu5.24.04.3) ...\n2026-12-18T06:15:12.7124293Z Setting up liblilv-0-0:amd64 (0.24.22-1build1) ...\n2026-12-18T06:15:12.7146557Z Setting up libswscale7:amd64 (7:6.1.1-3ubuntu5) ...\n2026-12-18T06:15:12.7165102Z Setting up libpulse0:amd64 (1:16.1+dfsg1-2ubuntu10.1) ...\n2026-12-18T06:15:12.7239680Z Setting up libavformat60:amd64 (7:6.1.1-3ubuntu5) ...\n2026-12-18T06:15:12.7262359Z Setting up libsphinxbase3t64:amd64 (0.8+5prealpha+1-17build2) ...\n2026-12-18T06:15:12.7290962Z Setting up libsdl2-2.0-0:amd64 (2.30.0+dfsg-1ubuntu3.1) ...\n2026-12-18T06:15:12.7315837Z Setting up libpocketsphinx3:amd64 (0.8.0+real5prealpha+1-15ubuntu5) ...\n2026-12-18T06:15:12.7336731Z Setting up libavfilter9:amd64 (7:6.1.1-3ubuntu5) ...\n2026-12-18T06:15:12.7365553Z Setting up libavdevice60:amd64 (7:6.1.1-3ubuntu5) ...\n2026-12-18T06:15:12.7384410Z Setting up ffmpeg (7:6.1.1-3ubuntu5) ...\n2026-12-18T06:15:12.7410637Z Setting up libmpv2:amd64 (0.37.0-1ubuntu4) ...\n2026-12-18T06:15:12.7444960Z Processing triggers for man-db (2.12.0-4build2) ...\n2026-12-18T06:15:12.7508976Z Not building database; man-db/auto-update is not 'true'.\n2026-12-18T06:15:12.7759339Z Processing triggers for libgdk-pixbuf-2.0-0:amd64 (2.42.10+dfsg-3ubuntu3.3) ...\n2026-12-18T06:15:12.8316838Z Processing triggers for libc-bin (2.39-0ubuntu8.12) ...\n2026-12-18T06:15:13.5371094Z \n2026-12-18T06:15:13.5372008Z Running kernel seems to be up-to-date.\n2026-12-18T06:15:13.5372346Z \n2026-12-18T06:15:13.5372657Z No services need to be restarted.\n2026-12-18T06:15:13.5372909Z \n2026-12-18T06:15:13.5373141Z No containers need to be restarted.\n2026-12-18T06:15:13.5373383Z \n2026-12-18T06:15:13.5373547Z No user sessions are running outdated binaries.\n2026-12-18T06:15:13.5373820Z \n2026-12-18T06:15:13.5374081Z No VM guests are running outdated hypervisor (qemu) binaries on this host.\n2026-12-18T06:15:14.8666487Z ##[group]Run python -m pytest -q\n2026-12-18T06:15:14.8666812Z \u001b[36;1mpython -m pytest -q\u001b[0m\n2026-12-18T06:15:14.8695464Z shell: /usr/bin/bash -e {0}\n2026-12-18T06:15:14.8695732Z env:\n2026-12-18T06:15:14.8695962Z   QT_QPA_PLATFORM: offscreen\n2026-12-18T06:15:14.8696240Z   HF_HUB_OFFLINE: 1\n2026-12-18T06:15:14.8696469Z   TRANSFORMERS_OFFLINE: 1\n2026-12-18T06:15:14.8696780Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-12-18T06:15:14.8697203Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig\n2026-12-18T06:15:14.8697628Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-12-18T06:15:14.8697995Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-12-18T06:15:14.8698360Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-12-18T06:15:14.8698728Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib\n2026-12-18T06:15:14.8699079Z ##[endgroup]\n2026-12-18T06:15:35.9925392Z ........................................................................ [ 20%]\n2026-12-18T06:15:46.3855035Z ........................................................................ [ 41%]\n2026-12-18T06:16:09.4004037Z ........................................................................ [ 62%]\n2026-12-18T06:16:25.4938758Z ........................................................................ [ 83%]\n2026-12-18T06:17:02.4240694Z .....................................................s..                 [100%]\n2026-12-18T06:17:02.4241406Z =============================== warnings summary ===============================\n2026-12-18T06:17:02.4242158Z tests/test_note_panel.py::test_keys_stay_in_fields_and_esc_closes_panel_before_fullscreen\n2026-12-18T06:17:02.4243458Z   /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-xr9tah2l' might leak.\n2026-12-18T06:17:02.4244927Z     warnings.warn(\n2026-12-18T06:17:02.4245122Z \n2026-12-18T06:17:02.4245504Z tests/test_note_panel.py::test_keys_stay_in_fields_and_esc_closes_panel_before_fullscreen\n2026-12-18T06:17:02.4246789Z   /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-iunf39wm' might leak.\n2026-12-18T06:17:02.4247619Z     warnings.warn(\n2026-12-18T06:17:02.4247743Z \n2026-12-18T06:17:02.4250056Z tests/test_note_panel.py::test_keys_stay_in_fields_and_esc_closes_panel_before_fullscreen\n2026-12-18T06:17:02.4251454Z   /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-9qo67exb' might leak.\n2026-12-18T06:17:02.4252720Z     warnings.warn(\n2026-12-18T06:17:02.4252916Z \n2026-12-18T06:17:02.4253307Z tests/test_note_panel.py::test_keys_stay_in_fields_and_esc_closes_panel_before_fullscreen\n2026-12-18T06:17:02.4254914Z   /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-4ghjjcbm' might leak.\n2026-12-18T06:17:02.4256304Z     warnings.warn(\n2026-12-18T06:17:02.4256485Z \n2026-12-18T06:17:02.4256791Z tests/test_note_panel.py::test_keys_stay_in_fields_and_esc_closes_panel_before_fullscreen\n2026-12-18T06:17:02.4258230Z   /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-l5kmz7xn' might leak.\n2026-12-18T06:17:02.4259412Z     warnings.warn(\n2026-12-18T06:17:02.4259597Z \n2026-12-18T06:17:02.4259999Z tests/test_note_panel.py::test_keys_stay_in_fields_and_esc_closes_panel_before_fullscreen\n2026-12-18T06:17:02.4262269Z   /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-_qj2fxtf' might leak.\n2026-12-18T06:17:02.4263375Z     warnings.warn(\n2026-12-18T06:17:02.4263593Z \n2026-12-18T06:17:02.4263959Z tests/test_note_panel.py::test_keys_stay_in_fields_and_esc_closes_panel_before_fullscreen\n2026-12-18T06:17:02.4265466Z   /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-g2akv9e5' might leak.\n2026-12-18T06:17:02.4266840Z     warnings.warn(\n2026-12-18T06:17:02.4267020Z \n2026-12-18T06:17:02.4267372Z tests/test_note_panel.py::test_keys_stay_in_fields_and_esc_closes_panel_before_fullscreen\n2026-12-18T06:17:02.4268904Z   /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-oayqr2nt' might leak.\n2026-12-18T06:17:02.4270158Z     warnings.warn(\n2026-12-18T06:17:02.4270348Z \n2026-12-18T06:17:02.4270918Z tests/test_note_panel.py::test_keys_stay_in_fields_and_esc_closes_panel_before_fullscreen\n2026-12-18T06:17:02.4272614Z   /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-tmrhnfj1' might leak.\n2026-12-18T06:17:02.4273850Z     warnings.warn(\n2026-12-18T06:17:02.4274027Z \n2026-12-18T06:17:02.4274341Z tests/test_note_panel.py::test_keys_stay_in_fields_and_esc_closes_panel_before_fullscreen\n2026-12-18T06:17:02.4275874Z   /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-axcfgruu' might leak.\n2026-12-18T06:17:02.4277159Z     warnings.warn(\n2026-12-18T06:17:02.4277364Z \n2026-12-18T06:17:02.4277730Z tests/test_note_panel.py::test_keys_stay_in_fields_and_esc_closes_panel_before_fullscreen\n2026-12-18T06:17:02.4279303Z   /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-fb07zz3h' might leak.\n2026-12-18T06:17:02.4280925Z     warnings.warn(\n2026-12-18T06:17:02.4281149Z \n2026-12-18T06:17:02.4281490Z tests/test_note_panel.py::test_keys_stay_in_fields_and_esc_closes_panel_before_fullscreen\n2026-12-18T06:17:02.4283075Z   /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-6r9_w_xl' might leak.\n2026-12-18T06:17:02.4284353Z     warnings.warn(\n2026-12-18T06:17:02.4284565Z \n2026-12-18T06:17:02.4284907Z tests/test_note_panel.py::test_keys_stay_in_fields_and_esc_closes_panel_before_fullscreen\n2026-12-18T06:17:02.4286411Z   /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-1h161p9z' might leak.\n2026-12-18T06:17:02.4287724Z     warnings.warn(\n2026-12-18T06:17:02.4287903Z \n2026-12-18T06:17:02.4288247Z tests/test_note_panel.py::test_keys_stay_in_fields_and_esc_closes_panel_before_fullscreen\n2026-12-18T06:17:02.4289818Z   /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-sz5nd5aj' might leak.\n2026-12-18T06:17:02.4291374Z     warnings.warn(\n2026-12-18T06:17:02.4291579Z \n2026-12-18T06:17:02.4292268Z tests/test_note_panel.py::test_keys_stay_in_fields_and_esc_closes_panel_before_fullscreen\n2026-12-18T06:17:02.4293852Z   /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/multiprocessing/resource_tracker.py:213: UserWarning: ResourceTracker called reentrantly for resource cleanup, which is unsupported. The semaphore object '/mp-mbmzrah7' might leak.\n2026-12-18T06:17:02.4295190Z     warnings.warn(\n2026-12-18T06:17:02.4295373Z \n2026-12-18T06:17:02.4295707Z -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n2026-12-18T06:17:02.4296370Z 343 passed, 1 skipped, 15 warnings in 106.04s (0:01:46)\n2026-12-18T06:17:03.3251364Z ##[group]Run xvfb-run -a -s \"-screen 0 1920x1080x24\" python tools/run_native_probe.py --source --report dist/release/source-linux-probe.json\n2026-12-18T06:17:03.3252280Z \u001b[36;1mxvfb-run -a -s \"-screen 0 1920x1080x24\" python tools/run_native_probe.py --source --report dist/release/source-linux-probe.json\u001b[0m\n2026-12-18T06:17:03.3253125Z \u001b[36;1mxvfb-run -a -s \"-screen 0 1920x1080x24\" python tools/run_native_probe.py --source --multicam --report dist/release/source-linux-multicam.json\u001b[0m\n2026-12-18T06:17:03.3282548Z shell: /usr/bin/bash -e {0}\n2026-12-18T06:17:03.3282832Z env:\n2026-12-18T06:17:03.3283055Z   QT_QPA_PLATFORM: offscreen\n2026-12-18T06:17:03.3283300Z   HF_HUB_OFFLINE: 1\n2026-12-18T06:17:03.3283524Z   TRANSFORMERS_OFFLINE: 1\n2026-12-18T06:17:03.3284001Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-12-18T06:17:03.3284424Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig\n2026-12-18T06:17:03.3284890Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-12-18T06:17:03.3285261Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-12-18T06:17:03.3285627Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-12-18T06:17:03.3286000Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib\n2026-12-18T06:17:03.3286364Z   FVP_MPV_LIBRARY: /usr/lib/x86_64-linux-gnu/libmpv.so.2\n2026-12-18T06:17:03.3286679Z   FVP_MULTICAM_RENDERER: software\n2026-12-18T06:17:03.3286923Z ##[endgroup]\n2026-12-18T06:17:04.7980773Z libEGL warning: DRI3 error: Could not get DRI3 device\n2026-12-18T06:17:04.7981413Z libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering\n2026-12-18T06:17:04.9406960Z libEGL warning: DRI3 error: Could not get DRI3 device\n2026-12-18T06:17:04.9407524Z libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering\n2026-12-18T06:17:04.9696937Z Failed to open VDPAU backend libvdpau_nvidia.so: cannot open shared object file: No such file or directory\n2026-12-18T06:17:06.9537333Z {\"native_probe\": \"single-camera\", \"passed\": true, \"step_counts\": [13], \"confirmed_positions\": [null], \"sources_unchanged\": true}\n2026-12-18T06:17:08.0442523Z Traceback (most recent call last):\n2026-12-18T06:17:08.0451378Z   File \"<frozen runpy>\", line 198, in _run_module_as_main\n2026-12-18T06:17:08.0451927Z   File \"<frozen runpy>\", line 88, in _run_code\n2026-12-18T06:17:08.0452747Z   File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/freestyle_video_player/__main__.py\", line 168, in <module>\n2026-12-18T06:17:08.0453414Z     raise SystemExit(main())\n2026-12-18T06:17:08.0453668Z                      ^^^^^^\n2026-12-18T06:17:08.0454191Z   File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/freestyle_video_player/__main__.py\", line 140, in main\n2026-12-18T06:17:08.0454900Z     window.probe = MulticamProbe(window, args.media, finish, args.diagnostics.parent)\n2026-12-18T06:17:08.0455360Z                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2026-12-18T06:17:08.0455976Z   File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/freestyle_video_player/ui/multicam_probe.py\", line 86, in __init__\n2026-12-18T06:17:08.0456643Z     ('open_paired_note_editor', self.window.toggle_note_panel, self.note_opened),\n2026-12-18T06:17:08.0457037Z                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2026-12-18T06:17:08.0457424Z AttributeError: 'NoneType' object has no attribute 'toggle_note_panel'\n2026-12-18T06:17:08.1077423Z {\"native_failure_evidence\": [], \"exit_code\": 1}\n2026-12-18T06:17:08.1084816Z Traceback (most recent call last):\n2026-12-18T06:17:08.1085675Z   File \"/home/runner/work/freestyle-video-player/freestyle-video-player/tools/run_native_probe.py\", line 89, in <module>\n2026-12-18T06:17:08.1086407Z     main()\n2026-12-18T06:17:08.1086961Z   File \"/home/runner/work/freestyle-video-player/freestyle-video-player/tools/run_native_probe.py\", line 75, in main\n2026-12-18T06:17:08.1088338Z     raise RuntimeError(\"Native playback probe failed: \" + json.dumps(failures, ensure_ascii=False))\n2026-12-18T06:17:08.1088835Z RuntimeError: Native playback probe failed: []\n2026-12-18T06:17:08.1387560Z ##[error]Process completed with exit code 1.\n2026-12-18T06:17:08.1540060Z ##[group]Run actions/upload-artifact@v6\n2026-12-18T06:17:08.1540373Z with:\n2026-12-18T06:17:08.1540868Z   name: build-failure-linux-x64\n2026-12-18T06:17:08.1541427Z   path: dist/release/*.json\ndist/release/*.png\nartifacts/build-*/build-inventory.json\nartifacts/build-*/pyinstaller/player/warn-*.txt\n\n2026-12-18T06:17:08.1541975Z   retention-days: 1\n2026-12-18T06:17:08.1542205Z   if-no-files-found: warn\n2026-12-18T06:17:08.1542457Z   compression-level: 6\n2026-12-18T06:17:08.1542679Z   overwrite: false\n2026-12-18T06:17:08.1543052Z   include-hidden-files: false\n2026-12-18T06:17:08.1543290Z env:\n2026-12-18T06:17:08.1543500Z   QT_QPA_PLATFORM: offscreen\n2026-12-18T06:17:08.1543738Z   HF_HUB_OFFLINE: 1\n2026-12-18T06:17:08.1543951Z   TRANSFORMERS_OFFLINE: 1\n2026-12-18T06:17:08.1544238Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-12-18T06:17:08.1544654Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig\n2026-12-18T06:17:08.1545103Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-12-18T06:17:08.1545467Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-12-18T06:17:08.1545827Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-12-18T06:17:08.1546192Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib\n2026-12-18T06:17:08.1546516Z ##[endgroup]\n2026-12-18T06:17:08.3207955Z Multiple search paths detected. Calculating the least common ancestor of all paths\n2026-12-18T06:17:08.3209811Z The least common ancestor is /home/runner/work/freestyle-video-player/freestyle-video-player. This will be the root directory of the artifact\n2026-12-18T06:17:08.3211096Z With the provided path, there will be 1 file uploaded\n2026-12-18T06:17:08.3213459Z Artifact name is valid!\n2026-12-18T06:17:08.3213926Z Root directory input is valid!\n2026-12-18T06:17:08.5146071Z Beginning upload of artifact content to blob storage\n2026-12-18T06:17:08.5848730Z Uploaded bytes 4063\n2026-12-18T06:17:08.6034035Z Finished uploading artifact content to blob storage!\n2026-12-18T06:17:08.6035168Z SHA256 digest of uploaded artifact zip is 214cd14e2dd1ae66f333af3388e5df28a725282b232cf7f7f3f11b3fb080afea\n2026-12-18T06:17:08.6036157Z Finalizing artifact upload\n2026-12-18T06:17:08.9601427Z Artifact build-failure-linux-x64.zip successfully finalized. Artifact ID 17200228520\n2026-12-18T06:17:08.9602313Z Artifact build-failure-linux-x64 has been successfully uploaded! Final size is 4063 bytes. Artifact ID is 17200228520\n2026-12-18T06:17:08.9605346Z Artifact download URL: https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50238000961/artifacts/17200228520\n2026-12-18T06:17:08.9787406Z Post job cleanup.\n2026-12-18T06:17:09.0649460Z [command]/usr/bin/git version\n2026-12-18T06:17:09.0698538Z git version 2.56.1\n2026-12-18T06:17:09.0745717Z Temporarily overriding HOME='/home/runner/work/_temp/aa7dc9ca-baad-40e5-82e8-283dc187b9fc' before making global git config changes\n2026-12-18T06:17:09.0746677Z Adding repository directory to the temporary git global config as a safe directory\n2026-12-18T06:17:09.0752703Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/freestyle-video-player/freestyle-video-player\n2026-12-18T06:17:09.0788357Z Removing SSH command configuration\n2026-12-18T06:17:09.0796483Z [command]/usr/bin/git config --local --name-only --get-regexp core\\.sshCommand\n2026-12-18T06:17:09.0834473Z [command]/usr/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'core\\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\"\n2026-12-18T06:17:09.1060641Z Removing HTTP extra header\n2026-12-18T06:17:09.1066886Z [command]/usr/bin/git config --local --name-only --get-regexp http\\.https\\:\\/\\/github\\.com\\/\\.extraheader\n2026-12-18T06:17:09.1122602Z [command]/usr/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'http\\.https\\:\\/\\/github\\.com\\/\\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\"\n2026-12-18T06:17:09.1328719Z Removing includeIf entries pointing to credentials config files\n2026-12-18T06:17:09.1336936Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\\.gitdir:\n2026-12-18T06:17:09.1385012Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url\n2026-12-18T06:17:09.1837388Z Cleaning up orphan processes\n"
-    },
-    {
-      "id": 154964531658,
-      "name": "report-finish",
-      "status": "in_progress",
-      "conclusion": null,
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50238000961/job/154964531658",
-      "steps": [
-        {
-          "name": "Set up job",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Record results and failed-job diagnostics for SSH access",
-          "status": "in_progress",
+          "status": "pending",
           "conclusion": null
         },
         {
@@ -884,21 +69,50 @@
       ]
     },
     {
-      "id": 154964533534,
-      "name": "release",
+      "id": 154968784904,
+      "name": "report-start",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50245726376/job/154968784904",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "Record workflow start for SSH access",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "pending",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "id": 154968786362,
+      "name": "platforms",
       "status": "completed",
       "conclusion": "skipped",
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50238000961/job/154964533534",
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50245726376/job/154968786362",
+      "steps": []
+    },
+    {
+      "id": 154968786890,
+      "name": "models",
+      "status": "completed",
+      "conclusion": "skipped",
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50245726376/job/154968786890",
       "steps": []
     }
   ],
-  "artifacts": [
-    {
-      "id": 17200228520,
-      "name": "build-failure-linux-x64",
-      "size_in_bytes": 4063,
-      "expired": false,
-      "url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50238000961/artifacts/17200228520"
-    }
-  ]
+  "artifacts": []
 }
