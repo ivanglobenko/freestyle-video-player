@@ -4,21 +4,21 @@
   "run_id": 50247398279,
   "attempt": 1,
   "source_sha": "0303624ea966bd15eeaa17282266733de6ba8532",
-  "phase": "started",
-  "updated_at": "2026-12-18T07:21:16.906133+00:00",
+  "phase": "finished",
+  "updated_at": "2026-12-18T07:23:54.630650+00:00",
   "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50247398279",
-  "build_conclusion": "in_progress",
+  "build_conclusion": "failure",
   "job_results": {
-    "tests": null,
-    "models": null,
-    "installers": null
+    "tests": "failure",
+    "models": "skipped",
+    "installers": "skipped"
   },
   "jobs": [
     {
       "id": 154974215806,
       "name": "report-start",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50247398279/job/154974215806",
       "steps": [
         {
@@ -33,21 +33,26 @@
         },
         {
           "name": "Record workflow start for SSH access",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Post Run actions/checkout@v6",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
         }
       ]
     },
     {
       "id": 154974216186,
       "name": "tests",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50247398279/job/154974216186",
       "steps": [
         {
@@ -67,35 +72,41 @@
         },
         {
           "name": "Install Qt runtime dependencies for offscreen tests",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Run python -m pip install '.[dev]'",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Run python -m pytest -q",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "failure"
         },
         {
           "name": "Run python -m pip check",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Post Run actions/setup-python@v7",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "skipped"
         },
         {
           "name": "Post Run actions/checkout@v6",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
         }
-      ]
+      ],
+      "log_tail": "5.3 (from ctranslate2==4.8.5->freestyle-video-player==0.9.9)\n2026-12-18T07:21:31.9642308Z   Downloading pyyaml-6.0.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)\n2026-12-18T07:21:31.9988820Z Collecting tqdm (from faster-whisper==1.2.1->freestyle-video-player==0.9.9)\n2026-12-18T07:21:32.0033312Z   Downloading tqdm-4.70.2-py3-none-any.whl.metadata (57 kB)\n2026-12-18T07:21:32.0243206Z Collecting coloredlogs (from onnxruntime==1.23.2->freestyle-video-player==0.9.9)\n2026-12-18T07:21:32.0284313Z   Downloading coloredlogs-15.0.1-py2.py3-none-any.whl.metadata (12 kB)\n2026-12-18T07:21:32.0426940Z Collecting flatbuffers (from onnxruntime==1.23.2->freestyle-video-player==0.9.9)\n2026-12-18T07:21:32.0464275Z   Downloading flatbuffers-26.12.11-py3-none-any.whl.metadata (937 bytes)\n2026-12-18T07:21:32.2029960Z Collecting protobuf (from onnxruntime==1.23.2->freestyle-video-player==0.9.9)\n2026-12-18T07:21:32.2073552Z   Downloading protobuf-7.37.0-cp310-abi3-manylinux2014_x86_64.whl.metadata (587 bytes)\n2026-12-18T07:21:32.2237691Z Collecting sympy (from onnxruntime==1.23.2->freestyle-video-player==0.9.9)\n2026-12-18T07:21:32.2276452Z   Downloading sympy-1.14.0-py3-none-any.whl.metadata (12 kB)\n2026-12-18T07:21:32.2484497Z Collecting click<9.0.0,>=8.4.2 (from huggingface-hub==2.4.0->freestyle-video-player==0.9.9)\n2026-12-18T07:21:32.2521583Z   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)\n2026-12-18T07:21:32.2783699Z Collecting filelock>=3.10.0 (from huggingface-hub==2.4.0->freestyle-video-player==0.9.9)\n2026-12-18T07:21:32.2824597Z   Downloading filelock-4.6.2-py3-none-any.whl.metadata (2.3 kB)\n2026-12-18T07:21:32.3014821Z Collecting fsspec>=2023.5.0 (from huggingface-hub==2.4.0->freestyle-video-player==0.9.9)\n2026-12-18T07:21:32.3055813Z   Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)\n2026-12-18T07:21:32.3669016Z Collecting hf-xet<2.0.0,>=1.6.0 (from huggingface-hub==2.4.0->freestyle-video-player==0.9.9)\n2026-12-18T07:21:32.3711967Z   Downloading hf_xet-1.8.2-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.9 kB)\n2026-12-18T07:21:32.3918140Z Collecting httpx2<3,>=2.0.0 (from huggingface-hub==2.4.0->freestyle-video-player==0.9.9)\n2026-12-18T07:21:32.3958559Z   Downloading httpx2-2.18.1-py3-none-any.whl.metadata (9.7 kB)\n2026-12-18T07:21:32.4199450Z Collecting typing-extensions>=4.1.0 (from huggingface-hub==2.4.0->freestyle-video-player==0.9.9)\n2026-12-18T07:21:32.4242577Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)\n2026-12-18T07:21:32.4393283Z Collecting altgraph (from pyinstaller==6.22.3->freestyle-video-player==0.9.9)\n2026-12-18T07:21:32.4432265Z   Downloading altgraph-0.17.5-py2.py3-none-any.whl.metadata (7.5 kB)\n2026-12-18T07:21:32.4626528Z Collecting pyinstaller-hooks-contrib>=2026.7 (from pyinstaller==6.22.3->freestyle-video-player==0.9.9)\n2026-12-18T07:21:32.4671077Z   Downloading pyinstaller_hooks_contrib-2026.11-py3-none-any.whl.metadata (16 kB)\n2026-12-18T07:21:32.5448809Z Collecting setuptools>=42.0.0 (from pyinstaller==6.22.3->freestyle-video-player==0.9.9)\n2026-12-18T07:21:32.5463183Z   Using cached setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)\n2026-12-18T07:21:32.5723322Z Collecting shiboken6==6.10.3 (from PySide6-Addons==6.10.3->freestyle-video-player==0.9.9)\n2026-12-18T07:21:32.5780043Z   Downloading shiboken6-6.10.3-cp39-abi3-manylinux_2_34_x86_64.whl.metadata (2.5 kB)\n2026-12-18T07:21:32.5905835Z Collecting iniconfig>=2 (from pytest==9.2.0->freestyle-video-player==0.9.9)\n2026-12-18T07:21:32.5947755Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)\n2026-12-18T07:21:32.6112990Z Collecting pluggy<2,>=1.6 (from pytest==9.2.0->freestyle-video-player==0.9.9)\n2026-12-18T07:21:32.6150746Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)\n2026-12-18T07:21:32.6326889Z Collecting pygments>=2.15 (from pytest==9.2.0->freestyle-video-player==0.9.9)\n2026-12-18T07:21:32.6365608Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)\n2026-12-18T07:21:32.6558591Z Collecting anyio>=4.10 (from httpx2<3,>=2.0.0->huggingface-hub==2.4.0->freestyle-video-player==0.9.9)\n2026-12-18T07:21:32.6597696Z   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)\n2026-12-18T07:21:32.6736950Z Collecting httpcore2==2.18.1 (from httpx2<3,>=2.0.0->huggingface-hub==2.4.0->freestyle-video-player==0.9.9)\n2026-12-18T07:21:32.6776395Z   Downloading httpcore2-2.18.1-py3-none-any.whl.metadata (31 kB)\n2026-12-18T07:21:32.6932158Z Collecting idna>=3.18 (from httpx2<3,>=2.0.0->huggingface-hub==2.4.0->freestyle-video-player==0.9.9)\n2026-12-18T07:21:32.6970869Z   Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)\n2026-12-18T07:21:32.7096325Z Collecting truststore>=0.10 (from httpx2<3,>=2.0.0->huggingface-hub==2.4.0->freestyle-video-player==0.9.9)\n2026-12-18T07:21:32.7136287Z   Downloading truststore-0.10.5-py3-none-any.whl.metadata (4.5 kB)\n2026-12-18T07:21:32.7269217Z Collecting h11>=0.16 (from httpcore2==2.18.1->httpx2<3,>=2.0.0->huggingface-hub==2.4.0->freestyle-video-player==0.9.9)\n2026-12-18T07:21:32.7314145Z   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)\n2026-12-18T07:21:32.7884095Z Collecting humanfriendly>=9.1 (from coloredlogs->onnxruntime==1.23.2->freestyle-video-player==0.9.9)\n2026-12-18T07:21:32.7926452Z   Downloading humanfriendly-10.1-py2.py3-none-any.whl.metadata (9.2 kB)\n2026-12-18T07:21:32.8092538Z Collecting mpmath<1.4,>=1.1.0 (from sympy->onnxruntime==1.23.2->freestyle-video-player==0.9.9)\n2026-12-18T07:21:32.8140234Z   Downloading mpmath-1.3.0-py3-none-any.whl.metadata (8.6 kB)\n2026-12-18T07:21:32.8269723Z Downloading av-19.0.2-cp312-abi3-manylinux_2_28_x86_64.whl (35.0 MB)\n2026-12-18T07:21:32.9954672Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.0/35.0 MB 215.6 MB/s  0:00:00\n2026-12-18T07:21:32.9995706Z Downloading build-1.6.1-py3-none-any.whl (31 kB)\n2026-12-18T07:21:33.0165653Z Downloading ctranslate2-4.8.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (42.8 MB)\n2026-12-18T07:21:33.2642560Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 42.8/42.8 MB 173.9 MB/s  0:00:00\n2026-12-18T07:21:33.2727211Z Downloading faster_whisper-1.2.1-py3-none-any.whl (1.1 MB)\n2026-12-18T07:21:33.2797119Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.1/1.1 MB 186.0 MB/s  0:00:00\n2026-12-18T07:21:33.2872640Z Downloading onnxruntime-1.23.2-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (17.4 MB)\n2026-12-18T07:21:33.3786456Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 17.4/17.4 MB 192.7 MB/s  0:00:00\n2026-12-18T07:21:33.3828263Z Downloading tokenizers-0.23.3-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.4 MB)\n2026-12-18T07:21:33.3958816Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.4/3.4 MB 296.2 MB/s  0:00:00\n2026-12-18T07:21:33.3999321Z Downloading huggingface_hub-2.4.0-py3-none-any.whl (857 kB)\n2026-12-18T07:21:33.4090182Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 857.0/857.0 kB 96.7 MB/s  0:00:00\n2026-12-18T07:21:33.4131950Z Downloading numpy-2.5.4-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.7 MB)\n2026-12-18T07:21:33.4666303Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.7/16.7 MB 326.5 MB/s  0:00:00\n2026-12-18T07:21:33.4711920Z Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)\n2026-12-18T07:21:33.4959842Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 314.2 MB/s  0:00:00\n2026-12-18T07:21:33.5005139Z Downloading psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl (155 kB)\n2026-12-18T07:21:33.5092476Z Downloading pyinstaller-6.22.3-py3-none-manylinux2014_x86_64.whl (764 kB)\n2026-12-18T07:21:33.5175680Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 765.0/765.0 kB 88.9 MB/s  0:00:00\n2026-12-18T07:21:33.5235527Z Downloading pyside6_addons-6.10.3-cp39-abi3-manylinux_2_34_x86_64.whl (170.8 MB)\n2026-12-18T07:21:34.3845466Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 170.8/170.8 MB 198.9 MB/s  0:00:00\n2026-12-18T07:21:34.3899925Z Downloading pyside6_essentials-6.10.3-cp39-abi3-manylinux_2_34_x86_64.whl (77.1 MB)\n2026-12-18T07:21:34.7325024Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 77.1/77.1 MB 226.2 MB/s  0:00:00\n2026-12-18T07:21:34.7369795Z Downloading pytest-9.2.0-py3-none-any.whl (411 kB)\n2026-12-18T07:21:34.7453616Z Downloading shiboken6-6.10.3-cp39-abi3-manylinux_2_34_x86_64.whl (273 kB)\n2026-12-18T07:21:34.7520793Z Downloading click-8.5.1-py3-none-any.whl (126 kB)\n2026-12-18T07:21:34.7582715Z Downloading hf_xet-1.8.2-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.4 MB)\n2026-12-18T07:21:34.7732579Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.4/4.4 MB 330.8 MB/s  0:00:00\n2026-12-18T07:21:34.7777501Z Downloading httpx2-2.18.1-py3-none-any.whl (99 kB)\n2026-12-18T07:21:34.7850422Z Downloading httpcore2-2.18.1-py3-none-any.whl (87 kB)\n2026-12-18T07:21:34.7909203Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)\n2026-12-18T07:21:34.7969589Z Downloading pyyaml-6.0.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (848 kB)\n2026-12-18T07:21:34.8025194Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 848.8/848.8 kB 172.2 MB/s  0:00:00\n2026-12-18T07:21:34.8097301Z Downloading anyio-4.16.0-py3-none-any.whl (134 kB)\n2026-12-18T07:21:34.8227742Z Downloading filelock-4.6.2-py3-none-any.whl (250 kB)\n2026-12-18T07:21:34.8293509Z Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)\n2026-12-18T07:21:34.8362261Z Downloading h11-0.16.0-py3-none-any.whl (37 kB)\n2026-12-18T07:21:34.8424951Z Downloading idna-3.22-py3-none-any.whl (70 kB)\n2026-12-18T07:21:34.8485546Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)\n2026-12-18T07:21:34.8544762Z Downloading packaging-26.4-py3-none-any.whl (140 kB)\n2026-12-18T07:21:34.8609743Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)\n2026-12-18T07:21:34.8682516Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 221.3 MB/s  0:00:00\n2026-12-18T07:21:34.8724484Z Downloading pyinstaller_hooks_contrib-2026.11-py3-none-any.whl (469 kB)\n2026-12-18T07:21:34.8815771Z Using cached setuptools-84.2.1-py3-none-any.whl (876 kB)\n2026-12-18T07:21:34.8855831Z Downloading tqdm-4.70.2-py3-none-any.whl (80 kB)\n2026-12-18T07:21:34.8914994Z Downloading truststore-0.10.5-py3-none-any.whl (19 kB)\n2026-12-18T07:21:34.8976645Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)\n2026-12-18T07:21:34.9035631Z Downloading altgraph-0.17.5-py2.py3-none-any.whl (21 kB)\n2026-12-18T07:21:34.9093709Z Downloading coloredlogs-15.0.1-py2.py3-none-any.whl (46 kB)\n2026-12-18T07:21:34.9148954Z Downloading humanfriendly-10.1-py2.py3-none-any.whl (86 kB)\n2026-12-18T07:21:34.9205884Z Downloading flatbuffers-26.12.11-py3-none-any.whl (30 kB)\n2026-12-18T07:21:34.9264611Z Downloading protobuf-7.37.0-cp310-abi3-manylinux2014_x86_64.whl (360 kB)\n2026-12-18T07:21:34.9329779Z Downloading pyproject_hooks-1.3.3-py3-none-any.whl (10 kB)\n2026-12-18T07:21:34.9386511Z Downloading sympy-1.14.0-py3-none-any.whl (6.3 MB)\n2026-12-18T07:21:34.9590261Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.3/6.3 MB 335.9 MB/s  0:00:00\n2026-12-18T07:21:34.9661796Z Downloading mpmath-1.3.0-py3-none-any.whl (536 kB)\n2026-12-18T07:21:34.9713499Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 536.2/536.2 kB 101.4 MB/s  0:00:00\n2026-12-18T07:21:35.3927460Z Building wheels for collected packages: freestyle-video-player\n2026-12-18T07:21:35.3936596Z   Building wheel for freestyle-video-player (pyproject.toml): started\n2026-12-18T07:21:35.7105489Z   Building wheel for freestyle-video-player (pyproject.toml): finished with status 'done'\n2026-12-18T07:21:35.7114598Z   Created wheel for freestyle-video-player: filename=freestyle_video_player-0.9.9-py3-none-any.whl size=337433 sha256=1b997f0b020ab44324fefa66496b3ed58291bb1e80b9de30a9f249fa07e2c880\n2026-12-18T07:21:35.7116223Z   Stored in directory: /tmp/pip-ephem-wheel-cache-8eedq2lf/wheels/f7/1c/ec/49e482a56eecb2d27525b1519a6d3fc32a2bde5928e1d216b4\n2026-12-18T07:21:35.7142490Z Successfully built freestyle-video-player\n2026-12-18T07:21:35.8406250Z Installing collected packages: mpmath, flatbuffers, altgraph, typing-extensions, truststore, tqdm, sympy, shiboken6, setuptools, pyyaml, pyproject_hooks, pygments, psutil, protobuf, pluggy, Pillow, packaging, numpy, iniconfig, idna, humanfriendly, hf-xet, h11, fsspec, filelock, click, av, pytest, PySide6-Essentials, pyinstaller-hooks-contrib, httpcore2, ctranslate2, coloredlogs, build, anyio, PySide6-Addons, pyinstaller, onnxruntime, httpx2, huggingface-hub, tokenizers, faster-whisper, freestyle-video-player\n2026-12-18T07:21:55.2218273Z \n2026-12-18T07:21:55.2259710Z Successfully installed Pillow-13.0.0 PySide6-Addons-6.10.3 PySide6-Essentials-6.10.3 altgraph-0.17.5 anyio-4.16.0 av-19.0.2 build-1.6.1 click-8.5.1 coloredlogs-15.0.1 ctranslate2-4.8.5 faster-whisper-1.2.1 filelock-4.6.2 flatbuffers-26.12.11 freestyle-video-player-0.9.9 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.2 httpcore2-2.18.1 httpx2-2.18.1 huggingface-hub-2.4.0 humanfriendly-10.1 idna-3.22 iniconfig-2.3.1 mpmath-1.3.0 numpy-2.5.4 onnxruntime-1.23.2 packaging-26.4 pluggy-1.7.0 protobuf-7.37.0 psutil-7.2.2 pygments-2.21.0 pyinstaller-6.22.3 pyinstaller-hooks-contrib-2026.11 pyproject_hooks-1.3.3 pytest-9.2.0 pyyaml-6.0.5 setuptools-84.2.1 shiboken6-6.10.3 sympy-1.14.0 tokenizers-0.23.3 tqdm-4.70.2 truststore-0.10.5 typing-extensions-4.16.0\n2026-12-18T07:21:55.2268325Z \n2026-12-18T07:21:55.2268599Z [notice] A new release of pip is available: 26.3 -> 26.3.1\n2026-12-18T07:21:55.2269078Z [notice] To update, run: pip install --upgrade pip\n2026-12-18T07:21:55.4353392Z ##[group]Run python -m pytest -q\n2026-12-18T07:21:55.4353725Z \u001b[36;1mpython -m pytest -q\u001b[0m\n2026-12-18T07:21:55.4396652Z shell: /usr/bin/bash -e {0}\n2026-12-18T07:21:55.4396942Z env:\n2026-12-18T07:21:55.4397141Z   QT_QPA_PLATFORM: offscreen\n2026-12-18T07:21:55.4397458Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-12-18T07:21:55.4397919Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig\n2026-12-18T07:21:55.4398353Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-12-18T07:21:55.4398739Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-12-18T07:21:55.4399126Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-12-18T07:21:55.4399515Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib\n2026-12-18T07:21:55.4399845Z ##[endgroup]\n2026-12-18T07:22:12.8039069Z ........................................................................ [ 20%]\n2026-12-18T07:22:23.6150938Z ........................................................................ [ 41%]\n2026-12-18T07:22:48.4084220Z ........................................................................ [ 62%]\n2026-12-18T07:23:05.3362509Z ........................................................................ [ 83%]\n2026-12-18T07:23:46.6940435Z ...........................................F.........s..                 [100%]\n2026-12-18T07:23:46.6941330Z =================================== FAILURES ===================================\n2026-12-18T07:23:46.6942590Z ____ test_recording_opens_as_one_camera_session_then_second_camera_is_added ____\n2026-12-18T07:23:46.6943304Z \n2026-12-18T07:23:46.6943791Z qapp = <PySide6.QtWidgets.QApplication(0x55d74c84b250) at 0x7f9c11940f40>\n2026-12-18T07:23:46.6946406Z unified = (<freestyle_video_player.ui.window.PlayerWindow(0x55d74fc7c140) at 0x7f9c0881e280>, <freestyle_video_player.ui.multica...ct at 0x7f9c08818830>, <conftest.FakePlayer object at 0x7f9c08837110>, <conftest.FakePlayer object at 0x7f9c08837ce0>])\n2026-12-18T07:23:46.6948696Z authored_media = PosixPath('/tmp/pytest-of-runner/pytest-0/m2-authored0/media')\n2026-12-18T07:23:46.6949754Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_recording_opens_as_one_ca0')\n2026-12-18T07:23:46.6950778Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9c08835e20>\n2026-12-18T07:23:46.6951567Z \n2026-12-18T07:23:46.6952211Z     @pytest.mark.qt\n2026-12-18T07:23:46.6952596Z     @pytest.mark.media\n2026-12-18T07:23:46.6953606Z     def test_recording_opens_as_one_camera_session_then_second_camera_is_added(qapp, unified, authored_media, tmp_path, monkeypatch):\n2026-12-18T07:23:46.6954451Z         from PySide6.QtWidgets import QDialogButtonBox, QFileDialog\n2026-12-18T07:23:46.6954894Z         owner, review, players = unified\n2026-12-18T07:23:46.6955278Z         assert owner.pages.currentWidget() is review\n2026-12-18T07:23:46.6955975Z         assert owner.clip_dock.isHidden() and not owner.buttons[\"play_pause\"].isVisible() and owner.multicam_button is None\n2026-12-18T07:23:46.6956632Z         first = tmp_path / \"training.mkv\"\n2026-12-18T07:23:46.6956993Z         shutil.copyfile(authored_media / \"cfr25_lossless.mkv\", first)\n2026-12-18T07:23:46.6957366Z         owner.open_videos([first])\n2026-12-18T07:23:46.6957651Z         pump(qapp, owner, lambda: opened(review))\n2026-12-18T07:23:46.6958055Z         assert review.cameras == 1 and review.project[\"name\"] == \"training.mkv\"\n2026-12-18T07:23:46.6958873Z         assert review.two_views.isVisible() and review.files_button.text() == \"Выбрать файлы…\"\n2026-12-18T07:23:46.6959502Z         assert not review.align_button.isVisible() and not review.remove_camera_button.isVisible()\n2026-12-18T07:23:46.6959985Z         settle(review.controller, review.ports)\n2026-12-18T07:23:46.6960329Z         assert review.controller.preview_cameras == (0,)\n2026-12-18T07:23:46.6960628Z     \n2026-12-18T07:23:46.6960807Z         review.seek(.4)\n2026-12-18T07:23:46.6961081Z         settle(review.controller, review.ports)\n2026-12-18T07:23:46.6961853Z         review.mark_in()\n2026-12-18T07:23:46.6962173Z         pump(qapp, owner, lambda: not review.pending)\n2026-12-18T07:23:46.6962483Z         review.seek(1.2)\n2026-12-18T07:23:46.6962729Z         settle(review.controller, review.ports)\n2026-12-18T07:23:46.6963012Z         review.mark_out()\n2026-12-18T07:23:46.6963356Z         pump(qapp, owner, lambda: review.cuts.count() == 1 and not review.pending)\n2026-12-18T07:23:46.6963817Z         assert len(review.project[\"cuts\"][0][\"spans\"]) == 1\n2026-12-18T07:23:46.6964267Z         assert \"Два ракурса\" not in review.cuts.item(0).text()\n2026-12-18T07:23:46.6964742Z         assert owner.statusBar().currentMessage() == \"Фрагмент сохранён\"\n2026-12-18T07:23:46.6965086Z     \n2026-12-18T07:23:46.6965356Z         pump(qapp, owner, lambda: not review.cuts.item(0).icon().isNull())\n2026-12-18T07:23:46.6965839Z         thumbnail = Path(review.project[\"cuts\"][0][\"clip\"][\"thumbnail_path\"])\n2026-12-18T07:23:46.6966432Z         assert thumbnail.is_file() and thumbnail.parent == owner.clip_feature.root / \"assets/thumbnails\"\n2026-12-18T07:23:46.6966892Z         import av\n2026-12-18T07:23:46.6967095Z         from PIL import Image\n2026-12-18T07:23:46.6967315Z     \n2026-12-18T07:23:46.6967589Z         with av.open(str(first)) as source, Image.open(thumbnail) as image:\n2026-12-18T07:23:46.6968183Z             frame = next(frame for frame in source.decode(video=0) if frame.pts * frame.time_base >= Fraction(2, 5))\n2026-12-18T07:23:46.6968783Z             assert image.convert(\"RGB\").tobytes() == frame.to_image().tobytes()\n2026-12-18T07:23:46.6969277Z         assert not list((owner.clip_feature.root / \"cache/frame-index\").glob(\"*.bin\"))\n2026-12-18T07:23:46.6969662Z     \n2026-12-18T07:23:46.6969879Z         primary = review.controller.controllers[0]\n2026-12-18T07:23:46.6970174Z         review.step(1)\n2026-12-18T07:23:46.6970553Z >       assert (\"command\", primary.state.generation, (\"frame-step\",)) in review.ports[0].calls\n2026-12-18T07:23:46.6971844Z E       AssertionError: assert ('command', 1, ('frame-step',)) in [('property', 0, 'mute', False), ('load', 1, PosixPath('/tmp/pytest-of-runner/pytest-0/test_recording_opens_as_one_ca0/training.mkv')), ('recording_status', 1, '')]\n2026-12-18T07:23:46.6973313Z E        +  where [('property', 0, 'mute', False), ('load', 1, PosixPath('/tmp/pytest-of-runner/pytest-0/test_recording_opens_as_one_ca0/training.mkv')), ('recording_status', 1, '')] = <conftest.FakePlayer object at 0x7f9c08837110>.calls\n2026-12-18T07:23:46.6974262Z \n2026-12-18T07:23:46.6974388Z tests/test_unified_review.py:84: AssertionError\n2026-12-18T07:23:46.6974782Z ---------------------------- Captured stderr setup -----------------------------\n2026-12-18T07:23:46.6975195Z This plugin does not support setParent!\n2026-12-18T07:23:46.6975476Z This plugin does not support setParent!\n2026-12-18T07:23:46.6975745Z This plugin does not support setParent!\n2026-12-18T07:23:46.6976016Z This plugin does not support lower()\n2026-12-18T07:23:46.6976296Z This plugin does not support raise()\n2026-12-18T07:23:46.6976642Z ----------------------------- Captured stderr call -----------------------------\n2026-12-18T07:23:46.6977012Z This plugin does not support setParent!\n2026-12-18T07:23:46.6977295Z This plugin does not support setParent!\n2026-12-18T07:23:46.6977560Z This plugin does not support raise()\n2026-12-18T07:23:46.6977899Z --------------------------- Captured stderr teardown ---------------------------\n2026-12-18T07:23:46.6978288Z This plugin does not support raise()\n2026-12-18T07:23:46.6978678Z =========================== short test summary info ============================\n2026-12-18T07:23:46.6980087Z FAILED tests/test_unified_review.py::test_recording_opens_as_one_camera_session_then_second_camera_is_added - AssertionError: assert ('command', 1, ('frame-step',)) in [('property', 0, 'mute', False), ('load', 1, PosixPath('/tmp/pytest-of-runner/pytest-0/test_recording_opens_as_one_ca0/training.mkv')), ('recording_status', 1, '')]\n2026-12-18T07:23:46.6982254Z  +  where [('property', 0, 'mute', False), ('load', 1, PosixPath('/tmp/pytest-of-runner/pytest-0/test_recording_opens_as_one_ca0/training.mkv')), ('recording_status', 1, '')] = <conftest.FakePlayer object at 0x7f9c08837110>.calls\n2026-12-18T07:23:46.6983158Z 1 failed, 342 passed, 1 skipped in 110.51s (0:01:50)\n2026-12-18T07:23:47.5404168Z ##[error]Process completed with exit code 1.\n2026-12-18T07:23:47.5556461Z Post job cleanup.\n2026-12-18T07:23:47.6504288Z [command]/usr/bin/git version\n2026-12-18T07:23:47.6552752Z git version 2.56.1\n2026-12-18T07:23:47.6600728Z Temporarily overriding HOME='/home/runner/work/_temp/d822ae7b-4715-4765-97d7-7d36b72c65fe' before making global git config changes\n2026-12-18T07:23:47.6602570Z Adding repository directory to the temporary git global config as a safe directory\n2026-12-18T07:23:47.6607686Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/freestyle-video-player/freestyle-video-player\n2026-12-18T07:23:47.6646812Z Removing SSH command configuration\n2026-12-18T07:23:47.6657252Z [command]/usr/bin/git config --local --name-only --get-regexp core\\.sshCommand\n2026-12-18T07:23:47.6705076Z [command]/usr/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'core\\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\"\n2026-12-18T07:23:47.6990206Z Removing HTTP extra header\n2026-12-18T07:23:47.6998739Z [command]/usr/bin/git config --local --name-only --get-regexp http\\.https\\:\\/\\/github\\.com\\/\\.extraheader\n2026-12-18T07:23:47.7049385Z [command]/usr/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'http\\.https\\:\\/\\/github\\.com\\/\\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\"\n2026-12-18T07:23:47.7325314Z Removing includeIf entries pointing to credentials config files\n2026-12-18T07:23:47.7336401Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\\.gitdir:\n2026-12-18T07:23:47.7382396Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url\n2026-12-18T07:23:47.7901068Z Cleaning up orphan processes\n"
     },
     {
       "id": 154974217966,
@@ -111,6 +122,51 @@
       "status": "completed",
       "conclusion": "skipped",
       "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50247398279/job/154974218460",
+      "steps": []
+    },
+    {
+      "id": 154975411731,
+      "name": "report-finish",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50247398279/job/154975411731",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Record results and failed-job diagnostics for SSH access",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "pending",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "id": 154975412671,
+      "name": "installers",
+      "status": "completed",
+      "conclusion": "skipped",
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50247398279/job/154975412671",
+      "steps": []
+    },
+    {
+      "id": 154975413768,
+      "name": "release",
+      "status": "completed",
+      "conclusion": "skipped",
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50247398279/job/154975413768",
       "steps": []
     }
   ],
