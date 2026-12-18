@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "repository": "ivanglobenko/freestyle-video-player",
-  "run_id": 50237872216,
+  "run_id": 50237996420,
   "attempt": 1,
-  "source_sha": "a8606f36307be6322612f729067c8e8c489eae28",
+  "source_sha": "98dadb699a9d252bbbcb09ead9d29f52adc6afd1",
   "phase": "started",
-  "updated_at": "2026-12-18T06:10:48.604597+00:00",
-  "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50237872216",
+  "updated_at": "2026-12-18T06:11:45.879452+00:00",
+  "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50237996420",
   "build_conclusion": "in_progress",
   "job_results": {
     "tests": null,
@@ -15,11 +15,11 @@
   },
   "jobs": [
     {
-      "id": 154943084643,
+      "id": 154943494067,
       "name": "tests",
       "status": "in_progress",
       "conclusion": null,
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50237872216/job/154943084643",
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50237996420/job/154943494067",
       "steps": [
         {
           "name": "Set up job",
@@ -69,11 +69,11 @@
       ]
     },
     {
-      "id": 154943084822,
+      "id": 154943494474,
       "name": "report-start",
       "status": "in_progress",
       "conclusion": null,
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50237872216/job/154943084822",
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50237996420/job/154943494474",
       "steps": [
         {
           "name": "Set up job",
@@ -98,19 +98,19 @@
       ]
     },
     {
-      "id": 154943086522,
-      "name": "platforms",
-      "status": "completed",
-      "conclusion": "skipped",
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50237872216/job/154943086522",
-      "steps": []
-    },
-    {
-      "id": 154943086970,
+      "id": 154943496024,
       "name": "models",
       "status": "completed",
       "conclusion": "skipped",
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50237872216/job/154943086970",
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50237996420/job/154943496024",
+      "steps": []
+    },
+    {
+      "id": 154943497346,
+      "name": "platforms",
+      "status": "completed",
+      "conclusion": "skipped",
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50237996420/job/154943497346",
       "steps": []
     }
   ],
