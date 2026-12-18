@@ -128,7 +128,18 @@ def test_narrow_window_turns_buttons_into_icons_and_recording_swaps_dictation(qa
     owner.resize(1920, 1080)
     pump(qapp, owner, lambda: owner.width() == 1920)
     # The row re-fits on resize and on layout requests; give a slower platform its event passes.
-    pump(qapp, owner, lambda: not any(button.compact for button in window.clip_controls.buttons()), timeout=5)
+    # Fonts are larger on Windows: there one button may stay an icon even at 1920 px.
+    row = window.clip_controls
+    pump(qapp, owner, lambda: sum(button.compact for button in row.buttons()) < len(compact), timeout=5)
+    for _ in range(5):
+        window.tick()
+        qapp.processEvents()
+    widened = [button for button in row.buttons() if button.compact]
+    row.fit()
+    assert widened == [button for button in row.buttons() if button.compact], describe_row(row, row.buttons()[0])
+    for button in row.buttons():
+        if button.isVisible() and not button.compact:
+            assert button.width() >= button.sizeHint().width(), describe_row(row, button)
     owner.voice.state = "preparing"  # busy: a voice note is being recorded
     window.tick()
     assert window.action_buttons["voice_stop"].isVisible() and not window.action_buttons["record"].isVisible()

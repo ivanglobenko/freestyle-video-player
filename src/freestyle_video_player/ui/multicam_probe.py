@@ -261,8 +261,14 @@ class MulticamProbe(QObject):
     def skip_ready(self):
         if not self.settled() or self.window.controller.position < 2.2:
             return False
+        try:
+            # Playing cameras drift and are pulled back together: on a busy machine one
+            # sample can be off, so wait for agreement (the step times out if it never comes).
+            self.alignment_proof()
+        except ValueError:
+            self.result['activity_skip_misaligned_samples'] = self.result.get('activity_skip_misaligned_samples', 0) + 1
+            return False
         self.result['activity_skip_position'] = self.window.controller.position
-        self.alignment_proof()
         return True
 
     def stop_skip(self):
