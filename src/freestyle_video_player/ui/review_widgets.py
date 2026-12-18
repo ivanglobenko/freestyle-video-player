@@ -276,11 +276,26 @@ class ResponsiveRow(QWidget):
         self.fit()
 
     def signature(self):
-        return (self.width(), tuple((button.text(), button.key, button.isHidden()) for button in self.buttons()))
+        """What fit() depends on: the row's width and every shown widget's text and size.
+
+        A shown full-size button's size changes with its text, key, font or style; fit()
+        only turns buttons into icons, so after a fit the signature stays the same."""
+        items = []
+        for index in range(self.row.count()):
+            widget = self.row.itemAt(index).widget()
+            if widget is None:
+                continue
+            if widget.isHidden():
+                items.append(None)
+            elif isinstance(widget, ActionButton):
+                items.append((widget.text(), widget.key, widget.compact or widget.sizeHint().width()))
+            else:
+                items.append(widget.sizeHint().width())
+        return self.width(), tuple(items)
 
     def event(self, event):
         result = super().event(event)
-        # A button's text, key or visibility changed: it may no longer fit (or fit again).
+        # A widget's text, size or visibility changed: the buttons may no longer fit (or fit again).
         # Measuring in fit() itself requests layouts, so re-fit only on a real change.
         if event.type() == QEvent.Type.LayoutRequest and self.signature() != getattr(self, "_fitted", None):
             self.fit()

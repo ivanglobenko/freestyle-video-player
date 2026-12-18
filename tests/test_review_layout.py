@@ -197,3 +197,9 @@ def test_button_row_does_not_refit_while_nothing_changes(qapp, camera_window, au
     for _ in range(5):
         qapp.processEvents()
     assert calls
+    calls.clear()
+    window.retro_button.set_extra_style("QToolButton { padding-left: 60px; }")  # wider, same text (font, style)
+    for _ in range(5):
+        qapp.processEvents()
+    assert calls
+    assert window.retro_button.compact or window.retro_button.width() >= window.retro_button.sizeHint().width()

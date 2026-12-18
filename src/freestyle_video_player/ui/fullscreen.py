@@ -48,16 +48,35 @@ class FullscreenWindowMixin:
                     QTimer.singleShot(round(wait * 1000) + 1, self._deferred_fullscreen_toggle)
                 return
         self._fullscreen_changed_at = time.monotonic()
-        if self.isFullScreen():
+        wanted = not self.isFullScreen()
+        if not wanted:
             self.showMaximized() if self._was_maximized else self.showNormal()
         else:
             self._was_maximized = self.isMaximized()
             self.set_video_only(True)
             self.showFullScreen()
             self.refresh_recording_osd()
+        if animated_fullscreen():
+            # A slow machine may still be animating after FULLSCREEN_ANIMATION_S: Cocoa then drops
+            # the change. Check once the animation is surely over and ask again if it was dropped.
+            self._fullscreen_wanted = wanted
+            self._fullscreen_retries = getattr(self, "_fullscreen_retries", 0)
+            QTimer.singleShot(round(FULLSCREEN_ANIMATION_S * 1500), self._check_fullscreen_change)
+
+    def _check_fullscreen_change(self):
+        wanted = getattr(self, "_fullscreen_wanted", None)
+        if wanted is None or self._fullscreen_toggle_pending:
+            return
+        if self.isFullScreen() == wanted or self._fullscreen_retries >= 3:
+            self._fullscreen_wanted, self._fullscreen_retries = None, 0
+            return
+        self._fullscreen_retries += 1
+        self._fullscreen_changed_at = None  # the animation is over: change now
+        self.toggle_fullscreen()
 
     def _deferred_fullscreen_toggle(self):
         self._fullscreen_toggle_pending = False
+        self._fullscreen_retries = 0
         self.toggle_fullscreen()
 
     def changeEvent(self, event):
