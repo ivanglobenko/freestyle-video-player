@@ -83,7 +83,7 @@ class MulticamProbe(QObject):
              and Path(self.window.project["cuts"][0]["clip"]["thumbnail_path"]).is_file()),
             ("optional_note_fields", self.note_settings, lambda: not self.window.pending),
             ('note_editor_fullscreen', self.single_fullscreen, lambda: self.window.isFullScreen() and not self.window.view_bar.isVisible()),
-            ('open_paired_note_editor', self.window.toggle_note_panel, self.note_opened),
+            ('open_paired_note_editor', lambda: self.window.toggle_note_panel(), self.note_opened),
             ('save_paired_note', self.save_note, self.note_saved),
             ("spawn_two_camera_export", self.export, self.exported),
             ('restore_secondary_preview', lambda: self.key(self.window.stage.cards[0].surface, Qt.Key.Key_2,

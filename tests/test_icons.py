@@ -52,7 +52,7 @@ def test_source_archive_keeps_the_icons(tmp_path, monkeypatch):
             if Path(item).name != "packaging":
                 return
             for path in sorted(Path(item).rglob("*")):
-                member = tarfile.TarInfo(arcname + "/" + str(path.relative_to(item)))
+                member = tarfile.TarInfo(arcname + "/" + path.relative_to(item).as_posix())
                 member.type = tarfile.DIRTYPE if path.is_dir() else tarfile.REGTYPE
                 if filter(member):
                     added.append(member.name)

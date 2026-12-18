@@ -93,7 +93,9 @@ def test_two_camera_window_has_no_overlap(qapp, camera_window, authored_media, t
         pump(qapp, owner, lambda: not window.pending)
     owner.resize(*size)
     pump(qapp, owner, lambda: owner.width() == size[0])
-    qapp.processEvents()
+    for _ in range(5):  # let deferred re-layouts (key chips, retro text) settle, as on slower runners
+        qapp.processEvents()
+        owner._tick()
     assert_no_overlap(window)
     assert len(window.slider.markers) == 2
     shot(window, f"layout-{size[0]}x{size[1]}.png")

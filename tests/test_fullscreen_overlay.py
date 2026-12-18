@@ -20,6 +20,7 @@ def fullscreen(qapp, fixture, authored_media, tmp_path):
     pump(qapp, owner, lambda: window.isFullScreen())
     for _ in range(3):
         qapp.processEvents()
+    pump(qapp, owner, window.can_mark)  # slower runners: entering fullscreen may still be saving the view
     return owner, window, players
 
 
@@ -54,6 +55,7 @@ def test_bar_marks_fragment_and_opens_notes(qapp, camera_window, authored_media,
     bar.sync()
     assert bar.mark.text() == "Начало фрагмента" and bar.mark.key == "K" and bar.notes.key == "E"
     pump(qapp, owner, window.can_mark)
+    bar.sync()  # the button is disabled while the window cannot mark
     bar.mark.click()
     bar.sync()
     assert window.draft is not None and bar.mark.text() == "Конец фрагмента"
@@ -78,7 +80,9 @@ def test_card_after_a_fragment_takes_no_focus_fills_the_note_and_stays_while_use
     card = window.clip_card
     assert card.isVisible() and "Фрагмент 1 сохранён" in card.title.text()
     assert card.windowFlags() & Qt.WindowType.WindowDoesNotAcceptFocus
-    assert QApplication.focusWidget() is focus and not window.note_panel.isVisible()
+    assert not window.note_panel.isVisible()
+    # Where the platform activates the card anyway (macOS), it hands activation straight back.
+    pump(qapp, owner, lambda: QApplication.focusWidget() is focus)
     pump(qapp, owner, lambda: card.tricks.count() > 0 and card.timer.isActive())
     assert card.tricks.count() <= 6  # the most frequent ones, as in the design
     chip = card.tricks.itemAt(0).widget()

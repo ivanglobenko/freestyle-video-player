@@ -274,6 +274,12 @@ class ResponsiveRow(QWidget):
         super().resizeEvent(event)
         self.fit()
 
+    def event(self, event):
+        result = super().event(event)
+        if event.type() == QEvent.Type.LayoutRequest:
+            self.fit()  # a button's text or key changed: it may no longer fit (or fit again)
+        return result
+
     def showEvent(self, event):
         super().showEvent(event)
         self.fit()
