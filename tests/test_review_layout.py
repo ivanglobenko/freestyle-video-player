@@ -178,3 +178,22 @@ def test_fragment_cards_narrow_to_fit_the_strip(qapp, camera_window, authored_me
         qapp.processEvents()
     assert window.cuts.visualItemRect(window.cuts.item(0)).width() < wide
     assert window.cuts.horizontalScrollBar().maximum() == 0
+
+
+@pytest.mark.qt
+def test_button_row_does_not_refit_while_nothing_changes(qapp, camera_window, authored_media, tmp_path):
+    """Measuring a button requests a layout; that must not make the row re-fit on every event pass."""
+    owner, window, players = two_cameras(qapp, camera_window, authored_media, tmp_path)
+    owner.resize(1280, 650)
+    for _ in range(20):
+        qapp.processEvents()
+    row, calls = window.clip_controls, []
+    original = row.fit
+    row.fit = lambda: (calls.append(1), original())
+    for _ in range(30):
+        qapp.processEvents()
+    assert len(calls) <= 1
+    window.retro_button.setText("Последние 30 с")  # a real change still re-fits
+    for _ in range(5):
+        qapp.processEvents()
+    assert calls

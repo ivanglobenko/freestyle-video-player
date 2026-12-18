@@ -263,6 +263,7 @@ class ResponsiveRow(QWidget):
             icons.append(candidates.pop(0))
         for button in self.buttons():
             button.set_compact(button in icons)
+        self._fitted = self.signature()
 
     def minimumSizeHint(self):
         return QSize(self.needed(True), theme.BUTTON_HEIGHT)
@@ -274,10 +275,15 @@ class ResponsiveRow(QWidget):
         super().resizeEvent(event)
         self.fit()
 
+    def signature(self):
+        return (self.width(), tuple((button.text(), button.key, button.isHidden()) for button in self.buttons()))
+
     def event(self, event):
         result = super().event(event)
-        if event.type() == QEvent.Type.LayoutRequest:
-            self.fit()  # a button's text or key changed: it may no longer fit (or fit again)
+        # A button's text, key or visibility changed: it may no longer fit (or fit again).
+        # Measuring in fit() itself requests layouts, so re-fit only on a real change.
+        if event.type() == QEvent.Type.LayoutRequest and self.signature() != getattr(self, "_fitted", None):
+            self.fit()
         return result
 
     def showEvent(self, event):
