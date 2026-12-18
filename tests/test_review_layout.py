@@ -3,7 +3,7 @@
 import os
 
 import pytest
-from PySide6.QtCore import QRect
+from PySide6.QtCore import QRect, QSize
 
 from test_clip_ui import pump
 from test_multicam import real_project
@@ -39,6 +39,20 @@ def visible_controls(window):
     return result
 
 
+def describe_row(row, widget):
+    """What the layout and the widgets think, for a failure on another platform."""
+    lines = [f"{widget.text()}: row {row.width()} needed {row.needed(False, [b for b in row.buttons() if b.compact])} "
+             f"fitted {getattr(row, '_fitted', None) == row.signature()}"]
+    for index in range(row.row.count()):
+        item = row.row.itemAt(index)
+        child = item.widget()
+        lines.append(f"  {type(child).__name__ if child else 'spacer'} {getattr(child, 'text', lambda: '')()!r} "
+                     f"hidden={child.isHidden() if child else None} geometry={item.geometry().width()} "
+                     f"item_hint={item.sizeHint().width()} hint={child.sizeHint().width() if child else None} "
+                     f"compact={getattr(child, 'compact', None)} style={getattr(child, 'toolButtonStyle', lambda: None)()}")
+    return "\n".join(lines)
+
+
 def assert_no_overlap(window):
     controls = visible_controls(window)
     area = window.rect()
@@ -52,7 +66,7 @@ def assert_no_overlap(window):
             assert rect_in(left, window).right() < rect_in(right, window).left(), (left.text(), right.text())
         for widget in shown:
             if isinstance(widget, ActionButton) and not widget.compact:
-                assert widget.width() >= widget.sizeHint().width(), widget.text()
+                assert widget.width() >= widget.sizeHint().width(), describe_row(row, widget)
     assert window.stage.height() > 150
 
 
@@ -94,8 +108,9 @@ def test_two_camera_window_has_no_overlap(qapp, camera_window, authored_media, t
     owner.resize(*size)
     pump(qapp, owner, lambda: owner.width() == size[0])
     for _ in range(5):  # let deferred re-layouts (key chips, retro text) settle, as on slower runners
-        qapp.processEvents()
         owner._tick()
+        window.tick()
+        qapp.processEvents()
     assert_no_overlap(window)
     assert len(window.slider.markers) == 2
     shot(window, f"layout-{size[0]}x{size[1]}.png")
@@ -203,3 +218,23 @@ def test_button_row_does_not_refit_while_nothing_changes(qapp, camera_window, au
         qapp.processEvents()
     assert calls
     assert window.retro_button.compact or window.retro_button.width() >= window.retro_button.sizeHint().width()
+
+
+@pytest.mark.qt
+def test_button_row_follows_a_size_change_without_a_layout_request(qapp, camera_window, authored_media, tmp_path, monkeypatch):
+    """On Windows a button grew without asking for a layout and stayed squeezed at 1920 px."""
+    owner, window, players = two_cameras(qapp, camera_window, authored_media, tmp_path)
+    owner.resize(1920, 1080)
+    pump(qapp, owner, lambda: owner.width() == 1920)
+    for _ in range(5):
+        qapp.processEvents()
+    button = window.retro_button
+    grown = button.sizeHint().width() + 40
+    original = ActionButton.sizeHint
+    # No updateGeometry(), as a style could do; Qt's layout calls the class's method.
+    monkeypatch.setattr(ActionButton, "sizeHint",
+                        lambda self: QSize(grown, self.height()) if self is button else original(self))
+    for _ in range(3):
+        window.tick()
+        qapp.processEvents()
+    assert button.width() >= grown, describe_row(window.clip_controls, button)

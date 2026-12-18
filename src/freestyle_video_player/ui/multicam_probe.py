@@ -386,6 +386,18 @@ class MulticamProbe(QObject):
                                        'scope': 'regular output path; not physical Intel performance acceptance'}
         return True
 
+    def window_summary(self):
+        """The window state at a timeout, to tell a dropped change from chrome left visible."""
+        window, owner = self.window, getattr(self.window, "owner", None)
+        try:
+            return str({"fullscreen": window.isFullScreen(), "state": int(window.windowState().value),
+                        "chrome_fullscreen": getattr(window, "_chrome_fullscreen", None),
+                        "view_bar": window.view_bar.isVisible(), "note_panel": window.note_panel.isVisible(),
+                        "wanted": getattr(owner, "_fullscreen_wanted", None),
+                        "pending": getattr(owner, "_fullscreen_toggle_pending", None)})
+        except (AttributeError, RuntimeError) as error:
+            return f"no summary: {error}"
+
     def single_fullscreen(self):
         self.key(self.window.stage.cards[self.window.stage.primary].surface, Qt.Key.Key_F11)
 
@@ -476,7 +488,7 @@ class MulticamProbe(QObject):
                     self.save_progress(name)
                     self.current = None
                 elif now >= self.deadline:
-                    raise TimeoutError(name)
+                    raise TimeoutError(f"{name}: {self.window_summary()}")
                 else:
                     return
             if not self.steps:

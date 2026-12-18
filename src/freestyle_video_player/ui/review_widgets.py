@@ -263,7 +263,16 @@ class ResponsiveRow(QWidget):
             icons.append(candidates.pop(0))
         for button in self.buttons():
             button.set_compact(button in icons)
+        for index in range(self.row.count()):
+            widget = self.row.itemAt(index).widget()
+            if widget is not None:
+                widget.updateGeometry()  # the layout caches each widget's size: take the current one
         self._fitted = self.signature()
+
+    def refit_if_changed(self):
+        """Re-fit when a size changed without a layout request (seen with styles on Windows)."""
+        if self.isVisible() and self.signature() != getattr(self, "_fitted", None):
+            self.fit()
 
     def minimumSizeHint(self):
         return QSize(self.needed(True), theme.BUTTON_HEIGHT)

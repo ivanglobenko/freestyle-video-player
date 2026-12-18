@@ -1697,6 +1697,8 @@ class MulticamWindow(QWidget):
         if getattr(self, "_chrome_fullscreen", False) != self.isFullScreen():
             # macOS reports the state change while it still animates: apply the chrome once it is real.
             self.window_state_changed()
+        for row in (self.header_row, self.clip_controls):
+            row.refit_if_changed()
         self.source_files.poll()
         self.thumbnails.poll(self._closing or self.owner.voice.busy or self.owner.processing.export_busy)
         self.poll_reader()
