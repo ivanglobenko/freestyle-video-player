@@ -112,8 +112,8 @@ def test_narrow_window_turns_buttons_into_icons_and_recording_swaps_dictation(qa
     assert compact and all(button.toolTip() for button in compact)
     owner.resize(1920, 1080)
     pump(qapp, owner, lambda: owner.width() == 1920)
-    qapp.processEvents()
-    assert not any(button.compact for button in window.clip_controls.buttons())
+    # The row re-fits on resize and on layout requests; give a slower platform its event passes.
+    pump(qapp, owner, lambda: not any(button.compact for button in window.clip_controls.buttons()), timeout=5)
     owner.voice.state = "preparing"  # busy: a voice note is being recorded
     window.tick()
     assert window.action_buttons["voice_stop"].isVisible() and not window.action_buttons["record"].isVisible()

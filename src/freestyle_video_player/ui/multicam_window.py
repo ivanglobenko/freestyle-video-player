@@ -1682,6 +1682,7 @@ class MulticamWindow(QWidget):
         if not hasattr(self, "chrome") or self._closed:
             return
         fullscreen = self.isFullScreen()
+        self._chrome_fullscreen = fullscreen
         self.refresh_chrome()
         from PySide6.QtGui import QCursor
         self._last_cursor, self._bar_until = QCursor.pos(), 0.  # only the picture until the mouse moves
@@ -1693,6 +1694,9 @@ class MulticamWindow(QWidget):
     def tick(self):
         if self._closed or self._switching_output:
             return
+        if getattr(self, "_chrome_fullscreen", False) != self.isFullScreen():
+            # macOS reports the state change while it still animates: apply the chrome once it is real.
+            self.window_state_changed()
         self.source_files.poll()
         self.thumbnails.poll(self._closing or self.owner.voice.busy or self.owner.processing.export_busy)
         self.poll_reader()

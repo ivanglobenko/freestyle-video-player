@@ -121,3 +121,19 @@ def test_leaving_fullscreen_hides_the_overlays(qapp, camera_window, authored_med
     window.update_overlays()
     assert not window.fullscreen_bar.isVisible() and not window.clip_card.isVisible()
     assert window.view_bar.isVisible() and window.transport.isVisible()
+
+
+@pytest.mark.qt
+def test_chrome_follows_a_fullscreen_change_reported_too_early(qapp, camera_window, authored_media, tmp_path, monkeypatch):
+    """macOS animates fullscreen: the state-change event can come before the window is really fullscreen."""
+    owner, window, players = camera_window
+    window.auto_voice.setChecked(False)
+    window.save_project(real_project(authored_media, tmp_path))
+    pump(qapp, owner, lambda: window.project is not None and not window.pending)
+    applied = window.window_state_changed
+    monkeypatch.setattr(window, "window_state_changed", lambda: None)  # the event came while still windowed
+    owner.showFullScreen()
+    pump(qapp, owner, lambda: window.isFullScreen())
+    assert window.view_bar.isVisible()
+    monkeypatch.setattr(window, "window_state_changed", applied)
+    pump(qapp, owner, lambda: not window.view_bar.isVisible())  # the next tick applies the real state
