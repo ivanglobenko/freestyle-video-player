@@ -149,6 +149,7 @@ def test_macos_toggle_during_fullscreen_animation_is_deferred_not_lost(qapp, fak
     from freestyle_video_player.ui.window import PlayerWindow
 
     monkeypatch.setattr(fullscreen, "FULLSCREEN_ANIMATION_S", .2)
+    monkeypatch.setattr(fullscreen, "FULLSCREEN_SETTLE_S", .2)
     monkeypatch.setattr(fullscreen, "animated_fullscreen", lambda: True)
     window = PlayerWindow(tmp_path, show_onboarding=False, backend_factory=lambda *a, **kw: fake_player, enable_clips=False, unified=False)
     window.show()
@@ -173,13 +174,17 @@ def test_macos_fullscreen_change_dropped_by_a_slow_animation_is_asked_again(qapp
     from freestyle_video_player.ui.window import PlayerWindow
 
     monkeypatch.setattr(fullscreen, "FULLSCREEN_ANIMATION_S", .2)
+    monkeypatch.setattr(fullscreen, "FULLSCREEN_SETTLE_S", .2)
     monkeypatch.setattr(fullscreen, "animated_fullscreen", lambda: True)
     window = PlayerWindow(tmp_path, show_onboarding=False, backend_factory=lambda *a, **kw: fake_player, enable_clips=False, unified=False)
     window.show()
     try:
         window.toggle_fullscreen()
         assert window.isFullScreen()
-        time.sleep(.25)
+        deadline = time.monotonic() + 3
+        while window._fullscreen_wanted is not None and time.monotonic() < deadline:
+            qapp.processEvents()
+        assert window.isFullScreen() and window._fullscreen_wanted is None
         dropped = []
         original = window.showNormal
         # Cocoa still animates and silently ignores the first request to leave.
@@ -194,5 +199,37 @@ def test_macos_fullscreen_change_dropped_by_a_slow_animation_is_asked_again(qapp
         while time.monotonic() < deadline:  # no further toggles once the change happened
             qapp.processEvents()
         assert not window.isFullScreen() and window._fullscreen_wanted is None
+    finally:
+        window.close()
+
+
+@pytest.mark.qt
+def test_macos_fullscreen_that_slips_back_before_settling_is_asked_again(qapp, fake_player, tmp_path, monkeypatch):
+    """CI log: entered, left with Esc, and a late Cocoa animation made the window fullscreen again."""
+    import time
+    from freestyle_video_player.ui import fullscreen
+    from freestyle_video_player.ui.window import PlayerWindow
+
+    monkeypatch.setattr(fullscreen, "FULLSCREEN_ANIMATION_S", .2)
+    monkeypatch.setattr(fullscreen, "FULLSCREEN_SETTLE_S", .3)
+    monkeypatch.setattr(fullscreen, "animated_fullscreen", lambda: True)
+    window = PlayerWindow(tmp_path, show_onboarding=False, backend_factory=lambda *a, **kw: fake_player, enable_clips=False, unified=False)
+    window.show()
+    try:
+        window.toggle_fullscreen()
+        assert window.isFullScreen()
+        window.toggle_fullscreen()  # Esc during the animation waits for it
+        assert window.isFullScreen() and window._fullscreen_toggle_pending
+        deadline = time.monotonic() + 3
+        while window.isFullScreen() and time.monotonic() < deadline:
+            qapp.processEvents()
+        assert not window.isFullScreen() and window._fullscreen_wanted is False
+        window.showFullScreen()  # the late animation, not asked for by the app
+        deadline = time.monotonic() + 3
+        while (window.isFullScreen() or window._fullscreen_wanted is not None) and time.monotonic() < deadline:
+            qapp.processEvents()
+        assert not window.isFullScreen() and window._fullscreen_wanted is None
+        window.toggle_fullscreen()  # the next F11 enters, as asked
+        assert window.isFullScreen()
     finally:
         window.close()
