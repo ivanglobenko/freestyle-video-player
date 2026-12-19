@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "repository": "ivanglobenko/freestyle-video-player",
+  "run_id": 50500763849,
+  "attempt": 1,
+  "source_sha": "d098ac83cc8d493e8828b4dd8545ca260dcd89b1",
+  "phase": "started",
+  "updated_at": "2026-12-19T14:46:36.602198+00:00",
+  "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50500763849",
+  "build_conclusion": "in_progress",
+  "job_results": {
+    "tests": null,
+    "models": null,
+    "installers": null
+  },
+  "jobs": [
+    {
+      "id": 155823364907,
+      "name": "platforms",
+      "status": "queued",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50500763849/job/155823364907",
+      "steps": []
+    },
+    {
+      "id": 155823365132,
+      "name": "tests",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50500763849/job/155823365132",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "in_progress",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "id": 155823365183,
+      "name": "models",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50500763849/job/155823365183",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "Run actions/setup-python@v7",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Compute model cache key once for every OS",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Run actions/cache@v5",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Prepare pinned multilingual Whisper",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Install isolated model converter",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Check detector hashes",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "pending",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "id": 155823365198,
+      "name": "report-start",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50500763849/job/155823365198",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Record workflow start for SSH access",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "pending",
+          "conclusion": null
+        }
+      ]
+    }
+  ],
+  "artifacts": []
+}
