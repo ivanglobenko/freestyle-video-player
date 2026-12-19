@@ -6,7 +6,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QUrl, Qt, Signal
 from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QProgressBar, QPushButton, QToolButton, QVBoxLayout
+from PySide6.QtWidgets import QHBoxLayout, QSizePolicy, QVBoxLayout
 
 from freestyle_video_player.ui.localized_widgets import QFrame, QLabel, QPushButton, QProgressBar, QToolButton
 
@@ -14,8 +14,10 @@ from freestyle_video_player.ui.localized_widgets import QFrame, QLabel, QPushBut
 class ExportStatusPanel(QFrame):
     cancel_requested = Signal()
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, compact=False):
+        """``compact``: one line for the status bar; the folder and totals go to the tooltip."""
         super().__init__(parent)
+        self.compact = compact
         self.setObjectName("exportStatus")
         self.setStyleSheet("""
             QFrame#exportStatus {background:#19343b; border:1px solid #59c9ad; border-radius:8px;}
@@ -31,43 +33,66 @@ class ExportStatusPanel(QFrame):
         self._last = None
         self._dismissed = None
         self._root = ""
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(12, 10, 12, 10)
-        layout.setSpacing(7)
-        heading = QHBoxLayout()
         self.title = QLabel()
-        self.title.setWordWrap(True)
         self.title.setStyleSheet("font-weight:700; font-size:14px;")
-        heading.addWidget(self.title, 1)
         self.dismiss = QToolButton()
         self.dismiss.setText("×")
         self.dismiss.setAccessibleName(tr("Скрыть результат экспорта"))
         self.dismiss.clicked.connect(self.hide_result)
-        heading.addWidget(self.dismiss, 0, Qt.AlignmentFlag.AlignTop)
-        layout.addLayout(heading)
         self.status = QLabel()
-        self.status.setWordWrap(True)
-        layout.addWidget(self.status)
         self.progress = QProgressBar()
         self.progress.setTextVisible(False)
         self.progress.setAccessibleName(tr("Прогресс текущего этапа экспорта"))
-        layout.addWidget(self.progress)
         self.summary = QLabel()
-        self.summary.setWordWrap(True)
         self.summary.setObjectName("muted")
-        layout.addWidget(self.summary)
         self.folder = QLabel()
-        self.folder.setWordWrap(True)
         self.folder.setObjectName("muted")
-        layout.addWidget(self.folder)
-        actions = QHBoxLayout()
         self.open_folder = QPushButton(tr("Открыть папку"))
         self.open_folder.clicked.connect(self.open_directory)
-        actions.addWidget(self.open_folder)
         self.cancel = QPushButton(tr("Отменить экспорт"))
         self.cancel.clicked.connect(self.cancel_requested)
-        actions.addWidget(self.cancel)
-        layout.addLayout(actions)
+        if compact:
+            self.setStyleSheet(self.styleSheet() + """
+                QFrame#exportStatus {border-radius:4px;}
+                QPushButton {padding:0 10px; min-height:22px; max-height:24px;}
+                QToolButton {font-size:15px; padding:0 4px; min-height:0;}
+            """)
+            layout = QHBoxLayout(self)
+            layout.setContentsMargins(8, 1, 4, 1)
+            layout.setSpacing(8)
+            self.title.setStyleSheet("font-weight:700;")
+            self.status.setMinimumWidth(0)
+            self.status.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+            self.progress.setFixedWidth(140)
+            self.progress.setFixedHeight(8)
+            layout.addWidget(self.title)
+            layout.addWidget(self.status, 1)
+            layout.addWidget(self.progress)
+            layout.addWidget(self.open_folder)
+            layout.addWidget(self.cancel)
+            layout.addWidget(self.dismiss)
+            self.summary.hide()
+            self.folder.hide()
+            self.setFixedHeight(28)
+        else:
+            layout = QVBoxLayout(self)
+            layout.setContentsMargins(12, 10, 12, 10)
+            layout.setSpacing(7)
+            heading = QHBoxLayout()
+            self.title.setWordWrap(True)
+            heading.addWidget(self.title, 1)
+            heading.addWidget(self.dismiss, 0, Qt.AlignmentFlag.AlignTop)
+            layout.addLayout(heading)
+            for label in (self.status, self.summary, self.folder):
+                label.setWordWrap(True)
+            layout.addWidget(self.status)
+            layout.addWidget(self.progress)
+            layout.addWidget(self.summary)
+            layout.addWidget(self.folder)
+            actions = QHBoxLayout()
+            actions.addWidget(self.open_folder)
+            actions.addWidget(self.cancel)
+            layout.addLayout(actions)
         for label in (self.title, self.status, self.summary, self.folder):
             label.setTextFormat(Qt.TextFormat.PlainText)
         self.hide()
@@ -140,6 +165,8 @@ class ExportStatusPanel(QFrame):
         self.status.setText(detail)
         self.summary.setText(tr("Ни один фрагмент не экспортирован.") if state == "error" and not data["completed"] else
                              tr('Готово: {v0} из {v1} · ошибок: {v2} · отменено: {v3}').format(v0=data['verified'], v1=total, v2=data['failed'], v3=data['cancelled']))
+        if self.compact:
+            self.setToolTip("\n".join(str(part) for part in (title, detail, self.summary.text(), self.folder.text()) if part))
         if value is None:
             self.progress.setRange(0, 0)
         else:

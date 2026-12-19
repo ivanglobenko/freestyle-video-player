@@ -1040,7 +1040,7 @@
     "es": "El fin es anterior al inicio. Avance o cancele la marca de inicio"
   },
   "Конец фрагмента": {
-    "en": "Clip end",
+    "en": "Fragment end",
     "es": "Fin del fragmento"
   },
   "Конец фрагмента раньше начала": {
@@ -1280,7 +1280,7 @@
     "es": "Inicio guardado"
   },
   "Начало фрагмента": {
-    "en": "Clip start",
+    "en": "Fragment start",
     "es": "Inicio del fragmento"
   },
   "Начало: {v0}": {
@@ -3002,5 +3002,341 @@
   "Только камера {v0}": {
     "en": "Camera {v0} only",
     "es": "Solo cámara {v0}"
+  },
+  "Время камеры {v0}": {
+    "en": "Camera {v0} time",
+    "es": "Tiempo de la cámara {v0}"
+  },
+  "Время камеры: введите и нажмите Enter или перейдите к другому полю": {
+    "en": "Camera time: type it and press Enter or move to another field",
+    "es": "Tiempo de la cámara: escríbalo y pulse Intro o pase a otro campo"
+  },
+  "Двигать обе камеры вместе": {
+    "en": "Move both cameras together",
+    "es": "Mover ambas cámaras a la vez"
+  },
+  "Дождитесь кадров обеих камер": {
+    "en": "Wait for frames from both cameras",
+    "es": "Espere a los fotogramas de ambas cámaras"
+  },
+  "Закрыть без изменений (Esc)": {
+    "en": "Close without changes (Esc)",
+    "es": "Cerrar sin cambios (Esc)"
+  },
+  "Играть": {
+    "en": "Play",
+    "es": "Reproducir"
+  },
+  "Кадр вперёд": {
+    "en": "Next frame",
+    "es": "Fotograma siguiente"
+  },
+  "Кадр назад": {
+    "en": "Previous frame",
+    "es": "Fotograma anterior"
+  },
+  "Найдите один и тот же момент на обеих камерах": {
+    "en": "Find the same moment on both cameras",
+    "es": "Busque el mismo momento en ambas cámaras"
+  },
+  "Основная камера: её звук слышен, по ней идёт общий отсчёт": {
+    "en": "Main camera: its sound is heard and it drives the shared clock",
+    "es": "Cámara principal: se oye su sonido y marca el tiempo común"
+  },
+  "Основная, звук с неё": {
+    "en": "Main, sound from it",
+    "es": "Principal, con su sonido"
+  },
+  "Перемотка, шаг и воспроизведение сдвигают обе камеры на одно и то же время": {
+    "en": "Seeking, stepping and playback move both cameras by the same amount of time",
+    "es": "Avanzar, retroceder y reproducir mueven ambas cámaras el mismo tiempo"
+  },
+  "Совместить по этим кадрам": {
+    "en": "Align on these frames",
+    "es": "Alinear con estos fotogramas"
+  },
+  "часть {v0} из {v1}": {
+    "en": "part {v0} of {v1}",
+    "es": "parte {v0} de {v1}"
+  },
+  "{v0} с": {
+    "en": "{v0} s",
+    "es": "{v0} s"
+  },
+  "Выбрать файлы…": {
+    "en": "Choose files…",
+    "es": "Elegir archivos…"
+  },
+  "Другая длительность…": {
+    "en": "Other duration…",
+    "es": "Otra duración…"
+  },
+  "Заметка": {
+    "en": "Note",
+    "es": "Nota"
+  },
+  "Записей пока нет": {
+    "en": "No recordings yet",
+    "es": "Aún no hay grabaciones"
+  },
+  "Заполнить": {
+    "en": "Fill in",
+    "es": "Completar"
+  },
+  "Микрофон": {
+    "en": "Microphone",
+    "es": "Micrófono"
+  },
+  "Надиктовать": {
+    "en": "Dictate",
+    "es": "Dictar"
+  },
+  "Недавние записи": {
+    "en": "Recent recordings",
+    "es": "Grabaciones recientes"
+  },
+  "Отменить": {
+    "en": "Undo",
+    "es": "Deshacer"
+  },
+  "Показать обе камеры": {
+    "en": "Show both cameras",
+    "es": "Mostrar ambas cámaras"
+  },
+  "Показать только основную камеру": {
+    "en": "Show the main camera only",
+    "es": "Mostrar solo la cámara principal"
+  },
+  "Последние {v0} с": {
+    "en": "Last {v0} s",
+    "es": "Últimos {v0} s"
+  },
+  "Последние секунды": {
+    "en": "Last seconds",
+    "es": "Últimos segundos"
+  },
+  "Сейчас: {v0}": {
+    "en": "Now: {v0}",
+    "es": "Ahora: {v0}"
+  },
+  "Сколько последних секунд сохранять": {
+    "en": "How many last seconds to save",
+    "es": "Cuántos segundos finales guardar"
+  },
+  "Удалить": {
+    "en": "Delete",
+    "es": "Eliminar"
+  },
+  "Части записи и файлы камер": {
+    "en": "Recording parts and camera files",
+    "es": "Partes de la grabación y archivos de cámaras"
+  },
+  "Экспорт…": {
+    "en": "Export…",
+    "es": "Exportar…"
+  },
+  "Длительность: удерживайте кнопку или щёлкните правой": {
+    "en": "Duration: hold the button or right-click",
+    "es": "Duración: mantén pulsado el botón o haz clic derecho"
+  },
+  "Выберите «Автопропуск → Область и анализ…».": {
+    "en": "Choose «Auto-skip → Region and analysis…».",
+    "es": "Elige «Salto automático → Región y análisis…»."
+  },
+  "Выберите «К следующему каякеру» в меню «Автопропуск».": {
+    "en": "Choose «Next kayaker» in the «Auto-skip» menu.",
+    "es": "Elige «Siguiente kayakista» en el menú «Salto automático»."
+  },
+  "Выберите карточки фрагментов и нажмите «Экспорт…».": {
+    "en": "Select fragment cards and press «Export…».",
+    "es": "Selecciona las tarjetas de fragmentos y pulsa «Exportar…»."
+  },
+  "Выберите карточку фрагмента: «Заметка» или «Надиктовать».": {
+    "en": "Select a fragment card: «Note» or «Dictate».",
+    "es": "Selecciona una tarjeta de fragmento: «Nota» o «Dictar»."
+  },
+  "Для нескольких фрагментов используйте Ctrl или Shift при выборе. Укажите папку экспорта. Строка состояния внизу окна покажет номер клипа, этап и прогресс. После сообщения «Экспорт завершён» нажмите «Открыть папку». Файлы разложены по имени и трюку.": {
+    "en": "Use Ctrl or Shift to select several fragments. Choose the export folder. The status bar at the bottom of the window shows the clip number, stage and progress. After «Export finished» press «Open folder». Files are sorted by name and trick.",
+    "es": "Usa Ctrl o Mayús para elegir varios fragmentos. Indica la carpeta de exportación. La barra de estado inferior mostrará el número de clip, la etapa y el progreso. Tras «Exportación terminada» pulsa «Abrir carpeta». Los archivos se ordenan por nombre y truco."
+  },
+  "Кнопка «Выбрать файлы…» выбирает записи; открытые раньше — в «Файл → Недавние записи». Запись второй камеры добавляется к той же сессии кнопкой «Два ракурса».": {
+    "en": "«Choose files…» picks recordings; earlier ones are in «File → Recent recordings». A second camera's recording is added to the same session with «Two views».",
+    "es": "«Elegir archivos…» elige grabaciones; las anteriores están en «Archivo → Grabaciones recientes». La grabación de la segunda cámara se añade a la misma sesión con «Dos vistas»."
+  },
+  "Кнопки «Выбрать файлы…» и «Два ракурса»": {
+    "en": "The «Choose files…» and «Two views» buttons",
+    "es": "Los botones «Elegir archivos…» y «Dos vistas»"
+  },
+  "Меню «Автопропуск»: режим и причина паузы": {
+    "en": "The «Auto-skip» menu: mode and pause reason",
+    "es": "El menú «Salto automático»: modo y motivo de la pausa"
+  },
+  "Нажмите «Начало», затем «Конец». Для уже увиденного момента нажмите «Последние 20 с»; длительность выбирается удержанием этой кнопки или правым щелчком. Фрагмент появится карточкой под видео.": {
+    "en": "Press «Start», then «End». For a moment you already saw, press «Last 20 s»; hold that button or right-click it to choose the duration. The fragment appears as a card under the video.",
+    "es": "Pulsa «Inicio» y luego «Fin». Para un momento ya visto, pulsa «Últimos 20 s»; mantén pulsado ese botón o haz clic derecho para elegir la duración. El fragmento aparecerá como tarjeta bajo el vídeo."
+  },
+  "При включённом «Голос после клипа» запись начнётся после сохранения фрагмента. Дождитесь готовности микрофона. Диктуйте: «Иван, панам, хороший вылет». Проверьте распознанные поля в редакторе. В меню «Заметки» выбираются микрофон, обязательность трюка и описания и имя, если оно не указано.": {
+    "en": "With «Voice after clip» on, recording starts after the fragment is saved. Wait until the microphone is ready. Dictate: «Ivan, pan am, good exit». Check the recognized fields in the editor. The «Notes» menu sets the microphone, whether trick and description are required, and the default name.",
+    "es": "Con «Voz después del fragmento» activado, la grabación empieza al guardar el fragmento. Espera a que el micrófono esté listo. Dicta: «Iván, pan am, buena salida». Revisa los campos reconocidos en el editor. En el menú «Notas» se eligen el micrófono, si el truco y la descripción son obligatorios y el nombre por defecto."
+  },
+  "Состояние анализа показано в меню «Автопропуск». Во время анализа доступны только уже проверенные участки.": {
+    "en": "The analysis state is shown in the «Auto-skip» menu. During analysis only checked parts are available.",
+    "es": "El estado del análisis aparece en el menú «Salto automático». Durante el análisis solo están disponibles las partes ya revisadas."
+  },
+  "Строка «Сейчас: …» в том же меню объясняет паузу: например, участок ещё не проверен или начат фрагмент.": {
+    "en": "The «Now: …» line in the same menu explains a pause: for example, the part is not checked yet or a fragment was started.",
+    "es": "La línea «Ahora: …» del mismo menú explica la pausa: por ejemplo, la parte aún no se ha revisado o se ha empezado un fragmento."
+  },
+  "Ещё": {
+    "en": "More",
+    "es": "Más"
+  },
+  "Загружаем заметку…": {
+    "en": "Loading the note…",
+    "es": "Cargando la nota…"
+  },
+  "Закрыть заметку": {
+    "en": "Close the note",
+    "es": "Cerrar la nota"
+  },
+  "Заметка другого фрагмента не сохранена: {v0}": {
+    "en": "The note of another fragment was not saved: {v0}",
+    "es": "La nota de otro fragmento no se guardó: {v0}"
+  },
+  "Заполнить поля из текста": {
+    "en": "Fill fields from the text",
+    "es": "Rellenar campos desde el texto"
+  },
+  "К видео": {
+    "en": "Back to video",
+    "es": "Volver al vídeo"
+  },
+  "Конец — текущий кадр": {
+    "en": "End at the current frame",
+    "es": "Fin en el fotograma actual"
+  },
+  "Л": {
+    "en": "L",
+    "es": "I"
+  },
+  "Начало — текущий кадр": {
+    "en": "Start at the current frame",
+    "es": "Inicio en el fotograma actual"
+  },
+  "Не заполнено: {v0}": {
+    "en": "Not filled in: {v0}",
+    "es": "Sin completar: {v0}"
+  },
+  "Описание": {
+    "en": "Description",
+    "es": "Descripción"
+  },
+  "Оценка": {
+    "en": "Grade",
+    "es": "Valoración"
+  },
+  "П": {
+    "en": "R",
+    "es": "D"
+  },
+  "Панель заметки": {
+    "en": "Note panel",
+    "es": "Panel de notas"
+  },
+  "Поля заполнены из текста": {
+    "en": "Fields filled from the text",
+    "es": "Campos rellenados desde el texto"
+  },
+  "Предыдущий фрагмент": {
+    "en": "Previous fragment",
+    "es": "Fragmento anterior"
+  },
+  "Следующий фрагмент": {
+    "en": "Next fragment",
+    "es": "Siguiente fragmento"
+  },
+  "Сохранено": {
+    "en": "Saved",
+    "es": "Guardado"
+  },
+  "Сохраняется автоматически": {
+    "en": "Saved automatically",
+    "es": "Se guarda automáticamente"
+  },
+  "Сторона": {
+    "en": "Side",
+    "es": "Lado"
+  },
+  "Текст заметки": {
+    "en": "Note text",
+    "es": "Texto de la nota"
+  },
+  "Удалить фрагмент с заметкой…": {
+    "en": "Delete the fragment with its note…",
+    "es": "Eliminar el fragmento con su nota…"
+  },
+  "Фрагмент": {
+    "en": "Fragment",
+    "es": "Fragmento"
+  },
+  "Фрагмент {v0} из {v1}": {
+    "en": "Fragment {v0} of {v1}",
+    "es": "Fragmento {v0} de {v1}"
+  },
+  "Это первый фрагмент": {
+    "en": "This is the first fragment",
+    "es": "Este es el primer fragmento"
+  },
+  "Это последний фрагмент": {
+    "en": "This is the last fragment",
+    "es": "Este es el último fragmento"
+  },
+  "Вся заметка": {
+    "en": "Whole note",
+    "es": "Nota completa"
+  },
+  "Фрагмент {v0} сохранён: какой трюк?": {
+    "en": "Fragment {v0} saved: which trick?",
+    "es": "Fragmento {v0} guardado: ¿qué truco?"
+  },
+  "Экспортировать все фрагменты": {
+    "en": "Export all clips",
+    "es": "Exportar todos los fragmentos"
+  },
+  "Автопропуск выключен": {
+    "en": "Auto-skip is off",
+    "es": "Salto automático desactivado"
+  },
+  "Автопропуск «{v0}» начнётся, когда откроется запись": {
+    "en": "Auto-skip “{v0}” will start when a recording is open",
+    "es": "El salto automático «{v0}» empezará al abrir una grabación"
+  },
+  "Автопропуск не работает: исходник изменился. Запустите анализ заново: Автопропуск → Область и анализ…": {
+    "en": "Auto-skip is not working: the source changed. Run the analysis again: Auto-skip → Region and analysis…",
+    "es": "El salto automático no funciona: la fuente cambió. Vuelva a ejecutar el análisis: Salto automático → Región y análisis…"
+  },
+  "Автопропуск «{v0}» включён: идёт анализ, пропуск начнётся на проверенных участках": {
+    "en": "Auto-skip “{v0}” is on: analysis is running, skipping starts on checked parts",
+    "es": "Salto automático «{v0}» activado: el análisis está en curso, el salto empieza en las partes revisadas"
+  },
+  "Автопропуск не может начаться: нет результатов анализа. Запустите Автопропуск → Область и анализ…": {
+    "en": "Auto-skip cannot start: there are no analysis results. Run Auto-skip → Region and analysis…",
+    "es": "El salto automático no puede empezar: no hay resultados de análisis. Ejecute Salto automático → Región y análisis…"
+  },
+  "Автопропуск «{v0}» включён: начнётся при воспроизведении": {
+    "en": "Auto-skip “{v0}” is on: it starts when playback starts",
+    "es": "Salto automático «{v0}» activado: empezará al reproducir"
+  },
+  "Автопропуск «{v0}» включён": {
+    "en": "Auto-skip “{v0}” is on",
+    "es": "Salto automático «{v0}» activado"
+  },
+  "Автопропуск: {v0}": {
+    "en": "Auto-skip: {v0}",
+    "es": "Salto automático: {v0}"
+  },
+  "Режим: {v0}. Выключить: Автопропуск → Обычный просмотр": {
+    "en": "Mode: {v0}. To turn off: Auto-skip → Normal playback",
+    "es": "Modo: {v0}. Para desactivar: Salto automático → Reproducción normal"
   }
 }

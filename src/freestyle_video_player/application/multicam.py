@@ -1,6 +1,7 @@
 """One clock and bounded load/seek barriers for two independent video engines."""
 
 from copy import deepcopy
+from fractions import Fraction
 from collections import deque
 from bisect import bisect_right
 import math
@@ -8,7 +9,8 @@ from pathlib import Path
 import time
 
 from freestyle_video_player.application.player import Phase
-from freestyle_video_player.domain.multicam import bounds, locate, seconds, validate_project
+from freestyle_video_player.domain.multicam import (bounds, camera_length, frame_length, locate, nearest_camera_time,
+                                                    seconds, validate_project)
 from freestyle_video_player.domain.clips import rational
 
 
@@ -25,6 +27,10 @@ class MulticamController:
         self._needs_seek = [True, True]
         self._preview = [None, None]
         self._alignment_saved = None
+        self._targets = [None, None]
+        self._align_playing = set()
+        self.together = False
+        self.moved = self.relative_moved = False
         self._last_drift = 0.
         self._muted = [None, None]
         self.epoch = 0
@@ -299,10 +305,7 @@ class MulticamController:
         if self.project is None:
             return events
         if self.aligning:
-            self.present = [value is not None for value in self._preview]
-            for camera, target in enumerate(self._preview):
-                if target is not None:
-                    self._drive(camera, *target)
+            self._align_tick()
             return events
         if self._stepping is not None and not self.playing:
             self._adopt_step()
@@ -355,18 +358,82 @@ class MulticamController:
             self._freeze(at)
         return events
 
+    # Alignment: each camera is moved on its own camera time (from the start
+    # of its first part). ``together`` moves both by the same amount, which
+    # keeps their offset. Showing the nearest existing frame when a camera has
+    # no recording at the current moment is not a move.
+
     def begin_alignment(self):
         self.pause()
         self._alignment_saved = (deepcopy(self.project), self.position)
         self.aligning = True
-        self._preview = [locate(self.project, index, self.position) for index in range(2)]
+        self._align_playing = set()
+        self.moved = self.relative_moved = False
+        self._preview, self._targets = [None, None], [None, None]
+        for camera in range(len(self.project["tracks"])):
+            offset = seconds(self.project["offset"]) if camera else 0
+            self._show(camera, nearest_camera_time(self.project, camera, seconds(self.position) - offset))
 
-    def preview(self, camera, elapsed):
+    def _show(self, camera, elapsed):
+        elapsed = min(max(Fraction(0), seconds(elapsed)), self.align_limit(camera))
+        self._targets[camera] = elapsed
+        offset = seconds(self.project["offset"]) if camera else 0
+        self._preview[camera] = locate(self.project, camera, elapsed + offset)
+        self._needs_seek[camera] = True
+
+    def align_limit(self, camera):
+        """The last frame of the camera."""
+        last = self.project["tracks"][camera]["parts"][-1]
+        return max(Fraction(0), camera_length(self.project, camera) - frame_length(last))
+
+    def preview(self, camera, elapsed, together=None):
+        """Show camera time ``elapsed``; together, the other camera moves by the same amount."""
         if not self.aligning:
             self.begin_alignment()
-        at = seconds(elapsed) + (seconds(self.project["offset"]) if camera else 0)
-        self._preview[camera] = locate(self.project, camera, at)
-        self._needs_seek[camera] = True
+        together = self.together if together is None else together
+        elapsed = seconds(elapsed)
+        if together:
+            self.shift(elapsed - seconds(self.align_elapsed(camera)))
+            return
+        self.pause_preview(camera)
+        if elapsed != self._targets[camera]:
+            self.moved = self.relative_moved = True
+        self._show(camera, nearest_camera_time(self.project, camera, elapsed))
+
+    def shift(self, delta):
+        """Move both cameras by ``delta`` seconds; the record edge stops both."""
+        delta = seconds(delta)
+        cameras = range(len(self.project["tracks"]))
+        current = {camera: seconds(self.align_elapsed(camera)) for camera in cameras}
+        for camera in cameras:
+            delta = min(delta, self.align_limit(camera) - current[camera])
+            delta = max(delta, -current[camera])
+        playing = bool(self._align_playing)
+        for camera in cameras:
+            self.pause_preview(camera)
+        if delta:
+            self.moved = True
+            for camera in cameras:
+                self._show(camera, current[camera] + delta)
+        if playing:
+            self.play_preview(0, True)
+
+    def jump(self, camera, delta, together=None):
+        together = self.together if together is None else together
+        if together:
+            self.shift(delta)
+        else:
+            self.preview(camera, min(self.align_limit(camera), max(Fraction(0), seconds(self.align_elapsed(camera)) + seconds(delta))), False)
+
+    def align_elapsed(self, camera):
+        """Camera time on screen: the engine's frame once settled, else the requested time."""
+        controller, index = self.controllers[camera], self.indices[camera]
+        target = self._preview[camera]
+        settled = (target is not None and index == target[0] and not self._needs_seek[camera]
+                   and controller.can_control and controller.state.phase != Phase.SEEKING)
+        if settled:
+            return float(self.elapsed(camera))
+        return float(self._targets[camera]) if self._targets[camera] is not None else None
 
     def elapsed(self, camera):
         index = self.indices[camera]
@@ -375,26 +442,133 @@ class MulticamController:
         return (seconds(self.project["tracks"][camera]["parts"][index]["start"])
                 + seconds(self.controllers[camera].state.position))
 
-    def align_current(self):
-        a, b = self.elapsed(0), self.elapsed(1)
-        if a is None or b is None or any(self._needs_seek) or any(not controller.can_control or controller.state.phase == Phase.SEEKING
-                                       for controller in self.controllers):
+    def preview_playing(self, camera):
+        return camera in self._align_playing
+
+    def play_preview(self, camera, together=None):
+        together = self.together if together is None else together
+        cameras = range(len(self.project["tracks"])) if together else (camera,)
+        if not together:
+            self.relative_moved = True
+        self.moved = True
+        for index in cameras:
+            if self._targets[index] is not None and self._targets[index] >= self.align_limit(index) and together:
+                return  # A camera at its last frame: both stay.
+        for index in cameras:
+            self._align_playing.add(index)
+
+    def pause_preview(self, camera, together=False):
+        cameras = range(len(self.project["tracks"])) if together else (camera,)
+        for index in cameras:
+            if index in self._align_playing:
+                self._align_playing.discard(index)
+                controller = self.controllers[index]
+                if controller.state.desired_playing:
+                    controller.pause()
+                at = self.elapsed(index)
+                if at is not None and self._preview[index] is not None and self._preview[index][0] == self.indices[index]:
+                    self._targets[index] = min(at, self.align_limit(index))
+                    self._preview[index] = (self._preview[index][0], at - seconds(self.project["tracks"][index]["parts"][self._preview[index][0]]["start"]))
+
+    def toggle_preview(self, camera, together=None):
+        together = self.together if together is None else together
+        if camera in self._align_playing:
+            self.pause_preview(camera, together)
+        else:
+            self.play_preview(camera, together)
+
+    def _align_tick(self):
+        self.present = [value is not None for value in self._preview]
+        stop_all = False
+        for camera, target in enumerate(self._preview):
+            if target is None:
+                continue
+            ready = self._drive(camera, *target)
+            if camera not in self._align_playing:
+                at = self.elapsed(camera) if ready and self.indices[camera] == target[0] else None
+                if at is not None and at != self._targets[camera]:
+                    # Follow frame steps so a later re-seek keeps the frame.
+                    self._targets[camera] = at
+                    self._preview[camera] = (target[0], at - seconds(self.project["tracks"][camera]["parts"][target[0]]["start"]))
+                continue
+            controller = self.controllers[camera]
+            parts = self.project["tracks"][camera]["parts"]
+            index = target[0]
+            at = self.elapsed(camera)
+            ended = controller.state.phase == Phase.ENDED or (at is not None and at >= self.align_limit(camera))
+            if ended and index + 1 < len(parts) and controller.state.phase == Phase.ENDED:
+                # Contiguous or not, playback continues with the next part.
+                self._preview[camera] = (index + 1, Fraction(0))
+                self._targets[camera] = seconds(parts[index + 1]["start"])
+                self._needs_seek[camera] = True
+            elif ended and index + 1 >= len(parts):
+                if self.together:
+                    stop_all = True
+                else:
+                    self.pause_preview(camera)
+            elif ready and not controller.state.desired_playing:
+                controller.play()
+        if stop_all:
+            self.pause_preview(0, True)
+
+    def shift_value(self):
+        """Camera 2 offset the apply button would save."""
+        if not self.relative_moved:
+            return seconds(self._alignment_saved[0]["offset"]) if self._alignment_saved else seconds(self.project["offset"])
+        a, b = self.align_elapsed(0), self.align_elapsed(1)
+        if a is None or b is None:
             return None
-        project = deepcopy(self.project)
-        project["offset"] = rational(a - b)
-        project["position"] = rational(a)
-        self.set_project(project, a)
+        return seconds(a) - seconds(b)
+
+    def alignment_ready(self):
+        return (not self._align_playing and not any(self._needs_seek[c] for c in range(len(self.project["tracks"])))
+                and all(c.can_control and c.state.phase != Phase.SEEKING for c in self.controllers[:len(self.project["tracks"])])
+                and all(value is not None for value in self._preview[:len(self.project["tracks"])]))
+
+    def align_current(self, primary=None):
+        """Save the alignment: a new offset only when the cameras moved apart."""
+        if not self.alignment_ready():
+            return None
+        project = deepcopy(self._alignment_saved[0] if self._alignment_saved else self.project)
+        project.pop("cuts", None)
+        if primary is not None:
+            project["primary"] = primary
+        if self.relative_moved:
+            a, b = self.elapsed(0), self.elapsed(1)
+            project["offset"] = rational(a - b)
+            at = a
+        elif self.moved:
+            camera = project.get("primary", 0)
+            at = self.elapsed(camera) + (seconds(project["offset"]) if camera else 0)
+        else:
+            at = seconds(self._alignment_saved[1])
+        project["position"] = rational(at)
+        self._align_playing = set()
+        self._alignment_saved = None
+        self.set_project(project, at)
         return project
 
     def cancel_alignment(self):
+        self._align_playing = set()
         if self._alignment_saved:
             project, position = self._alignment_saved
             self.set_project(project, position)
         self._alignment_saved = None
+        self.aligning = False
 
-    def step_preview(self, camera, delta):
-        if self.aligning and self._preview[camera] is not None and not self._needs_seek[camera]:
-            self.controllers[camera].step(delta)
+    def step_preview(self, camera, delta, together=None):
+        together = self.together if together is None else together
+        if not self.aligning or self._preview[camera] is None:
+            return
+        if together:
+            part = self.project["tracks"][camera]["parts"][self._preview[camera][0]]
+            self.shift(frame_length(part) * delta)
+            return
+        if self._needs_seek[camera]:
+            return
+        self.pause_preview(camera)
+        self.relative_moved = self.moved = True
+        self.controllers[camera].step(delta)
 
     def close(self):
         for controller in self.controllers:

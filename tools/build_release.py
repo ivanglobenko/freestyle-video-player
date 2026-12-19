@@ -79,7 +79,7 @@ def source_archive(output):
                 def include(member):
                     if "__pycache__" in member.name or ".egg-info" in member.name or any(part in member.name for part in ("/fixtures/media", "/fixtures/generated")):
                         return None
-                    allowed = {".py", ".md", ".json", ".toml", ".svg", ".yml", ".yaml", ".spec", ".iss", ".plist", ".desktop", ".txt", ".sql"}
+                    allowed = {".py", ".md", ".json", ".toml", ".svg", ".ico", ".icns", ".yml", ".yaml", ".spec", ".iss", ".plist", ".desktop", ".txt", ".sql"}
                     if member.isdir() or (member.isfile() and (Path(member.name).suffix in allowed or Path(member.name).name in ("LICENSE", "NOTICE"))):
                         return member
                     return None

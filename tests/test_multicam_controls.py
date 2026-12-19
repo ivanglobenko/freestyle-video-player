@@ -19,16 +19,18 @@ def ready(qapp, fixture, authored_media, tmp_path):
 
 
 @pytest.mark.qt
-def test_visible_view_controls_remain_in_fullscreen_and_keep_paired_recording(qapp, camera_window, authored_media, tmp_path):
+def test_view_switch_is_hidden_in_fullscreen_and_keeps_paired_recording(qapp, camera_window, authored_media, tmp_path):
+    # The top bar (files, views) is not shown in fullscreen any more; the view
+    # still changes there with Ctrl+Shift+2 and fragments keep both cameras.
     owner, window, players = ready(qapp, camera_window, authored_media, tmp_path)
     window.toggle_fullscreen()
     qapp.processEvents()
-    assert window.view_bar.isVisible() and window.two_views.isChecked()
+    assert not window.view_bar.isVisible() and window.two_views.isChecked()
     window.one_view.click()
     settle(window.controller, players[1:])
     assert window.one_view.isChecked() and not window.two_views.isChecked()
     assert not window.stage.cards[1].isVisible()
-    assert window.view_bar.isVisible() and not window.transport.isVisible()
+    assert not window.view_bar.isVisible() and not window.transport.isVisible()
     pump(qapp, owner, lambda: not window.pending)
     window.create_cut([1, 4], [3, 4])
     pump(qapp, owner, lambda: window.cuts.count() == 1 and not window.pending)
@@ -72,7 +74,6 @@ def test_single_output_switch_preserves_position_draft_and_play_intent(qapp, cam
     assert calls[-2][0] is not None and calls[-1][0] is None
     settle(window.controller, players[-2:])
     assert window.controller.controllers[0].state.desired_playing
-    window.primary.setCurrentIndex(1)
     window.change_primary(1)
     window.sync_output_mode()
     settle(window.controller, players[-2:])
@@ -122,29 +123,30 @@ def test_single_output_initialization_error_returns_to_compatible_mode(qapp, cam
 
 
 @pytest.mark.qt
-def test_note_editor_opens_above_fullscreen_saves_shared_note_and_reuses_existing(qapp, camera_window, authored_media, tmp_path):
+def test_note_panel_opens_in_fullscreen_and_saves_the_shared_note(qapp, camera_window, authored_media, tmp_path):
+    # The note dialog was replaced by the side panel (redesign stage 3).
+    from note_panel_helpers import save_panel
     owner, window, players = ready(qapp, camera_window, authored_media, tmp_path)
     window.create_cut([1, 4], [3, 4])
     pump(qapp, owner, lambda: window.cuts.count() == 1 and not window.pending)
     window.cuts.clearSelection()  # A single cut remains an unambiguous note target.
     window.toggle_fullscreen()
     qapp.processEvents()
-    window.note_view_button.click()
-    window.open_note()  # Coalesce a second click before SQL responds.
-    pump(qapp, owner, lambda: owner._note_dialog is not None)
-    dialog = owner._note_dialog
-    assert dialog.parentWidget() is window and dialog.isVisible()
-    dialog.text.setPlainText('Общая заметка двух камер')
-    dialog.trick.setText('Pan Am')
-    window.open_note()
-    assert owner._note_dialog is dialog and dialog.text.toPlainText() == 'Общая заметка двух камер'
-    dialog.save()
-    pump(qapp, owner, lambda: owner._note_dialog is None)
+    window.toggle_note_panel()
+    panel = window.note_panel
+    pump(qapp, owner, lambda: panel.note is not None)
+    assert panel.isVisible() and owner._note_dialog is None and window.isFullScreen()
+    assert window.transport.isVisible() and window.cuts.isVisible() and not window.header.isVisible()
+    assert panel.back_to_video.isVisible() and not panel.close_button.isVisible()
+    panel.text.setPlainText('Общая заметка двух камер')
+    panel.trick.setText('Pan Am')
+    save_panel(qapp, owner, panel)
     assert window.project['cuts'][0]['clip']['note']['edited_text'] == 'Общая заметка двух камер'
-    window.open_note()
-    pump(qapp, owner, lambda: owner._note_dialog is not None)
-    assert owner._note_dialog.text.toPlainText() == 'Общая заметка двух камер'
-    owner._note_dialog.reject()
+    window.toggle_note_panel()
+    assert not panel.isVisible() and not window.transport.isVisible()
+    window.toggle_note_panel()
+    pump(qapp, owner, lambda: panel.note is not None and panel.text.toPlainText() == 'Общая заметка двух камер')
+    panel.close_panel()
 
 
 @pytest.mark.qt
@@ -157,6 +159,6 @@ def test_export_all_camera_button_needs_no_selection(qapp, camera_window, author
     called = []
     monkeypatch.setattr('freestyle_video_player.ui.multicam_window.QFileDialog.getExistingDirectory', lambda *a: str(tmp_path))
     monkeypatch.setattr(owner.processing, 'export_all_multicam', lambda *a: called.append(a))
-    window.export_all_button.click()
+    window.export_all_action.trigger()  # «Экспорт…» → «Экспортировать всё…»
     assert called == [(window.project['id'], str(tmp_path))]
     assert not window.cuts.selectedItems()

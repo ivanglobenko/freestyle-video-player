@@ -25,20 +25,15 @@ def test_export_from_ui_uses_spawn_and_keeps_batch_selection(qapp, authored_medi
         for i in range(3):
             review.create_cut([i, 1], [i + 1, 1])
             pump(qapp, window, lambda: not review.pending)
+        from note_panel_helpers import fill_note
         for row in (0, 2):
-            review.cuts.setCurrentRow(row)
-            review.action_buttons["note"].click()
-            pump(qapp, window, lambda: window._note_dialog is not None)
-            dialog = window._note_dialog
-            assert dialog.note["clip_id"] == review.project["cuts"][row]["clip"]["id"]
-            dialog.athlete.setText("Иван")
-            dialog.trick.setText("Pan Am")
-            dialog.save()
-            pump(qapp, window, lambda: window._note_dialog is None)
+            panel = fill_note(qapp, window, review, row, athlete="Иван", trick="Pan Am")
+            assert panel.note["clip_id"] == review.cut_of(review.cuts.item(row))["clip"]["id"]
+        panel.close_panel()
         review.cuts.clearSelection()
         review.refresh_cuts()
-        button = review.action_buttons["export"]
-        assert not button.isEnabled() and review.export_all_button.isEnabled()
+        button = review.export_selected_action  # «Экспорт…» opens a menu with these actions
+        assert not button.isEnabled() and review.export_all_action.isEnabled()
         selected = set()
         for row in (0, 2):
             item = review.cuts.item(row)
@@ -46,11 +41,11 @@ def test_export_from_ui_uses_spawn_and_keeps_batch_selection(qapp, authored_medi
             selected.add(review.cut_of(item)["id"])
         review.refresh_cuts()
         assert {review.cut_of(item)["id"] for item in review.cuts.selectedItems()} == selected
-        button.click()
+        button.trigger()
         panel = review.export_panel
         assert panel.isVisible() and "Подготовка" in panel.title.text()
         assert panel.progress.maximum() == 0 and not button.isEnabled()
-        assert not review.export_all_button.isEnabled()
+        assert not review.export_all_action.isEnabled()
         pump(qapp, window, lambda: not window.processing.export_busy, timeout=30)
         assert window.processing.export_progress.state == "complete", window.processing.export_progress.errors
         pump(qapp, window, lambda: panel.progress.value() == 100)
