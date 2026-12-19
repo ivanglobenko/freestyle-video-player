@@ -399,6 +399,11 @@ class MulticamWindow(QWidget):
         self.export_panel = ExportStatusPanel(self, compact=True)
         self.export_panel.cancel_requested.connect(self.owner.processing.cancel_exports)
         self.owner.statusBar().addPermanentWidget(self.export_panel, 1)
+        # Autoskip is chosen in the menu: this line shows that it runs and what it does now.
+        self.autoskip_badge = QLabel(self)
+        self.autoskip_badge.setObjectName("autoskip_badge")
+        self.autoskip_badge.hide()
+        self.owner.statusBar().addPermanentWidget(self.autoskip_badge)
         self.chrome = [self.header, self.transport, self.clip_panel]
         self.install_menus()
         self.bind_shortcuts()
@@ -1565,6 +1570,29 @@ class MulticamWindow(QWidget):
     def change_activity_mode(self):
         self.restore_activity_speed()
         self.save_state()
+        mode = self.activity_mode.currentData()
+        if mode == 'normal':
+            self.statusBar().showMessage(tr('Автопропуск выключен'), 5000)
+        else:
+            self.statusBar().showMessage(self.autoskip_start_message(), 10000)
+        self.apply_activity()
+
+    def autoskip_start_message(self):
+        """Say at once whether the chosen autoskip can work, and what it waits for."""
+        label = self.activity_mode.currentText()
+        camera = self.stage.primary
+        if not self.project or not self.controller:
+            return str(tr('Автопропуск «{v0}» начнётся, когда откроется запись').format(v0=label))
+        if camera in self.analysis.invalid:
+            return str(tr('Автопропуск не работает: исходник изменился. Запустите анализ заново: Автопропуск → Область и анализ…'))
+        runs = self.analysis.runs[camera] if camera < len(self.analysis.runs) else []
+        if not any(runs):
+            if self.analysis.busy:
+                return str(tr('Автопропуск «{v0}» включён: идёт анализ, пропуск начнётся на проверенных участках').format(v0=label))
+            return str(tr('Автопропуск не может начаться: нет результатов анализа. Запустите Автопропуск → Область и анализ…'))
+        if not self.controller.playing:
+            return str(tr('Автопропуск «{v0}» включён: начнётся при воспроизведении').format(v0=label))
+        return str(tr('Автопропуск «{v0}» включён').format(v0=label))
 
     def restore_activity_speed(self):
         if self._auto_fast:
@@ -1648,6 +1676,27 @@ class MulticamWindow(QWidget):
             if mode != 'normal':
                 reason = tr('Пауза автопропуска: завершите фрагмент') if self.draft is not None else tr('Пауза после ручного управления')
         self.activity_status.setText(reason)
+        self.update_autoskip_badge(mode, reason)
+
+    AUTOSKIP_PROBLEMS = ('Исходник изменился', 'Нет результатов анализа', 'Этот участок ещё не проверен',
+                         'Недостоверные кадры — просмотр без пропуска')
+
+    def update_autoskip_badge(self, mode, reason):
+        badge = getattr(self, "autoskip_badge", None)
+        if badge is None:
+            return
+        if mode == 'normal':
+            badge.hide()
+            return
+        text = str(tr('Автопропуск: {v0}').format(v0=reason))
+        problem = str(reason) in {str(tr(value)) for value in self.AUTOSKIP_PROBLEMS}
+        style = f"color:{theme.UNFILLED if problem else theme.ACCENT}; font-weight:600; padding:0 8px;"
+        if badge.text() != text:
+            badge.setText(text)
+        if badge.styleSheet() != style:
+            badge.setStyleSheet(style)
+        badge.setToolTip(str(tr('Режим: {v0}. Выключить: Автопропуск → Обычный просмотр').format(v0=self.activity_mode.currentText())))
+        badge.show()
 
     def pip_changed(self, value):
         # Size and place of the second video are set by dragging in fullscreen.
@@ -1857,6 +1906,7 @@ class MulticamWindow(QWidget):
             overlay.deleteLater()
         self.remove_menus()
         self.owner.statusBar().removeWidget(self.export_panel)
+        self.owner.statusBar().removeWidget(self.autoskip_badge)
         QApplication.instance().removeEventFilter(self)
         self.timer.stop()
         self.reader.close()

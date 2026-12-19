@@ -3298,5 +3298,45 @@
   "Фрагмент {v0} сохранён: какой трюк?": {
     "en": "Fragment {v0} saved: which trick?",
     "es": "Fragmento {v0} guardado: ¿qué truco?"
+  },
+  "Экспортировать все фрагменты": {
+    "en": "Export all clips",
+    "es": "Exportar todos los fragmentos"
+  },
+  "Автопропуск выключен": {
+    "en": "Auto-skip is off",
+    "es": "Salto automático desactivado"
+  },
+  "Автопропуск «{v0}» начнётся, когда откроется запись": {
+    "en": "Auto-skip “{v0}” will start when a recording is open",
+    "es": "El salto automático «{v0}» empezará al abrir una grabación"
+  },
+  "Автопропуск не работает: исходник изменился. Запустите анализ заново: Автопропуск → Область и анализ…": {
+    "en": "Auto-skip is not working: the source changed. Run the analysis again: Auto-skip → Region and analysis…",
+    "es": "El salto automático no funciona: la fuente cambió. Vuelva a ejecutar el análisis: Salto automático → Región y análisis…"
+  },
+  "Автопропуск «{v0}» включён: идёт анализ, пропуск начнётся на проверенных участках": {
+    "en": "Auto-skip “{v0}” is on: analysis is running, skipping starts on checked parts",
+    "es": "Salto automático «{v0}» activado: el análisis está en curso, el salto empieza en las partes revisadas"
+  },
+  "Автопропуск не может начаться: нет результатов анализа. Запустите Автопропуск → Область и анализ…": {
+    "en": "Auto-skip cannot start: there are no analysis results. Run Auto-skip → Region and analysis…",
+    "es": "El salto automático no puede empezar: no hay resultados de análisis. Ejecute Salto automático → Región y análisis…"
+  },
+  "Автопропуск «{v0}» включён: начнётся при воспроизведении": {
+    "en": "Auto-skip “{v0}” is on: it starts when playback starts",
+    "es": "Salto automático «{v0}» activado: empezará al reproducir"
+  },
+  "Автопропуск «{v0}» включён": {
+    "en": "Auto-skip “{v0}” is on",
+    "es": "Salto automático «{v0}» activado"
+  },
+  "Автопропуск: {v0}": {
+    "en": "Auto-skip: {v0}",
+    "es": "Salto automático: {v0}"
+  },
+  "Режим: {v0}. Выключить: Автопропуск → Обычный просмотр": {
+    "en": "Mode: {v0}. To turn off: Auto-skip → Normal playback",
+    "es": "Modo: {v0}. Para desactivar: Salto automático → Reproducción normal"
   }
 }

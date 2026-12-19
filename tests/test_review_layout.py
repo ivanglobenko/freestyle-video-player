@@ -249,3 +249,30 @@ def test_button_row_follows_a_size_change_without_a_layout_request(qapp, camera_
         window.tick()
         qapp.processEvents()
     assert button.width() >= grown, describe_row(window.clip_controls, button)
+
+
+@pytest.mark.qt
+def test_autoskip_says_whether_it_runs(qapp, camera_window, authored_media, tmp_path):
+    """Autoskip is chosen in the menu: the status bar must show that it is on, or why it cannot work."""
+    owner, window, players = two_cameras(qapp, camera_window, authored_media, tmp_path)
+    window.analysis.runs = [[None] * len(runs) for runs in window.analysis.runs]  # nothing analysed yet
+    assert not window.autoskip_badge.isVisible()
+    autoskip = {action.text(): action for action in owner.autoskip_menu.actions()}
+    autoskip["К следующему каякеру"].trigger()
+    message = owner.statusBar().currentMessage()
+    assert "нет результатов анализа" in message and "Область и анализ" in message, message
+    window.tick()
+    assert window.autoskip_badge.isVisible() and window.autoskip_badge.text().startswith("Автопропуск:")
+    autoskip["Обычный просмотр"].trigger()
+    window.tick()
+    assert not window.autoskip_badge.isVisible() and owner.statusBar().currentMessage() == "Автопропуск выключен"
+
+
+@pytest.mark.qt
+def test_export_menu_exports_all_fragments(qapp, camera_window, authored_media, tmp_path, monkeypatch):
+    owner, window, players = two_cameras(qapp, camera_window, authored_media, tmp_path)
+    calls = []
+    monkeypatch.setattr(window, "export", lambda all_cuts=False: calls.append(all_cuts))
+    actions = {action.text(): action for action in owner.export_menu.actions()}
+    actions["Экспортировать все фрагменты"].trigger()
+    assert calls == [True]

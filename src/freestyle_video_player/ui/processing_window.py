@@ -191,6 +191,7 @@ class ProcessingWindowMixin:
         menu.addAction(tr("Отменить обработку"), self.cancel_processing)
         exports = self.export_menu = self.menuBar().addMenu(tr("Экспорт"))
         exports.addAction(tr("Экспортировать выбранные фрагменты"), self.export_selected)
+        self.export_all_menu_action = exports.addAction(tr("Экспортировать все фрагменты"), self.export_all)
         exports.addAction(tr("Выбрать папку экспорта…"), self.choose_export_root)
         exports.addAction(tr('Убрать служебные файлы в скрытую папку'), self.organize_export_files)
         exports.addAction(tr("Отменить обработку"), self.cancel_processing)
