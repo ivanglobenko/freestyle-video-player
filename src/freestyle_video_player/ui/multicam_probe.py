@@ -404,7 +404,8 @@ class MulticamProbe(QObject):
                         "pending": getattr(owner, "_fullscreen_toggle_pending", None),
                         "changes": getattr(owner, "_fullscreen_log", None), "now": round(time.monotonic(), 2),
                         "last_key": (self.result.get("keyboard_inputs") or [None])[-1],
-                        "focus": type(QApplication.focusWidget()).__name__})
+                        "focus": type(QApplication.focusWidget()).__name__,
+                        "picture": getattr(self, "last_picture", None)})
         except (AttributeError, RuntimeError) as error:
             return f"no summary: {error}"
 
@@ -420,7 +421,12 @@ class MulticamProbe(QObject):
         screen = window.screen().geometry()
         scale = image.width() / screen.width()
         color = image.pixelColor(round((point.x() - screen.left()) * scale), round((point.y() - screen.top()) * scale))
+        self.last_picture = (color.name(), point.x(), point.y(), round(scale, 2))
         if color.red() < color.green() + 50:
+            started = self.__dict__.setdefault('_single_picture_failing_since', time.monotonic())
+            if time.monotonic() - started >= 20 and not self.__dict__.get('_single_picture_saved'):
+                self._single_picture_saved = True  # for the build-failure artifact
+                image.save(str(self.report_dir / 'multicam-single-fullscreen-failed.png'))
             # On Xvfb (llvmpipe, no window manager) the separate vo=gpu window
             # stays black in about half of the runs, even after re-seeking.
             # The previous step already proved current-vo=gpu; on Linux CI the

@@ -276,3 +276,27 @@ def test_export_menu_exports_all_fragments(qapp, camera_window, authored_media, 
     actions = {action.text(): action for action in owner.export_menu.actions()}
     actions["Экспортировать все фрагменты"].trigger()
     assert calls == [True]
+
+
+@pytest.mark.qt
+def test_paused_frame_is_drawn_again_after_a_fullscreen_change(qapp, camera_window, authored_media, tmp_path, monkeypatch):
+    """A native view resized while paused could keep a black picture on macOS."""
+    import time
+    owner, window, players = two_cameras(qapp, camera_window, authored_media, tmp_path)
+    import sys
+    monkeypatch.setattr(sys, "platform", "darwin")
+    calls = []
+    monkeypatch.setattr(window.controller, "seek", lambda at: calls.append(at))
+    assert not window.controller.playing
+    window.window_state_changed()
+    deadline = time.monotonic() + 2
+    while not calls and time.monotonic() < deadline:
+        qapp.processEvents()
+    assert calls == [pytest.approx(window.controller.position, abs=.05)]
+    calls.clear()
+    window.window_state_changed()
+    window.mark_transport()  # the user seeks or plays meanwhile: no extra seek
+    deadline = time.monotonic() + 1
+    while time.monotonic() < deadline:
+        qapp.processEvents()
+    assert calls == []

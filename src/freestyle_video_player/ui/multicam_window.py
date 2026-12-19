@@ -7,6 +7,7 @@ the main window (``owner``).
 
 from copy import deepcopy
 from pathlib import Path
+import sys
 import time
 from uuid import uuid4
 
@@ -1489,6 +1490,7 @@ class MulticamWindow(QWidget):
         self.owner.user_transport_changed()
 
     def toggle_play(self):
+        self.mark_transport()
         if not self.controller or not self.project or self.owner.voice.busy or self.controller.aligning:
             return
         self.owner.user_transport_changed()
@@ -1499,6 +1501,7 @@ class MulticamWindow(QWidget):
             self.controller.play()
 
     def seek(self, at):
+        self.mark_transport()
         if self.controller and not self.controller.aligning:
             self.restore_activity_speed()
             self.owner.user_transport_changed()
@@ -1509,6 +1512,7 @@ class MulticamWindow(QWidget):
             self.seek(self.controller.position + delta)
 
     def step(self, delta):
+        self.mark_transport()
         if not self.controller or not self.project or self.owner.voice.busy or self.controller.aligning:
             return
         self.restore_activity_speed()
@@ -1739,6 +1743,21 @@ class MulticamWindow(QWidget):
         self.stage.configure(self.stage.primary, self.stage.pip, fullscreen)
         focus_video_surface(self.stage.cards[self.stage.primary].surface)
         self.update_view_bar()
+        # A native video view resized while paused may keep a black or stale picture
+        # (seen on macOS): once the window settles, draw the paused frame again.
+        if sys.platform == "darwin":
+            marks = getattr(self, "_transport_marks", 0)
+            QTimer.singleShot(600, lambda: self.redraw_paused_frame(marks))
+
+    def mark_transport(self):
+        self._transport_marks = getattr(self, "_transport_marks", 0) + 1
+
+    def redraw_paused_frame(self, marks):
+        controller = self.controller
+        if (self._closed or not controller or not self.project or controller.playing or controller.aligning
+                or controller.waiting or self.pending or getattr(self, "_transport_marks", 0) != marks):
+            return  # the user moved on: their own seek or play draws the picture
+        controller.seek(controller.position)
 
     def tick(self):
         if self._closed or self._switching_output:
