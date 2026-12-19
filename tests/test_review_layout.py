@@ -296,7 +296,12 @@ def test_paused_frame_is_drawn_again_after_a_fullscreen_change(qapp, camera_wind
     calls.clear()
     window.window_state_changed()
     window.mark_transport()  # the user seeks or plays meanwhile: no extra seek
-    deadline = time.monotonic() + 1
+    deadline = time.monotonic() + 2.2
     while time.monotonic() < deadline:
         qapp.processEvents()
     assert calls == []
+    owner._settle_fullscreen("done")  # the animation ended: the final size gets a fresh frame
+    deadline = time.monotonic() + 2
+    while not calls and time.monotonic() < deadline:
+        qapp.processEvents()
+    assert calls and window.paused_redraws >= 2

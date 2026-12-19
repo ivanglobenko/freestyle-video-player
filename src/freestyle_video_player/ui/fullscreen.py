@@ -105,7 +105,11 @@ class FullscreenWindowMixin:
     def _settle_fullscreen(self, what):
         self.note_fullscreen(what)
         self._fullscreen_wanted = None
-        self._fullscreen_timer.stop()
+        if hasattr(self, "_fullscreen_timer"):
+            self._fullscreen_timer.stop()
+        review = getattr(self, "_multicam_window", None)
+        if review is not None and hasattr(review, "fullscreen_settled"):
+            review.fullscreen_settled()
         if self._fullscreen_toggle_pending:
             self._fullscreen_toggle_pending = False
             self.toggle_fullscreen()

@@ -1746,17 +1746,27 @@ class MulticamWindow(QWidget):
         # A native video view resized while paused may keep a black or stale picture
         # (seen on macOS): once the window settles, draw the paused frame again.
         if sys.platform == "darwin":
-            marks = getattr(self, "_transport_marks", 0)
-            QTimer.singleShot(600, lambda: self.redraw_paused_frame(marks))
+            self.schedule_paused_redraw((600, 1800))
+
+    def fullscreen_settled(self):
+        """The owner's macOS fullscreen animation has finished: the view has its final size."""
+        if sys.platform == "darwin":
+            self.schedule_paused_redraw((100, 1000))
+
+    def schedule_paused_redraw(self, delays):
+        marks = getattr(self, "_transport_marks", 0)
+        for delay in delays:
+            QTimer.singleShot(delay, lambda: self.redraw_paused_frame(marks))
 
     def mark_transport(self):
         self._transport_marks = getattr(self, "_transport_marks", 0) + 1
 
     def redraw_paused_frame(self, marks):
         controller = self.controller
-        if (self._closed or not controller or not self.project or controller.playing or controller.aligning
-                or controller.waiting or self.pending or getattr(self, "_transport_marks", 0) != marks):
+        if (self._closed or self._switching_output or not controller or not self.project or controller.playing
+                or controller.aligning or getattr(self, "_transport_marks", 0) != marks):
             return  # the user moved on: their own seek or play draws the picture
+        self.paused_redraws = getattr(self, "paused_redraws", 0) + 1  # reported by the native probe
         controller.seek(controller.position)
 
     def tick(self):

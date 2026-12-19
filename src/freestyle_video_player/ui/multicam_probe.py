@@ -405,7 +405,9 @@ class MulticamProbe(QObject):
                         "changes": getattr(owner, "_fullscreen_log", None), "now": round(time.monotonic(), 2),
                         "last_key": (self.result.get("keyboard_inputs") or [None])[-1],
                         "focus": type(QApplication.focusWidget()).__name__,
-                        "picture": getattr(self, "last_picture", None)})
+                        "picture": getattr(self, "last_picture", None),
+                        "paused_redraws": getattr(window, "paused_redraws", None),
+                        "playing": getattr(window.controller, "playing", None)})
         except (AttributeError, RuntimeError) as error:
             return f"no summary: {error}"
 
