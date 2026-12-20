@@ -3,10 +3,9 @@
 from freestyle_video_player.application.i18n import tr
 
 from collections import deque
-from pathlib import Path
-import sys
 import time
 
+from freestyle_video_player.application.models import model_path
 from freestyle_video_player.application.worker_service import WorkerService
 from freestyle_video_player.workers.voice import voice_main
 from freestyle_video_player.workers.stt import stt_main
@@ -50,14 +49,7 @@ class VoiceCoordinator:
 
     def configure(self, values):
         self.config = dict(values)
-        if not self.config.get("model_path"):
-            bases = [self.clips.root.parent]
-            if getattr(sys, "_MEIPASS", None):
-                bases.append(Path(sys._MEIPASS))
-            if getattr(sys, "frozen", False):
-                bases.append(Path(sys.executable).parent)
-            self.config["model_path"] = next((str(base / "models/whisper-small") for base in bases
-                                             if (base / "models/whisper-small/manifest.json").is_file()), "")
+        self.config["model_path"] = model_path(self.config.get("model_path", ""), "whisper-small", self.clips.root.parent)
 
     def _status(self, state, message):
         self.state = state

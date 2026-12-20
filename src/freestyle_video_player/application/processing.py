@@ -5,10 +5,10 @@ from freestyle_video_player.application.i18n import tr
 from collections import deque
 import multiprocessing as mp
 from pathlib import Path
-import sys
 import time
 from uuid import uuid4
 
+from freestyle_video_player.application.models import model_path
 from freestyle_video_player.application.worker_service import WorkerService
 from freestyle_video_player.application.export_progress import ExportProgress
 from freestyle_video_player.workers.processing import processing_main
@@ -49,14 +49,7 @@ class ProcessingCoordinator:
         self.settings = dict(values)
         if self.settings.get('export_root'):
             self.organize_exports(self.settings['export_root'])
-        if not self.settings.get("model_path"):
-            bases = [self.clips.root.parent]
-            if getattr(sys, "_MEIPASS", None):
-                bases.append(Path(sys._MEIPASS))
-            if getattr(sys, "frozen", False):
-                bases.append(Path(sys.executable).parent)
-            self.settings["model_path"] = next((str(base / "models/yolo11s-seg") for base in bases
-                                                if (base / "models/yolo11s-seg/manifest.json").is_file()), "")
+        self.settings["model_path"] = model_path(self.settings.get("model_path", ""), "yolo11s-seg", self.clips.root.parent)
 
     def save_settings(self, values):
         self.submit("settings", "save_processing_settings", values)

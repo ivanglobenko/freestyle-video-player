@@ -30,7 +30,7 @@ def model_marker(folder):
 
 @pytest.mark.parametrize("location", ["user", "bundle", "external"])
 def test_frozen_model_discovery_includes_user_data_and_exe_folder(tmp_path, monkeypatch, location):
-    from freestyle_video_player.application import voice
+    from freestyle_video_player.application import models as voice  # discovery lives there
 
     data, bundle, executable = tmp_path / "profile", tmp_path / "internal", tmp_path / "portable/app.exe"
     monkeypatch.setattr(voice.sys, "_MEIPASS", str(bundle), raising=False)
@@ -48,10 +48,32 @@ def test_frozen_model_discovery_includes_user_data_and_exe_folder(tmp_path, monk
 
 def test_explicit_model_choice_is_preserved(tmp_path):
     model_marker(tmp_path / "models/whisper-small")
+    model_marker(tmp_path / "my-model")
     coordinator = VoiceCoordinator(Clips(tmp_path))
     chosen = str(tmp_path / "my-model")
     coordinator.configure(config(chosen))
     assert coordinator.config["model_path"] == chosen
+
+
+def test_saved_path_into_an_old_installation_falls_back_to_the_bundled_model(tmp_path, monkeypatch):
+    """The resolved bundle path was saved with other settings; a new install lives elsewhere."""
+    from freestyle_video_player.application import models
+    from freestyle_video_player.application.processing import ProcessingCoordinator
+    bundle = tmp_path / "new-install/_internal"
+    monkeypatch.setattr(models.sys, "_MEIPASS", str(bundle), raising=False)
+    model_marker(bundle / "models/whisper-small")
+    model_marker(bundle / "models/yolo11s-seg")
+    stale = str(tmp_path / "old-install/_internal/models/whisper-small")
+    coordinator = VoiceCoordinator(Clips(tmp_path / "profile"))
+    coordinator.configure(config(stale))
+    assert coordinator.config["model_path"] == str(bundle / "models/whisper-small")
+    processing = ProcessingCoordinator.__new__(ProcessingCoordinator)
+    processing.clips = Clips(tmp_path / "profile")
+    processing.configure({"export_root": "", "model_path": stale.replace("whisper-small", "yolo11s-seg")})
+    assert processing.settings["model_path"] == str(bundle / "models/yolo11s-seg")
+    monkeypatch.setattr(models.sys, "_MEIPASS", str(tmp_path / "none"), raising=False)
+    coordinator.configure(config(stale))
+    assert coordinator.config["model_path"] == stale
 
 
 def test_model_prepared_after_startup_is_found_on_retry(tmp_path):
