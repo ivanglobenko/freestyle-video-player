@@ -26,7 +26,39 @@ def write_json(path, value):
         os.fsync(target.fileno())
 
 
-def resolve_window(plan, checkpoint):
+class DecodeMismatch(ValueError):
+    """The encoder decoded other frames than the resolved list (raised before anything is published)."""
+
+
+def packet_times(container, stream, out, base, checkpoint):
+    """Frame times from the demuxed packets, in display order, without decoding.
+
+    Decoding the whole clip only to learn its frame times took longer than the clip itself
+    for 1080i camera files. The encoder still checks every decoded frame against this list
+    and raises DecodeMismatch, so the slow, decoding resolution remains the fallback.
+    Returns None when the packets cannot be trusted for this.
+    """
+    entries, keys_after, extra = [], 0, 0
+    for packet in container.demux(stream):
+        checkpoint()
+        if packet.pts is None:
+            if packet.size:
+                return None
+            continue
+        entries.append((packet.pts, packet.duration or 0, packet.is_keyframe))
+        if packet.pts * base > out + base / 2:
+            extra += 1
+            keys_after += packet.is_keyframe
+            if keys_after >= 2 or extra > 64:
+                break
+    first_key = next((pts for pts, _, key in entries if key), None)
+    if first_key is None:
+        return None
+    # Frames shown before the first keyframe (open GOP) are not decodable after a seek.
+    return sorted(entry for entry in entries if entry[0] >= first_key)
+
+
+def resolve_window(plan, checkpoint, fast=True):
     source, clip = plan["source"], plan["clip"]
     assert_identity(source["path"], source["identity"])
     observed, saved = clip["observed"], clip["bounds"]
@@ -54,7 +86,32 @@ def resolve_window(plan, checkpoint):
             pts, duration, corrupt = [], [], []
             rotation = 0
             next_pts = None
-            for frame, damaged in checked_video(container, stream):
+            times = None
+            if fast:
+                # One decoded frame gives the rotation and pixel format; the rest come from packets.
+                for frame in container.decode(stream):
+                    rotation = frame.rotation
+                    break
+                if begin - lead_in > stream_start:
+                    container.seek(int((begin - lead_in) / base), stream=stream, backward=True)
+                else:
+                    container.seek(int(stream_start / base), stream=stream, backward=True)
+                times = packet_times(container, stream, out, base, checkpoint)
+                if times is None:
+                    return resolve_window(plan, checkpoint, fast=False)
+                for value, length, _ in times:
+                    if not saved and observed.get("out_exclusive") and value * base >= out - base / 2:
+                        next_pts = value
+                        break
+                    if pts and value <= pts[-1]:
+                        raise ValueError(tr("Повторные или разрывные PTS требуют отдельного профиля экспорта"))
+                    if value * base > out + base / 2:
+                        next_pts = value
+                        break
+                    pts.append(value)
+                    duration.append(length)
+                    corrupt.append(False)
+            for frame, damaged in checked_video(container, stream) if times is None else ():
                 checkpoint()
                 if frame.pts is None:
                     raise ValueError(tr("Нельзя точно сохранить участок с кадрами без времени"))
@@ -112,8 +169,12 @@ def resolve_window(plan, checkpoint):
                       "rotation": rotation, "sar": rational(1 / sar if rotation % 180 else sar),
                       "rate": rational(stream.average_rate or Fraction(30)),
                       "color": {name: getattr(context, name) for name in ("color_range", "colorspace", "color_primaries", "color_trc")}}
+            if fast:
+                result["fast"] = True
             assert_identity(source["path"], source["identity"])
             return result
+    if fast:
+        return resolve_window(plan, checkpoint, fast=False)
     raise ValueError(tr("Не удалось подтвердить кадры около начала фрагмента быстрым переходом"))
 
 
@@ -159,10 +220,12 @@ def encode_mp4(plan, resolved, output, checkpoint, progress):
             nonlocal count
             ticks = frame.pts * frame.time_base / base
             if ticks.denominator != 1 or int(ticks) not in expected:
+                if times[0] < ticks < times[-1]:
+                    raise DecodeMismatch(tr("Декодер иначе восстановил выбранный диапазон"))  # a frame not in the list
                 return
             pts = int(ticks)
             if expected[pts] != count or frame.is_corrupt:
-                raise ValueError(tr("Декодер иначе восстановил выбранный диапазон"))
+                raise DecodeMismatch(tr("Декодер иначе восстановил выбранный диапазон"))
             if resolved["rotation"]:
                 frame = av.VideoFrame.from_image(frame.to_image().rotate(resolved["rotation"], expand=True))
             frame.pts, frame.time_base = pts - times[0], base
@@ -224,7 +287,7 @@ def encode_mp4(plan, resolved, output, checkpoint, progress):
             if count == len(times) and (audio is None or audio_end):
                 break
         if count != len(times):
-            raise ValueError(tr("Не все выбранные кадры удалось сохранить"))
+            raise DecodeMismatch(tr("Не все выбранные кадры удалось сохранить"))
         for packet in stream.encode():
             packet.duration = durations[packet.pts]
             target.mux(packet)
@@ -304,6 +367,14 @@ def publish_copy(source, destination, checkpoint):
         raise ValueError(tr("Контрольная сумма опубликованного файла не совпала"))
 
 
+def without_fast_flag(resolved):
+    """Keep the flag only at the top level, so the saved frame-time parts stay as before."""
+    for part in resolved.get("parts", ()):
+        part.pop("fast", None)
+    resolved["fast"] = bool(resolved.get("fast"))
+    return resolved
+
+
 def export_clip(plan, checkpoint=lambda: None, emit=lambda *args: None):
     with storage_lock(plan['export_root']):
         return _export_clip(plan, checkpoint, emit)
@@ -331,13 +402,24 @@ def _export_clip(plan, checkpoint, emit):
     emit("resolving", None)
     paired = plan.get("kind") == "multicam"
     if paired:
-        from freestyle_video_player.adapters.multicam_export import resolve_multicam, encode_multicam
-        resolved = resolve_multicam(plan, checkpoint)
+        from freestyle_video_player.adapters.multicam_export import resolve_multicam as resolve, encode_multicam as encoder
     else:
-        resolved = resolve_window(plan, checkpoint)
+        resolve, encoder = resolve_window, encode_mp4
+    resolved = without_fast_flag(resolve(plan, checkpoint))
     emit("encoding", 0)
-    encoder = encode_multicam if paired else encode_mp4
-    audio_written = encoder(plan, resolved, staging / video_name, checkpoint, lambda value: emit("encoding", value))
+    try:
+        audio_written = encoder(plan, resolved, staging / video_name, checkpoint, lambda value: emit("encoding", value))
+    except DecodeMismatch:
+        if not resolved["fast"]:
+            raise
+        # The packets did not describe what the decoder shows (damage, odd stream):
+        # resolve by decoding, which also names a damaged range, and encode again.
+        (staging / video_name).unlink(missing_ok=True)
+        emit("resolving", None)
+        resolved = without_fast_flag(resolve(plan, checkpoint, fast=False))
+        emit("encoding", 0)
+        audio_written = encoder(plan, resolved, staging / video_name, checkpoint, lambda value: emit("encoding", value))
+    resolved.pop("fast")  # how the frames were found is not part of the manifest
     emit("encoding", 1)
     emit("verifying", 0)
     verification = verify_mp4(staging / video_name, resolved, checkpoint, audio_written, lambda value: emit("verifying", value))

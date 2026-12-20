@@ -415,3 +415,35 @@ def test_fragment_where_one_camera_was_not_recording_keeps_the_other(authored_me
         assert next(cut for cut in retimed["cuts"] if cut["id"] == first["id"])["spans"][1] == []
     finally:
         repository.close()
+
+
+@pytest.mark.media
+def test_paired_export_decodes_again_when_the_packets_were_wrong(authored_media, tmp_path, monkeypatch):
+    from freestyle_video_player.adapters import export
+    from freestyle_video_player.adapters.library import Library
+    value = real_project(authored_media, tmp_path)
+    repository = Library(tmp_path / "Library")
+    try:
+        saved = repository.save_multicam_project(value)
+        duration = F(*value["tracks"][0]["parts"][0]["duration"])
+        cut = repository.create_multicam_cut(saved["id"], saved, duration - F(1, 2), duration + F(1, 2))
+        note = repository.note_for_clip(cut["clip"]["id"])
+        repository.edit_note(note["id"], note["revision"], "Иван, луп", {"athlete": "Иван", "trick": "Loop"})
+        plan = repository.prepare_multicam_export([cut["id"]], tmp_path / "exports")[0]
+        original, calls = export.resolve_window, []
+
+        def lying(plan, checkpoint, fast=True):
+            calls.append(fast)
+            resolved = original(plan, checkpoint, fast)
+            if fast and len(resolved["pts"]) > 2:
+                del resolved["pts"][len(resolved["pts"]) // 2]
+            return resolved
+        monkeypatch.setattr(export, "resolve_window", lying)
+        result = export.export_clip(plan)
+        assert False in calls and calls[0] is True
+        frames = json.loads((Path(result["metadata_path"]).parent / next(
+            name for name in json.loads(Path(result["metadata_path"]).read_text(encoding="utf-8"))["files"]
+            if name.endswith(".frames.json"))).read_text(encoding="utf-8"))
+        assert all("fast" not in part["resolved"] for part in frames["parts"])
+    finally:
+        repository.close()

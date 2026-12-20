@@ -6,6 +6,7 @@ import av
 import pytest
 
 from freestyle_video_player.adapters.export import export_clip
+from freestyle_video_player.domain.clips import rational
 from freestyle_video_player.domain.processing import activity_intervals, next_activity, path_component
 from verify_frame_oracle import read_picture_id
 
@@ -312,3 +313,45 @@ def test_analysis_decodes_keyframes_only_when_they_fit_the_step(authored_media):
     assert keyframes_suffice(source, 0, 1.0)
     assert not keyframes_suffice(source, 0, 1e-4)
     assert 2 <= decoder_threads() <= 8
+
+
+@pytest.mark.media
+@pytest.mark.parametrize("name", ["cfr25_lossless.mkv", "vfr_lossless.mkv", "offset_lossless.mkv", "cfr60_bframes.mp4"])
+def test_frame_times_from_packets_match_decoding(authored_media, name):
+    """Boundaries come from the demuxed packets now; decoding the clip must give the same frames."""
+    from freestyle_video_player.adapters.export import resolve_window
+    from freestyle_video_player.adapters.files import identify
+    path = authored_media / name
+    with av.open(str(path)) as container:
+        stream = container.streams.video[0]
+        start = Fraction(stream.start_time or 0) * stream.time_base
+        length = Fraction(stream.duration or 0) * stream.time_base or Fraction(container.duration, av.time_base)
+    for begin, end, kind in ((Fraction(3, 10), Fraction(9, 10), "manual"), (Fraction(0), Fraction(1, 2), "manual"),
+                             (None, length - Fraction(1, 20), "retro")):
+        observed = ({"kind": "manual", "in": rational(begin), "out": rational(end), "origin": rational(start)} if kind == "manual"
+                    else {"kind": "retro", "duration": [1, 1], "out": rational(end), "origin": rational(start)})
+        plan = {"source": {"path": str(path), "identity": identify(path)}, "clip": {"observed": observed, "bounds": None}}
+        fast, slow = resolve_window(plan, lambda: None), resolve_window(plan, lambda: None, fast=False)
+        assert fast.pop("fast") is True and "fast" not in slow
+        assert fast == slow, (name, begin, end)
+
+
+@pytest.mark.media
+def test_export_decodes_again_when_the_packets_were_wrong(library, tmp_path, monkeypatch):
+    from freestyle_video_player.adapters import export
+    repository, _, _ = library
+    clip = make_export(repository)
+    plan = repository.prepare_export("open-1", [clip], tmp_path / "out")[0]
+    original, calls = export.resolve_window, []
+
+    def lying(plan, checkpoint, fast=True):
+        calls.append(fast)
+        resolved = original(plan, checkpoint, fast)
+        if fast:
+            del resolved["pts"][len(resolved["pts"]) // 2]  # a frame the packets did not show
+        return resolved
+    monkeypatch.setattr(export, "resolve_window", lying)
+    result = export.export_clip(plan)
+    assert calls == [True, False] and result["verification"]["video_frames"] == 17
+    manifest = json.loads(Path(result["metadata_path"]).read_text(encoding="utf-8"))
+    assert "fast" not in manifest["resolved"]
