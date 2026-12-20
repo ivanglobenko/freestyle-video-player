@@ -1,8 +1,9 @@
 name: Tests and installers
 
 # Every push runs the Linux test suite only. Installers for all platforms are
-# built for version tags (v*) and on manual dispatch; tags also get a draft
-# GitHub Release, whose storage does not count against Actions artifact quota.
+# built for version tags (v*) and on manual dispatch; tags also publish a
+# GitHub Release with each installer as its own download (Actions artifacts
+# only download as one ZIP per platform).
 
 on:
   workflow_dispatch:
@@ -309,12 +310,15 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v7
         with:
           pattern: FreestyleVideoPlayer-*
           path: release
           merge-multiple: true
-      - name: Create or update the draft release
+      - name: Publish the release with each installer as its own file
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
@@ -322,10 +326,12 @@ jobs:
           shopt -s nullglob
           files=(release/*.exe release/*.dmg release/*.deb release/*.tar.gz)
           if [ ${#files[@]} -eq 0 ]; then echo 'No installers were produced' >&2; exit 1; fi
-          (cd release && sha256sum "${files[@]#release/}" > SHA256SUMS.txt)
-          files+=(release/SHA256SUMS.txt)
+          mkdir upload && mv "${files[@]}" upload/
+          (cd upload && sha256sum * > SHA256SUMS.txt)
+          python3 tools/release_notes.py "${TAG#v}" upload release-notes.md
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$TAG" "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"
+            gh release upload "$TAG" upload/* --clobber --repo "$GITHUB_REPOSITORY"
+            gh release edit "$TAG" --draft=false --latest --notes-file release-notes.md --repo "$GITHUB_REPOSITORY"
           else
-            gh release create "$TAG" "${files[@]}" --draft --verify-tag --title "Freestyle Video Player ${TAG#v}" --generate-notes --repo "$GITHUB_REPOSITORY"
+            gh release create "$TAG" upload/* --latest --verify-tag --title "Freestyle Video Player ${TAG#v}" --notes-file release-notes.md --repo "$GITHUB_REPOSITORY"
           fi
