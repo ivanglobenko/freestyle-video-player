@@ -263,9 +263,16 @@ def test_autoskip_says_whether_it_runs(qapp, camera_window, authored_media, tmp_
     assert "нет результатов анализа" in message and "Область и анализ" in message, message
     window.tick()
     assert window.autoskip_badge.isVisible() and window.autoskip_badge.text().startswith("Автопропуск:")
+    assert window.autoskip_badge.property("state") == "problem", window.autoskip_badge.text()
     autoskip["Обычный просмотр"].trigger()
     window.tick()
     assert not window.autoskip_badge.isVisible() and owner.statusBar().currentMessage() == "Автопропуск выключен"
+    autoskip["Пустые участки: 8×"].trigger()
+    window.tick()
+    assert window.autoskip_badge.isVisible()
+    window.autoskip_badge.off.click()  # its own button turns it off
+    window.tick()
+    assert not window.autoskip_badge.isVisible() and window.activity_mode.currentData() == "normal"
 
 
 @pytest.mark.qt

@@ -3338,5 +3338,9 @@
   "Режим: {v0}. Выключить: Автопропуск → Обычный просмотр": {
     "en": "Mode: {v0}. To turn off: Auto-skip → Normal playback",
     "es": "Modo: {v0}. Para desactivar: Salto automático → Reproducción normal"
+  },
+  "Выключить": {
+    "en": "Turn off",
+    "es": "Desactivar"
   }
 }

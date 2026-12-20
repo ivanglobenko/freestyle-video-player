@@ -177,3 +177,50 @@ class ExportStatusPanel(QFrame):
         path = Path(self._root)
         if not path.is_dir() or not QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))):
             self.status.setText(tr("Не удалось открыть папку: ") + str(path))
+
+
+class AutoskipStatusPanel(QFrame):
+    """Autoskip state in the same status-bar frame as export progress: on, what it does, or why it cannot run."""
+
+    turn_off = Signal()
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setObjectName("autoskipStatus")
+        self.setStyleSheet("""
+            QFrame#autoskipStatus {background:#19343b; border:1px solid #59c9ad; border-radius:4px;}
+            QFrame#autoskipStatus[state="problem"] {background:#363126; border-color:#dfbb71;}
+            QLabel {background:transparent; border:none;}
+            QPushButton {padding:0 10px; min-height:22px; max-height:24px;}
+        """)
+        self.title = QLabel(tr("Автопропуск"))
+        self.title.setStyleSheet("font-weight:700;")
+        self.status = QLabel()
+        self.status.setMinimumWidth(0)
+        self.status.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        self.off = QPushButton(tr("Выключить"))
+        self.off.clicked.connect(self.turn_off)
+        for label in (self.title, self.status):
+            label.setTextFormat(Qt.TextFormat.PlainText)
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(8, 1, 4, 1)
+        layout.setSpacing(8)
+        layout.addWidget(self.title)
+        layout.addWidget(self.status, 1)
+        layout.addWidget(self.off)
+        self.setFixedHeight(28)
+        self.hide()
+
+    def apply(self, reason, problem, tooltip=""):
+        state = "problem" if problem else "on"
+        if self.status.text() != str(reason):
+            self.status.setText(str(reason))
+        if self.property("state") != state:
+            self.setProperty("state", state)
+            self.style().unpolish(self)
+            self.style().polish(self)
+        self.setToolTip(str(tooltip))
+        self.show()
+
+    def text(self):
+        return f"{self.title.text()}: {self.status.text()}"

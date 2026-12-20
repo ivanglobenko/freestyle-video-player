@@ -199,3 +199,23 @@ def test_e_is_a_new_action_that_yields_to_a_saved_key(tmp_path):
     assert values["retro"] == "E" and values["note_panel"] == ""
     (tmp_path / "settings.json").write_text(json.dumps({"schema_version": 1, "shortcuts": {}}), encoding="utf-8")
     assert store.load()["note_panel"] == "E"
+
+
+@pytest.mark.qt
+def test_click_goes_to_the_note_and_double_click_opens_it(qapp, camera_window, authored_media, tmp_path, monkeypatch):
+    owner, window, players = with_cuts(qapp, camera_window, authored_media, tmp_path, count=2)
+    from freestyle_video_player.domain.multicam import seconds
+    seeks = []
+    monkeypatch.setattr(window, "seek", lambda at: seeks.append(at))
+    item = window.cuts.item(1)
+    rect = window.cuts.visualItemRect(item)
+    QTest.mouseClick(window.cuts.viewport(), Qt.MouseButton.LeftButton, pos=rect.center())
+    cut = window.cut_of(item)
+    assert item.isSelected() and seeks == [seconds(cut["begin"])] and not window.note_panel.isVisible()
+    QTest.mouseClick(window.cuts.viewport(), Qt.MouseButton.LeftButton, Qt.KeyboardModifier.ControlModifier,
+                     window.cuts.visualItemRect(window.cuts.item(0)).center())
+    assert len(seeks) == 1  # Ctrl only adds to the selection
+    QTest.mouseClick(window.cuts.viewport(), Qt.MouseButton.LeftButton, pos=rect.center())
+    QTest.mouseDClick(window.cuts.viewport(), Qt.MouseButton.LeftButton, pos=rect.center())  # the second press
+    pump(qapp, owner, lambda: window.note_panel.isVisible())
+    assert window.note_panel.cut["id"] == cut["id"]

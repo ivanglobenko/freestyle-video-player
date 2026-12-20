@@ -25,7 +25,7 @@ from freestyle_video_player.domain.clips import rational
 from freestyle_video_player.application.worker_service import WorkerService
 from freestyle_video_player.domain.multicam import (activity_navigation, bounds, clock_text, cut_spans, locate, recorded_cameras,
                                                     seconds, validate_project)
-from freestyle_video_player.ui.export_status import ExportStatusPanel
+from freestyle_video_player.ui.export_status import AutoskipStatusPanel, ExportStatusPanel
 from freestyle_video_player.ui import theme
 from freestyle_video_player.ui.localized_widgets import (QCheckBox, QComboBox, QDoubleSpinBox,
     QLabel, QPushButton, QWidget, remember)
@@ -344,7 +344,9 @@ class MulticamWindow(QWidget):
         setup_card_strip(self.cuts)
         self.cuts.setIconSize(QSize(96, 54))
         self.cuts.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
-        self.cuts.itemDoubleClicked.connect(self.review_cut)
+        # A click selects the note and goes to it on the timeline; a double click opens it.
+        self.cuts.itemClicked.connect(self.go_to_cut)
+        self.cuts.itemDoubleClicked.connect(self.open_cut_note)
         self.cuts.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.cuts.customContextMenuRequested.connect(self.cuts_menu)
         self.cuts.setAccessibleName(tr("Фрагменты"))
@@ -401,10 +403,10 @@ class MulticamWindow(QWidget):
         self.export_panel.cancel_requested.connect(self.owner.processing.cancel_exports)
         self.owner.statusBar().addPermanentWidget(self.export_panel, 1)
         # Autoskip is chosen in the menu: this line shows that it runs and what it does now.
-        self.autoskip_badge = QLabel(self)
-        self.autoskip_badge.setObjectName("autoskip_badge")
-        self.autoskip_badge.hide()
-        self.owner.statusBar().addPermanentWidget(self.autoskip_badge)
+        # It sits in the same place and frame as the export line, left of it.
+        self.autoskip_badge = AutoskipStatusPanel(self)
+        self.autoskip_badge.turn_off.connect(self.turn_off_autoskip)
+        self.owner.statusBar().insertPermanentWidget(0, self.autoskip_badge, 1)
         self.chrome = [self.header, self.transport, self.clip_panel]
         self.install_menus()
         self.bind_shortcuts()
@@ -1213,15 +1215,14 @@ class MulticamWindow(QWidget):
     def cut_of(self, item):
         return self.cut_values[item.data(Qt.ItemDataRole.UserRole)]
 
-    def review_cut(self, item):
-        if self.legacy_source:
-            return
-        cut = self.cut_of(item)
-        self.pause()
-        self.controller.set_project(cut["timeline"], seconds(cut["begin"]))
-        self.controller.primary(self.stage.primary)
-        self.controller.show_secondary(self.secondary.isChecked())
-        self.statusBar().showMessage(tr("Просмотр сохранённого совмещения фрагмента"))
+    def go_to_cut(self, item):
+        if self.legacy_source or not self.project or QApplication.keyboardModifiers() & (
+                Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier | Qt.KeyboardModifier.MetaModifier):
+            return  # Ctrl/Shift only add to the selection
+        self.seek(seconds(self.cut_of(item)["begin"]))
+
+    def open_cut_note(self, item):
+        self.open_note_for(self.cut_of(item))
 
     def mark_in(self):
         if self.note_panel.isVisible() and self.note_panel.cut and self.controller:
@@ -1692,15 +1693,18 @@ class MulticamWindow(QWidget):
         if mode == 'normal':
             badge.hide()
             return
-        text = str(tr('Автопропуск: {v0}').format(v0=reason))
+        camera = self.stage.primary
+        runs = self.analysis.runs[camera] if camera < len(self.analysis.runs) else []
+        if self.project and not any(runs) and not self.analysis.busy and camera not in self.analysis.invalid:
+            reason = tr('Нет результатов анализа')  # whatever else happens, it cannot skip anything
         problem = str(reason) in {str(tr(value)) for value in self.AUTOSKIP_PROBLEMS}
-        style = f"color:{theme.UNFILLED if problem else theme.ACCENT}; font-weight:600; padding:0 8px;"
-        if badge.text() != text:
-            badge.setText(text)
-        if badge.styleSheet() != style:
-            badge.setStyleSheet(style)
-        badge.setToolTip(str(tr('Режим: {v0}. Выключить: Автопропуск → Обычный просмотр').format(v0=self.activity_mode.currentText())))
-        badge.show()
+        badge.apply(reason, problem, tr('Режим: {v0}. Выключить: Автопропуск → Обычный просмотр').format(
+            v0=self.activity_mode.currentText()))
+
+    def turn_off_autoskip(self):
+        index = self.activity_mode.findData('normal')
+        if index >= 0:
+            self.activity_mode.setCurrentIndex(index)
 
     def pip_changed(self, value):
         # Size and place of the second video are set by dragging in fullscreen.
