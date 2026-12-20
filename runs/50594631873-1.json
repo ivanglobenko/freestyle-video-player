@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "repository": "ivanglobenko/freestyle-video-player",
+  "run_id": 50594631873,
+  "attempt": 1,
+  "source_sha": "159a9771d3245bf27a9aa4cb2cbab3361027a975",
+  "phase": "started",
+  "updated_at": "2026-12-20T07:06:55.362512+00:00",
+  "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50594631873",
+  "build_conclusion": "in_progress",
+  "job_results": {
+    "tests": null,
+    "models": null,
+    "installers": null
+  },
+  "jobs": [
+    {
+      "id": 156115817484,
+      "name": "models",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50594631873/job/156115817484",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "in_progress",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "id": 156115817666,
+      "name": "report-start",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50594631873/job/156115817666",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "Record workflow start for SSH access",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "pending",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "id": 156115817720,
+      "name": "tests",
+      "status": "queued",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50594631873/job/156115817720",
+      "steps": []
+    },
+    {
+      "id": 156115817725,
+      "name": "platforms",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50594631873/job/156115817725",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "Run python3 - <<'PY'",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "pending",
+          "conclusion": null
+        }
+      ]
+    }
+  ],
+  "artifacts": []
+}
