@@ -312,3 +312,35 @@ def test_paused_frame_is_drawn_again_after_a_fullscreen_change(qapp, camera_wind
     while not calls and time.monotonic() < deadline:
         qapp.processEvents()
     assert calls and window.paused_redraws >= 2
+
+
+@pytest.mark.qt
+def test_camera_analysis_progress_is_shown_beside_export(qapp, camera_window, authored_media, tmp_path, monkeypatch):
+    owner, window, players = two_cameras(qapp, camera_window, authored_media, tmp_path)
+    panel, analysis = window.analysis_panel, window.analysis
+    window.update_analysis_panel()
+    assert not panel.isVisible()  # loading saved results is not a run
+    parts = window.project["tracks"][0]["parts"]
+    analysis.active = {"op": "analyze", "camera": 0, "id": "x"}
+    analysis.runs[0] = [{"start": 0., "covered_until": 1., "state": "running"}] + [None] * (len(parts) - 1)
+    window.update_analysis_panel()
+    assert panel.isVisible() and panel.progress.isVisible() and 0 < panel.progress.value() < 1000
+    assert panel.title.text() == "Анализ камеры 1" and "частей 0/" in panel.status.text(), panel.text()
+    analysis.active = None
+    window.update_analysis_panel()
+    assert panel.title.text() == "✓ Анализ завершён" and not panel.progress.isVisible()
+    panel.button.click()
+    assert not panel.isVisible()
+    analysis.active = {"op": "analyze", "camera": 0, "id": "y"}
+    window.update_analysis_panel()
+    cancelled = []
+    monkeypatch.setattr(analysis, "cancel", lambda: cancelled.append(True))
+    panel.button.click()
+    analysis.active = None
+    window.update_analysis_panel()
+    assert cancelled and panel.title.text() == "Анализ отменён"
+    window._analysis_shown = 'busy'
+    window._analysis_cancelled = False
+    analysis.message = "Модель не найдена"
+    window.update_analysis_panel()
+    assert panel.property("state") == "problem" and panel.status.text() == "Модель не найдена"

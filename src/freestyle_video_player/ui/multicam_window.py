@@ -25,7 +25,7 @@ from freestyle_video_player.domain.clips import rational
 from freestyle_video_player.application.worker_service import WorkerService
 from freestyle_video_player.domain.multicam import (activity_navigation, bounds, clock_text, cut_spans, locate, recorded_cameras,
                                                     seconds, validate_project)
-from freestyle_video_player.ui.export_status import AutoskipStatusPanel, ExportStatusPanel
+from freestyle_video_player.ui.export_status import AutoskipStatusPanel, ExportStatusPanel, StatusLinePanel
 from freestyle_video_player.ui import theme
 from freestyle_video_player.ui.localized_widgets import (QCheckBox, QComboBox, QDoubleSpinBox,
     QLabel, QPushButton, QWidget, remember)
@@ -377,7 +377,7 @@ class MulticamWindow(QWidget):
         self.analyze_button = QPushButton(tr('Анализ записи…'), self)
         self.analyze_button.clicked.connect(self.edit_camera_analysis)
         self.cancel_analysis = QPushButton(tr('Отменить анализ'), self)
-        self.cancel_analysis.clicked.connect(self.analysis.cancel)
+        self.cancel_analysis.clicked.connect(lambda: self.cancel_camera_analysis())
         self.activity_status = QLabel(tr('Обычный просмотр'), self)
         self.analysis_status = QLabel(tr('Автопропуск: анализ не запущен'), self)
         self.secondary = QCheckBox(tr('Показывать второй ракурс'), self)
@@ -407,6 +407,13 @@ class MulticamWindow(QWidget):
         self.autoskip_badge = AutoskipStatusPanel(self)
         self.autoskip_badge.turn_off.connect(self.turn_off_autoskip)
         self.owner.statusBar().insertPermanentWidget(0, self.autoskip_badge, 1)
+        # Camera analysis runs for a long time: its progress sits in the same place.
+        self.analysis_panel = StatusLinePanel(self, tr("Анализ"), tr("Отменить"))
+        self.analysis_panel.action.connect(self.analysis_panel_action)
+        self.owner.statusBar().insertPermanentWidget(0, self.analysis_panel, 1)
+        self._analysis_shown = None  # what the panel reports: 'busy', 'done' or an error message
+        self._analysis_done_at = 0.
+        self._analysis_cancelled = False
         self.chrome = [self.header, self.transport, self.clip_panel]
         self.install_menus()
         self.bind_shortcuts()
@@ -1638,10 +1645,14 @@ class MulticamWindow(QWidget):
         dialog.open()
 
     def start_camera_analysis(self, camera, dialog):
+        self._analysis_cancelled, self._analysis_shown = False, None
         try:
             self.analysis.analyze(camera, dialog.values(), dialog.start.currentData(), self.owner.processing.settings.get('model_path'))
         except (RuntimeError, ValueError, OSError) as error:
             self.statusBar().showMessage(str(error))
+            self.analysis_panel.apply(str(error), problem=True, title=tr('Анализ не запущен'), button=tr('Скрыть'))
+            self._analysis_shown = 'error'
+        self.update_analysis_panel()
 
     def apply_activity(self):
         mode = self.activity_mode.currentData()
@@ -1700,6 +1711,64 @@ class MulticamWindow(QWidget):
         problem = str(reason) in {str(tr(value)) for value in self.AUTOSKIP_PROBLEMS}
         badge.apply(reason, problem, tr('Режим: {v0}. Выключить: Автопропуск → Обычный просмотр').format(
             v0=self.activity_mode.currentText()))
+
+    def update_analysis_panel(self):
+        """Progress while the camera analysis runs, then its result until dismissed (errors) or for a few seconds."""
+        panel, analysis = self.analysis_panel, self.analysis
+        task = analysis.active or next(iter(analysis.queue), None) or {}
+        # Loading saved results also keeps the analysis busy for a moment: that is not a run.
+        running = bool(analysis.active or analysis.queue
+                       or any(context[0] == 'prepare' for context in analysis.requests.values()))
+        if running and not self._analysis_cancelled:
+            camera = task.get('camera', self.stage.primary)
+            parts = self.project['tracks'][camera]['parts'] if self.project else []
+            runs = analysis.runs[camera] if camera < len(analysis.runs) else []
+            total = sum(float(seconds(part['duration'])) for part in parts) or 1.
+            checked = sum(max(0., min(float(seconds(part['duration'])), run['covered_until']) - run['start'])
+                          for part, run in zip(parts, runs) if run)
+            done = sum(bool(run and run['state'] == 'complete') for run in runs)
+            paused = analysis.pause.is_set()
+            reason = tr('проверено {v0} из {v1} · частей {v2}/{v3}').format(
+                v0=clock_text(checked), v1=clock_text(total), v2=done, v3=len(parts))
+            if analysis.active and analysis.active.get('op') == 'model':
+                reason = tr('загружается модель…')
+            if paused:
+                reason += tr(' · пауза, пока идёт экспорт или запись заметки')
+            panel.apply(reason, title=tr('Анализ камеры {v0}').format(v0=camera + 1), value=min(1., checked / total),
+                        button=tr('Отменить'), paused=paused, tooltip=tr('Автопропуск работает на уже проверенных участках'))
+            self._analysis_shown = 'busy'
+        elif running:
+            panel.apply(tr('завершаем текущий участок…'), title=tr('Отменяем анализ'), button=tr('Отменить'), paused=True)
+        elif self._analysis_cancelled and self._analysis_shown in ('busy', 'cancelled'):
+            if self._analysis_shown == 'busy':
+                panel.apply(tr('проверенные участки сохранены; анализ можно продолжить с текущей позиции'),
+                            title=tr('Анализ отменён'), button=tr('Скрыть'), paused=True)
+                self._analysis_shown, self._analysis_done_at = 'cancelled', time.monotonic()
+            elif time.monotonic() - self._analysis_done_at > 8:
+                self.dismiss_analysis_panel()
+        elif analysis.message and self._analysis_shown != analysis.message and self._analysis_shown != 'dismissed':
+            panel.apply(analysis.message, problem=True, title=tr('Анализ остановлен'), button=tr('Скрыть'))
+            self._analysis_shown = analysis.message
+        elif self._analysis_shown == 'busy':
+            panel.apply(tr('автопропуск может работать на проверенных участках'), title=tr('✓ Анализ завершён'), button=tr('Скрыть'))
+            self._analysis_shown, self._analysis_done_at = 'done', time.monotonic()
+        elif self._analysis_shown == 'done' and time.monotonic() - self._analysis_done_at > 8:
+            self.dismiss_analysis_panel()
+
+    def analysis_panel_action(self):
+        if self._analysis_shown == 'busy':
+            self.cancel_camera_analysis()
+        else:
+            self.dismiss_analysis_panel()
+
+    def cancel_camera_analysis(self):
+        self._analysis_cancelled = True
+        self.analysis.cancel()
+
+    def dismiss_analysis_panel(self):
+        self.analysis_panel.hide()
+        self._analysis_cancelled = False
+        self._analysis_shown = 'dismissed' if self.analysis.message else None
 
     def turn_off_autoskip(self):
         index = self.activity_mode.findData('normal')
@@ -1885,6 +1954,7 @@ class MulticamWindow(QWidget):
                           for part, run in zip(self.project['tracks'][camera]['parts'] if self.project else [], runs) if run)
             self.analysis_status.setText(self.analysis.message or tr('Камера {v0}: обработано {v1} · частей {v2}/{v3}').format(
                 v0=camera + 1, v1=clock_text(checked), v2=sum(bool(run and run['state'] == 'complete') for run in runs), v3=len(runs)))
+            self.update_analysis_panel()
         if self.project and time.monotonic() - self._last_checkpoint > 5 and not self._closing and not self.pending:
             self._last_checkpoint = time.monotonic()
             self.save_state()
@@ -1940,6 +2010,7 @@ class MulticamWindow(QWidget):
         self.remove_menus()
         self.owner.statusBar().removeWidget(self.export_panel)
         self.owner.statusBar().removeWidget(self.autoskip_badge)
+        self.owner.statusBar().removeWidget(self.analysis_panel)
         QApplication.instance().removeEventFilter(self)
         self.timer.stop()
         self.reader.close()

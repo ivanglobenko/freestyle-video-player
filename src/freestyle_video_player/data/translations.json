@@ -3342,5 +3342,65 @@
   "Выключить": {
     "en": "Turn off",
     "es": "Desactivar"
+  },
+  "Анализ": {
+    "en": "Analysis",
+    "es": "Análisis"
+  },
+  "Скрыть": {
+    "en": "Hide",
+    "es": "Ocultar"
+  },
+  "Анализ камеры {v0}": {
+    "en": "Camera {v0} analysis",
+    "es": "Análisis de la cámara {v0}"
+  },
+  "проверено {v0} из {v1} · частей {v2}/{v3}": {
+    "en": "checked {v0} of {v1} · parts {v2}/{v3}",
+    "es": "revisado {v0} de {v1} · partes {v2}/{v3}"
+  },
+  "загружается модель…": {
+    "en": "loading the model…",
+    "es": "cargando el modelo…"
+  },
+  " · пауза, пока идёт экспорт или запись заметки": {
+    "en": " · paused during export or note recording",
+    "es": " · en pausa durante la exportación o la grabación de una nota"
+  },
+  "Автопропуск работает на уже проверенных участках": {
+    "en": "Auto-skip works on the parts already checked",
+    "es": "El salto automático funciona en los tramos ya revisados"
+  },
+  "Анализ остановлен": {
+    "en": "Analysis stopped",
+    "es": "Análisis detenido"
+  },
+  "автопропуск может работать на проверенных участках": {
+    "en": "auto-skip can work on the checked parts",
+    "es": "el salto automático puede funcionar en los tramos revisados"
+  },
+  "✓ Анализ завершён": {
+    "en": "✓ Analysis finished",
+    "es": "✓ Análisis terminado"
+  },
+  "завершаем текущий участок…": {
+    "en": "finishing the current part…",
+    "es": "terminando el tramo actual…"
+  },
+  "Отменяем анализ": {
+    "en": "Cancelling analysis",
+    "es": "Cancelando el análisis"
+  },
+  "проверенные участки сохранены; анализ можно продолжить с текущей позиции": {
+    "en": "checked parts are kept; analysis can continue from the current position",
+    "es": "los tramos revisados se conservan; el análisis puede continuar desde la posición actual"
+  },
+  "Анализ отменён": {
+    "en": "Analysis cancelled",
+    "es": "Análisis cancelado"
+  },
+  "Анализ не запущен": {
+    "en": "Analysis not started",
+    "es": "Análisis no iniciado"
   }
 }

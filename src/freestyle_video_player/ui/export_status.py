@@ -179,27 +179,34 @@ class ExportStatusPanel(QFrame):
             self.status.setText(tr("Не удалось открыть папку: ") + str(path))
 
 
-class AutoskipStatusPanel(QFrame):
-    """Autoskip state in the same status-bar frame as export progress: on, what it does, or why it cannot run."""
+class StatusLinePanel(QFrame):
+    """One status-bar line in the export frame: autoskip state or camera-analysis progress."""
 
-    turn_off = Signal()
+    action = Signal()
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, title="", button=""):
         super().__init__(parent)
-        self.setObjectName("autoskipStatus")
+        self.setObjectName("statusLine")
         self.setStyleSheet("""
-            QFrame#autoskipStatus {background:#19343b; border:1px solid #59c9ad; border-radius:4px;}
-            QFrame#autoskipStatus[state="problem"] {background:#363126; border-color:#dfbb71;}
+            QFrame#statusLine {background:#19343b; border:1px solid #59c9ad; border-radius:4px;}
+            QFrame#statusLine[state="problem"] {background:#363126; border-color:#dfbb71;}
+            QFrame#statusLine[state="paused"] QProgressBar::chunk {background:#dfbb71;}
             QLabel {background:transparent; border:none;}
             QPushButton {padding:0 10px; min-height:22px; max-height:24px;}
         """)
-        self.title = QLabel(tr("Автопропуск"))
+        self.title = QLabel(title)
         self.title.setStyleSheet("font-weight:700;")
         self.status = QLabel()
         self.status.setMinimumWidth(0)
         self.status.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
-        self.off = QPushButton(tr("Выключить"))
-        self.off.clicked.connect(self.turn_off)
+        self.progress = QProgressBar()
+        self.progress.setTextVisible(False)
+        self.progress.setRange(0, 1000)
+        self.progress.setFixedWidth(140)
+        self.progress.setFixedHeight(8)
+        self.progress.hide()
+        self.button = QPushButton(button)
+        self.button.clicked.connect(self.action)
         for label in (self.title, self.status):
             label.setTextFormat(Qt.TextFormat.PlainText)
         layout = QHBoxLayout(self)
@@ -207,20 +214,37 @@ class AutoskipStatusPanel(QFrame):
         layout.setSpacing(8)
         layout.addWidget(self.title)
         layout.addWidget(self.status, 1)
-        layout.addWidget(self.off)
+        layout.addWidget(self.progress)
+        layout.addWidget(self.button)
         self.setFixedHeight(28)
         self.hide()
 
-    def apply(self, reason, problem, tooltip=""):
-        state = "problem" if problem else "on"
+    def apply(self, reason, problem=False, tooltip="", title=None, value=None, button=None, paused=False):
+        """``value``: 0..1 shows the bar, None hides it."""
+        state = "problem" if problem else "paused" if paused else "on"
+        if title is not None and self.title.text() != str(title):
+            self.title.setText(str(title))
+        if button is not None and self.button.text() != str(button):
+            self.button.setText(str(button))
         if self.status.text() != str(reason):
             self.status.setText(str(reason))
         if self.property("state") != state:
             self.setProperty("state", state)
             self.style().unpolish(self)
             self.style().polish(self)
+        self.progress.setVisible(value is not None)
+        if value is not None:
+            self.progress.setValue(max(0, min(1000, round(value * 1000))))
         self.setToolTip(str(tooltip))
         self.show()
 
     def text(self):
         return f"{self.title.text()}: {self.status.text()}"
+
+
+class AutoskipStatusPanel(StatusLinePanel):
+    """Autoskip state: on, what it does now, or why it cannot skip."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent, tr("Автопропуск"), tr("Выключить"))
+        self.turn_off, self.off = self.action, self.button
