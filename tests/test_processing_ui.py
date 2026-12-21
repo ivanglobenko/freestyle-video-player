@@ -48,7 +48,9 @@ def test_export_from_ui_uses_spawn_and_keeps_batch_selection(qapp, authored_medi
         assert not review.export_all_action.isEnabled()
         pump(qapp, window, lambda: not window.processing.export_busy, timeout=30)
         assert window.processing.export_progress.state == "complete", window.processing.export_progress.errors
-        pump(qapp, window, lambda: panel.progress.value() == 100)
+        # The bar reaches 100 on the last running step, before the panel shows the result.
+        pump(qapp, window, lambda: "Экспорт завершён" in panel.title.text())
+        assert panel.progress.value() == 100
         manifests = [json.loads(path.read_text(encoding="utf-8")) for path in
                      (root / ".freestyle/assets/exports").glob("*/manifest.json")]
         assert len(manifests) == 2 and {manifest["pair"]["id"] for manifest in manifests} == selected
