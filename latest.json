@@ -1,25 +1,79 @@
 {
   "schema_version": 1,
   "repository": "ivanglobenko/freestyle-video-player",
-  "run_id": 50781494517,
+  "run_id": 50781975430,
   "attempt": 1,
-  "source_sha": "31cdf49bc672af0135bdfe193f484130e630d0af",
-  "phase": "finished",
-  "updated_at": "2026-12-21T10:35:30.944644+00:00",
-  "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50781494517",
-  "build_conclusion": "failure",
+  "source_sha": "1e25e75931e888d83137a90858ccce97936c7a95",
+  "phase": "started",
+  "updated_at": "2026-12-21T10:37:17.462310+00:00",
+  "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50781975430",
+  "build_conclusion": "in_progress",
   "job_results": {
-    "tests": "failure",
-    "models": "success",
-    "installers": "skipped"
+    "tests": null,
+    "models": null,
+    "installers": null
   },
   "jobs": [
     {
-      "id": 156708748010,
+      "id": 156710361459,
+      "name": "tests",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50781975430/job/156710361459",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v7",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "Install Qt runtime dependencies for offscreen tests",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Run python -m pip install '.[dev]'",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Run python -m pytest -q",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Run python -m pip check",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/setup-python@v7",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "pending",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "id": 156710362058,
       "name": "report-start",
-      "status": "completed",
-      "conclusion": "success",
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50781494517/job/156708748010",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50781975430/job/156710362058",
       "steps": [
         {
           "name": "Set up job",
@@ -33,203 +87,6 @@
         },
         {
           "name": "Record workflow start for SSH access",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Post Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Complete job",
-          "status": "completed",
-          "conclusion": "success"
-        }
-      ]
-    },
-    {
-      "id": 156708748315,
-      "name": "tests",
-      "status": "completed",
-      "conclusion": "failure",
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50781494517/job/156708748315",
-      "steps": [
-        {
-          "name": "Set up job",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/setup-python@v7",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Install Qt runtime dependencies for offscreen tests",
-          "status": "completed",
-          "conclusion": "failure"
-        },
-        {
-          "name": "Run python -m pip install '.[dev]'",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Run python -m pytest -q",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Run python -m pip check",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Post Run actions/setup-python@v7",
-          "status": "completed",
-          "conclusion": "skipped"
-        },
-        {
-          "name": "Post Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Complete job",
-          "status": "completed",
-          "conclusion": "success"
-        }
-      ],
-      "log_tail": "﻿2026-12-21T10:34:26.5336732Z Current runner version: '2.338.2'\n2026-12-21T10:34:26.5353100Z ##[group]Runner Image Provisioner\n2026-12-21T10:34:26.5353745Z Hosted Compute Agent\n2026-12-21T10:34:26.5354139Z Version: 20261111.635\n2026-12-21T10:34:26.5354612Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed\n2026-12-21T10:34:26.5355426Z Build Date: 2026-11-11T01:49:01Z\n2026-12-21T10:34:26.5355939Z Worker ID: {f4a8d1f4-16e3-4f13-9730-c2f679d0b2c7}\n2026-12-21T10:34:26.5356449Z Region: us-west-2\n2026-12-21T10:34:26.5356831Z Cloud: AWS\n2026-12-21T10:34:26.5357214Z ##[endgroup]\n2026-12-21T10:34:26.5358217Z ##[group]Operating System\n2026-12-21T10:34:26.5358634Z Ubuntu\n2026-12-21T10:34:26.5359040Z 24.04.5\n2026-12-21T10:34:26.5359392Z LTS\n2026-12-21T10:34:26.5359800Z ##[endgroup]\n2026-12-21T10:34:26.5360212Z ##[group]Runner Image\n2026-12-21T10:34:26.5360640Z Image: ubuntu-24.04\n2026-12-21T10:34:26.5361058Z Version: 20261129.29.1\n2026-12-21T10:34:26.5361939Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md\n2026-12-21T10:34:26.5363069Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29\n2026-12-21T10:34:26.5363727Z ##[endgroup]\n2026-12-21T10:34:26.5364527Z ##[group]GITHUB_TOKEN Permissions\n2026-12-21T10:34:26.5366194Z Contents: read\n2026-12-21T10:34:26.5366659Z Metadata: read\n2026-12-21T10:34:26.5367044Z ##[endgroup]\n2026-12-21T10:34:26.5368458Z Secret source: Actions\n2026-12-21T10:34:26.5369120Z Cache mode: write\n2026-12-21T10:34:26.5369808Z Prepare workflow directory\n2026-12-21T10:34:26.5627283Z Prepare all required actions\n2026-12-21T10:34:26.5683188Z Getting action download info\n2026-12-21T10:34:26.9670428Z Download action repository 'actions/checkout@v6' (SHA:d23441a48e516b6c34aea4fa41551a30e30af803)\n2026-12-21T10:34:27.4853955Z Download action repository 'actions/setup-python@v7' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)\n2026-12-21T10:34:27.6896043Z Complete job name: tests\n2026-12-21T10:34:27.7481724Z ##[group]Run actions/checkout@v6\n2026-12-21T10:34:27.7482374Z with:\n2026-12-21T10:34:27.7482746Z   persist-credentials: false\n2026-12-21T10:34:27.7483308Z   repository: ivanglobenko/freestyle-video-player\n2026-12-21T10:34:27.7486370Z   token: ***\n2026-12-21T10:34:27.7486782Z   ssh-strict: true\n2026-12-21T10:34:27.7487147Z   ssh-user: git\n2026-12-21T10:34:27.7487494Z   clean: true\n2026-12-21T10:34:27.7487890Z   sparse-checkout-cone-mode: true\n2026-12-21T10:34:27.7488318Z   fetch-depth: 1\n2026-12-21T10:34:27.7488694Z   fetch-tags: false\n2026-12-21T10:34:27.7489129Z   show-progress: true\n2026-12-21T10:34:27.7489498Z   lfs: false\n2026-12-21T10:34:27.7489871Z   submodules: false\n2026-12-21T10:34:27.7490253Z   set-safe-directory: true\n2026-12-21T10:34:27.7490687Z   allow-unsafe-pr-checkout: false\n2026-12-21T10:34:27.7491273Z env:\n2026-12-21T10:34:27.7491628Z   QT_QPA_PLATFORM: offscreen\n2026-12-21T10:34:27.7492037Z ##[endgroup]\n2026-12-21T10:34:29.8569097Z Syncing repository: ivanglobenko/freestyle-video-player\n2026-12-21T10:34:29.8570423Z ##[group]Getting Git version info\n2026-12-21T10:34:29.8570906Z Working directory is '/home/runner/work/freestyle-video-player/freestyle-video-player'\n2026-12-21T10:34:29.8571610Z [command]/usr/bin/git version\n2026-12-21T10:34:30.0581251Z git version 2.56.1\n2026-12-21T10:34:30.0603186Z ##[endgroup]\n2026-12-21T10:34:30.0613598Z Temporarily overriding HOME='/home/runner/work/_temp/07dc7d4d-afe2-40d8-b333-ad50707b7d63' before making global git config changes\n2026-12-21T10:34:30.0614640Z Adding repository directory to the temporary git global config as a safe directory\n2026-12-21T10:34:30.0618089Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/freestyle-video-player/freestyle-video-player\n2026-12-21T10:34:30.0998385Z Deleting the contents of '/home/runner/work/freestyle-video-player/freestyle-video-player'\n2026-12-21T10:34:30.1000758Z ##[group]Determining repository object format\n2026-12-21T10:34:30.1002248Z ##[endgroup]\n2026-12-21T10:34:30.1002786Z ##[group]Initializing the repository\n2026-12-21T10:34:30.1005384Z [command]/usr/bin/git init /home/runner/work/freestyle-video-player/freestyle-video-player\n2026-12-21T10:34:30.1504667Z hint: Using 'master' as the name for the initial branch. This default branch name\n2026-12-21T10:34:30.1505501Z hint: will change to \"main\" in Git 3.0. To configure the initial branch name\n2026-12-21T10:34:30.1506116Z hint: to use in all of your new repositories, which will suppress this warning,\n2026-12-21T10:34:30.1506501Z hint: call:\n2026-12-21T10:34:30.1506787Z hint:\n2026-12-21T10:34:30.1507088Z hint: \tgit config --global init.defaultBranch <name>\n2026-12-21T10:34:30.1507394Z hint:\n2026-12-21T10:34:30.1507758Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and\n2026-12-21T10:34:30.1508206Z hint: 'development'. The just-created branch can be renamed via this command:\n2026-12-21T10:34:30.1508568Z hint:\n2026-12-21T10:34:30.1508827Z hint: \tgit branch -m <name>\n2026-12-21T10:34:30.1509122Z hint:\n2026-12-21T10:34:30.1509472Z hint: Disable this message with \"git config set advice.defaultBranchName false\"\n2026-12-21T10:34:30.1527467Z Initialized empty Git repository in /home/runner/work/freestyle-video-player/freestyle-video-player/.git/\n2026-12-21T10:34:30.1534420Z [command]/usr/bin/git remote add origin https://github.com/ivanglobenko/freestyle-video-player\n2026-12-21T10:34:30.1582753Z ##[endgroup]\n2026-12-21T10:34:30.1583485Z ##[group]Disabling automatic garbage collection\n2026-12-21T10:34:30.1585654Z [command]/usr/bin/git config --local gc.auto 0\n2026-12-21T10:34:30.1607516Z ##[endgroup]\n2026-12-21T10:34:30.1608138Z ##[group]Setting up auth\n2026-12-21T10:34:30.1608606Z Removing SSH command configuration\n2026-12-21T10:34:30.1612395Z [command]/usr/bin/git config --local --name-only --get-regexp core\\.sshCommand\n2026-12-21T10:34:30.1641346Z [command]/usr/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'core\\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\"\n2026-12-21T10:34:30.4040189Z Removing HTTP extra header\n2026-12-21T10:34:30.4044691Z [command]/usr/bin/git config --local --name-only --get-regexp http\\.https\\:\\/\\/github\\.com\\/\\.extraheader\n2026-12-21T10:34:30.4068096Z [command]/usr/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'http\\.https\\:\\/\\/github\\.com\\/\\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\"\n2026-12-21T10:34:30.4212412Z Removing includeIf entries pointing to credentials config files\n2026-12-21T10:34:30.4217907Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\\.gitdir:\n2026-12-21T10:34:30.4243503Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url\n2026-12-21T10:34:30.4392963Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-56805796-a5b1-49a8-9dbd-e72fd2f80e28.config http.https://github.com/.extraheader AUTHORIZATION: basic ***\n2026-12-21T10:34:30.4420287Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/freestyle-video-player/freestyle-video-player/.git.path /home/runner/work/_temp/git-credentials-56805796-a5b1-49a8-9dbd-e72fd2f80e28.config\n2026-12-21T10:34:30.4441169Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/freestyle-video-player/freestyle-video-player/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-56805796-a5b1-49a8-9dbd-e72fd2f80e28.config\n2026-12-21T10:34:30.4466160Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-56805796-a5b1-49a8-9dbd-e72fd2f80e28.config\n2026-12-21T10:34:30.4496227Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-56805796-a5b1-49a8-9dbd-e72fd2f80e28.config\n2026-12-21T10:34:30.4515616Z ##[endgroup]\n2026-12-21T10:34:30.4516195Z ##[group]Fetching the repository\n2026-12-21T10:34:30.4521613Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +refs/tags/v0.9.22:refs/tags/v0.9.22\n2026-12-21T10:34:31.0505835Z From https://github.com/ivanglobenko/freestyle-video-player\n2026-12-21T10:34:31.0506345Z  * [new tag]         v0.9.22    -> v0.9.22\n2026-12-21T10:34:31.0514476Z [command]/usr/bin/git tag --list v0.9.22\n2026-12-21T10:34:31.0552033Z v0.9.22\n2026-12-21T10:34:31.0559304Z [command]/usr/bin/git rev-parse refs/tags/v0.9.22^{commit}\n2026-12-21T10:34:31.0579301Z 31cdf49bc672af0135bdfe193f484130e630d0af\n2026-12-21T10:34:31.0582310Z ##[endgroup]\n2026-12-21T10:34:31.0582825Z ##[group]Determining the checkout info\n2026-12-21T10:34:31.0583490Z ##[endgroup]\n2026-12-21T10:34:31.0588165Z [command]/usr/bin/git sparse-checkout disable\n2026-12-21T10:34:31.0638903Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig\n2026-12-21T10:34:31.0658987Z ##[group]Checking out the ref\n2026-12-21T10:34:31.0661290Z [command]/usr/bin/git checkout --progress --force refs/tags/v0.9.22\n2026-12-21T10:34:31.0865423Z Note: switching to 'refs/tags/v0.9.22'.\n2026-12-21T10:34:31.0865987Z \n2026-12-21T10:34:31.0866536Z You are in 'detached HEAD' state. You can look around, make experimental\n2026-12-21T10:34:31.0867129Z changes and commit them, and you can discard any commits you make in this\n2026-12-21T10:34:31.0868054Z state without impacting any branches by switching back to a branch.\n2026-12-21T10:34:31.0868391Z \n2026-12-21T10:34:31.0868641Z If you want to create a new branch to retain commits you create, you may\n2026-12-21T10:34:31.0869198Z do so (now or later) by using -c with the switch command. Example:\n2026-12-21T10:34:31.0869508Z \n2026-12-21T10:34:31.0869692Z   git switch -c <new-branch-name>\n2026-12-21T10:34:31.0869960Z \n2026-12-21T10:34:31.0870097Z Or undo this operation with:\n2026-12-21T10:34:31.0870356Z \n2026-12-21T10:34:31.0870480Z   git switch -\n2026-12-21T10:34:31.0870697Z \n2026-12-21T10:34:31.0871191Z Turn off this advice by setting config variable advice.detachedHead to false\n2026-12-21T10:34:31.0871587Z \n2026-12-21T10:34:31.0871782Z HEAD is now at 31cdf49 chore: release 0.9.22\n2026-12-21T10:34:31.0878304Z ##[endgroup]\n2026-12-21T10:34:31.0909050Z [command]/usr/bin/git log -1 --format=%H\n2026-12-21T10:34:31.0925243Z 31cdf49bc672af0135bdfe193f484130e630d0af\n2026-12-21T10:34:31.0932271Z ##[group]Removing auth\n2026-12-21T10:34:31.0932717Z Removing SSH command configuration\n2026-12-21T10:34:31.0935545Z [command]/usr/bin/git config --local --name-only --get-regexp core\\.sshCommand\n2026-12-21T10:34:31.0956988Z [command]/usr/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'core\\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\"\n2026-12-21T10:34:31.1098831Z Removing HTTP extra header\n2026-12-21T10:34:31.1102637Z [command]/usr/bin/git config --local --name-only --get-regexp http\\.https\\:\\/\\/github\\.com\\/\\.extraheader\n2026-12-21T10:34:31.1123943Z [command]/usr/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'http\\.https\\:\\/\\/github\\.com\\/\\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\"\n2026-12-21T10:34:31.1270775Z Removing includeIf entries pointing to credentials config files\n2026-12-21T10:34:31.1274090Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\\.gitdir:\n2026-12-21T10:34:31.1296038Z includeif.gitdir:/home/runner/work/freestyle-video-player/freestyle-video-player/.git.path\n2026-12-21T10:34:31.1296741Z includeif.gitdir:/home/runner/work/freestyle-video-player/freestyle-video-player/.git/worktrees/*.path\n2026-12-21T10:34:31.1297397Z includeif.gitdir:/github/workspace/.git.path\n2026-12-21T10:34:31.1297913Z includeif.gitdir:/github/workspace/.git/worktrees/*.path\n2026-12-21T10:34:31.1306951Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/freestyle-video-player/freestyle-video-player/.git.path\n2026-12-21T10:34:31.1318171Z /home/runner/work/_temp/git-credentials-56805796-a5b1-49a8-9dbd-e72fd2f80e28.config\n2026-12-21T10:34:31.1327517Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/freestyle-video-player/freestyle-video-player/.git.path /home/runner/work/_temp/git-credentials-56805796-a5b1-49a8-9dbd-e72fd2f80e28.config\n2026-12-21T10:34:31.1349722Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/freestyle-video-player/freestyle-video-player/.git/worktrees/*.path\n2026-12-21T10:34:31.1365777Z /home/runner/work/_temp/git-credentials-56805796-a5b1-49a8-9dbd-e72fd2f80e28.config\n2026-12-21T10:34:31.1371818Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/freestyle-video-player/freestyle-video-player/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-56805796-a5b1-49a8-9dbd-e72fd2f80e28.config\n2026-12-21T10:34:31.1394507Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path\n2026-12-21T10:34:31.1417833Z /github/runner_temp/git-credentials-56805796-a5b1-49a8-9dbd-e72fd2f80e28.config\n2026-12-21T10:34:31.1423180Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-56805796-a5b1-49a8-9dbd-e72fd2f80e28.config\n2026-12-21T10:34:31.1445383Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path\n2026-12-21T10:34:31.1462437Z /github/runner_temp/git-credentials-56805796-a5b1-49a8-9dbd-e72fd2f80e28.config\n2026-12-21T10:34:31.1467904Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-56805796-a5b1-49a8-9dbd-e72fd2f80e28.config\n2026-12-21T10:34:31.1490352Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url\n2026-12-21T10:34:31.1630276Z Removing credentials config '/home/runner/work/_temp/git-credentials-56805796-a5b1-49a8-9dbd-e72fd2f80e28.config'\n2026-12-21T10:34:31.1636153Z ##[endgroup]\n2026-12-21T10:34:31.1825166Z ##[group]Run actions/setup-python@v7\n2026-12-21T10:34:31.1825507Z with:\n2026-12-21T10:34:31.1825732Z   python-version: 3.12\n2026-12-21T10:34:31.1825964Z   check-latest: false\n2026-12-21T10:34:31.1827813Z   token: ***\n2026-12-21T10:34:31.1828105Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main\n2026-12-21T10:34:31.1828496Z   update-environment: true\n2026-12-21T10:34:31.1828751Z   allow-prereleases: false\n2026-12-21T10:34:31.1829229Z   freethreaded: false\n2026-12-21T10:34:31.1829453Z env:\n2026-12-21T10:34:31.1829678Z   QT_QPA_PLATFORM: offscreen\n2026-12-21T10:34:31.1829921Z ##[endgroup]\n2026-12-21T10:34:31.2775948Z ##[group]Installed versions\n2026-12-21T10:34:31.3252240Z Successfully set up CPython (3.12.16)\n2026-12-21T10:34:31.3252850Z ##[endgroup]\n2026-12-21T10:34:31.3348538Z ##[group]Run sudo apt-get update && sudo apt-get install -y libegl1 libopengl0 libgl1 libxkbcommon0 libdbus-1-3 libpulse0\n2026-12-21T10:34:31.3349664Z \u001b[36;1msudo apt-get update && sudo apt-get install -y libegl1 libopengl0 libgl1 libxkbcommon0 libdbus-1-3 libpulse0\u001b[0m\n2026-12-21T10:34:31.7365968Z shell: /usr/bin/bash -e {0}\n2026-12-21T10:34:31.7366256Z env:\n2026-12-21T10:34:31.7366665Z   QT_QPA_PLATFORM: offscreen\n2026-12-21T10:34:31.7366981Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-12-21T10:34:31.7367429Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig\n2026-12-21T10:34:31.7367805Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-12-21T10:34:31.7368136Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-12-21T10:34:31.7368506Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64\n2026-12-21T10:34:31.7368854Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib\n2026-12-21T10:34:31.7369282Z ##[endgroup]\n2026-12-21T10:34:31.8978582Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]\n2026-12-21T10:34:31.9177004Z Hit:2 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble InRelease\n2026-12-21T10:34:31.9211729Z Get:3 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]\n2026-12-21T10:34:31.9267662Z Get:4 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]\n2026-12-21T10:34:31.9321402Z Get:5 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security InRelease [126 kB]\n2026-12-21T10:34:32.0109079Z Err:6 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease\n2026-12-21T10:34:32.0109768Z   403  Forbidden [IP: 13.107.246.70 443]\n2026-12-21T10:34:32.0647433Z Get:7 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1554 kB]\n2026-12-21T10:34:32.0875880Z Get:8 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main Translation-en [331 kB]\n2026-12-21T10:34:32.0955770Z Get:9 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [1761 kB]\n2026-12-21T10:34:32.1099754Z Get:10 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/universe Translation-en [365 kB]\n2026-12-21T10:34:32.1164140Z Get:11 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [2082 kB]\n2026-12-21T10:34:32.1294695Z Get:12 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/restricted Translation-en [471 kB]\n2026-12-21T10:34:32.1346038Z Get:13 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [50.7 kB]\n2026-12-21T10:34:32.1405222Z Get:14 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/multiverse Translation-en [14.9 kB]\n2026-12-21T10:34:32.1414461Z Get:15 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-backports/main amd64 Packages [64.9 kB]\n2026-12-21T10:34:32.1443024Z Get:16 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [34.8 kB]\n2026-12-21T10:34:32.1478474Z Get:17 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/main amd64 Packages [1316 kB]\n2026-12-21T10:34:32.1628749Z Get:18 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/main Translation-en [261 kB]\n2026-12-21T10:34:32.1685156Z Get:19 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1292 kB]\n2026-12-21T10:34:32.1786537Z Get:20 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/universe Translation-en [275 kB]\n2026-12-21T10:34:32.1832234Z Get:21 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [1979 kB]\n2026-12-21T10:34:32.1948917Z Get:22 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/restricted Translation-en [451 kB]\n2026-12-21T10:34:32.2006444Z Get:23 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [54.3 kB]\n2026-12-21T10:34:32.2034380Z Get:24 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/multiverse Translation-en [13.5 kB]\n2026-12-21T10:34:44.1989320Z Reading package lists...\n2026-12-21T10:34:44.2104638Z E: Failed to fetch https://packages.microsoft.com/ubuntu/24.04/prod/dists/noble/InRelease  403  Forbidden [IP: 13.107.246.70 443]\n2026-12-21T10:34:44.2105511Z E: The repository 'https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease' is no longer signed.\n2026-12-21T10:34:44.2129695Z ##[error]Process completed with exit code 100.\n2026-12-21T10:34:44.2247137Z Post job cleanup.\n2026-12-21T10:34:44.2900527Z [command]/usr/bin/git version\n2026-12-21T10:34:44.2931509Z git version 2.56.1\n2026-12-21T10:34:44.2962844Z Temporarily overriding HOME='/home/runner/work/_temp/1e8fa9ba-b734-419a-a5fb-2af7b3536a16' before making global git config changes\n2026-12-21T10:34:44.2963610Z Adding repository directory to the temporary git global config as a safe directory\n2026-12-21T10:34:44.2967269Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/freestyle-video-player/freestyle-video-player\n2026-12-21T10:34:44.2991476Z Removing SSH command configuration\n2026-12-21T10:34:44.2997306Z [command]/usr/bin/git config --local --name-only --get-regexp core\\.sshCommand\n2026-12-21T10:34:44.3021474Z [command]/usr/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'core\\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\"\n2026-12-21T10:34:44.3173562Z Removing HTTP extra header\n2026-12-21T10:34:44.3177646Z [command]/usr/bin/git config --local --name-only --get-regexp http\\.https\\:\\/\\/github\\.com\\/\\.extraheader\n2026-12-21T10:34:44.3205934Z [command]/usr/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'http\\.https\\:\\/\\/github\\.com\\/\\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\"\n2026-12-21T10:34:44.3366861Z Removing includeIf entries pointing to credentials config files\n2026-12-21T10:34:44.3371313Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\\.gitdir:\n2026-12-21T10:34:44.3393259Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url\n2026-12-21T10:34:44.3677053Z Cleaning up orphan processes\n"
-    },
-    {
-      "id": 156708748361,
-      "name": "platforms",
-      "status": "completed",
-      "conclusion": "success",
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50781494517/job/156708748361",
-      "steps": [
-        {
-          "name": "Set up job",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run python3 - <<'PY'",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Post Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Complete job",
-          "status": "completed",
-          "conclusion": "success"
-        }
-      ]
-    },
-    {
-      "id": 156708748522,
-      "name": "models",
-      "status": "completed",
-      "conclusion": "success",
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50781494517/job/156708748522",
-      "steps": [
-        {
-          "name": "Set up job",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/setup-python@v7",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Compute model cache key once for every OS",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/cache@v5",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Prepare pinned multilingual Whisper",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Install isolated model converter",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Check detector hashes",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Post Run actions/cache@v5",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Post Run actions/setup-python@v7",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Post Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Complete job",
-          "status": "completed",
-          "conclusion": "success"
-        }
-      ]
-    },
-    {
-      "id": 156709309567,
-      "name": "report-finish",
-      "status": "in_progress",
-      "conclusion": null,
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50781494517/job/156709309567",
-      "steps": [
-        {
-          "name": "Set up job",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Run actions/checkout@v6",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "name": "Record results and failed-job diagnostics for SSH access",
           "status": "in_progress",
           "conclusion": null
         },
@@ -241,19 +98,19 @@
       ]
     },
     {
-      "id": 156709311611,
-      "name": "installers",
+      "id": 156710363432,
+      "name": "platforms",
       "status": "completed",
       "conclusion": "skipped",
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50781494517/job/156709311611",
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50781975430/job/156710363432",
       "steps": []
     },
     {
-      "id": 156709312083,
-      "name": "release",
+      "id": 156710364987,
+      "name": "models",
       "status": "completed",
       "conclusion": "skipped",
-      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50781494517/job/156709312083",
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50781975430/job/156710364987",
       "steps": []
     }
   ],
