@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "repository": "ivanglobenko/freestyle-video-player",
+  "run_id": 50758300310,
+  "attempt": 1,
+  "source_sha": "3ec35a46a18575a3f5bd93c62a678cbd1df30d9b",
+  "phase": "started",
+  "updated_at": "2026-12-21T08:15:29.643267+00:00",
+  "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50758300310",
+  "build_conclusion": "in_progress",
+  "job_results": {
+    "tests": null,
+    "models": null,
+    "installers": null
+  },
+  "jobs": [
+    {
+      "id": 156631140829,
+      "name": "tests",
+      "status": "queued",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50758300310/job/156631140829",
+      "steps": []
+    },
+    {
+      "id": 156631141493,
+      "name": "report-start",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50758300310/job/156631141493",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "Record workflow start for SSH access",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "pending",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "id": 156631143986,
+      "name": "platforms",
+      "status": "completed",
+      "conclusion": "skipped",
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50758300310/job/156631143986",
+      "steps": []
+    },
+    {
+      "id": 156631144071,
+      "name": "models",
+      "status": "completed",
+      "conclusion": "skipped",
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/50758300310/job/156631144071",
+      "steps": []
+    }
+  ],
+  "artifacts": []
+}
