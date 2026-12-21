@@ -15,8 +15,10 @@ DEFAULT_SHORTCUTS = {
     "retro_10": "Ctrl+1", "retro_20": "Ctrl+2", "retro_30": "Ctrl+3", "cancel_mark": "Shift+K",
     "voice_record": "V", "voice_stop": "F8", "voice_cancel": "Shift+F8",
     "next_file": "Ctrl+PgDown", "previous_file": "Ctrl+PgUp",
-    "toggle_secondary": "Ctrl+Shift+2",
+    "toggle_secondary": "Ctrl+Shift+2", "note_panel": "E",
 }
+# Actions added after the first release: a saved key of another action keeps priority.
+LATER_ACTIONS = ("toggle_secondary", "note_panel")
 
 
 class SettingsStore:
@@ -33,10 +35,11 @@ class SettingsStore:
         for action, key in data["shortcuts"].items():
             if action in values and isinstance(key, str):
                 values[action] = key
-        if 'toggle_secondary' not in data['shortcuts'] and any(
-                key.casefold() == DEFAULT_SHORTCUTS['toggle_secondary'].casefold()
-                for action, key in values.items() if action != 'toggle_secondary'):
-            values['toggle_secondary'] = ''
+        for later in LATER_ACTIONS:
+            if later not in data['shortcuts'] and any(
+                    key.casefold() == DEFAULT_SHORTCUTS[later].casefold()
+                    for action, key in values.items() if action != later):
+                values[later] = ''
         return values
 
     def save(self, shortcuts: dict[str, str]):

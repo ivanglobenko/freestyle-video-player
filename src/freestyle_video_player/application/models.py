@@ -1,10 +1,32 @@
 """Background model downloads with polled progress events for the UI thread."""
 
 from collections import deque
+from pathlib import Path
+import sys
 import threading
 
 from freestyle_video_player.adapters import model_store
 from freestyle_video_player.application.i18n import tr
+
+
+def usable_model(path):
+    return bool(path) and (Path(path) / "manifest.json").is_file()
+
+
+def model_path(current, name, data_root):
+    """The chosen model folder if it still exists, else a downloaded or bundled one.
+
+    A saved path can point into an older installation (it was stored with other settings),
+    so it is checked on every start instead of being trusted.
+    """
+    if usable_model(current):
+        return current
+    bases = [Path(data_root)]
+    if getattr(sys, "_MEIPASS", None):
+        bases.append(Path(sys._MEIPASS))
+    if getattr(sys, "frozen", False):
+        bases.append(Path(sys.executable).parent)
+    return next((str(base / "models" / name) for base in bases if usable_model(base / "models" / name)), current or "")
 
 
 class ModelDownloads:

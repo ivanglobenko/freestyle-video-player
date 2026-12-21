@@ -9,12 +9,13 @@ import av
 import numpy as np
 
 from freestyle_video_player.application.i18n import tr
+from freestyle_video_player.adapters.export import DecodeMismatch
 from freestyle_video_player.adapters.files import assert_identity
 from freestyle_video_player.domain.clips import rational
 from freestyle_video_player.domain.multicam import seconds
 
 
-def resolve_multicam(plan, checkpoint):
+def resolve_multicam(plan, checkpoint, fast=True):
     from freestyle_video_player.adapters.export import resolve_window
     from freestyle_video_player.adapters.multicam_repository import observed_span
     base = Fraction(1, 90000)
@@ -24,7 +25,7 @@ def resolve_multicam(plan, checkpoint):
     for span in plan["spans"]:
         checkpoint()
         clip = {"observed": observed_span(span), "bounds": span.get("bounds")}
-        part = resolve_window({"source": span["source"], "clip": clip}, checkpoint)
+        part = resolve_window({"source": span["source"], "clip": clip}, checkpoint, fast)
         offset = seconds(span["timeline_start"]) - seconds(span["part"]["origin"]) - begin
         local = []
         for value in part["pts"]:
@@ -41,7 +42,7 @@ def resolve_multicam(plan, checkpoint):
     return {**{key: value for key, value in parts[0].items() if key not in ("pts", "end_pts", "start", "end", "time_base")},
             "time_base": rational(base), "start": [0, 1], "end": rational(end_pts * base), "end_pts": end_pts,
             "pts": pts, "parts": parts, "part_pts": mapped, "has_audio": has_audio,
-            "requested_duration": rational(end - begin)}
+            "requested_duration": rational(end - begin), "fast": all(part.get("fast") for part in parts)}
 
 
 def encode_multicam(plan, resolved, output, checkpoint, progress):
@@ -130,9 +131,11 @@ def encode_multicam(plan, resolved, output, checkpoint, progress):
                                 raise ValueError(tr("Нельзя точно сохранить участок с кадрами без времени"))
                             ticks = frame.pts * frame.time_base / part_base
                             if ticks.denominator != 1 or int(ticks) not in expected:
+                                if part["pts"][0] < ticks < part["pts"][-1]:  # a frame not in the list
+                                    raise DecodeMismatch(tr("Декодер иначе восстановил выбранный диапазон"))
                                 continue
                             if part_count >= len(part["pts"]) or int(ticks) != part["pts"][part_count] or frame.is_corrupt:
-                                raise ValueError(tr("Декодер иначе восстановил выбранный диапазон"))
+                                raise DecodeMismatch(tr("Декодер иначе восстановил выбранный диапазон"))
                             at = expected[int(ticks)]
                             if part["rotation"]:
                                 frame = av.VideoFrame.from_image(frame.to_image().rotate(part["rotation"], expand=True))
@@ -164,7 +167,7 @@ def encode_multicam(plan, resolved, output, checkpoint, progress):
                 if resampler:
                     converted_audio(resampler.resample(None))
                 if part_count != len(part["pts"]):
-                    raise ValueError(tr("Не все выбранные кадры удалось сохранить"))
+                    raise DecodeMismatch(tr("Не все выбранные кадры удалось сохранить"))
             fill_audio(stop_sample)
             assert_identity(span["source"]["path"], span["source"]["identity"])
         for packet in video_out.encode():

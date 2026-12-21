@@ -51,8 +51,8 @@ def test_recording_opens_as_one_camera_session_then_second_camera_is_added(qapp,
     owner.open_videos([first])
     pump(qapp, owner, lambda: opened(review))
     assert review.cameras == 1 and review.project["name"] == "training.mkv"
-    assert review.add_camera_button.isVisible() and review.files_button.text() == "Части записи…"
-    assert not review.align_button.isVisible() and not review.view_controls.isVisible() and not review.two_views.isVisible()
+    assert review.two_views.isVisible() and review.files_button.text() == "Выбрать файлы…"
+    assert not review.align_button.isVisible() and not review.remove_camera_button.isVisible()
     settle(review.controller, review.ports)
     assert review.controller.preview_cameras == (0,)
 
@@ -80,26 +80,26 @@ def test_recording_opens_as_one_camera_session_then_second_camera_is_added(qapp,
     assert not list((owner.clip_feature.root / "cache/frame-index").glob("*.bin"))
 
     primary = review.controller.controllers[0]
+    settle(review.controller, review.ports)  # stepping waits for the primary camera's frame
     review.step(1)
     assert ("command", primary.state.generation, ("frame-step",)) in review.ports[0].calls
 
     second = tmp_path / "camera-2.mkv"
     shutil.copyfile(authored_media / "cfr25_lossless.mkv", second)
     owner.voice.state = "preparing"  # busy: the button explains instead of doing nothing
-    review.add_camera_button.click()
+    review.two_views.click()
     assert review.files_dialog is None and "голосовой заметки" in review.statusBar().currentMessage()
     owner.voice.state = "idle"
-    review.add_camera_button.click()
+    review.two_views.click()
     dialog = review.files_dialog
-    review.add_camera_button.click()  # a second click reuses the open dialog
+    review.two_views.click()  # a second click reuses the open dialog
     assert review.files_dialog is dialog
     dialog.add_paths(1, [second])
     pump(qapp, owner, lambda: not dialog.pending)
     dialog.auto.setChecked(False)
     dialog.buttons.button(QDialogButtonBox.StandardButton.Save).click()
     pump(qapp, owner, lambda: review.cameras == 2 and not review.pending)
-    assert review.align_button.isVisible() and review.view_controls.isVisible() and not review.add_camera_button.isVisible()
-    assert review.files_button.text() == "Файлы камер…"
+    assert review.align_button.isVisible() and review.remove_camera_button.isVisible() and review.two_views.isChecked()
     assert len(review.project["cuts"]) == 1 and len(review.project["cuts"][0]["spans"]) == 1
     two_camera_id = review.project["id"]
 
@@ -121,7 +121,7 @@ def test_recording_opens_as_one_camera_session_then_second_camera_is_added(qapp,
     export_root.mkdir()
     monkeypatch.setattr(QFileDialog, "getExistingDirectory", lambda *args: str(export_root))
     review.cuts.clearSelection()
-    review.export_all_button.click()
+    review.export_all_action.trigger()
     pump(qapp, owner, lambda: len(list(export_root.rglob("*.mp4"))) == 3 and not owner.processing.export_busy, timeout=60)
     outputs = [path.stem for path in export_root.rglob("*.mp4")]
     assert sum("_cam1" in name for name in outputs) == sum("_cam2" in name for name in outputs) == 1
@@ -156,7 +156,8 @@ def test_shortcuts_and_menu_actions_reach_the_review_area(qapp, unified):
         dialog.go(3)
         assert review.in_button.property("tourTarget") and review.retro_button.property("tourTarget")
         dialog.go(0)
-        assert review.sessions.property("tourTarget") and owner.open_button.property("tourTarget")
+        # The sessions list moved to «Файл → Недавние записи»; the tour points at the visible buttons.
+        assert review.files_button.property("tourTarget") and review.two_views.property("tourTarget")
     finally:
         dialog.reject()
     QTest.keyClick(review.sessions, Qt.Key.Key_Space)
@@ -180,12 +181,13 @@ def test_saved_thumbnail_survives_missing_recording_and_failed_thumbnail_retries
     service.executor.submit(service.library.create_multicam_cut, project_id, review.project, [1, 1], [2, 1]).result(5)
     moved = recording.rename(tmp_path / "offline.mkv")
     review.load_project(project_id)
-    pump(qapp, owner, lambda: review.cuts.count() == 2 and "Миниатюра недоступна" in review.cuts.item(0).toolTip())
-    assert review.cuts.item(0).icon().isNull() and not review.cuts.item(1).icon().isNull()
+    # Cards are in recording order: the first card is the first cut, its thumbnail survives.
+    pump(qapp, owner, lambda: review.cuts.count() == 2 and "Миниатюра недоступна" in review.cuts.item(1).toolTip())
+    assert review.cuts.item(1).icon().isNull() and not review.cuts.item(0).icon().isNull()
     assert review.project["cuts"][1]["clip"]["thumbnail_path"] == first_path
     moved.rename(recording)
     review.load_project(project_id)
-    pump(qapp, owner, lambda: not review.cuts.item(0).icon().isNull())
+    pump(qapp, owner, lambda: not review.cuts.item(1).icon().isNull())
     assert len(review.project["cuts"]) == 2
 
 
@@ -226,7 +228,7 @@ def test_relink_camera_part_preserves_saved_pair_and_export(qapp, unified, autho
     exports = tmp_path / "verified"
     exports.mkdir()
     monkeypatch.setattr(QFileDialog, "getExistingDirectory", lambda *args: str(exports))
-    review.export_all_button.click()
+    review.export_all_action.trigger()
     pump(qapp, owner, lambda: owner.processing.export_progress and not owner.processing.export_busy, timeout=30)
     assert owner.processing.export_progress.state == "complete", owner.processing.export_progress.errors
     assert len(list(exports.rglob("*.mp4"))) == 2
@@ -252,41 +254,42 @@ def test_note_dialog_moves_fragment_time_and_deletes_fragment(qapp, unified, aut
     pump(qapp, owner, lambda: review.cuts.count() == 1 and not review.pending)
     cut_id = review.project["cuts"][0]["id"]
 
-    review.cuts.setCurrentRow(0)
-    review.action_buttons["note"].click()
-    pump(qapp, owner, lambda: owner._note_dialog is not None)
-    dialog = owner._note_dialog
-    assert dialog.cut["id"] == cut_id and dialog.cut_begin.text() == "00:00:00.400"
-    dialog.cut_begin.setText("0,2")
-    dialog.cut_end.setText("0:01.5")
+    from note_panel_helpers import open_panel
+    panel = open_panel(qapp, owner, review, 0)
+    assert panel.cut["id"] == cut_id and panel.begin.text() == "00:00:00.400"
+    panel.begin.setText("0,2")
+    panel.end.setText("0:01.5")
     pump(qapp, owner, review.can_mark)
-    dialog.apply_time.click()
-    pump(qapp, owner, lambda: dialog.cut_request is None and not review.pending)
-    assert dialog.status.text() == "Время фрагмента изменено"
+    panel.retime_from_fields("end")
+    pump(qapp, owner, lambda: panel.retime_request is None and not review.pending)
+    assert panel.status.text() == "Время фрагмента изменено"
     cut, = review.project["cuts"]
-    assert (cut["begin"], cut["end"]) == ([1, 5], [3, 2]) and dialog.cut_end.text() == "00:00:01.500"
+    assert (cut["begin"], cut["end"]) == ([1, 5], [3, 2]) and panel.end.text() == "00:00:01.500"
     assert review.cuts.item(0).text().startswith("00:00:00.200 → 00:00:01.500")
 
-    dialog.cut_begin.setText("00:00:02")
-    dialog.apply_time.click()
-    assert "позже начала" in dialog.status.text() and dialog.cut_request is None
+    panel.begin.setText("00:00:02")
+    panel.retime_from_fields("begin")
+    assert "позже начала" in panel.status.text() and panel.retime_request is None
 
+    # With the panel open, I moves the fragment's start to the current frame.
     review.seek(.8)
     settle(review.controller, review.ports)
-    dialog.cut_begin.setText("")
-    next(button for button in dialog.findChildren(type(dialog.apply_time)) if button.text() == "Сейчас").click()
-    assert dialog.cut_begin.text() == "00:00:00.800"
+    pump(qapp, owner, review.can_mark)
+    review.mark_in()
+    pump(qapp, owner, lambda: panel.retime_request is None and not review.pending)
+    assert panel.begin.text() == "00:00:00.800" and review.draft is None
+    assert review.project["cuts"][0]["begin"] == [4, 5]
 
     monkeypatch.setattr(QMessageBox, "question", lambda *args: QMessageBox.StandardButton.Yes)
     pump(qapp, owner, review.can_mark)
-    dialog.delete_cut.click()
-    pump(qapp, owner, lambda: owner._note_dialog is None and review.cuts.count() == 0 and not review.pending)
+    panel.delete()  # «Ещё → Удалить фрагмент с заметкой…»
+    pump(qapp, owner, lambda: not panel.isVisible() and review.cuts.count() == 0 and not review.pending)
     review.undo()
     pump(qapp, owner, lambda: review.cuts.count() == 1 and not review.pending)
     review.undo()
     pump(qapp, owner, lambda: not review.pending)
     cut, = review.project["cuts"]
-    assert (cut["begin"], cut["end"]) == ([2, 5], [6, 5])
+    assert (cut["begin"], cut["end"]) == ([1, 5], [3, 2])
 
 
 @pytest.mark.qt

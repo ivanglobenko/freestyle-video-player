@@ -20,7 +20,7 @@ def ready(qapp, camera_window, authored_media, tmp_path):
 
 
 @pytest.mark.qt
-@pytest.mark.parametrize('control', ['sessions', 'primary', 'activity_mode', 'microphone', 'slider', 'cuts'])
+@pytest.mark.parametrize('control', ['sessions', 'speed', 'activity_mode', 'microphone', 'slider', 'cuts'])
 def test_transport_keys_work_with_camera_controls_focused(qapp, camera_window, authored_media, tmp_path, control):
     owner, window, players = ready(qapp, camera_window, authored_media, tmp_path)
     widget = getattr(window, control)
@@ -56,22 +56,22 @@ def test_fullscreen_hotkey_from_speed_control_then_video_keys(qapp, camera_windo
 @pytest.mark.qt
 def test_marks_work_after_camera_selection(qapp, camera_window, authored_media, tmp_path):
     owner, window, players = ready(qapp, camera_window, authored_media, tmp_path)
-    window.primary.setFocus()
+    window.speed.setFocus()
     window.seek(.25)
     settle(window.controller, players[1:])
-    QTest.keyClick(window.primary, Qt.Key.Key_I)
+    QTest.keyClick(window.speed, Qt.Key.Key_I)
     assert window.draft == [1, 4]
     pump(qapp, owner, lambda: not window.pending)
     window.seek(.75)
     settle(window.controller, players[1:])
-    QTest.keyClick(window.primary, Qt.Key.Key_O)
+    QTest.keyClick(window.speed, Qt.Key.Key_O)
     pump(qapp, owner, lambda: window.cuts.count() == 1 and not window.pending)
     assert len(window.project['cuts'][0]['spans']) == 2
-    window.primary.setFocus()
-    QTest.keyClick(window.primary, Qt.Key.Key_K)
+    window.speed.setFocus()
+    QTest.keyClick(window.speed, Qt.Key.Key_K)
     assert window.draft is not None
     pump(qapp, owner, lambda: not window.pending)
-    QTest.keyClick(window.primary, Qt.Key.Key_K, Qt.KeyboardModifier.ShiftModifier)
+    QTest.keyClick(window.speed, Qt.Key.Key_K, Qt.KeyboardModifier.ShiftModifier)
     assert window.draft is None
 
 
@@ -81,13 +81,13 @@ def test_duration_presets_and_secondary_toggle_have_distinct_configurable_keys(q
     from freestyle_video_player.ui.window import normalize_shortcuts
     owner, window, players = ready(qapp, camera_window, authored_media, tmp_path)
     assert normalize_shortcuts({k: v for k, v in DEFAULT_SHORTCUTS.items() if k != 'toggle_secondary'})['toggle_secondary'] == 'Ctrl+Shift+2'
-    window.primary.setFocus()
+    window.speed.setFocus()
     for key, duration in ((Qt.Key.Key_1, 10), (Qt.Key.Key_2, 20), (Qt.Key.Key_3, 30)):
-        QTest.keyClick(window.primary, key, Qt.KeyboardModifier.ControlModifier)
+        QTest.keyClick(window.speed, key, Qt.KeyboardModifier.ControlModifier)
         assert window.retro.value() == duration
         assert window.secondary.isChecked()
         assert window.cuts.count() == 0
-    QTest.keyClick(window.primary, Qt.Key.Key_2, Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier)
+    QTest.keyClick(window.speed, Qt.Key.Key_2, Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier)
     assert not window.secondary.isChecked()
     owner.apply_clip_shortcuts(dict(owner.bindings, play_pause='P', toggle_secondary='Ctrl+H'))
     video = window.stage.cards[0].surface
@@ -112,7 +112,7 @@ def test_legacy_custom_key_is_preserved_when_new_secondary_default_is_occupied(q
     owner.apply_clip_shortcuts(saved, replace=True)
     assert owner.bindings['play_pause'] == window.bindings['play_pause'] == 'Ctrl+Shift+2'
     assert window.bindings['toggle_secondary'] == ''
-    QTest.keyClick(window.primary, Qt.Key.Key_2, Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier)
+    QTest.keyClick(window.speed, Qt.Key.Key_2, Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier)
     assert window.controller.playing and window.secondary.isChecked()
     store = SettingsStore(tmp_path / 'legacy-json')
     store.path.parent.mkdir()

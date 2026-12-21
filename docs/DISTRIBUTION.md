@@ -1,29 +1,8 @@
-# Установка и сборки 0.7.1
+# Установка, языки и данные
 
-Версия 0.7.1 исправляет двойной щелчок по видео, выбор микрофона, возобновление автопропуска, сохранение общего mute Windows и формат прогресса анализа. Интерфейс — RU/EN/ES. **Все четыре платформы успешно собраны и проверены** в [GitHub Actions №42586263255](https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42586263255), исходный коммит `a2d48cc`. Видео, речь и детекция работают со встроенными библиотеками и моделями.
+Готовые установщики для Windows x64, macOS Apple Silicon и Linux x64 выкладываются отдельными файлами на странице [Releases](https://github.com/ivanglobenko/freestyle-video-player/releases); ссылки на текущую версию — в начале [README](../README.md). Для каждой ОС есть обычный установщик (модели скачиваются из приложения: «Настройки → Модели…») и полный `offline`, со встроенными моделями. Сборка для Mac на Intel с версии 0.9.23 не выпускается.
 
-## Скачать 0.7.1
-
-| Платформа | Готовый Actions artifact |
-|---|---|
-| Windows x64 | [Установщик setup.exe](https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42586263255/artifacts/13659529121) |
-| macOS Apple Silicon | [DMG ARM64](https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42586263255/artifacts/13659233529) |
-| macOS Intel | [DMG x86_64](https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42586263255/artifacts/13659288884) |
-| Linux x64 | [Пакет .deb и архив tar.gz](https://github.com/ivanglobenko/freestyle-video-player/actions/runs/42586263255/artifacts/13660285125) |
-
-Для скачивания войдите в GitHub с доступом к репозиторию. Распакуйте ZIP artifact и запустите установщик своей ОС; там же находятся source archive, hashes и JSON-протоколы. Срок хранения — семь дней после сборки. Проверены source tests, встроенные CPU-модели и воспроизведение в установленном/распакованном приложении. Windows также прошёл установку и удаление с сохранением контрольного файла библиотеки. Физический микрофон, минимальный ПК и аппаратный GPU/4K60 требуют отдельной проверки.
-
-## Локальная Linux-сборка 0.7.0
-
-В `dist/linux-0.7/` доступны:
-
-- `freestyle-video-player_0.7.0_amd64.deb` — установка через `sudo apt install ./freestyle-video-player_0.7.0_amd64.deb`; после установки приложение доступно в меню и командой `freestyle-video-player`.
-- `FreestyleVideoPlayer-0.7.0-linux-x86_64.tar.gz` — распакуйте архив и запустите `FreestyleVideoPlayer/FreestyleVideoPlayer`.
-- `FreestyleVideoPlayer-0.7.0-source.tar.gz`, хеши и JSON-протоколы проверок.
-
-Проверены Ubuntu 24.04 x86_64 / glibc 2.39, встроенный libmpv 0.37.0 (API 2.2), Whisper small CPU int8, Silero, YOLO ONNX, spawn-процессы, H.264 encode/decode, AAC и переводы. Проверка запуска очищает пути к библиотекам/Python из окружения сборки. Native playback проходит 11 действий открытия, воспроизведения, паузы, скорости, перемотки, шага по кадрам и fullscreen на синтетическом видео через Xvfb с программным рендерингом. `.deb` распакован в отдельный каталог, повторный CPU self-test прошёл; все 1169 обычных файлов, права и symlinks совпали со сборкой, прошедшей native-проверку. Зависимости для сборки/виртуального экрана также извлечены в проект; системные пакеты на хост не устанавливались.
-
-Это локальная проверка Linux, без физического микрофона и аппаратного GPU/4K60. Готовые Windows/macOS/Linux artifacts выше прошли собственные платформенные проверки CI. Общая приёмка на минимальном ПК по-прежнему открыта.
+Каждый выпуск собирается в GitHub Actions по тегу `v*`: тесты на каждой ОС, установка и проверка воспроизведения в установленном приложении, затем публикация в Releases вместе с `SHA256SUMS.txt`. Физический микрофон, минимальный ПК и аппаратный GPU/4K60 в CI не проверяются.
 
 ## Языки и данные
 
@@ -51,6 +30,8 @@ Whisper small многоязычный. Новые задания распозн
 Whisper скачивается с Hugging Face (закреплённая ревизия `Systran/faster-whisper-small`), детектор — из релиза [`models-v1`](https://github.com/ivanglobenko/freestyle-video-player/releases/tag/models-v1) этого репозитория. Его один раз публикует workflow **Publish detector model**: он заново конвертирует закреплённый checkpoint и сверяет хеш с каталогом.
 
 Локальная сборка: `python tools/build_release.py --native … [--variant full]`; по умолчанию `lite`.
+
+Иконка приложения: окно и Linux-пакет берут `src/freestyle_video_player/data/icon.svg`; exe, установщик Windows и его ярлыки — `packaging/icons/freestyle-icon.ico` (16–256 px); пакет macOS — `packaging/icons/freestyle-icon.icns`, собранный из SVG командой `QT_QPA_PLATFORM=offscreen python tools/make_icons.py`.
 
 [Сборщик](../tools/build_release.py) включает Python, Qt, libmpv, кодеки, Silero VAD и библиотеки для запуска Whisper и YOLO. Для сборки `full` дополнительно нужны обе подготовленные модели. В этом варианте сборщик проверяет их манифесты и контрольные суммы и помещает веса в пакет.
 

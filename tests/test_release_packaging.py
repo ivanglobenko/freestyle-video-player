@@ -104,7 +104,24 @@ def test_workflow_describes_all_native_targets_and_checks_installed_apps():
     workflow = yaml.safe_load((root / ".github/workflows/build-installers.yml").read_text(encoding="utf-8"))
     assert workflow["jobs"]["installers"]["strategy"]["matrix"]["include"] == "${{ fromJSON(needs.platforms.outputs.matrix) }}"
     targets = json.loads((root / ".github/installer-targets.json").read_text(encoding="utf-8"))
-    assert {target["id"] for target in targets} == {"windows-x64", "macos-arm64", "macos-x64", "linux-x64"}
+    assert {target["id"] for target in targets} == {"windows-x64", "macos-arm64", "linux-x64"}
     assert workflow["permissions"] == {"contents": "read"}
     commands = "\n".join(step.get("run", "") for step in workflow["jobs"]["installers"]["steps"])
     assert "--self-test" in commands and "run_native_probe.py" in commands
+
+
+def test_release_notes_link_each_installer_as_its_own_file():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+    from release_notes import notes
+    names = ["FreestyleVideoPlayer-1.2.3-windows-x64-setup.exe", "FreestyleVideoPlayer-1.2.3-windows-x64-offline-setup.exe",
+             "FreestyleVideoPlayer-1.2.3-macos-arm64.dmg", "FreestyleVideoPlayer-1.2.3-macos-arm64-offline.dmg",
+             "freestyle-video-player_1.2.3_amd64.deb", "freestyle-video-player-offline_1.2.3_amd64.deb",
+             "FreestyleVideoPlayer-1.2.3-linux-x86_64.tar.gz", "FreestyleVideoPlayer-1.2.3-linux-x86_64-offline.tar.gz",
+             "FreestyleVideoPlayer-1.2.3-source.tar.gz", "SHA256SUMS.txt"]
+    text = notes("1.2.3", names)
+    base = "https://github.com/ivanglobenko/freestyle-video-player/releases/download/v1.2.3/"
+    for name in names[:8]:
+        assert f"]({base}{name})" in text
+    assert "source.tar.gz" not in text
+    rows = [line for line in text.splitlines() if line.startswith("| ") and "/releases/" in line]
+    assert len(rows) == 4 and "offline" not in rows[0].split("|")[2] and "offline" in rows[0].split("|")[3]

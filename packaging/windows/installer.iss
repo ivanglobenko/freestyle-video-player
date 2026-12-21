@@ -27,6 +27,7 @@ OutputBaseFilename=FreestyleVideoPlayer-{#AppVersion}-windows-x64{#VariantSuffix
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+SetupIconFile=..\icons\freestyle-icon.ico
 UninstallDisplayIcon={app}\FreestyleVideoPlayer.exe
 CloseApplications=yes
 CloseApplicationsFilter=FreestyleVideoPlayer.exe
@@ -45,8 +46,8 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Source: "{#BundleDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{group}\Freestyle Video Player"; Filename: "{app}\FreestyleVideoPlayer.exe"
-Name: "{autodesktop}\Freestyle Video Player"; Filename: "{app}\FreestyleVideoPlayer.exe"; Tasks: desktopicon
+Name: "{group}\Freestyle Video Player"; Filename: "{app}\FreestyleVideoPlayer.exe"; IconFilename: "{app}\FreestyleVideoPlayer.exe"
+Name: "{autodesktop}\Freestyle Video Player"; Filename: "{app}\FreestyleVideoPlayer.exe"; IconFilename: "{app}\FreestyleVideoPlayer.exe"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\FreestyleVideoPlayer.exe"; Description: "{cm:LaunchProgram,Freestyle Video Player}"; Flags: nowait postinstall skipifsilent

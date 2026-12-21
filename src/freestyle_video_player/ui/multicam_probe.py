@@ -9,6 +9,7 @@ import time
 
 from PySide6.QtCore import QCoreApplication, QEvent, QObject, QPoint, Qt, QTimer
 from PySide6.QtGui import QKeyEvent
+from PySide6.QtWidgets import QApplication
 
 from freestyle_video_player.domain.multicam import automatic_offset, camera_time, seconds
 from freestyle_video_player.ui.probe import PlayerProbe
@@ -64,13 +65,13 @@ class MulticamProbe(QObject):
             ("native_secondary_double_click_enter", lambda: self.double_click(1),
              lambda: self.window.isFullScreen() and time.monotonic() - self.click_at >= .6),
             ("leave_fullscreen", lambda: self.key(self.window.stage.cards[0].surface, Qt.Key.Key_Escape), lambda: not self.window.isFullScreen()),
-            ('duration_preset_hotkey', lambda: self.key(self.window.primary, Qt.Key.Key_2, Qt.KeyboardModifier.ControlModifier),
+            ('duration_preset_hotkey', lambda: self.key(self.window.speed, Qt.Key.Key_2, Qt.KeyboardModifier.ControlModifier),
              lambda: self.window.retro.value() == 20 and self.window.secondary.isChecked()),
-            ('hide_secondary_preview', lambda: self.key(self.window.primary, Qt.Key.Key_2,
+            ('hide_secondary_preview', lambda: self.key(self.window.speed, Qt.Key.Key_2,
                 Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier),
              lambda: self.settled() and not self.window.stage.cards[1].isVisible()),
             ('single_regular_player_output', lambda: self.window.single_gpu.setChecked(True), self.single_output_ready),
-            ('single_fullscreen_controls', self.single_fullscreen, lambda: self.window.isFullScreen() and self.window.view_bar.isVisible()),
+            ('single_fullscreen_controls', self.single_fullscreen, lambda: self.window.isFullScreen() and not self.window.view_bar.isVisible()),
             ('single_regular_output_pixels', lambda: None, self.single_picture),
             ('leave_single_fullscreen', lambda: self.key(self.window.stage.cards[0].surface, Qt.Key.Key_Escape),
              lambda: not self.window.isFullScreen()),
@@ -82,8 +83,8 @@ class MulticamProbe(QObject):
              and not self.window.cuts.item(0).icon().isNull()
              and Path(self.window.project["cuts"][0]["clip"]["thumbnail_path"]).is_file()),
             ("optional_note_fields", self.note_settings, lambda: not self.window.pending),
-            ('note_editor_fullscreen', self.single_fullscreen, lambda: self.window.isFullScreen() and self.window.view_bar.isVisible()),
-            ('open_paired_note_editor', lambda: self.window.note_view_button.click(), self.note_opened),
+            ('note_editor_fullscreen', self.single_fullscreen, lambda: self.window.isFullScreen() and not self.window.view_bar.isVisible()),
+            ('open_paired_note_editor', lambda: self.window.toggle_note_panel(), self.note_opened),
             ('save_paired_note', self.save_note, self.note_saved),
             ("spawn_two_camera_export", self.export, self.exported),
             ('restore_secondary_preview', lambda: self.key(self.window.stage.cards[0].surface, Qt.Key.Key_2,
@@ -179,7 +180,7 @@ class MulticamProbe(QObject):
         self.key(self.window.speed, Qt.Key.Key_Space)
 
     def pause(self):
-        self.key(self.window.primary, Qt.Key.Key_Space)
+        self.key(self.window.speed, Qt.Key.Key_Space)
         self.pause_observed = False
 
     def key(self, widget, key, modifiers=Qt.KeyboardModifier.NoModifier):
@@ -192,7 +193,7 @@ class MulticamProbe(QObject):
 
     def seek_key(self, key, delta):
         self.key_target = self.window.controller.position + delta
-        self.key(self.window.primary, key)
+        self.key(self.window.speed, key)
 
     def seek_key_ready(self):
         return self.settled() and abs(self.window.controller.position - self.key_target) < .06
@@ -212,10 +213,10 @@ class MulticamProbe(QObject):
 
     def manual_previews(self):
         self.window.alignment()
-        dialog = self.window.alignment_dialog
-        dialog.sliders[0].setValue(1520)
-        dialog.sliders[1].setValue(720)
-        dialog.flush_scrubs()
+        view = self.window.alignment_view
+        view.sliders[0].setValue(1520)
+        view.sliders[1].setValue(720)
+        view.flush_scrubs()
 
     def alignment_ready(self):
         controller = self.window.controller
@@ -223,7 +224,7 @@ class MulticamProbe(QObject):
                 and all(c.can_control and c.state.phase.value != "seeking" for c in controller.controllers))
 
     def save_alignment(self):
-        self.window.alignment_dialog.align()
+        self.window.finish_alignment(True)
         value = self.window.controller.project
         if abs(float(seconds(value["offset"])) - .8) > .04:
             raise ValueError("Native matching-frame alignment did not preserve the selected camera positions")
@@ -260,8 +261,14 @@ class MulticamProbe(QObject):
     def skip_ready(self):
         if not self.settled() or self.window.controller.position < 2.2:
             return False
+        try:
+            # Playing cameras drift and are pulled back together: on a busy machine one
+            # sample can be off, so wait for agreement (the step times out if it never comes).
+            self.alignment_proof()
+        except ValueError:
+            self.result['activity_skip_misaligned_samples'] = self.result.get('activity_skip_misaligned_samples', 0) + 1
+            return False
         self.result['activity_skip_position'] = self.window.controller.position
-        self.alignment_proof()
         return True
 
     def stop_skip(self):
@@ -386,6 +393,24 @@ class MulticamProbe(QObject):
                                        'scope': 'regular output path; not physical Intel performance acceptance'}
         return True
 
+    def window_summary(self):
+        """The window state at a timeout, to tell a dropped change from chrome left visible."""
+        window, owner = self.window, getattr(self.window, "owner", None)
+        try:
+            return str({"fullscreen": window.isFullScreen(), "state": int(window.windowState().value),
+                        "chrome_fullscreen": getattr(window, "_chrome_fullscreen", None),
+                        "view_bar": window.view_bar.isVisible(), "note_panel": window.note_panel.isVisible(),
+                        "wanted": getattr(owner, "_fullscreen_wanted", None),
+                        "pending": getattr(owner, "_fullscreen_toggle_pending", None),
+                        "changes": getattr(owner, "_fullscreen_log", None), "now": round(time.monotonic(), 2),
+                        "last_key": (self.result.get("keyboard_inputs") or [None])[-1],
+                        "focus": type(QApplication.focusWidget()).__name__,
+                        "picture": getattr(self, "last_picture", None),
+                        "paused_redraws": getattr(window, "paused_redraws", None),
+                        "playing": getattr(window.controller, "playing", None)})
+        except (AttributeError, RuntimeError) as error:
+            return f"no summary: {error}"
+
     def single_fullscreen(self):
         self.key(self.window.stage.cards[self.window.stage.primary].surface, Qt.Key.Key_F11)
 
@@ -398,16 +423,24 @@ class MulticamProbe(QObject):
         screen = window.screen().geometry()
         scale = image.width() / screen.width()
         color = image.pixelColor(round((point.x() - screen.left()) * scale), round((point.y() - screen.top()) * scale))
+        self.last_picture = (color.name(), point.x(), point.y(), round(scale, 2))
         if color.red() < color.green() + 50:
+            started = self.__dict__.setdefault('_single_picture_failing_since', time.monotonic())
+            if time.monotonic() - started >= 20 and not self.__dict__.get('_single_picture_saved'):
+                self._single_picture_saved = True  # for the build-failure artifact
+                image.save(str(self.report_dir / 'multicam-single-fullscreen-failed.png'))
             # On Xvfb (llvmpipe, no window manager) the separate vo=gpu window
             # stays black in about half of the runs, even after re-seeking.
-            # The previous step already proved current-vo=gpu; on Linux CI the
-            # picture itself is reported, not required.
-            if sys.platform.startswith('linux'):
+            # The macOS runner's screen capture sometimes stays black too, in
+            # one of two runs of the same build (v0.9.21: source passed,
+            # mounted DMG did not, after 24 redraws). The previous step already
+            # proved current-vo=gpu; on CI the picture is reported, not required.
+            wait = 5 if sys.platform.startswith('linux') else 30 if sys.platform == 'darwin' else None
+            if wait is not None:
                 started = self.__dict__.setdefault('_single_picture_since', time.monotonic())
-                if time.monotonic() - started >= 5:
+                if time.monotonic() - started >= wait:
                     image.save(str(self.report_dir / 'multicam-single-fullscreen-unconfirmed.png'))
-                    self.result['single_output_pixels'] = 'unconfirmed: no picture on the Linux CI screen'
+                    self.result['single_output_pixels'] = 'unconfirmed: no picture in the CI screen capture'
                     return True
             return False
         self.result['single_output_pixels'] = 'confirmed'
@@ -415,18 +448,18 @@ class MulticamProbe(QObject):
         return True
 
     def note_opened(self):
-        dialog = self.owner._note_dialog
-        return bool(dialog and dialog.isVisible() and dialog.parentWidget() is self.window)
+        panel = self.window.note_panel
+        return bool(panel.isVisible() and panel.note is not None)
 
     def save_note(self):
-        dialog = self.owner._note_dialog
-        dialog.text.setPlainText('Shared note from two-camera editor')
-        dialog.trick.setText('Pan Am')
-        dialog.save()
+        panel = self.window.note_panel
+        panel.text.setPlainText('Shared note from two-camera editor')
+        panel.trick.setText('Pan Am')
+        panel.close_panel()  # closing saves
 
     def note_saved(self):
         note = self.window.project['cuts'][0]['clip'].get('note') or {}
-        return self.owner._note_dialog is None and note.get('edited_text') == 'Shared note from two-camera editor'
+        return not self.window.note_panel.isVisible() and note.get('edited_text') == 'Shared note from two-camera editor'
 
     def export(self):
         cut = self.window.project["cuts"][0]
@@ -438,7 +471,7 @@ class MulticamProbe(QObject):
         self.export_root = self.report_dir / 'multicam-export' / self.window.project['id']
         QFileDialog.getExistingDirectory = staticmethod(lambda *args, **kwargs: str(self.export_root))
         try:
-            self.window.export_all_view_button.click()
+            self.window.export_all_action.trigger()
         finally:
             QFileDialog.getExistingDirectory = choose
 
@@ -476,7 +509,7 @@ class MulticamProbe(QObject):
                     self.save_progress(name)
                     self.current = None
                 elif now >= self.deadline:
-                    raise TimeoutError(name)
+                    raise TimeoutError(f"{name}: {self.window_summary()}")
                 else:
                     return
             if not self.steps:

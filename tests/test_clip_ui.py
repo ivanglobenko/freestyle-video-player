@@ -2,6 +2,8 @@ import time
 
 import pytest
 
+from freestyle_video_player.ui.review_widgets import CARD_ROLE
+
 
 def pump(qapp, window, predicate, timeout=15):
     deadline = time.monotonic() + timeout
@@ -45,25 +47,28 @@ def test_real_clip_store_and_previews_through_offscreen_ui(qapp, authored_media,
         review.mark_toggle()
         pump(qapp, window, lambda: review.cuts.count() == 1 and not review.cuts.item(0).icon().isNull())
         assert not list((window.clip_feature.root / "cache/frame-index").glob("*.bin"))
-        review.action_buttons["note"].click()
-        pump(qapp, window, lambda: window._note_dialog is not None)
-        dialog = window._note_dialog
-        dialog.text.setPlainText("Иван, правый панам" + (", " + description if description else ""))
-        dialog.parse()
-        assert dialog.athlete.text() == "Иван"
-        assert dialog.trick.text() == "Pan Am"
-        assert dialog.direction.currentData() == "right"
-        assert dialog.description.toPlainText() == description
-        dialog.trick.clear()
-        dialog.save()
-        assert not dialog.saving and "Укажите трюк" in dialog.status.text()
-        dialog.trick.setText("Pan Am")
-        dialog.save()
-        pump(qapp, window, lambda: window._note_dialog is None)
-        pump(qapp, window, lambda: "Pan Am" in review.cuts.item(0).text())
-        review.action_buttons["undo"].click()
-        pump(qapp, window, lambda: not review.pending and not review.project["cuts"][0]["clip"]["note"]["edited_text"])
+        from note_panel_helpers import open_panel, save_panel
+        panel = open_panel(qapp, window, review)
+        text = "Иван, правый панам" + (", " + description if description else "")
+        panel.text.setPlainText(text)
+        panel.parse()
+        assert panel.athlete.text() == "Иван"
+        assert panel.trick.text() == "Pan Am"
+        assert panel.direction_buttons["right"].isChecked()
+        assert panel.description.toPlainText() == description
+        # A required trick no longer blocks saving: the draft is kept, the card stays unfilled.
+        panel.trick.clear()
+        save_panel(qapp, window, panel)
+        assert panel.unfilled.isVisible() and "трюк" in panel.unfilled.text()
+        pump(qapp, window, lambda: review.cuts.item(0).data(CARD_ROLE)[3])
+        panel.trick.setText("Pan Am")
+        save_panel(qapp, window, panel)
+        pump(qapp, window, lambda: "Pan Am" in review.cuts.item(0).text() and not review.cuts.item(0).data(CARD_ROLE)[3])
+        review.action_buttons["undo"].click()  # back to the saved draft without the trick
+        pump(qapp, window, lambda: not review.pending and review.project["cuts"][0]["clip"]["note"]["edited_text"] == text)
         assert review.cuts.count() == 1 and "Pan Am" not in review.cuts.item(0).text()
+        pump(qapp, window, lambda: panel.trick.text() == "")
+        panel.close_panel()
         review.action_buttons["delete"].click()
         pump(qapp, window, lambda: not review.pending and review.cuts.count() == 0)
         review.action_buttons["undo"].click()
