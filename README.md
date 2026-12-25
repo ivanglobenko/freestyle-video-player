@@ -2,20 +2,28 @@
 
 Приложение для разбора тренировок по фристайл-каякингу на своём компьютере: просмотр одной или двух камер, отбор фрагментов, голосовые и текстовые заметки, автопропуск пустых участков и выгрузка клипов. Работает без облака. Интерфейс на русском, английском и испанском.
 
-## Скачать 0.9.23
+## Скачать 0.9.24
 
 | Платформа | Обычный установщик | Полный, без интернета |
 |---|---|---|
-| Windows 10/11 x64 | [setup.exe](https://github.com/ivanglobenko/freestyle-video-player/releases/download/v0.9.23/FreestyleVideoPlayer-0.9.23-windows-x64-setup.exe) | [offline-setup.exe](https://github.com/ivanglobenko/freestyle-video-player/releases/download/v0.9.23/FreestyleVideoPlayer-0.9.23-windows-x64-offline-setup.exe) |
-| macOS Apple Silicon (M1 и новее) | [.dmg](https://github.com/ivanglobenko/freestyle-video-player/releases/download/v0.9.23/FreestyleVideoPlayer-0.9.23-macos-arm64.dmg) | [offline.dmg](https://github.com/ivanglobenko/freestyle-video-player/releases/download/v0.9.23/FreestyleVideoPlayer-0.9.23-macos-arm64-offline.dmg) |
-| Linux x64, Ubuntu 24.04+ | [.deb](https://github.com/ivanglobenko/freestyle-video-player/releases/download/v0.9.23/freestyle-video-player_0.9.23_amd64.deb) | [offline .deb](https://github.com/ivanglobenko/freestyle-video-player/releases/download/v0.9.23/freestyle-video-player-offline_0.9.23_amd64.deb) |
-| Linux x64, архив | [.tar.gz](https://github.com/ivanglobenko/freestyle-video-player/releases/download/v0.9.23/FreestyleVideoPlayer-0.9.23-linux-x86_64.tar.gz) | [offline .tar.gz](https://github.com/ivanglobenko/freestyle-video-player/releases/download/v0.9.23/FreestyleVideoPlayer-0.9.23-linux-x86_64-offline.tar.gz) |
+| Windows 10/11 x64 | [setup.exe](https://github.com/ivanglobenko/freestyle-video-player/releases/download/v0.9.24/FreestyleVideoPlayer-0.9.24-windows-x64-setup.exe) | [offline-setup.exe](https://github.com/ivanglobenko/freestyle-video-player/releases/download/v0.9.24/FreestyleVideoPlayer-0.9.24-windows-x64-offline-setup.exe) |
+| macOS Apple Silicon (M1 и новее) | [.dmg](https://github.com/ivanglobenko/freestyle-video-player/releases/download/v0.9.24/FreestyleVideoPlayer-0.9.24-macos-arm64.dmg) | [offline.dmg](https://github.com/ivanglobenko/freestyle-video-player/releases/download/v0.9.24/FreestyleVideoPlayer-0.9.24-macos-arm64-offline.dmg) |
+| Linux x64, Ubuntu 24.04+ | [.deb](https://github.com/ivanglobenko/freestyle-video-player/releases/download/v0.9.24/freestyle-video-player_0.9.24_amd64.deb) | [offline .deb](https://github.com/ivanglobenko/freestyle-video-player/releases/download/v0.9.24/freestyle-video-player-offline_0.9.24_amd64.deb) |
+| Linux x64, архив | [.tar.gz](https://github.com/ivanglobenko/freestyle-video-player/releases/download/v0.9.24/FreestyleVideoPlayer-0.9.24-linux-x86_64.tar.gz) | [offline .tar.gz](https://github.com/ivanglobenko/freestyle-video-player/releases/download/v0.9.24/FreestyleVideoPlayer-0.9.24-linux-x86_64-offline.tar.gz) |
 
 **Обычный** установщик меньше: модели распознавания речи и анализа видео скачиваются из приложения (**Настройки → Модели…**), когда понадобятся. **Полный** уже содержит их и работает без интернета. Все версии, контрольные суммы `SHA256SUMS.txt` и исходники — на странице [Releases](https://github.com/ivanglobenko/freestyle-video-player/releases).
 
-Установка: в Windows запустите `setup.exe`. В macOS откройте `.dmg` и перетащите приложение в «Программы». В Linux выполните `sudo apt install ./freestyle-video-player_0.9.23_amd64.deb` или распакуйте архив и запустите `FreestyleVideoPlayer/FreestyleVideoPlayer`. Сборки не подписаны, поэтому Windows SmartScreen и macOS Gatekeeper при первом запуске попросят подтвердить открытие. Библиотека, заметки и настройки хранятся отдельно от программы и сохраняются при обновлении и удалении.
+Установка: в Windows запустите `setup.exe`. В macOS откройте `.dmg` и перетащите приложение в «Программы». В Linux выполните `sudo apt install ./freestyle-video-player_0.9.24_amd64.deb` или распакуйте архив и запустите `FreestyleVideoPlayer/FreestyleVideoPlayer`. Сборки не подписаны, поэтому Windows SmartScreen и macOS Gatekeeper при первом запуске попросят подтвердить открытие. Библиотека, заметки и настройки хранятся отдельно от программы и сохраняются при обновлении и удалении.
 
-## Что нового в 0.9.23
+## Что нового в 0.9.24
+
+- Трюк в заметке и папка выгрузки называются на языке заметок: при русском — «Бэк Пан Ам», при английском — «Back Pan Am». Русские названия взяты из правил фристайла на каяке 2020 года, добавлены три заходных элемента. Распознаётся любое написание.
+- В поле «Каякер» подсказываются имена: сначала уже встречавшиеся в заметках, затем популярные имена языка заметок. Подсказки для распознавания голоса теперь умещаются в лимит Whisper.
+- Проверка сохранённого клипа идёт по пакетам файла, без повторного декодирования: на 20-секундном клипе 1080/50 — 0,17 с вместо 10,7 с.
+- Если в окне частей заменить все файлы записи другими, создаётся новая сессия: фрагменты старой записи больше не переходят к новым видео.
+- Порог уверенности анализа по умолчанию — 0,4 вместо 0,25 (у уже разобранных записей остаётся сохранённый).
+
+### 0.9.20–0.9.23
 
 - Установщики выкладываются в [Releases](https://github.com/ivanglobenko/freestyle-video-player/releases) отдельными файлами: можно скачать только нужный, без архива всех сборок.
 - Сборка для Mac на Intel больше не выпускается.
