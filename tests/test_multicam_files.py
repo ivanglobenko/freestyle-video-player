@@ -212,3 +212,42 @@ def test_ts_with_missing_stream_duration_uses_container_duration_without_full_de
     info = probe_recording(path)
     assert info["duration"] == [6, 1]
     assert not decoded, "Reading a declared TS duration must not decode the recording"
+
+
+@pytest.mark.qt
+def test_replacing_every_camera_file_starts_a_new_session(qapp, authored_media, tmp_path, monkeypatch):
+    from PySide6.QtWidgets import QFileDialog
+
+    old, new, more = (tmp_path / name for name in ("Старая.mp4", "Новая.mp4", "Старая часть 2.mp4"))
+    for path in (old, new, more):
+        shutil.copyfile(authored_media / "cfr60_bframes.mp4", path)
+    choices = iter([([str(old)], ""), ([str(new)], ""), ([str(more)], "")])
+    monkeypatch.setattr(QFileDialog, "getOpenFileNames", lambda *args, **kwargs: next(choices))
+
+    def edit(project, change):
+        dialog = CameraFilesDialog(project)
+        saved = []
+        dialog.save_requested.connect(saved.append)
+        try:
+            change(dialog)
+            wait_dialog(qapp, dialog)
+            dialog.save()
+            assert len(saved) == 1, dialog.status.text()
+            return saved[0]
+        finally:
+            dialog.reject()
+
+    first = edit(None, lambda dialog: dialog.add_files(0))
+    session = {**first, "id": "old-session", "name": "Моя тренировка", "position": [5, 1]}
+
+    def replace(dialog):
+        dialog.lists[0].selectAll()
+        dialog.remove_files(0)
+        dialog.add_files(0)
+    replaced = edit(session, replace)
+    assert "id" not in replaced and "position" not in replaced
+    assert [part["path"] for part in replaced["tracks"][0]["parts"]] == [str(new)]
+    assert replaced["name"] == new.name  # the old session's name stays with it
+
+    extended = edit(session, lambda dialog: dialog.add_files(0))
+    assert extended["id"] == "old-session" and len(extended["tracks"][0]["parts"]) == 2
