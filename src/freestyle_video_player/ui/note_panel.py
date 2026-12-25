@@ -177,6 +177,12 @@ class NotePanel(QFrame):
         self.completer.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
         self.completer.setFilterMode(Qt.MatchFlag.MatchContains)
         self.trick.setCompleter(self.completer)
+        # Athletes of this library first, then popular names of the notes' language.
+        self.athlete_completer = QCompleter(self)
+        self.athlete_completer.setModel(QStringListModel([], self.athlete_completer))
+        self.athlete_completer.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
+        self.athlete_completer.setFilterMode(Qt.MatchFlag.MatchStartsWith)
+        self.athlete.setCompleter(self.athlete_completer)
         self.trick_label = self.section(tr("Трюк"))
         for widget in (self.section(tr("Каякер")), self.athlete, self.athlete_chips, self.trick_label, self.trick,
                        self.trick_chips):
@@ -500,6 +506,7 @@ class NotePanel(QFrame):
     def apply_suggestions(self, values):
         self.suggestions = values
         self.completer.model().setStringList(list(values.get("dictionary", [])))
+        self.athlete_completer.model().setStringList(self.athlete_names(values.get("athletes", [])))
         for flow, items, callback in ((self.athlete_flow, values.get("athletes", []), self.choose_athlete),
                                       (self.trick_flow, values.get("tricks", []), self.choose_trick)):
             while flow.count():
@@ -516,6 +523,15 @@ class NotePanel(QFrame):
         self.athlete_chips.setVisible(bool(values.get("athletes")))
         self.trick_chips.setVisible(bool(values.get("tricks")))
         self.refresh_chips()
+
+    def athlete_names(self, athletes):
+        from freestyle_video_player.domain.notes import popular_names, trick_language
+        names, seen = [], set()
+        for name in [*athletes, *popular_names(trick_language(self.voice.note_settings))]:
+            if name.casefold() not in seen:
+                seen.add(name.casefold())
+                names.append(name)
+        return names
 
     def refresh_chips(self):
         for flow, field in ((self.athlete_flow, self.athlete), (self.trick_flow, self.trick)):

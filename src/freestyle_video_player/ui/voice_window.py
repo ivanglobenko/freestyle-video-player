@@ -289,7 +289,8 @@ class VoiceWindowMixin:
         if self.voice.busy:
             self.voice_label.setText(tr("Сначала завершите голосовую запись"))
             return
-        dialog = DictionaryDialog(self.voice.dictionary, self)
+        from freestyle_video_player.domain.notes import trick_language
+        dialog = DictionaryDialog(self.voice.dictionary, self, trick_language(self.voice.note_settings))
         self._dictionary_dialog = dialog
         dialog.save_requested.connect(lambda value: setattr(dialog, "request", self.voice._submit("dictionary_import", "save_dictionary", value)))
         dialog.finished.connect(lambda result: setattr(self, "_dictionary_dialog", None))

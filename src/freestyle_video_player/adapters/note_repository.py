@@ -12,8 +12,9 @@ import shutil
 from uuid import uuid4
 
 from freestyle_video_player.adapters.audio import spool_to_wav
-from freestyle_video_player.domain.notes import (PARSER_VERSION, apply_note_defaults, note_settings,
-                                                parse_note, validate_dictionary, validate_required_fields)
+from freestyle_video_player.domain.notes import (PARSER_VERSION, apply_note_defaults, note_settings, parse_note,
+                                                recognition_hints, trick_language, trick_name, validate_dictionary,
+                                                validate_required_fields)
 
 
 def now():
@@ -59,7 +60,18 @@ class NoteRepository:
 
     def dictionary(self):
         seed = json.loads(files("freestyle_video_player").joinpath("data/tricks.json").read_text(encoding="utf-8"))
-        return validate_dictionary(self._setting("trick_dictionary", seed))
+        value = self._setting("trick_dictionary", seed)
+        if value is not seed and value.get("dictionary_id") == seed["dictionary_id"]:
+            # A dictionary the user saved keeps its entries; it only gains the names
+            # in other languages added to the built-in one since (not stored).
+            known = {entry["id"]: entry.get("names", {}) for entry in seed["entries"]}
+            value = {**value, "entries": [{**entry, "names": {**known.get(entry["id"], {}), **entry.get("names", {})}}
+                                          if known.get(entry["id"]) else entry for entry in value["entries"]]}
+            try:
+                return validate_dictionary(value)
+            except ValueError:
+                return validate_dictionary(self._setting("trick_dictionary", seed))  # a user alias clashes: as saved
+        return validate_dictionary(value)
 
     def import_dictionary(self, path):
         path = Path(path)
@@ -127,7 +139,8 @@ class NoteRepository:
                 if value and not (counts is athletes and value.casefold() == default):
                     counts[value] = counts.get(value, 0) + 1
         ranked = lambda counts: [name for name, _ in sorted(counts.items(), key=lambda item: -item[1])]
-        names = [entry["name"] for entry in self.dictionary()["entries"]]
+        language = trick_language(self.note_settings())
+        names = [trick_name(entry, language) for entry in self.dictionary()["entries"]]
         frequent = ranked(tricks)
         frequent += [name for name in names if name.casefold() not in {value.casefold() for value in frequent}]
         return {"athletes": ranked(athletes)[:limit], "tricks": frequent[:limit], "dictionary": names}
@@ -261,7 +274,9 @@ class NoteRepository:
             self.connection.execute("UPDATE notes SET stt_state='running',active_job=? WHERE id=?", (job, note_id))
         return {"id": job, "note_id": note_id, "audio_file": note["audio_file"], "audio_sha256": note["audio_sha256"],
                 "model_path": model_path, "language": config["language"],
-                "hotwords": ", ".join(entry["name"] for entry in config["dictionary"]["entries"])[:1500]}
+                # In priority order; the speech worker keeps as many as fit Whisper's prompt.
+                "hotwords": ", ".join(recognition_hints(config["dictionary"], self.note_suggestions()["athletes"],
+                                                        trick_language(config["note_settings"])))[:6000]}
 
     def finish_stt(self, job_id, result=None, error=None):
         job = self.connection.execute("SELECT * FROM stt_jobs WHERE id=?", (job_id,)).fetchone()
@@ -279,7 +294,7 @@ class NoteRepository:
                 if result:
                     text = result["text"][:20000]
                     config = json.loads(job["config_json"])
-                    fields = parse_note(text, config["dictionary"], config.get("note_settings"))
+                    fields = parse_note(text, config["dictionary"], config.get("note_settings"), result.get("language"))
                     self.connection.execute("UPDATE notes SET transcript_raw=?,candidate_json=? WHERE id=?", (text, pack(result), note["id"]))
                     if note["revision"] == job["input_revision"] and not note["user_edited"]:
                         self.connection.execute("UPDATE notes SET revision=revision+1,edited_text=?,fields_json=? WHERE id=?",

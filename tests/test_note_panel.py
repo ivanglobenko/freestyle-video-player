@@ -184,7 +184,9 @@ def test_chips_come_from_saved_notes_and_dictionary(qapp, camera_window, authore
     athletes = [panel.athlete_flow.itemAt(i).widget().text() for i in range(panel.athlete_flow.count())]
     tricks = [panel.trick_flow.itemAt(i).widget().text() for i in range(panel.trick_flow.count())]
     assert athletes[0] == "Макс" and tricks[0] == "Roundhouse" and len(tricks) > 1
-    assert "Pan Am" in panel.completer.model().stringList()
+    assert "Пан Ам" in panel.completer.model().stringList()
+    athletes = panel.athlete_completer.model().stringList()
+    assert athletes[0] == "Макс" and "Маша" in athletes  # library athletes, then popular names
     next(panel.trick_flow.itemAt(i).widget() for i in range(panel.trick_flow.count())
          if panel.trick_flow.itemAt(i).widget().text() == "Roundhouse").click()
     assert panel.trick.text() == "Roundhouse" and panel.dirty

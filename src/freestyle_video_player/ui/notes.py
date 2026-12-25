@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, 
 
 from freestyle_video_player.domain.clips import rational
 from freestyle_video_player.domain.multicam import clock_text, parse_clock
-from freestyle_video_player.domain.notes import apply_note_defaults, note_settings, parse_note, validate_required_fields
+from freestyle_video_player.domain.notes import apply_note_defaults, note_settings, parse_note, trick_name, validate_required_fields
 
 from freestyle_video_player.ui.localized_widgets import QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QLabel, QLineEdit, QPlainTextEdit, QPushButton
 
@@ -385,9 +385,10 @@ class NoteDialog(QDialog):
 class DictionaryDialog(QDialog):
     save_requested = Signal(object)
 
-    def __init__(self, value, parent=None):
+    def __init__(self, value, parent=None, language="en"):
         super().__init__(parent)
         self.value = copy.deepcopy(value)
+        self.language = language  # the notes' language: its name of each trick is shown and edited
         self.request = None
         self.saving = False
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
@@ -401,7 +402,7 @@ class DictionaryDialog(QDialog):
         self.table = QTableWidget(len(value["entries"]), 2)
         self.table.setHorizontalHeaderLabels([tr("Трюк"), tr("Варианты через запятую")])
         for index, entry in enumerate(value["entries"]):
-            self.table.setItem(index, 0, QTableWidgetItem(entry["name"]))
+            self.table.setItem(index, 0, QTableWidgetItem(trick_name(entry, language)))
             self.table.setItem(index, 1, QTableWidgetItem(", ".join(entry["aliases"])))
         self.table.setColumnWidth(0, 240)
         self.table.horizontalHeader().setStretchLastSection(True)
@@ -425,7 +426,11 @@ class DictionaryDialog(QDialog):
             if not name or not name.text().strip():
                 continue
             entry = dict(self.value["entries"][index]) if index < len(self.value["entries"]) else {"id": "custom-" + uuid4().hex}
-            entry.update(name=name.text().strip(), aliases=[x.strip() for x in (aliases.text() if aliases else "").split(",") if x.strip()])
+            entry["aliases"] = [x.strip() for x in (aliases.text() if aliases else "").split(",") if x.strip()]
+            if self.language in entry.get("names", {}):
+                entry["names"] = {**entry["names"], self.language: name.text().strip()}
+            else:
+                entry["name"] = name.text().strip()
             entries.append(entry)
         self.value["entries"] = entries
         self.saving = True
