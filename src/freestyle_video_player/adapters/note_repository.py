@@ -12,8 +12,8 @@ import shutil
 from uuid import uuid4
 
 from freestyle_video_player.adapters.audio import spool_to_wav
-from freestyle_video_player.domain.notes import (PARSER_VERSION, apply_note_defaults, note_settings, parse_note,
-                                                recognition_hints, trick_language, trick_name, validate_dictionary,
+from freestyle_video_player.domain.notes import (PARSER_VERSION, apply_note_defaults, athlete_names, edit_athlete_names,
+                                                note_settings, parse_note, popular_names, recognition_hints, trick_language, trick_name, validate_dictionary,
                                                 validate_required_fields)
 
 
@@ -125,8 +125,26 @@ class NoteRepository:
             raise ValueError(tr("Некорректный путь записи"))
         return expected
 
-    def note_suggestions(self, limit=12):
-        """Frequent athletes and tricks of this library's saved notes, then dictionary tricks."""
+    def athlete_names(self):
+        """The name list for its editor: the user's own changes, the library's
+        athletes and the popular names of the notes' language."""
+        return {**athlete_names(self._setting("athlete_names", {})), "library": self._frequent_athletes(),
+                "popular": popular_names(trick_language(self.note_settings()))}
+
+    def save_athlete_names(self, value):
+        clean = athlete_names(value)
+        with self.transaction():
+            self._set("athlete_names", clean)
+        return self.note_suggestions()
+
+    def edit_athlete_names(self, add=(), remove=()):
+        """Add or take out names (chips, the after-clip card); the new suggestions are returned."""
+        return self.save_athlete_names(edit_athlete_names(self._setting("athlete_names", {}), add, remove))
+
+    def _frequent_athletes(self):
+        return self._frequent_fields()[0]
+
+    def _frequent_fields(self):
         athletes, tricks = {}, {}
         default = self.note_settings()["default_athlete"].casefold()
         rows = self.connection.execute(
@@ -139,11 +157,29 @@ class NoteRepository:
                 if value and not (counts is athletes and value.casefold() == default):
                     counts[value] = counts.get(value, 0) + 1
         ranked = lambda counts: [name for name, _ in sorted(counts.items(), key=lambda item: -item[1])]
+        return ranked(athletes), ranked(tricks)
+
+    def note_suggestions(self, limit=12):
+        """Names added by hand and frequent athletes, frequent tricks then dictionary tricks;
+        ``names`` (for typing) adds the popular names. Names taken out of the list are left out."""
+        frequent_athletes, frequent = self._frequent_fields()
+        own = athlete_names(self._setting("athlete_names", {}))
+        hidden = {name.casefold() for name in own["removed"]}
         language = trick_language(self.note_settings())
+        athletes, seen = [], set(hidden)
+        for name in [*own["added"], *[name for name in frequent_athletes if name.casefold() not in hidden][:limit]]:
+            if name.casefold() not in seen:
+                seen.add(name.casefold())
+                athletes.append(name)
+        typing = list(athletes)
+        for name in popular_names(language):
+            if name.casefold() not in seen:
+                seen.add(name.casefold())
+                typing.append(name)
         names = [trick_name(entry, language) for entry in self.dictionary()["entries"]]
-        frequent = ranked(tricks)
         frequent += [name for name in names if name.casefold() not in {value.casefold() for value in frequent}]
-        return {"athletes": ranked(athletes)[:limit], "tricks": frequent[:limit], "dictionary": names}
+        return {"athletes": athletes, "tricks": frequent[:limit], "dictionary": names, "names": typing,
+                "removed": own["removed"]}
 
     def note_for_clip(self, clip_id):
         row = self.connection.execute("SELECT id FROM notes WHERE clip_id=? ORDER BY created_at DESC LIMIT 1", (clip_id,)).fetchone()
@@ -266,6 +302,7 @@ class NoteRepository:
         if clip["deleted_at"] or not note["audio_path"]:
             raise ValueError(tr("Нет доступного аудио для распознавания"))
         job = uuid4().hex
+        suggestions = self.note_suggestions()
         config = {"language": self.note_settings()["language"], "dictionary": self.dictionary(), "parser_version": PARSER_VERSION,
                   "note_settings": self.note_settings()}
         with self.transaction():
@@ -275,8 +312,9 @@ class NoteRepository:
         return {"id": job, "note_id": note_id, "audio_file": note["audio_file"], "audio_sha256": note["audio_sha256"],
                 "model_path": model_path, "language": config["language"],
                 # In priority order; the speech worker keeps as many as fit Whisper's prompt.
-                "hotwords": ", ".join(recognition_hints(config["dictionary"], self.note_suggestions()["athletes"],
-                                                        trick_language(config["note_settings"])))[:6000]}
+                "hotwords": ", ".join(recognition_hints(config["dictionary"], suggestions["athletes"],
+                                                        trick_language(config["note_settings"]),
+                                                        suggestions["removed"]))[:6000]}
 
     def finish_stt(self, job_id, result=None, error=None):
         job = self.connection.execute("SELECT * FROM stt_jobs WHERE id=?", (job_id,)).fetchone()

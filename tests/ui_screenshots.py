@@ -92,6 +92,10 @@ def two_camera_session(qapp, fixture, authored_media, tmp_path):
         if value:
             fill_note(qapp, owner, window, row, athlete=value[0], trick=value[1])
     window.note_panel.close_panel()
+    # Where the camera analysis saw a kayaker: the thin line under the scale.
+    window.analysis.runs[0] = [{"intervals": [[1., 3.5], [6., 9.], [12.5, 14.]], "unknown_intervals": [], "start": 0.,
+                                "covered_until": 30., "state": "complete"}] + window.analysis.runs[0][1:]
+    window.update_presence()
     window.seek(2.6)
     settle(window.controller, players[1:])
     return owner, window, players

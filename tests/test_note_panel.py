@@ -190,6 +190,39 @@ def test_chips_come_from_saved_notes_and_dictionary(qapp, camera_window, authore
     next(panel.trick_flow.itemAt(i).widget() for i in range(panel.trick_flow.count())
          if panel.trick_flow.itemAt(i).widget().text() == "Roundhouse").click()
     assert panel.trick.text() == "Roundhouse" and panel.dirty
+    # The fragment card: the kayaker above, the trick below.
+    assert window.cuts.item(0).data(CARD_ROLE)[1:3] == ("Макс", "Roundhouse")
+
+
+@pytest.mark.qt
+def test_names_are_added_and_taken_out_from_the_chips_and_the_name_list(qapp, camera_window, authored_media, tmp_path,
+                                                                        monkeypatch):
+    owner, window, players = with_cuts(qapp, camera_window, authored_media, tmp_path, count=1)
+    panel = open_panel(qapp, owner, window, 0)
+    chips = lambda: [panel.athlete_flow.itemAt(i).widget().text() for i in range(panel.athlete_flow.count())]
+    pump(qapp, owner, lambda: chips() == ["+"])
+    monkeypatch.setattr(type(panel), "ask_name", lambda self, parent=None: "Тимоха")
+    panel.athlete_flow.itemAt(0).widget().click()
+    assert panel.athlete.text() == "Тимоха"
+    pump(qapp, owner, lambda: chips() == ["Тимоха", "+"])
+    assert panel.athlete_completer.model().stringList()[0] == "Тимоха"
+    chip = panel.athlete_flow.itemAt(0).widget()
+    assert chip.contextMenuPolicy() == Qt.ContextMenuPolicy.CustomContextMenu
+    panel.remove_name("Тимоха")
+    pump(qapp, owner, lambda: chips() == ["+"])
+    # The name list: unticked names leave the suggestions and the speech hints.
+    dialog = owner.edit_names(window)
+    pump(qapp, owner, lambda: dialog.list.count() > 0)
+    rows = {dialog.list.item(row).text(): dialog.list.item(row) for row in range(dialog.list.count())}
+    assert rows["Тимоха"].checkState() == Qt.CheckState.Unchecked and rows["Маша"].checkState() == Qt.CheckState.Checked
+    rows["Маша"].setCheckState(Qt.CheckState.Unchecked)
+    dialog.new_name.setText("Пётр Петров")
+    dialog.add()
+    dialog.save()
+    pump(qapp, owner, lambda: owner._names_dialog is None)
+    pump(qapp, owner, lambda: chips() == ["Пётр Петров", "+"])
+    names = panel.athlete_completer.model().stringList()
+    assert "Маша" not in names and "Тимоха" not in names and "Саша" in names
 
 
 def test_e_is_a_new_action_that_yields_to_a_saved_key(tmp_path):

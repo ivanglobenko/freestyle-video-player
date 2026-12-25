@@ -228,3 +228,31 @@ def test_dual_activity_seek_moves_both_cameras_and_stops_while_marking(qapp, cam
     assert window.controller.speed == 8.
     window.mark_in()
     assert window.controller.speed == window.speed.currentData() == 1.
+
+
+def test_presence_on_the_scale_merges_cameras_and_stops_at_checked_time():
+    from freestyle_video_player.domain.multicam import presence_spans
+    value = project()  # camera 2 starts 1 s later
+    runs = [[run([[.5, 1.]]), run([[2.5, 5.]], covered=2.8)], [run([[0., .8]]), None]]
+    assert presence_spans(value, runs, [0, 1]) == [(.5, 1.8), (5.5, 5.8)]
+    assert presence_spans(value, runs, [1]) == [(1., 1.8)]
+    assert presence_spans(value, runs, []) == []
+
+
+@pytest.mark.qt
+def test_scale_highlights_where_the_analysis_saw_a_kayaker(qapp, camera_window, authored_media, tmp_path):
+    owner, window, players = camera_window
+    window.auto_voice.setChecked(False)
+    window.save_project(real_project(authored_media, tmp_path))
+    pump(qapp, owner, lambda: window.project is not None and not window.pending and not window.analysis.busy)
+    window.update_presence()
+    assert window.slider.presence == []
+    window.analysis.runs[0][0] = run([[.25, .5]], covered=1.)
+    window.update_presence()
+    assert window.slider.presence == [(250, 500)]
+    window.fullscreen_bar.sync()
+    assert window.fullscreen_bar.slider.presence == [(250, 500)]
+    window.slider.grab()  # paints the line without errors
+    window.analysis.invalid.add(0)  # the source changed: its old results are not shown
+    window.update_presence()
+    assert window.slider.presence == []

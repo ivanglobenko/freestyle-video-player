@@ -77,7 +77,7 @@ class VoiceWindowMixin:
         self.voice = VoiceCoordinator(self.clip_feature, capture_factory) if enabled else None
         self._voice_epoch = 0
         self._voice_pending = {}
-        self._note_dialog = self._dictionary_dialog = None
+        self._note_dialog = self._dictionary_dialog = self._names_dialog = None
         self._note_open_requests = {}
         self._last_note_request = None
         self._note_settings_dialog = None
@@ -133,6 +133,7 @@ class VoiceWindowMixin:
         self.device_refresh.clicked.connect(self.request_microphones)
         rows.insertWidget(2, self.device_refresh)
         menu.addAction(tr("Словарь трюков…"), self.edit_dictionary)
+        menu.addAction(tr("Имена каякеров…"), self.edit_names)
         menu.addAction(tr("Импорт словаря…"), lambda: self.dictionary_file(False))
         menu.addAction(tr("Экспорт словаря…"), lambda: self.dictionary_file(True))
         self.refresh_voice_controls()
@@ -296,6 +297,30 @@ class VoiceWindowMixin:
         dialog.finished.connect(lambda result: setattr(self, "_dictionary_dialog", None))
         dialog.open()
 
+    def edit_names(self, parent=None):
+        """The kayaker names offered while typing, on the cards and to speech recognition."""
+        from freestyle_video_player.ui.notes import NamesDialog
+        if self._names_dialog:
+            self._names_dialog.raise_()
+            return self._names_dialog
+        dialog = self._names_dialog = NamesDialog(parent or getattr(self, "_multicam_window", None) or self)
+
+        def save(value):
+            try:
+                dialog.request = self.voice.save_names(value)
+            except (RuntimeError, ValueError) as error:
+                dialog.saving = False
+                dialog.buttons.setEnabled(True)
+                dialog.status.setText(str(error))
+        dialog.save_requested.connect(save)
+        dialog.finished.connect(lambda result: setattr(self, "_names_dialog", None))
+        try:
+            dialog.request = self.voice.names()
+        except (RuntimeError, ValueError) as error:
+            dialog.status.setText(str(error))
+        dialog.open()
+        return dialog
+
     def edit_note_settings(self):
         if not self.clip_feature.ready or self._clip_closing:
             return
@@ -343,6 +368,8 @@ class VoiceWindowMixin:
                 self._note_dialog.consume(event)
             if self._note_settings_dialog:
                 self._note_settings_dialog.consume(event)
+            if self._names_dialog:
+                self._names_dialog.consume(event)
             if self._dictionary_dialog and event.get("request_id") == self._dictionary_dialog.request:
                 if kind == "dictionary_saved":
                     self._dictionary_dialog.saving = False

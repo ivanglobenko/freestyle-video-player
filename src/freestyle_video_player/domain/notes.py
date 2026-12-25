@@ -43,11 +43,54 @@ def popular_names(language):
     return list(data["names"].get(language, []))
 
 
-def recognition_hints(dictionary, athletes, language):
+def clean_name(value):
+    return " ".join(str(value).split())
+
+
+def athlete_names(value=None):
+    """The user's own name list: names added by hand and names taken out of the
+    suggestions (library, popular names) and of the recognition hints."""
+    value = value if isinstance(value, dict) else {}
+    result = {}
+    for key in ("added", "removed"):
+        names, seen = [], set()
+        items = value.get(key) if isinstance(value.get(key), list) else []
+        for name in items:
+            name = clean_name(name)
+            if not name:
+                continue
+            if len(name) > 80:
+                raise ValueError(tr("Имя длиннее 80 символов"))
+            if name.casefold() not in seen:
+                seen.add(name.casefold())
+                names.append(name)
+        if len(names) > 2000:
+            raise ValueError(tr("Слишком много имён"))
+        result[key] = names
+    added = {name.casefold() for name in result["added"]}
+    result["removed"] = [name for name in result["removed"] if name.casefold() not in added]
+    return result
+
+
+def edit_athlete_names(value, add=(), remove=()):
+    """``value`` with ``add`` put back in the list and ``remove`` taken out of it."""
+    value = athlete_names(value)
+    add = [clean_name(name) for name in add if clean_name(name)]
+    remove = [clean_name(name) for name in remove if clean_name(name)]
+    gone = {name.casefold() for name in remove}
+    back = {name.casefold() for name in add}
+    return athlete_names({"added": [name for name in value["added"] if name.casefold() not in gone] + add,
+                          "removed": [name for name in value["removed"] if name.casefold() not in back] + remove})
+
+
+def recognition_hints(dictionary, athletes, language, removed=()):
     """Words Whisper should expect, most useful first: this library's athletes,
-    the tricks as written in the notes' language, then popular first names."""
-    hints, seen = [], set()
-    for value in [*athletes, *(trick_name(entry, language) for entry in dictionary["entries"]), *popular_names(language)]:
+    the tricks as written in the notes' language, then popular first names
+    (except those the user took out of the list)."""
+    hints, seen = [], {clean_name(name).casefold() for name in removed}
+    tricks = [trick_name(entry, language) for entry in dictionary["entries"]]
+    seen -= {clean_name(name).casefold() for name in tricks}  # a removed name never hides a trick
+    for value in [*athletes, *tricks, *popular_names(language)]:
         value = " ".join(str(value).split())
         if value and value.casefold() not in seen:
             seen.add(value.casefold())

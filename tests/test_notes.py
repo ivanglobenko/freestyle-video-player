@@ -290,3 +290,31 @@ def test_recognition_hints_put_library_athletes_first_and_fit_the_prompt():
     assert hints.count("Иван") == 1  # a popular name already among the athletes is not repeated
     kept = fitting_hints(", ".join(hints), None, budget=20)
     assert kept.startswith("Тимоха, Иван") and len(kept.split(", ")) < len(hints)
+
+
+def test_own_name_list_adds_and_takes_out_names_everywhere(library):
+    from freestyle_video_player.domain.notes import athlete_names, edit_athlete_names, recognition_hints
+    value = edit_athlete_names({}, add=["  Тимоха ", "тимоха"], remove=["Маша"])
+    assert value == {"added": ["Тимоха"], "removed": ["Маша"]}
+    assert edit_athlete_names(value, add=["Маша"], remove=["Тимоха"]) == {"added": ["Маша"], "removed": ["Тимоха"]}
+    assert athlete_names({"added": "Иван", "removed": [""]}) == {"added": [], "removed": []}
+    with pytest.raises(ValueError):
+        athlete_names({"added": ["x" * 81]})
+    hints = recognition_hints(dictionary(), [], "ru", removed=["Маша", "Шавит"])
+    assert "Маша" not in hints and "Шавит" in hints  # a removed name never hides a trick
+
+    repository, _, _ = library
+    clip_id = clip(repository)
+    note = repository.note_for_clip(clip_id)
+    repository.edit_note(note["id"], note["revision"], "", {"athlete": "Макс", "trick": "Пан Ам"})
+    assert repository.note_suggestions()["athletes"] == ["Макс"]
+    suggestions = repository.edit_athlete_names(add=["Тимоха"], remove=["Макс", "Маша"])
+    assert suggestions["athletes"] == ["Тимоха"]
+    assert suggestions["names"][0] == "Тимоха" and "Маша" not in suggestions["names"] and "Саша" in suggestions["names"]
+    names = repository.athlete_names()
+    assert names["added"] == ["Тимоха"] and names["removed"] == ["Макс", "Маша"] and names["library"] == ["Макс"]
+    note, _ = audio(repository, clip(repository))
+    repository.finish_note(note["id"], "manual")
+    hotwords = repository.queue_stt(note["id"], "model")["hotwords"].split(", ")
+    assert hotwords[0] == "Тимоха" and "Макс" not in hotwords and "Маша" not in hotwords
+    assert repository.save_athlete_names({"added": [], "removed": []})["athletes"] == ["Макс"]
