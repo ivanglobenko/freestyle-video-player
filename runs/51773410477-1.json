@@ -4,21 +4,21 @@
   "run_id": 51773410477,
   "attempt": 1,
   "source_sha": "2a3e4717bd52748dae18802fc0c2857e123e871d",
-  "phase": "started",
-  "updated_at": "2026-12-25T10:52:08.175015+00:00",
+  "phase": "finished",
+  "updated_at": "2026-12-25T10:55:04.358206+00:00",
   "run_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/51773410477",
-  "build_conclusion": "in_progress",
+  "build_conclusion": "success",
   "job_results": {
-    "tests": null,
-    "models": null,
-    "installers": null
+    "tests": "success",
+    "models": "skipped",
+    "installers": "skipped"
   },
   "jobs": [
     {
       "id": 160055966499,
       "name": "report-start",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/51773410477/job/160055966499",
       "steps": [
         {
@@ -33,21 +33,26 @@
         },
         {
           "name": "Record workflow start for SSH access",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Post Run actions/checkout@v6",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
         }
       ]
     },
     {
       "id": 160055966733,
       "name": "tests",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/51773410477/job/160055966733",
       "steps": [
         {
@@ -67,33 +72,38 @@
         },
         {
           "name": "Install Qt runtime dependencies for offscreen tests",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Run python -m pip install '.[dev]'",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Run python -m pytest -q",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Run python -m pip check",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Post Run actions/setup-python@v7",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Post Run actions/checkout@v6",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
         }
       ]
     },
@@ -111,6 +121,51 @@
       "status": "completed",
       "conclusion": "skipped",
       "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/51773410477/job/160055968404",
+      "steps": []
+    },
+    {
+      "id": 160057106134,
+      "name": "report-finish",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/51773410477/job/160057106134",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "Record results and failed-job diagnostics for SSH access",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "pending",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "id": 160057107098,
+      "name": "installers",
+      "status": "completed",
+      "conclusion": "skipped",
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/51773410477/job/160057107098",
+      "steps": []
+    },
+    {
+      "id": 160057108522,
+      "name": "release",
+      "status": "completed",
+      "conclusion": "skipped",
+      "html_url": "https://github.com/ivanglobenko/freestyle-video-player/actions/runs/51773410477/job/160057108522",
       "steps": []
     }
   ],
