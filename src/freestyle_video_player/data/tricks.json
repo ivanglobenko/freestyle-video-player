@@ -1,386 +1,572 @@
 {
-  "schema_version": 1,
-  "dictionary_id": "icf2026-surface",
-  "revision": 1,
-  "source_url": "https://cdn.paddleworldwide.com/media/2026_icf_canoe_freestyle_rules_appendices.pdf",
-  "entries": [
-    {
-      "id": "icf2026-01",
-      "name": "Shuvit",
-      "aliases": [
-        "Shuvit",
-        "шавит",
-        "шувит"
-      ],
-      "directions": "Л/П",
-      "source_page": 4
-    },
-    {
-      "id": "icf2026-02",
-      "name": "Spin",
-      "aliases": [
-        "Spin",
-        "спин"
-      ],
-      "directions": "Л/П",
-      "source_page": 4
-    },
-    {
-      "id": "icf2026-03",
-      "name": "Roundhouse",
-      "aliases": [
-        "Roundhouse",
-        "раундхаус"
-      ],
-      "directions": "Л/П",
-      "source_page": 4
-    },
-    {
-      "id": "icf2026-04",
-      "name": "Back Roundhouse",
-      "aliases": [
-        "Back Roundhouse",
-        "бэк раундхаус"
-      ],
-      "directions": "Л/П",
-      "source_page": 4
-    },
-    {
-      "id": "icf2026-05",
-      "name": "Blunt",
-      "aliases": [
-        "Blunt",
-        "блант"
-      ],
-      "directions": "Л/П",
-      "source_page": 4
-    },
-    {
-      "id": "icf2026-06",
-      "name": "Back Blunt",
-      "aliases": [
-        "Back Blunt",
-        "бэк блант"
-      ],
-      "directions": "Л/П",
-      "source_page": 4
-    },
-    {
-      "id": "icf2026-07",
-      "name": "Pan Am",
-      "aliases": [
-        "Pan Am",
-        "панам",
-        "пан ам"
-      ],
-      "directions": "Л/П",
-      "source_page": 5
-    },
-    {
-      "id": "icf2026-08",
-      "name": "Back Pan Am",
-      "aliases": [
-        "Back Pan Am",
-        "бэк панам",
-        "бэк пан ам"
-      ],
-      "directions": "Л/П",
-      "source_page": 5
-    },
-    {
-      "id": "icf2026-09",
-      "name": "Donkey Flip",
-      "aliases": [
-        "Donkey Flip",
-        "донки флип"
-      ],
-      "directions": "Л/П",
-      "source_page": 5
-    },
-    {
-      "id": "icf2026-10",
-      "name": "Air Screw",
-      "aliases": [
-        "Air Screw",
-        "эйр скрю",
-        "аэр скрю"
-      ],
-      "directions": "Л/П",
-      "source_page": 5
-    },
-    {
-      "id": "icf2026-11",
-      "name": "Felix",
-      "aliases": [
-        "Felix",
-        "феликс"
-      ],
-      "directions": "Л/П",
-      "source_page": 5
-    },
-    {
-      "id": "icf2026-12",
-      "name": "Flip Turn",
-      "aliases": [
-        "Flip Turn",
-        "флип тёрн",
-        "флип терн"
-      ],
-      "directions": "Л/П",
-      "source_page": 5
-    },
-    {
-      "id": "icf2026-13",
-      "name": "Helix",
-      "aliases": [
-        "Helix",
-        "хеликс"
-      ],
-      "directions": "Л/П",
-      "source_page": 5
-    },
-    {
-      "id": "icf2026-14",
-      "name": "Pirouette/Orbit",
-      "aliases": [
-        "Pirouette",
-        "Orbit",
-        "пируэт",
-        "орбит"
-      ],
-      "directions": "Л/П",
-      "source_page": 5
-    },
-    {
-      "id": "icf2026-15",
-      "name": "Cartwheel",
-      "aliases": [
-        "Cartwheel",
-        "картвил"
-      ],
-      "directions": "Л/П",
-      "source_page": 5
-    },
-    {
-      "id": "icf2026-16",
-      "name": "Split-wheel",
-      "aliases": [
-        "Split-wheel",
-        "сплитвил",
-        "сплит вил"
-      ],
-      "directions": "Л/П",
-      "source_page": 5
-    },
-    {
-      "id": "icf2026-17",
-      "name": "Woo Tricky",
-      "aliases": [
-        "Woo Tricky",
-        "ву трики"
-      ],
-      "directions": "Л/П",
-      "source_page": 6
-    },
-    {
-      "id": "icf2026-18",
-      "name": "Tricky Woo",
-      "aliases": [
-        "Tricky Woo",
-        "трики ву"
-      ],
-      "directions": "Л/П",
-      "source_page": 6
-    },
-    {
-      "id": "icf2026-19",
-      "name": "Tricky-Loop",
-      "aliases": [
-        "Tricky-Loop",
-        "трики луп"
-      ],
-      "directions": "Л/П",
-      "source_page": 6
-    },
-    {
-      "id": "icf2026-20",
-      "name": "Loop",
-      "aliases": [
-        "Loop",
-        "луп",
-        "фронт луп"
-      ],
-      "directions": "вперёд",
-      "source_page": 6
-    },
-    {
-      "id": "icf2026-21",
-      "name": "Back Loop",
-      "aliases": [
-        "Back Loop",
-        "бэк луп",
-        "бэклуп"
-      ],
-      "directions": "назад",
-      "source_page": 6
-    },
-    {
-      "id": "icf2026-22",
-      "name": "Space Godzilla",
-      "aliases": [
-        "Space Godzilla",
-        "спейс годзилла"
-      ],
-      "directions": "Л/П",
-      "source_page": 6
-    },
-    {
-      "id": "icf2026-23",
-      "name": "Mc Nasty / Pistol Flip",
-      "aliases": [
-        "Mc Nasty",
-        "Pistol Flip",
-        "макнасти",
-        "мак насти",
-        "пистол флип"
-      ],
-      "directions": "Л/П",
-      "source_page": 6
-    },
-    {
-      "id": "icf2026-24",
-      "name": "Three Point Loop / Backloop-Loop",
-      "aliases": [
-        "Three Point Loop",
-        "Backloop-Loop",
-        "три поинт луп",
-        "бэклуп луп"
-      ],
-      "directions": "Л/П",
-      "source_page": 6
-    },
-    {
-      "id": "icf2026-25",
-      "name": "Lunar Orbit / Back Mc Nasty",
-      "aliases": [
-        "Lunar Orbit",
-        "Back Mc Nasty",
-        "лунар орбит",
-        "бэк макнасти"
-      ],
-      "directions": "Л/П",
-      "source_page": 7
-    },
-    {
-      "id": "icf2026-26",
-      "name": "Lunar-Loop",
-      "aliases": [
-        "Lunar-Loop",
-        "лунар луп"
-      ],
-      "directions": "Л/П",
-      "source_page": 7
-    },
-    {
-      "id": "icf2026-27",
-      "name": "Phonics Monkey",
-      "aliases": [
-        "Phonics Monkey",
-        "фоникс манки"
-      ],
-      "directions": "Л/П",
-      "source_page": 7
-    },
-    {
-      "id": "icf2026-28",
-      "name": "Trophy Move 1",
-      "aliases": [
-        "Trophy Move 1",
-        "трофи один"
-      ],
-      "directions": "Л/П либо вперёд/назад",
-      "source_page": 7
-    },
-    {
-      "id": "icf2026-29",
-      "name": "Trophy Move 2",
-      "aliases": [
-        "Trophy Move 2",
-        "трофи два"
-      ],
-      "directions": "Л/П либо вперёд/назад",
-      "source_page": 7
-    },
-    {
-      "id": "icf2026-30",
-      "name": "Trophy Move 3",
-      "aliases": [
-        "Trophy Move 3",
-        "трофи три"
-      ],
-      "directions": "Л/П либо вперёд/назад",
-      "source_page": 7
-    },
-    {
-      "id": "icf2026-31",
-      "name": "Gedi Flip",
-      "aliases": [
-        "Gedi Flip",
-        "геди флип"
-      ],
-      "directions": "Л/П",
-      "source_page": 7
-    },
-    {
-      "id": "icf2026-32",
-      "name": "Vada Flip",
-      "aliases": [
-        "Vada Flip",
-        "вада флип"
-      ],
-      "directions": "Л/П",
-      "source_page": 7
-    },
-    {
-      "id": "icf2026-33",
-      "name": "Side Kick",
-      "aliases": [
-        "Side Kick",
-        "сайд кик"
-      ],
-      "directions": "Л/П",
-      "source_page": 8
-    },
-    {
-      "id": "icf2026-34",
-      "name": "Sasquatch",
-      "aliases": [
-        "Sasquatch",
-        "сасквотч"
-      ],
-      "directions": "одно",
-      "source_page": 8
-    },
-    {
-      "id": "icf2026-35",
-      "name": "Silly Flip",
-      "aliases": [
-        "Silly Flip",
-        "сили флип",
-        "силли флип"
-      ],
-      "directions": "Л/П",
-      "source_page": 8
-    }
-  ],
-  "discipline": "surface_boat",
-  "source_edition": "2026",
-  "source_section": "Appendix 1",
-  "source_pages": [
-    4,
-    5,
-    6,
-    7,
-    8
-  ]
+ "schema_version": 1,
+ "dictionary_id": "icf2026-surface",
+ "revision": 2,
+ "source_url": "https://cdn.paddleworldwide.com/media/2026_icf_canoe_freestyle_rules_appendices.pdf",
+ "entries": [
+  {
+   "id": "icf2026-01",
+   "name": "Shuvit",
+   "aliases": [
+    "Shuvit",
+    "шавит",
+    "шувит"
+   ],
+   "directions": "Л/П",
+   "source_page": 4,
+   "names": {
+    "ru": "Шавит"
+   }
+  },
+  {
+   "id": "icf2026-02",
+   "name": "Spin",
+   "aliases": [
+    "Spin",
+    "спин"
+   ],
+   "directions": "Л/П",
+   "source_page": 4,
+   "names": {
+    "ru": "Спин"
+   }
+  },
+  {
+   "id": "icf2026-03",
+   "name": "Roundhouse",
+   "aliases": [
+    "Roundhouse",
+    "раундхаус"
+   ],
+   "directions": "Л/П",
+   "source_page": 4,
+   "names": {
+    "ru": "Раундхаус"
+   }
+  },
+  {
+   "id": "icf2026-04",
+   "name": "Back Roundhouse",
+   "aliases": [
+    "Back Roundhouse",
+    "бэк раундхаус"
+   ],
+   "directions": "Л/П",
+   "source_page": 4,
+   "names": {
+    "ru": "Бэк Раундхаус"
+   }
+  },
+  {
+   "id": "icf2026-05",
+   "name": "Blunt",
+   "aliases": [
+    "Blunt",
+    "блант"
+   ],
+   "directions": "Л/П",
+   "source_page": 4,
+   "names": {
+    "ru": "Блант"
+   }
+  },
+  {
+   "id": "icf2026-06",
+   "name": "Back Blunt",
+   "aliases": [
+    "Back Blunt",
+    "бэк блант"
+   ],
+   "directions": "Л/П",
+   "source_page": 4,
+   "names": {
+    "ru": "Бэк Блант"
+   }
+  },
+  {
+   "id": "icf2026-07",
+   "name": "Pan Am",
+   "aliases": [
+    "Pan Am",
+    "панам",
+    "пан ам"
+   ],
+   "directions": "Л/П",
+   "source_page": 5,
+   "names": {
+    "ru": "Пан Ам"
+   }
+  },
+  {
+   "id": "icf2026-08",
+   "name": "Back Pan Am",
+   "aliases": [
+    "Back Pan Am",
+    "бэк панам",
+    "бэк пан ам"
+   ],
+   "directions": "Л/П",
+   "source_page": 5,
+   "names": {
+    "ru": "Бэк Пан Ам"
+   }
+  },
+  {
+   "id": "icf2026-09",
+   "name": "Donkey Flip",
+   "aliases": [
+    "Donkey Flip",
+    "донки флип",
+    "данки флип"
+   ],
+   "directions": "Л/П",
+   "source_page": 5,
+   "names": {
+    "ru": "Данки Флип"
+   }
+  },
+  {
+   "id": "icf2026-10",
+   "name": "Air Screw",
+   "aliases": [
+    "Air Screw",
+    "эйр скрю",
+    "аэр скрю"
+   ],
+   "directions": "Л/П",
+   "source_page": 5,
+   "names": {
+    "ru": "Эйр Скрю"
+   }
+  },
+  {
+   "id": "icf2026-11",
+   "name": "Felix",
+   "aliases": [
+    "Felix",
+    "феликс"
+   ],
+   "directions": "Л/П",
+   "source_page": 5,
+   "names": {
+    "ru": "Феликс"
+   }
+  },
+  {
+   "id": "icf2026-12",
+   "name": "Flip Turn",
+   "aliases": [
+    "Flip Turn",
+    "флип тёрн",
+    "флип терн"
+   ],
+   "directions": "Л/П",
+   "source_page": 5,
+   "names": {
+    "ru": "Флип Терн"
+   }
+  },
+  {
+   "id": "icf2026-13",
+   "name": "Helix",
+   "aliases": [
+    "Helix",
+    "хеликс"
+   ],
+   "directions": "Л/П",
+   "source_page": 5,
+   "names": {
+    "ru": "Хеликс"
+   }
+  },
+  {
+   "id": "icf2026-14",
+   "name": "Pirouette/Orbit",
+   "aliases": [
+    "Pirouette",
+    "Orbit",
+    "пируэт",
+    "орбит"
+   ],
+   "directions": "Л/П",
+   "source_page": 5,
+   "names": {
+    "ru": "Пируэт"
+   }
+  },
+  {
+   "id": "icf2026-15",
+   "name": "Cartwheel",
+   "aliases": [
+    "Cartwheel",
+    "картвил"
+   ],
+   "directions": "Л/П",
+   "source_page": 5,
+   "names": {
+    "ru": "Картвил"
+   }
+  },
+  {
+   "id": "icf2026-16",
+   "name": "Split-wheel",
+   "aliases": [
+    "Split-wheel",
+    "сплитвил",
+    "сплит вил"
+   ],
+   "directions": "Л/П",
+   "source_page": 5,
+   "names": {
+    "ru": "Сплитвил"
+   }
+  },
+  {
+   "id": "icf2026-17",
+   "name": "Woo Tricky",
+   "aliases": [
+    "Woo Tricky",
+    "ву трики"
+   ],
+   "directions": "Л/П",
+   "source_page": 6,
+   "names": {
+    "ru": "Ву Трики"
+   }
+  },
+  {
+   "id": "icf2026-18",
+   "name": "Tricky Woo",
+   "aliases": [
+    "Tricky Woo",
+    "трики ву"
+   ],
+   "directions": "Л/П",
+   "source_page": 6,
+   "names": {
+    "ru": "Трики Ву"
+   }
+  },
+  {
+   "id": "icf2026-19",
+   "name": "Tricky-Loop",
+   "aliases": [
+    "Tricky-Loop",
+    "трики луп"
+   ],
+   "directions": "Л/П",
+   "source_page": 6,
+   "names": {
+    "ru": "Трики-Луп"
+   }
+  },
+  {
+   "id": "icf2026-20",
+   "name": "Loop",
+   "aliases": [
+    "Loop",
+    "луп",
+    "фронт луп"
+   ],
+   "directions": "вперёд",
+   "source_page": 6,
+   "names": {
+    "ru": "Луп"
+   }
+  },
+  {
+   "id": "icf2026-21",
+   "name": "Back Loop",
+   "aliases": [
+    "Back Loop",
+    "бэк луп",
+    "бэклуп"
+   ],
+   "directions": "назад",
+   "source_page": 6,
+   "names": {
+    "ru": "Бэк Луп"
+   }
+  },
+  {
+   "id": "icf2026-22",
+   "name": "Space Godzilla",
+   "aliases": [
+    "Space Godzilla",
+    "спейс годзилла"
+   ],
+   "directions": "Л/П",
+   "source_page": 6,
+   "names": {
+    "ru": "Спейс Годзилла"
+   }
+  },
+  {
+   "id": "icf2026-23",
+   "name": "Mc Nasty / Pistol Flip",
+   "aliases": [
+    "Mc Nasty",
+    "Pistol Flip",
+    "макнасти",
+    "мак насти",
+    "пистол флип",
+    "пистл флип"
+   ],
+   "directions": "Л/П",
+   "source_page": 6,
+   "names": {
+    "ru": "Макнасти / Пистл Флип"
+   }
+  },
+  {
+   "id": "icf2026-24",
+   "name": "Three Point Loop / Backloop-Loop",
+   "aliases": [
+    "Three Point Loop",
+    "Backloop-Loop",
+    "три поинт луп",
+    "бэклуп луп"
+   ],
+   "directions": "Л/П",
+   "source_page": 6,
+   "names": {
+    "ru": "Три Поинт Луп"
+   },
+   "ru_name_source": "transliteration"
+  },
+  {
+   "id": "icf2026-25",
+   "name": "Lunar Orbit / Back Mc Nasty",
+   "aliases": [
+    "Lunar Orbit",
+    "Back Mc Nasty",
+    "лунар орбит",
+    "бэк макнасти"
+   ],
+   "directions": "Л/П",
+   "source_page": 7,
+   "names": {
+    "ru": "Лунар Орбит / Бэк Макнасти"
+   }
+  },
+  {
+   "id": "icf2026-26",
+   "name": "Lunar-Loop",
+   "aliases": [
+    "Lunar-Loop",
+    "лунар луп"
+   ],
+   "directions": "Л/П",
+   "source_page": 7,
+   "names": {
+    "ru": "Лунар-Луп"
+   }
+  },
+  {
+   "id": "icf2026-27",
+   "name": "Phonics Monkey",
+   "aliases": [
+    "Phonics Monkey",
+    "фоникс манки"
+   ],
+   "directions": "Л/П",
+   "source_page": 7,
+   "names": {
+    "ru": "Фоникс Манки"
+   }
+  },
+  {
+   "id": "icf2026-28",
+   "name": "Trophy Move 1",
+   "aliases": [
+    "Trophy Move 1",
+    "трофи один",
+    "трофи мув один"
+   ],
+   "directions": "Л/П либо вперёд/назад",
+   "source_page": 7,
+   "names": {
+    "ru": "Трофи Мув 1"
+   }
+  },
+  {
+   "id": "icf2026-29",
+   "name": "Trophy Move 2",
+   "aliases": [
+    "Trophy Move 2",
+    "трофи два",
+    "трофи мув два"
+   ],
+   "directions": "Л/П либо вперёд/назад",
+   "source_page": 7,
+   "names": {
+    "ru": "Трофи Мув 2"
+   }
+  },
+  {
+   "id": "icf2026-30",
+   "name": "Trophy Move 3",
+   "aliases": [
+    "Trophy Move 3",
+    "трофи три",
+    "трофи мув три"
+   ],
+   "directions": "Л/П либо вперёд/назад",
+   "source_page": 7,
+   "names": {
+    "ru": "Трофи Мув 3"
+   }
+  },
+  {
+   "id": "icf2026-31",
+   "name": "Gedi Flip",
+   "aliases": [
+    "Gedi Flip",
+    "геди флип"
+   ],
+   "directions": "Л/П",
+   "source_page": 7,
+   "names": {
+    "ru": "Геди Флип"
+   },
+   "ru_name_source": "transliteration"
+  },
+  {
+   "id": "icf2026-32",
+   "name": "Vada Flip",
+   "aliases": [
+    "Vada Flip",
+    "вада флип"
+   ],
+   "directions": "Л/П",
+   "source_page": 7,
+   "names": {
+    "ru": "Вада Флип"
+   },
+   "ru_name_source": "transliteration"
+  },
+  {
+   "id": "icf2026-33",
+   "name": "Side Kick",
+   "aliases": [
+    "Side Kick",
+    "сайд кик"
+   ],
+   "directions": "Л/П",
+   "source_page": 8,
+   "names": {
+    "ru": "Сайд Кик"
+   },
+   "ru_name_source": "transliteration"
+  },
+  {
+   "id": "icf2026-34",
+   "name": "Sasquatch",
+   "aliases": [
+    "Sasquatch",
+    "сасквотч"
+   ],
+   "directions": "одно",
+   "source_page": 8,
+   "names": {
+    "ru": "Сасквотч"
+   },
+   "ru_name_source": "transliteration"
+  },
+  {
+   "id": "icf2026-35",
+   "name": "Silly Flip",
+   "aliases": [
+    "Silly Flip",
+    "сили флип",
+    "силли флип"
+   ],
+   "directions": "Л/П",
+   "source_page": 8,
+   "names": {
+    "ru": "Силли Флип"
+   },
+   "ru_name_source": "transliteration"
+  },
+  {
+   "id": "ru2020-entry-1",
+   "name": "Entry 1",
+   "names": {
+    "ru": "Заходной элемент 1-го уровня"
+   },
+   "aliases": [
+    "Entry 1",
+    "энтри 1",
+    "энтри один",
+    "заход 1",
+    "заход один",
+    "заходной 1",
+    "заходной один",
+    "заходной элемент 1"
+   ],
+   "directions": "Л/П либо вперёд/назад",
+   "source": "ru2020",
+   "source_page": 2
+  },
+  {
+   "id": "ru2020-entry-2",
+   "name": "Entry 2",
+   "names": {
+    "ru": "Заходной элемент 2-го уровня"
+   },
+   "aliases": [
+    "Entry 2",
+    "энтри 2",
+    "энтри два",
+    "заход 2",
+    "заход два",
+    "заходной 2",
+    "заходной два",
+    "заходной элемент 2"
+   ],
+   "directions": "Л/П либо вперёд/назад",
+   "source": "ru2020",
+   "source_page": 2
+  },
+  {
+   "id": "ru2020-entry-3",
+   "name": "Entry 3",
+   "names": {
+    "ru": "Заходной элемент 3-го уровня"
+   },
+   "aliases": [
+    "Entry 3",
+    "энтри 3",
+    "энтри три",
+    "заход 3",
+    "заход три",
+    "заходной 3",
+    "заходной три",
+    "заходной элемент 3"
+   ],
+   "directions": "Л/П либо вперёд/назад",
+   "source": "ru2020",
+   "source_page": 2
+  }
+ ],
+ "discipline": "surface_boat",
+ "source_edition": "2026",
+ "source_section": "Appendix 1",
+ "source_pages": [
+  4,
+  5,
+  6,
+  7,
+  8
+ ],
+ "names_sources": {
+  "ru": {
+   "url": "https://ergin.ru/wp-content/uploads/2023/03/freestyle-kayaking-rules-2020.pdf",
+   "title": "Правила фристайла на каяке, 2020 (таблица элементов)",
+   "pages": [
+    1,
+    2
+   ]
+  }
+ }
 }

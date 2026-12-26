@@ -1,5 +1,6 @@
 """Camera parts and independent matching-frame previews."""
 
+import os
 from copy import deepcopy
 from pathlib import Path
 from time import monotonic
@@ -276,6 +277,12 @@ class CameraFilesDialog(QDialog):
             value = {**self.original, "name": self.name.text(), "tracks": tracks,
                      "offset": automatic_offset(tracks) if self.auto.isChecked() else [parse_clock(self.offset.text()).numerator, parse_clock(self.offset.text()).denominator]}
             value.pop("cuts", None)
+            if self.replaces_recording(tracks):
+                # Other recordings, not more parts of this one: a new session, so
+                # this session's fragments stay with it instead of following.
+                name = self.name.text().strip()
+                value = {"name": "" if name == self.original.get("name", "") else name,
+                         "tracks": tracks, "offset": value["offset"]}
             if len(tracks) == 2 and len(self.original.get("tracks", [])) < 2:
                 value["secondary_visible"] = True  # Show the camera that was just added.
             value = validate_project(value)
@@ -283,6 +290,14 @@ class CameraFilesDialog(QDialog):
             self.accept()
         except (ValueError, OSError) as error:
             self.status.setText(str(error))
+
+    def replaces_recording(self, tracks):
+        """True when camera 1 keeps none of the session's files."""
+        old = self.original.get("tracks", [])
+        if not self.original.get("id") or not old or not tracks:
+            return False
+        before = {os.path.normcase(part["path"]) for part in old[0]["parts"]}
+        return not before & {os.path.normcase(part["path"]) for part in tracks[0]["parts"]}
 
     def done(self, result):
         self.timer.stop()

@@ -303,44 +303,53 @@ def encode_mp4(plan, resolved, output, checkpoint, progress):
 
 
 def verify_mp4(path, resolved, checkpoint, expected_audio=None, progress=lambda value: None):
+    """Check the written file against the plan from its packets, without decoding.
+
+    The encoder already decoded and checked every source frame it wrote; this
+    pass confirms the file holds exactly those frames at their times, and the
+    sound, at a small fraction of a second full decode's cost.
+    """
     expected = [(pts - resolved["pts"][0]) * Fraction(*resolved["time_base"]) for pts in resolved["pts"]]
-    decoded = []
-    with av.open(str(path)) as container:
-        stream = container.streams.video[0]
-        stream.codec_context.thread_count = 2
-        tick = stream.time_base
-        for frame in container.decode(stream):
-            checkpoint()
-            if frame.pts is None or frame.is_corrupt:
-                raise ValueError(tr("Экспорт содержит повреждённый кадр"))
-            decoded.append(frame.pts * frame.time_base)
-            if len(decoded) % 16 == 0 or len(decoded) == len(expected):
-                progress(.9 * min(1, len(decoded) / max(len(expected), 1)))
-        if len(decoded) != len(expected) or any(abs(a - b) > tick for a, b in zip(decoded, expected)):
-            raise ValueError(tr("Число или времена экспортированных кадров не совпали"))
-        wanted_duration = Fraction(*resolved["end"]) - Fraction(*resolved["start"])
-        if stream.duration is None or abs(stream.duration * tick - wanted_duration) > tick:
-            raise ValueError(tr("Конечная граница экспортированного видео не совпала"))
+    shown = []
     audio_frames = 0
     audio_start = audio_end = None
     audio_rate = None
     with av.open(str(path)) as container:
-        if container.streams.audio:
-            for frame in container.decode(audio=0):
-                checkpoint()
-                if frame.pts is None or frame.is_corrupt:
-                    raise ValueError(tr("Экспорт содержит аудио без времени или с повреждением"))
-                at = frame.pts * frame.time_base
-                audio_rate = frame.sample_rate
-                if audio_start is None:
-                    audio_start = at
-                audio_end = at + Fraction(frame.samples, frame.sample_rate)
-                audio_frames += frame.samples
-                if expected_audio and expected_audio["samples"]:
-                    progress(.9 + .1 * min(1, audio_frames / expected_audio["samples"]))
+        stream = container.streams.video[0]
+        tick = stream.time_base
+        audio = container.streams.audio[0] if container.streams.audio else None
+        for packet in container.demux(*(item for item in (stream, audio) if item is not None)):
+            checkpoint()
+            if packet.size == 0:
+                continue  # end-of-stream marker, not a frame
+            if packet.pts is None or packet.is_corrupt:
+                raise ValueError(tr("Экспорт содержит повреждённый кадр") if packet.stream is stream
+                                 else tr("Экспорт содержит аудио без времени или с повреждением"))
+            at = packet.pts * packet.time_base
+            if packet.stream is stream:
+                shown.append(at)
+                if len(shown) % 64 == 0:
+                    progress(min(1, len(shown) / max(len(expected), 1)))
+                continue
+            audio_rate = audio.codec_context.sample_rate
+            length = (packet.duration or 0) * packet.time_base
+            if length <= 0:
+                raise ValueError(tr("Экспорт содержит аудио без времени или с повреждением"))
+            audio_start = at if audio_start is None else min(audio_start, at)
+            audio_end = at + length if audio_end is None else max(audio_end, at + length)
+        shown.sort()
+        if len(shown) != len(expected) or any(abs(a - b) > tick for a, b in zip(shown, expected)):
+            raise ValueError(tr("Число или времена экспортированных кадров не совпали"))
+        wanted_duration = Fraction(*resolved["end"]) - Fraction(*resolved["start"])
+        if stream.duration is None or abs(stream.duration * tick - wanted_duration) > tick:
+            raise ValueError(tr("Конечная граница экспортированного видео не совпала"))
+    if audio_start is not None:
+        # AAC encoder priming before zero is not sound; it is dropped on playback.
+        audio_start = max(audio_start, Fraction(0))
+        audio_frames = round((audio_end - audio_start) * audio_rate)
     if expected_audio and expected_audio["samples"]:
-        # AAC packets include encoder padding. Compare actual decoded endpoints
-        # and sample count with the PCM sent to the encoder, within two packets.
+        # AAC packets include encoder padding. Compare the packet endpoints and
+        # sample count with the PCM sent to the encoder, within two packets.
         if audio_start is None or audio_end is None:
             raise ValueError(tr("При экспорте потеряна звуковая дорожка"))
         tolerance = Fraction(2048, audio_rate)
@@ -349,10 +358,10 @@ def verify_mp4(path, resolved, checkpoint, expected_audio=None, progress=lambda 
                 abs(audio_frames - expected_audio["samples"]) > 2048):
             raise ValueError(tr("Границы или длительность экспортированного аудио не совпали"))
     progress(1)
-    return {"video_frames": len(decoded), "duration": rational(wanted_duration),
+    return {"video_frames": len(shown), "duration": rational(wanted_duration),
             "audio_decoded_samples": audio_frames, "audio_input": expected_audio,
             "audio_timing_tolerance_samples": 2048 if expected_audio and expected_audio["samples"] else None,
-            "video_pts_verified": True, "full_decode": True}
+            "video_pts_verified": True, "full_decode": False}
 
 
 def publish_copy(source, destination, checkpoint):

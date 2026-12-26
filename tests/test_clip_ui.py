@@ -53,7 +53,7 @@ def test_real_clip_store_and_previews_through_offscreen_ui(qapp, authored_media,
         panel.text.setPlainText(text)
         panel.parse()
         assert panel.athlete.text() == "Иван"
-        assert panel.trick.text() == "Pan Am"
+        assert panel.trick.text() == "Пан Ам"  # the notes language follows the Russian interface
         assert panel.direction_buttons["right"].isChecked()
         assert panel.description.toPlainText() == description
         # A required trick no longer blocks saving: the draft is kept, the card stays unfilled.

@@ -19,6 +19,7 @@ from freestyle_video_player.ui.review_widgets import ActionButton
 
 FIELDS = ("athlete", "trick", "direction", "rating", "description")
 AUTOSAVE_MS = 1200
+NAME_CHIPS, TRICK_CHIPS = 8, 6  # chips on the panel and the after-clip card: the field covers the rest
 
 
 class FlowLayout(QLayout):
@@ -177,6 +178,12 @@ class NotePanel(QFrame):
         self.completer.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
         self.completer.setFilterMode(Qt.MatchFlag.MatchContains)
         self.trick.setCompleter(self.completer)
+        # Athletes of this library first, then popular names of the notes' language.
+        self.athlete_completer = QCompleter(self)
+        self.athlete_completer.setModel(QStringListModel([], self.athlete_completer))
+        self.athlete_completer.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
+        self.athlete_completer.setFilterMode(Qt.MatchFlag.MatchStartsWith)
+        self.athlete.setCompleter(self.athlete_completer)
         self.trick_label = self.section(tr("Трюк"))
         for widget in (self.section(tr("Каякер")), self.athlete, self.athlete_chips, self.trick_label, self.trick,
                        self.trick_chips):
@@ -500,22 +507,90 @@ class NotePanel(QFrame):
     def apply_suggestions(self, values):
         self.suggestions = values
         self.completer.model().setStringList(list(values.get("dictionary", [])))
+        self.athlete_completer.model().setStringList(self.athlete_names(values))
         for flow, items, callback in ((self.athlete_flow, values.get("athletes", []), self.choose_athlete),
                                       (self.trick_flow, values.get("tricks", []), self.choose_trick)):
             while flow.count():
                 widget = flow.takeAt(0).widget()
                 if widget:
                     widget.deleteLater()
-            for name in items[:6]:  # as in the design: the most frequent first, the field covers the rest
+            for name in items[:NAME_CHIPS if flow is self.athlete_flow else TRICK_CHIPS]:  # the most frequent first
                 chip = Chip(name)
                 chip.clicked.connect(lambda checked=False, value=name, call=callback: call(value))
+                if flow is self.athlete_flow:
+                    self.removable(chip, name)
                 flow.addWidget(chip)
+        add = Chip("+")
+        add.setCheckable(False)
+        add.setToolTip(tr("Добавить имя в список"))
+        add.clicked.connect(lambda: self.add_name_to(self.choose_athlete))
+        self.athlete_flow.addWidget(add)
         card = getattr(self.host, "clip_card", None)
         if card is not None and card.isVisible():
             card.fill()
-        self.athlete_chips.setVisible(bool(values.get("athletes")))
         self.trick_chips.setVisible(bool(values.get("tricks")))
         self.refresh_chips()
+
+    def athlete_names(self, values):
+        """For typing: the list's names, then popular names of the notes' language (both without removed ones)."""
+        if "names" in values:
+            return list(values["names"])
+        from freestyle_video_player.domain.notes import popular_names, trick_language
+        names, seen = [], set()
+        for name in [*values.get("athletes", []), *popular_names(trick_language(self.voice.note_settings))]:
+            if name.casefold() not in seen:
+                seen.add(name.casefold())
+                names.append(name)
+        return names
+
+    # The name list -------------------------------------------------------
+
+    def removable(self, chip, name):
+        """Right click on a kayaker chip: take the name out of the list."""
+        chip.setToolTip(tr("Правый клик — убрать из списка имён"))
+        chip.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        chip.customContextMenuRequested.connect(lambda point, c=chip, n=name: self.name_menu(c, n, point))
+
+    def name_menu(self, chip, name, point):
+        menu = QMenu(chip)
+        menu.addAction(tr("Убрать «{v0}» из списка имён").format(v0=name), lambda: self.remove_name(name))
+        menu.addAction(tr("Список имён…"), self.edit_names)
+        menu.popup(chip.mapToGlobal(point))
+        self._name_menu = menu  # kept until it closes
+
+    def remove_name(self, name):
+        try:
+            self.voice.edit_names(remove=[name])
+            self.status.setText(tr("«{v0}» убрано из списка имён").format(v0=name))
+        except (RuntimeError, ValueError) as error:
+            self.status.setText(str(error))
+
+    def ask_name(self, parent=None):
+        """The name to add, or "" when the user cancels."""
+        from PySide6.QtWidgets import QInputDialog
+        current = self.athlete.text().strip()
+        known = {name.casefold() for name in self.suggestions.get("athletes", [])}
+        name, accepted = QInputDialog.getText(parent or self.host, str(tr("Добавить имя")), str(tr("Имя каякера:")),
+                                              text="" if current.casefold() in known else current)
+        return " ".join(name.split()) if accepted else ""
+
+    def add_name_to(self, choose, parent=None):
+        """Add a name to the list and choose it for this fragment."""
+        name = self.ask_name(parent)
+        if not name:
+            return ""
+        try:
+            self.voice.edit_names(add=[name])
+        except (RuntimeError, ValueError) as error:
+            self.status.setText(str(error))
+            return ""
+        choose(name)
+        return name
+
+    def edit_names(self):
+        owner = getattr(self.host, "owner", None)
+        if owner is not None and hasattr(owner, "edit_names"):
+            owner.edit_names(self.host)
 
     def refresh_chips(self):
         for flow, field in ((self.athlete_flow, self.athlete), (self.trick_flow, self.trick)):
@@ -676,6 +751,7 @@ class NotePanel(QFrame):
                 (tr("Распознать снова"), lambda: self.voice.retry(note["id"]), has_audio and note.get("stt_state") != "running"),
                 (tr("Взять распознанный текст"), self.use_raw, bool(note.get("transcript_raw"))),
                 (tr("Заполнить поля из текста"), self.parse, bool(self.text.toPlainText().strip())),
+                (tr("Список имён…"), self.edit_names, True),
                 (None, None, None),
                 (tr("Начало — текущий кадр"), lambda: self.set_bound("begin", self.host.cut_position()), bool(self.cut)),
                 (tr("Конец — текущий кадр"), lambda: self.set_bound("end", self.host.cut_position()), bool(self.cut)),
