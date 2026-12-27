@@ -17,7 +17,7 @@ def path_component(value):
     return value
 
 
-DEFAULT_ANALYSIS = {"roi": [0.0, 0.0, 1.0, 1.0], "threshold": 0.25,
+DEFAULT_ANALYSIS = {"roi": [0.0, 0.0, 1.0, 1.0], "threshold": 0.4,
                     "sample_hz": 0.5, "before": 2.0, "after": 3.0, "merge_gap": 2.0}
 ANALYSIS_POLICY = 2
 

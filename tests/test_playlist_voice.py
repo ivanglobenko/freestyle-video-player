@@ -287,7 +287,8 @@ def test_capture_child_commits_original_before_resume_and_honors_manual_pause(qa
         window.controller.play()
         window.controller.state.position = 2
         window.clip_action("retro")
-        pump(qapp, window, lambda: window.voice.state == "recording")
+        # The capture child is a spawned process; a busy Windows runner took over 15 s once.
+        pump(qapp, window, lambda: window.voice.state == "recording", timeout=45)
         assert not window.controller.state.desired_playing
         if manual_intervention == "cancel":
             window.voice.config["model_path"] = "not-used-after-cancel"

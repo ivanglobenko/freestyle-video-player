@@ -152,6 +152,32 @@ def camera_time(project, camera, part_index, local):
             + (seconds(project["offset"]) if camera else 0))
 
 
+def presence_spans(project, runs, cameras):
+    """Review-timeline seconds [(begin, end)] where the analysis of ``cameras`` saw a kayaker, merged.
+
+    ``runs[camera][part]`` are the analysis runs (part-local intervals); unchecked time is not included.
+    """
+    spans = []
+    for camera in cameras:
+        parts = project["tracks"][camera]["parts"]
+        for index, run in enumerate(runs[camera] if camera < len(runs) else []):
+            if not run or index >= len(parts):
+                continue
+            limit = min(float(seconds(parts[index]["duration"])), float(run["covered_until"]))
+            base = float(camera_time(project, camera, index, 0))
+            for begin, end in run["intervals"]:
+                begin, end = max(0., float(begin)), min(limit, float(end))
+                if end > begin:
+                    spans.append((base + begin, base + end))
+    merged = []
+    for begin, end in sorted(spans):
+        if merged and begin <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+        else:
+            merged.append((begin, end))
+    return merged
+
+
 def activity_navigation(project, camera, runs, at):
     """Skip only committed empty coverage, including contiguous camera parts."""
     location = locate(project, camera, at)

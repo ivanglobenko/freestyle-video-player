@@ -78,6 +78,16 @@ class VoiceCoordinator:
     def suggestions(self):
         return self._submit("suggestions", "note_suggestions")
 
+    def edit_names(self, add=(), remove=()):
+        """Add or take out kayaker names; the new suggestions arrive as ``note_suggestions``."""
+        return self._submit("suggestions", "edit_athlete_names", list(add), list(remove))
+
+    def names(self):
+        return self._submit("athlete_names", "athlete_names")
+
+    def save_names(self, value):
+        return self._submit("suggestions", "save_athlete_names", value)
+
     def save_settings(self, values):
         return self._submit("settings", "save_voice_settings", values)
 
@@ -200,6 +210,8 @@ class VoiceCoordinator:
             self.events.append({"kind": "note_settings", "values": value, "request_id": event["id"]})
         elif purpose == "suggestions":
             self.events.append({"kind": "note_suggestions", "values": value, "request_id": event["id"]})
+        elif purpose == "athlete_names":
+            self.events.append({"kind": "athlete_names", "values": value, "request_id": event["id"]})
         elif purpose in ("show", "edit"):
             self.clips.refresh()
             self.events.append({"kind": "note_open" if purpose == "show" else "note_saved", "note": value, "request_id": event["id"]})

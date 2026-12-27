@@ -453,7 +453,7 @@ class ProcessingWindowMixin:
             reason = tr("Сохраняем и закрываем")
         elif suspended:
             reason = tr("Пауза автопропуска: аудиозаметка")
-        elif self._analysis_dialog or self._note_dialog or self._dictionary_dialog or self._note_settings_dialog or self._onboarding_dialog:
+        elif self._analysis_dialog or self._note_dialog or self._dictionary_dialog or self._names_dialog or self._note_settings_dialog or self._onboarding_dialog:
             reason = tr("Пауза автопропуска: открыт редактор")
         elif self.clip_feature.draft_intent is not None:
             reason = tr("Пауза автопропуска: завершите фрагмент")

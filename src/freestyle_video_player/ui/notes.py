@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, 
 
 from freestyle_video_player.domain.clips import rational
 from freestyle_video_player.domain.multicam import clock_text, parse_clock
-from freestyle_video_player.domain.notes import apply_note_defaults, note_settings, parse_note, validate_required_fields
+from freestyle_video_player.domain.notes import apply_note_defaults, note_settings, parse_note, trick_name, validate_required_fields
 
 from freestyle_video_player.ui.localized_widgets import QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QLabel, QLineEdit, QPlainTextEdit, QPushButton
 
@@ -385,9 +385,10 @@ class NoteDialog(QDialog):
 class DictionaryDialog(QDialog):
     save_requested = Signal(object)
 
-    def __init__(self, value, parent=None):
+    def __init__(self, value, parent=None, language="en"):
         super().__init__(parent)
         self.value = copy.deepcopy(value)
+        self.language = language  # the notes' language: its name of each trick is shown and edited
         self.request = None
         self.saving = False
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
@@ -401,7 +402,7 @@ class DictionaryDialog(QDialog):
         self.table = QTableWidget(len(value["entries"]), 2)
         self.table.setHorizontalHeaderLabels([tr("Трюк"), tr("Варианты через запятую")])
         for index, entry in enumerate(value["entries"]):
-            self.table.setItem(index, 0, QTableWidgetItem(entry["name"]))
+            self.table.setItem(index, 0, QTableWidgetItem(trick_name(entry, language)))
             self.table.setItem(index, 1, QTableWidgetItem(", ".join(entry["aliases"])))
         self.table.setColumnWidth(0, 240)
         self.table.horizontalHeader().setStretchLastSection(True)
@@ -425,12 +426,160 @@ class DictionaryDialog(QDialog):
             if not name or not name.text().strip():
                 continue
             entry = dict(self.value["entries"][index]) if index < len(self.value["entries"]) else {"id": "custom-" + uuid4().hex}
-            entry.update(name=name.text().strip(), aliases=[x.strip() for x in (aliases.text() if aliases else "").split(",") if x.strip()])
+            entry["aliases"] = [x.strip() for x in (aliases.text() if aliases else "").split(",") if x.strip()]
+            if self.language in entry.get("names", {}):
+                entry["names"] = {**entry["names"], self.language: name.text().strip()}
+            else:
+                entry["name"] = name.text().strip()
             entries.append(entry)
         self.value["entries"] = entries
         self.saving = True
         self.buttons.setEnabled(False)
         self.save_requested.emit(self.value)
+
+    def done(self, result):
+        if not self.saving:
+            super().done(result)
+
+
+class NamesDialog(QDialog):
+    """Kayaker names offered while typing, on the cards and to speech recognition.
+
+    Unticked names are taken out of the list (the notes keep them); names can be added by hand.
+    """
+
+    save_requested = Signal(object)
+    SOURCES = {"added": "Добавлено вручную", "library": "Из заметок библиотеки", "popular": "Популярное имя"}
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        from PySide6.QtWidgets import QListWidget
+        self.request = None
+        self.saving = False
+        self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        self.setWindowTitle(tr("Имена каякеров"))
+        self.resize(460, 560)
+        layout = QVBoxLayout(self)
+        hint = QLabel(tr("Имена для подсказок при вводе, карточки после записи фрагмента и распознавания речи. "
+                         "Снимите галочку, чтобы убрать имя из списка; в заметках оно останется."))
+        hint.setWordWrap(True)
+        layout.addWidget(hint)
+        self.status = QLabel(tr("Загружаем имена…"))
+        self.status.setWordWrap(True)
+        layout.addWidget(self.status)
+        self.search = QLineEdit()
+        self.search.setPlaceholderText(tr("Найти имя"))
+        self.search.textChanged.connect(self.filter)
+        layout.addWidget(self.search)
+        self.list = QListWidget()
+        self.list.itemChanged.connect(self.mark_item)
+        layout.addWidget(self.list, 1)
+        row = QHBoxLayout()
+        self.new_name = QLineEdit()
+        self.new_name.setPlaceholderText(tr("Новое имя"))
+        self.new_name.returnPressed.connect(self.add)
+        self.add_button = QPushButton(tr("Добавить имя"))
+        self.add_button.clicked.connect(self.add)
+        row.addWidget(self.new_name, 1)
+        row.addWidget(self.add_button)
+        layout.addLayout(row)
+        self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
+        self.buttons.button(QDialogButtonBox.StandardButton.Save).setText(tr("Сохранить"))
+        self.buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(tr("Отмена"))
+        self.buttons.accepted.connect(self.save)
+        self.buttons.rejected.connect(self.reject)
+        self.buttons.setEnabled(False)  # until the names arrive
+        layout.addWidget(self.buttons)
+
+    def apply(self, value):
+        """``value`` from the library: added, removed, library and popular names."""
+        self.list.clear()
+        removed = {name.casefold() for name in value.get("removed", [])}
+        seen = set()
+        for source in ("added", "library", "popular", "removed"):
+            for name in value.get(source, []):
+                if name.casefold() in seen:
+                    continue
+                seen.add(name.casefold())
+                self.item(name, "added" if source == "removed" else source, name.casefold() not in removed)
+        self.status.setText(tr("Имён в списке: {v0}").format(v0=sum(self.checked(row) for row in range(self.list.count()))))
+        self.buttons.setEnabled(True)
+        self.filter()
+
+    def item(self, name, source, checked=True):
+        from PySide6.QtWidgets import QListWidgetItem
+        item = QListWidgetItem(name)
+        item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+        item.setCheckState(Qt.CheckState.Checked if checked else Qt.CheckState.Unchecked)
+        item.setData(Qt.ItemDataRole.UserRole, source)
+        item.setToolTip(str(tr(self.SOURCES[source])))
+        self.list.addItem(item)
+        self.mark_item(item)
+        return item
+
+    @staticmethod
+    def mark_item(item):
+        """A name taken out of the list is grey and struck through."""
+        from PySide6.QtGui import QBrush, QColor
+        from freestyle_video_player.ui import theme
+        out = item.checkState() != Qt.CheckState.Checked
+        font = item.font()
+        if font.strikeOut() != out:
+            font.setStrikeOut(out)
+            item.setFont(font)
+            item.setForeground(QBrush(QColor(theme.MUTED)) if out else QBrush())
+
+    def checked(self, row):
+        return self.list.item(row).checkState() == Qt.CheckState.Checked
+
+    def add(self):
+        name = " ".join(self.new_name.text().split())
+        if not name:
+            return
+        for row in range(self.list.count()):
+            item = self.list.item(row)
+            if item.text().casefold() == name.casefold():
+                item.setCheckState(Qt.CheckState.Checked)
+                self.list.scrollToItem(item)
+                break
+        else:
+            self.list.scrollToItem(self.item(name, "added"))
+        self.new_name.clear()
+        self.search.clear()
+
+    def filter(self, *args):
+        text = self.search.text().strip().casefold()
+        for row in range(self.list.count()):
+            item = self.list.item(row)
+            item.setHidden(bool(text) and text not in item.text().casefold())
+
+    def values(self):
+        added, removed = [], []
+        for row in range(self.list.count()):
+            item = self.list.item(row)
+            if not self.checked(row):
+                removed.append(item.text())
+            elif item.data(Qt.ItemDataRole.UserRole) == "added":
+                added.append(item.text())
+        return {"added": added, "removed": removed}
+
+    def save(self):
+        self.saving = True
+        self.buttons.setEnabled(False)
+        self.save_requested.emit(self.values())
+
+    def consume(self, event):
+        if event.get("request_id") != self.request:
+            return
+        if event["kind"] == "athlete_names":
+            self.apply(event["values"])
+        elif event["kind"] == "note_suggestions":
+            self.saving = False
+            self.accept()
+        elif event["kind"] == "voice_error":
+            self.saving = False
+            self.buttons.setEnabled(True)
+            self.status.setText(event["message"])
 
     def done(self, result):
         if not self.saving:

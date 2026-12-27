@@ -332,6 +332,7 @@ class TimelineSlider(QSlider):
     def __init__(self, parent=None):
         super().__init__(Qt.Orientation.Horizontal, parent)
         self.markers = []  # (milliseconds, has_trick, cut_id, selected)
+        self.presence = []  # (begin, end) milliseconds where the analysis saw a kayaker
         self.setMinimumHeight(30)
         self.setStyleSheet(f"""
             QSlider::groove:horizontal {{ height: 5px; background: #3a4a55; border-radius: 2px; }}
@@ -344,6 +345,12 @@ class TimelineSlider(QSlider):
             self.markers = list(markers)
             self.update()
 
+    def set_presence(self, spans):
+        spans = [tuple(span) for span in spans]
+        if spans != self.presence:
+            self.presence = spans
+            self.update()
+
     def _x(self, value):
         option = QStyleOptionSlider()
         self.initStyleOption(option)
@@ -354,12 +361,23 @@ class TimelineSlider(QSlider):
 
     def paintEvent(self, event):
         super().paintEvent(event)
-        if not self.markers or self.maximum() <= self.minimum():
+        if not (self.markers or self.presence) or self.maximum() <= self.minimum():
             return
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.setPen(Qt.PenStyle.NoPen)
         middle = self.height() / 2
+        if self.presence:
+            # A thin line under the groove where a kayaker is on the water (camera analysis).
+            color = QColor(theme.ACCENT)
+            color.setAlphaF(.75)
+            painter.setBrush(color)
+            low, high = self.minimum(), self.maximum()
+            for begin, end in self.presence:
+                if end < low or begin > high:
+                    continue
+                left, right = self._x(max(low, begin)), self._x(min(high, end))
+                painter.drawRect(QRectF(left, middle + 4, max(1.5, right - left), 3))
         for value, trick, _, selected in self.markers:
             if not self.minimum() <= value <= self.maximum():
                 continue
@@ -393,7 +411,7 @@ CARD_MIN_WIDTH = 136
 
 
 class CutCardDelegate(QStyledItemDelegate):
-    """A fragment card: start time, trick (or «Без трюка»), athlete (or «Заполнить»).
+    """A fragment card: start time, the kayaker, then the trick (or «Заполнить» / «Без трюка»).
 
     Cards narrow (down to CARD_MIN_WIDTH) so that the row fits the strip, as in the design;
     only when even narrow cards do not fit does the strip scroll.

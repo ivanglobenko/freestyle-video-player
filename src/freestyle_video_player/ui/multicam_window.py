@@ -836,8 +836,7 @@ class MulticamWindow(QWidget):
                 item = QListWidgetItem(clip_text(dict(clip, thumbnail_error=not clip["thumbnail_path"]), None))
                 item.setToolTip(item.text())
                 fields = (clip.get("note") or {}).get("fields", {})
-                item.setData(CARD_ROLE, (item.text().split("\n")[0][:12], (fields.get("trick") or "").strip() or str(tr("Без трюка")),
-                                         (fields.get("athlete") or "").strip(), not self.note_filled(fields)))
+                item.setData(CARD_ROLE, (item.text().split("\n")[0][:12], *self.card_lines(fields)))
                 self.keep_cut(item, {"id": clip["id"], "clip": clip})
                 self.cuts.addItem(item)
                 if clip["thumbnail_path"]:
@@ -1174,18 +1173,24 @@ class MulticamWindow(QWidget):
         self.update_markers()
 
     def card_data(self, cut):
-        """Card text: start time, trick or «Без трюка», athlete or «Заполнить» for unfilled notes."""
-        note = cut["clip"].get("note") or {}
-        fields = note.get("fields", {})
-        trick, athlete = (fields.get("trick") or "").strip(), (fields.get("athlete") or "").strip()
-        unfilled = not self.note_filled(fields)
+        """Card text: start time, the kayaker above, the trick below (or «Заполнить» / «Без трюка»)."""
+        fields = (cut["clip"].get("note") or {}).get("fields", {})
+        title, subtitle, unfilled = self.card_lines(fields)
         cameras = recorded_cameras(cut["spans"])
-        subtitle = str(tr("Заполнить")) if unfilled else athlete
         if len(cut["spans"]) > 1 and len(cameras) == 1:
             subtitle = " · ".join(value for value in (subtitle, str(tr("Только камера {v0}").format(v0=cameras[0] + 1))) if value)
         begin = seconds(cut["begin"])
         start = clock_text(begin)[3:] if begin < 3600 and begin >= 0 else clock_text(begin)
-        return (start, trick or str(tr("Без трюка")), subtitle, unfilled)
+        return (start, title, subtitle, unfilled)
+
+    def card_lines(self, fields):
+        """(kayaker, trick line, unfilled): an empty name shows the default one the note gets on saving."""
+        trick, athlete = (fields.get("trick") or "").strip(), (fields.get("athlete") or "").strip()
+        unfilled = not self.note_filled(fields)
+        settings = getattr(self.owner.voice, "note_settings", None) or {}
+        athlete = athlete or settings.get("default_athlete", "")
+        below = trick or (str(tr("Заполнить")) if unfilled else str(tr("Без трюка")))
+        return athlete, below, unfilled
 
     def note_filled(self, fields):
         from freestyle_video_player.domain.notes import validate_required_fields
@@ -1203,6 +1208,24 @@ class MulticamWindow(QWidget):
         self.slider.set_markers([(round(float(seconds(cut["begin"])) * 1000),
                                   bool(((cut["clip"].get("note") or {}).get("fields") or {}).get("trick", "").strip()),
                                   cut["id"], cut["id"] in selected) for cut in self.project.get("cuts", [])])
+
+    def update_presence(self):
+        """The thin highlight on the scale: where the camera analysis saw a kayaker."""
+        analysis, project = self.analysis, self.project
+        if not project or self.legacy_source or not analysis.project or analysis.project.get("id") != project.get("id"):
+            self.slider.set_presence([])
+            return
+        cameras = [camera for camera in range(len(project["tracks"])) if camera not in analysis.invalid
+                   and camera < len(analysis.project["tracks"]) and camera < len(analysis.runs)
+                   and analysis.project["tracks"][camera] == project["tracks"][camera]]
+        key = (project.get("offset"), tuple((camera, tuple((id(run), run["covered_until"], len(run["intervals"])) if run else None
+                                                       for run in analysis.runs[camera])) for camera in cameras))
+        if key == getattr(self, "_presence_key", None):
+            return
+        self._presence_key = key
+        from freestyle_video_player.domain.multicam import presence_spans
+        self.slider.set_presence([(round(begin * 1000), round(end * 1000))
+                                  for begin, end in presence_spans(project, analysis.runs, cameras)])
 
     def selected_cut(self):
         current = self.cuts.currentItem()
@@ -1955,6 +1978,7 @@ class MulticamWindow(QWidget):
             self.analysis_status.setText(self.analysis.message or tr('Камера {v0}: обработано {v1} · частей {v2}/{v3}').format(
                 v0=camera + 1, v1=clock_text(checked), v2=sum(bool(run and run['state'] == 'complete') for run in runs), v3=len(runs)))
             self.update_analysis_panel()
+            self.update_presence()
         if self.project and time.monotonic() - self._last_checkpoint > 5 and not self._closing and not self.pending:
             self._last_checkpoint = time.monotonic()
             self.save_state()

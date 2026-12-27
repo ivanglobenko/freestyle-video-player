@@ -35,10 +35,10 @@ def audio(repository, clip_id):
 def test_description_never_changes_athlete_trick_direction_or_rating():
     seed = validate_dictionary(dictionary())
     result = parse_note("Иван, правый панам, у Петра левый луп был лучше, оценка пять", seed)
-    assert (result["athlete"], result["trick"], result["direction"]) == ("Иван", "Pan Am", "right")
+    assert (result["athlete"], result["trick"], result["direction"]) == ("Иван", "Пан Ам", "right")
     assert result["description"] == "у Петра левый луп был лучше, оценка пять"
     assert "rating" not in result and result["origin"] == "suggested"
-    assert parse_note("Иван, бэк луп, хороший луп", seed)["trick"] == "Back Loop"
+    assert parse_note("Иван, бэк луп, хороший луп", seed)["trick"] == "Бэк Луп"
     incomplete = parse_note("Иван сказал правый панам хороший вылет", seed)
     assert not incomplete["complete"] and incomplete["athlete"] == "Без имени" and not incomplete["trick"]
     custom = dictionary()
@@ -51,7 +51,7 @@ def test_description_never_changes_athlete_trick_direction_or_rating():
 def test_note_accepts_two_required_parts_without_description(text):
     result = parse_note(text, dictionary())
     assert result["complete"] and result["parser_version"] == 3
-    assert (result["athlete"], result["trick"], result["direction"]) == ("Иван", "Pan Am", "right")
+    assert (result["athlete"], result["trick"], result["direction"]) == ("Иван", "Пан Ам", "right")
     assert result["description"] == ""
 
 
@@ -241,3 +241,80 @@ def test_rerecord_preserves_previous_manual_text_and_labels(library):
     assert replacement["id"] != first["id"] and replacement["user_edited"]
     assert replacement["edited_text"] == "Ручная заметка"
     assert replacement["fields"]["athlete"] == "Иван"
+
+
+def test_trick_is_written_in_the_notes_language():
+    from freestyle_video_player.application.i18n import language, set_language
+    seed = validate_dictionary(dictionary())
+    spoken = "Ваня, бэк пан ам левый"
+    assert parse_note(spoken, seed, {"language": "ru"})["trick"] == "Бэк Пан Ам"
+    for chosen in ("en", "es"):
+        assert parse_note(spoken, seed, {"language": chosen})["trick"] == "Back Pan Am"
+    english = parse_note("Ivan, back pan am", seed, {"language": "ru"})
+    assert english["trick"] == "Бэк Пан Ам" and english["trick_id"] == parse_note(spoken, seed)["trick_id"]
+    # "Авто": the language Whisper heard, else the interface language
+    assert parse_note(spoken, seed, {"language": "auto"}, detected="en")["trick"] == "Back Pan Am"
+    before = language()
+    try:
+        set_language("en")
+        assert parse_note(spoken, seed, {"language": "auto"})["trick"] == "Back Pan Am"
+    finally:
+        set_language(before)
+    assert parse_note("Ваня, заход два", seed, {"language": "ru"})["trick"] == "Заходной элемент 2-го уровня"
+
+
+def test_saved_dictionary_gains_built_in_names_without_being_rewritten(tmp_path):
+    from freestyle_video_player.adapters.library import Library
+    repository = Library(tmp_path / "Library")
+    try:
+        saved = dictionary()
+        for entry in saved["entries"]:
+            entry.pop("names", None)
+        saved["entries"] = saved["entries"][:5]
+        saved["entries"][0]["aliases"].append("шува")
+        stored = repository.save_dictionary(saved)
+        value = repository.dictionary()
+        assert [entry["id"] for entry in value["entries"]] == [entry["id"] for entry in stored["entries"]]
+        assert value["entries"][0]["names"] == {"ru": "Шавит"} and "шува" in value["entries"][0]["aliases"]
+        assert all("names" not in entry for entry in repository._setting("trick_dictionary")["entries"])
+    finally:
+        repository.close()
+
+
+def test_recognition_hints_put_library_athletes_first_and_fit_the_prompt():
+    from freestyle_video_player.adapters.speech import fitting_hints
+    from freestyle_video_player.domain.notes import popular_names, recognition_hints
+    hints = recognition_hints(dictionary(), ["Тимоха", "Иван"], "ru")
+    assert hints[:3] == ["Тимоха", "Иван", "Шавит"] and "Бэк Пан Ам" in hints
+    assert "Маша" in popular_names("ru") and "Pablo" in popular_names("es") and "Jack" in popular_names("en")
+    assert hints.count("Иван") == 1  # a popular name already among the athletes is not repeated
+    kept = fitting_hints(", ".join(hints), None, budget=20)
+    assert kept.startswith("Тимоха, Иван") and len(kept.split(", ")) < len(hints)
+
+
+def test_own_name_list_adds_and_takes_out_names_everywhere(library):
+    from freestyle_video_player.domain.notes import athlete_names, edit_athlete_names, recognition_hints
+    value = edit_athlete_names({}, add=["  Тимоха ", "тимоха"], remove=["Маша"])
+    assert value == {"added": ["Тимоха"], "removed": ["Маша"]}
+    assert edit_athlete_names(value, add=["Маша"], remove=["Тимоха"]) == {"added": ["Маша"], "removed": ["Тимоха"]}
+    assert athlete_names({"added": "Иван", "removed": [""]}) == {"added": [], "removed": []}
+    with pytest.raises(ValueError):
+        athlete_names({"added": ["x" * 81]})
+    hints = recognition_hints(dictionary(), [], "ru", removed=["Маша", "Шавит"])
+    assert "Маша" not in hints and "Шавит" in hints  # a removed name never hides a trick
+
+    repository, _, _ = library
+    clip_id = clip(repository)
+    note = repository.note_for_clip(clip_id)
+    repository.edit_note(note["id"], note["revision"], "", {"athlete": "Макс", "trick": "Пан Ам"})
+    assert repository.note_suggestions()["athletes"] == ["Макс"]
+    suggestions = repository.edit_athlete_names(add=["Тимоха"], remove=["Макс", "Маша"])
+    assert suggestions["athletes"] == ["Тимоха"]
+    assert suggestions["names"][0] == "Тимоха" and "Маша" not in suggestions["names"] and "Саша" in suggestions["names"]
+    names = repository.athlete_names()
+    assert names["added"] == ["Тимоха"] and names["removed"] == ["Макс", "Маша"] and names["library"] == ["Макс"]
+    note, _ = audio(repository, clip(repository))
+    repository.finish_note(note["id"], "manual")
+    hotwords = repository.queue_stt(note["id"], "model")["hotwords"].split(", ")
+    assert hotwords[0] == "Тимоха" and "Макс" not in hotwords and "Маша" not in hotwords
+    assert repository.save_athlete_names({"added": [], "removed": []})["athletes"] == ["Макс"]

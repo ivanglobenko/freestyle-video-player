@@ -13,6 +13,26 @@ def silero_path():
     return Path(find_spec("faster_whisper").origin).parent / "assets/silero_vad_v6.onnx"
 
 
+
+# faster-whisper cuts hints past ~223 tokens, and the prompt plus max_new_tokens
+# (256) must stay within Whisper's 448. Cyrillic names take several tokens each.
+HINT_TOKENS = 160
+
+
+def fitting_hints(text, tokenizer, budget=HINT_TOKENS):
+    """The leading comma-separated hints that fit in the token budget."""
+    kept, used = [], 0
+    for hint in (item.strip() for item in text.split(",")):
+        if not hint:
+            continue
+        cost = len(tokenizer.encode(" " + hint + ",", add_special_tokens=False).ids) if tokenizer else len(hint) // 2 + 1
+        if used + cost > budget:
+            break
+        kept.append(hint)
+        used += cost
+    return ", ".join(kept)
+
+
 class Silero:
     def __init__(self, path=None):
         import numpy as np
@@ -143,7 +163,7 @@ class Transcriber:
         duration = len(samples) / 16000
         if not 0 < duration <= 65:
             raise ValueError(tr("Некорректная длительность аудио"))
-        hotwords = job.get("hotwords", "")[:1500]
+        hotwords = fitting_hints(job.get("hotwords", ""), getattr(self.model, "hf_tokenizer", None))
         spoken_language = job.get("language", "auto")
         prompts = {"ru": "Имя каякера, трюк, описание.", "en": "Kayaker name, trick, description.",
                    "es": "Nombre del kayakista, truco, descripción."}

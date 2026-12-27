@@ -12,7 +12,7 @@ from PySide6.QtWidgets import QHBoxLayout, QSizePolicy, QVBoxLayout
 from freestyle_video_player.application.i18n import tr
 from freestyle_video_player.ui import theme
 from freestyle_video_player.ui.localized_widgets import QLabel, QWidget
-from freestyle_video_player.ui.note_panel import Chip, FlowLayout
+from freestyle_video_player.ui.note_panel import NAME_CHIPS, TRICK_CHIPS, Chip, FlowLayout
 from freestyle_video_player.ui.review_widgets import ActionButton, TimelineSlider, icon
 
 BAR_HEIGHT = 72
@@ -92,6 +92,7 @@ class FullscreenBar(OverlayWindow):
             self.slider.setRange(host.slider.minimum(), host.slider.maximum())
             self.slider.setValue(host.slider.value())
         self.slider.set_markers(host.slider.markers)
+        self.slider.set_presence(host.slider.presence)
         playing = bool(host.controller and host.controller.playing)
         if self._shown != playing:
             self._shown = playing
@@ -114,7 +115,7 @@ class ClipCard(OverlayWindow):
 
     def __init__(self, host):
         super().__init__(host.owner)
-        self.host, self.cut = host, None
+        self.host, self.cut, self.picked = host, None, {}
         self.setObjectName("clipCard")
         self.setStyleSheet(f"QWidget#clipCard {{ background: {theme.PANEL}; border: 1px solid {theme.BORDER};"
                            f" border-radius: 10px; }}")
@@ -135,19 +136,21 @@ class ClipCard(OverlayWindow):
         head.addWidget(self.whole)
         head.addWidget(self.close_button)
         layout.addLayout(head)
-        self.tricks_box, self.people_box = QWidget(), QWidget()
-        self.tricks = FlowLayout(self.tricks_box)
+        # The kayaker first, then the trick and the grade (as on the fragment cards).
+        self.people_box, self.tricks_box, self.grades_box = QWidget(), QWidget(), QWidget()
         self.people = FlowLayout(self.people_box)
-        layout.addWidget(self.tricks_box)
-        layout.addWidget(self.people_box)
+        self.tricks = FlowLayout(self.tricks_box)
+        self.grades = FlowLayout(self.grades_box)
+        for box in (self.people_box, self.tricks_box, self.grades_box):
+            layout.addWidget(box)
         self.timer = QTimer(self)
         self.timer.setSingleShot(True)
         self.timer.timeout.connect(self.expire)
         self.no_focus()
 
     def show_for(self, cut, number):
-        self.cut = cut
-        self.title.setText(tr("Фрагмент {v0} сохранён: какой трюк?").format(v0=number))
+        self.cut, self.picked = cut, {}
+        self.title.setText(tr("Фрагмент {v0} сохранён: кто и какой трюк?").format(v0=number))
         self.whole.set_key(self.host.bindings.get("note_panel", ""))
         self.fill()
         self.restart()
@@ -157,30 +160,54 @@ class ClipCard(OverlayWindow):
     def fill(self):
         """Chips from the library's frequent tricks and kayakers (they may arrive after the card)."""
         values = self.host.note_panel.suggestions
-        for flow in (self.tricks, self.people):
+        for flow in (self.tricks, self.people, self.grades):
             while flow.count():
                 widget = flow.takeAt(0).widget()
                 if widget:
                     widget.deleteLater()
-        for name in values.get("tricks", [])[:6]:
+        panel = self.host.note_panel
+        for name in values.get("athletes", [])[:NAME_CHIPS]:
+            panel.removable(self.add(self.people, name, "athlete"), name)
+        plus = Chip("+")
+        plus.setCheckable(False)
+        plus.setToolTip(tr("Добавить имя в список"))
+        plus.clicked.connect(self.add_name)
+        self.people.addWidget(plus)
+        for name in values.get("tricks", [])[:TRICK_CHIPS]:
             self.add(self.tricks, name, "trick")
-        for name in values.get("athletes", [])[:5]:
-            self.add(self.people, name, "athlete")
         for value, label in (("good", tr("Удачно")), ("bad", tr("Неудачно"))):
-            self.add(self.people, label, "rating", value)
+            self.add(self.grades, label, "rating", value)
         self.no_focus()
         self.adjustSize()
 
     def add(self, flow, label, field, value=None):
         chip = Chip(label)
         chip.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        chip.clicked.connect(lambda checked=False, f=field, v=value if value is not None else label, c=chip: self.pick(f, v, c))
+        value = value if value is not None else label
+        chip.clicked.connect(lambda checked=False, f=field, v=value, c=chip: self.pick(f, v, c))
         chip.field = field
+        chip.setChecked(getattr(self, "picked", {}).get(field, "").casefold() == str(value).casefold())
+        chip.refresh_icon()
         flow.addWidget(chip)
+        return chip
+
+    def add_name(self):
+        """«+»: a new name for the list, chosen for this fragment at once."""
+        self.timer.stop()  # the card stays while the name is typed
+        cut = self.cut
+        name = self.host.note_panel.add_name_to(lambda value: self.choose(cut, value), self.host)
+        if self.isVisible():
+            self.restart()
+        return name
+
+    def choose(self, cut, name):
+        self.picked["athlete"] = name
+        self.host.quick_note(cut, "athlete", name)
 
     def pick(self, field, value, chip):
         """Write one field of the new fragment's note; the panel saves it."""
-        for flow in (self.tricks, self.people):
+        self.picked[field] = value if chip.isChecked() else ""
+        for flow in (self.tricks, self.people, self.grades):
             for index in range(flow.count()):
                 other = flow.itemAt(index).widget()
                 if other is not chip and getattr(other, "field", None) == field:

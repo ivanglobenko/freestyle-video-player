@@ -3295,10 +3295,6 @@
     "en": "Whole note",
     "es": "Nota completa"
   },
-  "Фрагмент {v0} сохранён: какой трюк?": {
-    "en": "Fragment {v0} saved: which trick?",
-    "es": "Fragmento {v0} guardado: ¿qué truco?"
-  },
   "Экспортировать все фрагменты": {
     "en": "Export all clips",
     "es": "Exportar todos los fragmentos"
@@ -3402,5 +3398,85 @@
   "Анализ не запущен": {
     "en": "Analysis not started",
     "es": "Análisis no iniciado"
+  },
+  "«{v0}» убрано из списка имён": {
+    "en": "“{v0}” removed from the name list",
+    "es": "«{v0}» quitado de la lista de nombres"
+  },
+  "Добавить имя": {
+    "en": "Add name",
+    "es": "Añadir nombre"
+  },
+  "Добавить имя в список": {
+    "en": "Add a name to the list",
+    "es": "Añadir un nombre a la lista"
+  },
+  "Загружаем имена…": {
+    "en": "Loading names…",
+    "es": "Cargando nombres…"
+  },
+  "Имена для подсказок при вводе, карточки после записи фрагмента и распознавания речи. Снимите галочку, чтобы убрать имя из списка; в заметках оно останется.": {
+    "en": "Names for typing suggestions, the card after a fragment is recorded and speech recognition. Untick a name to remove it from the list; notes keep it.",
+    "es": "Nombres para las sugerencias al escribir, la tarjeta tras grabar un fragmento y el reconocimiento de voz. Desmarca un nombre para quitarlo de la lista; las notas lo conservan."
+  },
+  "Имена каякеров": {
+    "en": "Kayaker names",
+    "es": "Nombres de palistas"
+  },
+  "Имена каякеров…": {
+    "en": "Kayaker names…",
+    "es": "Nombres de palistas…"
+  },
+  "Имя длиннее 80 символов": {
+    "en": "The name is longer than 80 characters",
+    "es": "El nombre tiene más de 80 caracteres"
+  },
+  "Имя каякера:": {
+    "en": "Kayaker name:",
+    "es": "Nombre del palista:"
+  },
+  "Имён в списке: {v0}": {
+    "en": "Names in the list: {v0}",
+    "es": "Nombres en la lista: {v0}"
+  },
+  "Найти имя": {
+    "en": "Find a name",
+    "es": "Buscar un nombre"
+  },
+  "Новое имя": {
+    "en": "New name",
+    "es": "Nombre nuevo"
+  },
+  "Правый клик — убрать из списка имён": {
+    "en": "Right click: remove from the name list",
+    "es": "Clic derecho: quitar de la lista de nombres"
+  },
+  "Слишком много имён": {
+    "en": "Too many names",
+    "es": "Demasiados nombres"
+  },
+  "Список имён…": {
+    "en": "Name list…",
+    "es": "Lista de nombres…"
+  },
+  "Убрать «{v0}» из списка имён": {
+    "en": "Remove “{v0}” from the name list",
+    "es": "Quitar «{v0}» de la lista de nombres"
+  },
+  "Фрагмент {v0} сохранён: кто и какой трюк?": {
+    "en": "Fragment {v0} saved: who and which trick?",
+    "es": "Fragmento {v0} guardado: ¿quién y qué truco?"
+  },
+  "Добавлено вручную": {
+    "en": "Added by hand",
+    "es": "Añadido a mano"
+  },
+  "Из заметок библиотеки": {
+    "en": "From the library's notes",
+    "es": "De las notas de la biblioteca"
+  },
+  "Популярное имя": {
+    "en": "Popular name",
+    "es": "Nombre popular"
   }
 }

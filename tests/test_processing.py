@@ -355,3 +355,22 @@ def test_export_decodes_again_when_the_packets_were_wrong(library, tmp_path, mon
     assert calls == [True, False] and result["verification"]["video_frames"] == 17
     manifest = json.loads(Path(result["metadata_path"]).read_text(encoding="utf-8"))
     assert "fast" not in manifest["resolved"]
+
+
+def test_packet_check_matches_a_full_decode_and_catches_a_missing_frame(library, tmp_path):
+    from freestyle_video_player.adapters.export import verify_mp4
+    repository, _, _ = library
+    clip = make_export(repository)
+    result = export_clip(repository.prepare_export("open-1", [clip], tmp_path / "exports")[0])
+    manifest = json.loads(Path(result["metadata_path"]).read_text(encoding="utf-8"))
+    frames = json.loads((Path(result["metadata_path"]).parent / manifest["assets"]["frame_times"]).read_text(encoding="utf-8"))
+    resolved = {**manifest["resolved"], "pts": frames["pts"]}
+    video = result["video_path"]
+    with av.open(video) as container:
+        decoded = [frame.pts * frame.time_base for frame in container.decode(video=0)]
+    tick = Fraction(*resolved["time_base"])
+    assert decoded == sorted(decoded)
+    assert [round(value, 6) for value in decoded] == [round((pts - frames["pts"][0]) * tick, 6) for pts in frames["pts"]]
+    assert verify_mp4(video, resolved, lambda: None)["video_frames"] == len(decoded)
+    with pytest.raises(ValueError):
+        verify_mp4(video, {**resolved, "pts": frames["pts"][:-1]}, lambda: None)

@@ -85,17 +85,26 @@ def test_card_after_a_fragment_takes_no_focus_fills_the_note_and_stays_while_use
     pump(qapp, owner, lambda: QApplication.focusWidget() is focus)
     pump(qapp, owner, lambda: card.tricks.count() > 0 and card.timer.isActive())
     assert card.tricks.count() <= 6  # the most frequent ones, as in the design
+    # The kayaker above, the trick below; «+» adds a name to the list.
+    assert card.layout().indexOf(card.people_box) < card.layout().indexOf(card.tricks_box)
+    assert card.people.itemAt(card.people.count() - 1).widget().text() == "+"
     chip = card.tricks.itemAt(0).widget()
     trick = chip.text()
     assert chip.focusPolicy() == Qt.FocusPolicy.NoFocus
     chip.click()
-    good = next(card.people.itemAt(i).widget() for i in range(card.people.count())
-                if card.people.itemAt(i).widget().text() == "Удачно")
+    good = next(card.grades.itemAt(i).widget() for i in range(card.grades.count())
+                if card.grades.itemAt(i).widget().text() == "Удачно")
     good.click()
     pump(qapp, owner, lambda: QApplication.focusWidget() is focus)
     window.note_panel.flush()
     pump(qapp, owner, lambda: (window.project["cuts"][0]["clip"].get("note") or {}).get("fields", {}).get("trick") == trick
          and window.project["cuts"][0]["clip"]["note"]["fields"]["rating"] == "good")
+    monkeypatch.setattr(type(window.note_panel), "ask_name", lambda self, parent=None: "Тимоха")
+    card.people.itemAt(card.people.count() - 1).widget().click()
+    pump(qapp, owner, lambda: any(card.people.itemAt(i).widget().text() == "Тимоха" and card.people.itemAt(i).widget().isChecked()
+                                  for i in range(card.people.count())))
+    window.note_panel.flush()
+    pump(qapp, owner, lambda: window.project["cuts"][0]["clip"]["note"]["fields"].get("athlete") == "Тимоха")
     monkeypatch.setattr(type(card), "hovered", lambda self: True)
     card.expire()
     assert card.isVisible()  # the mouse is over it
