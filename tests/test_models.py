@@ -128,3 +128,39 @@ def test_shipped_catalog_matches_bundled_manifests():
             assert item["url"].startswith("https://")
             assert pinned[item["path"]] == item["sha256"]
         assert (model_store.DATA / "models" / name / "LICENSE").is_file()
+
+
+def wait_idle(downloads):
+    events, deadline = [], time.monotonic() + 10
+    while time.monotonic() < deadline and not any(event["kind"] == "models_idle" for event in events):
+        events += downloads.poll()
+        time.sleep(.01)
+    return events
+
+
+def test_model_shipped_with_the_application_is_copied_to_the_data_folder(store, tmp_path):
+    """An offline installer's models live in the app folder, which the next installer replaces."""
+    shipped = tmp_path / "app" / "models" / "speech"
+    shipped.mkdir(parents=True)
+    for name, value in FILES.items():
+        (shipped / name).write_bytes(value)
+    downloads = ModelDownloads(store, install=lambda *a, **k: pytest.fail("no download for a shipped model"))
+    downloads.adopt({"speech": shipped})
+    assert downloads.copying
+    events = wait_idle(downloads)
+    installed = [event for event in events if event["kind"] == "model_installed"]
+    assert installed and installed[0]["copied"] and downloads.missing() == []
+    assert (store / "speech" / "model.bin").read_bytes() == FILES["model.bin"]
+    assert not (store / "speech.partial").exists() and not downloads.copying
+    downloads.adopt({"speech": shipped})  # Already in the data folder: nothing to do.
+    assert downloads.active is None
+
+
+def test_incomplete_shipped_model_is_not_published(store, tmp_path):
+    shipped = tmp_path / "app" / "models" / "speech"
+    shipped.mkdir(parents=True)
+    for name, value in FILES.items():
+        (shipped / name).write_bytes(value[:-1] if name == "model.bin" else value)
+    with pytest.raises(ValueError):
+        model_store.adopt("speech", shipped, store)
+    assert not (store / "speech").exists()

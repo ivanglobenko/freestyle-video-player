@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (QApplication, QAbstractItemView, QFileDialog, QHB
 from freestyle_video_player.application.i18n import tr
 from freestyle_video_player.application.multicam import MulticamController
 from freestyle_video_player.application.multicam_analysis import MulticamAnalysis
+from freestyle_video_player.application.models import usable_model
 from freestyle_video_player.application.player import Phase, PlayerController
 from freestyle_video_player.domain.clips import rational
 from freestyle_video_player.application.worker_service import WorkerService
@@ -1669,6 +1670,12 @@ class MulticamWindow(QWidget):
 
     def start_camera_analysis(self, camera, dialog):
         self._analysis_cancelled, self._analysis_shown = False, None
+        if not usable_model(self.owner.processing.settings.get('model_path')) and not self.owner.need_model('yolo11s-seg'):
+            self.analysis_panel.apply(tr('Нужна модель поиска каякера: «Настройки → Модели…»'), problem=True,
+                                      title=tr('Анализ не запущен'), button=tr('Скрыть'))
+            self._analysis_shown = 'error'
+            self.update_analysis_panel()
+            return
         try:
             self.analysis.analyze(camera, dialog.values(), dialog.start.currentData(), self.owner.processing.settings.get('model_path'))
         except (RuntimeError, ValueError, OSError) as error:

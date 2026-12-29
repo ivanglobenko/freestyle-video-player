@@ -85,6 +85,9 @@ def display_image(frame, stream):
     return image.rotate(frame.rotation, expand=True) if frame.rotation else image
 
 
+REORDER_TOLERANCE = 3.0  # seconds a decoder may release a frame late
+
+
 def decoder_threads():
     """Most cores decode; two stay free so playback stays smooth meanwhile."""
     return max(2, min(8, (os.cpu_count() or 2) - 2))
@@ -141,7 +144,13 @@ def analyze(source, folder, config, start, checkpoint, emit, detector=None):
                 raise ValueError(tr("Кадр без времени: дальнейшее покрытие неизвестно"))
             t = float(frame.pts * frame.time_base - origin)
             if previous is not None and t < previous:
-                raise ValueError(tr("Разрыв времени: дальнейшее покрытие неизвестно"))
+                # Decoding keyframes only, the H.264 decoder can release a frame
+                # after a later one (AVCHD .MTS: the first keyframe comes after
+                # the second). Such a late frame lies inside covered time and is
+                # skipped; only a real jump back means the timeline is broken.
+                if previous - t > REORDER_TOLERANCE:
+                    raise ValueError(tr("Разрыв времени: дальнейшее покрытие неизвестно"))
+                continue
             if keys_only and previous is not None and t - previous > step:
                 keys_only, context.skip_frame = False, "NONREF"
             previous = t
