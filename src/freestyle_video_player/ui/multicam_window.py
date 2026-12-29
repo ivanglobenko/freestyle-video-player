@@ -430,6 +430,11 @@ class MulticamWindow(QWidget):
             return action
 
         file_menu = owner.file_menu
+        catalog = QAction(str(tr("Каталог тренировок…")), self)
+        remember(catalog, "setText", tr("Каталог тренировок…"))
+        catalog.triggered.connect(owner.show_catalog)
+        file_menu.insertAction(file_menu.actions()[0] if file_menu.actions() else None, catalog)
+        keep(file_menu, catalog)
         self.recent_menu = QMenu(tr("Недавние записи"), self)
         self.recent_menu.aboutToShow.connect(self.fill_recent_menu)
         first = file_menu.actions()[1] if len(file_menu.actions()) > 1 else None
@@ -556,6 +561,33 @@ class MulticamWindow(QWidget):
                                            self.retro.value(), 1, 3600, 1)
         if ok:
             self.retro.setValue(value)
+
+    def open_catalog_item(self, value, training):
+        """From the catalog: open the training, then select and show the fragment."""
+        if self.busy():
+            return self.busy_reason() or str(tr("Дождитесь завершения текущей операции"))
+        if training and training.get("legacy"):
+            self.load_project(training["legacy"])
+            return None
+        project_id = (training or {}).get("id") or value.get("project_id")
+        if self.project and self.project["id"] == project_id:
+            self.focus_catalog_cut(value.get("cut_id"))
+        else:
+            self._catalog_focus = value.get("cut_id")
+            self.load_project(project_id)
+        return None
+
+    def focus_catalog_cut(self, cut_id):
+        cut = next((item for item in (self.project or {}).get("cuts", []) if item["id"] == cut_id), None)
+        if cut is None:
+            return
+        self.select_cut(cut_id)
+        self.seek(seconds(cut["begin"]))
+
+    def training_details_saved(self, value):
+        if self.project and self.project["id"] == value["id"]:
+            self.project.update(name=value["name"], spot=value["spot"])
+        self.submit("list", "multicam_projects")
 
     def select_cut(self, cut_id):
         """A click on a timeline mark selects that fragment's card."""
@@ -769,6 +801,7 @@ class MulticamWindow(QWidget):
             return False
         purpose = self.pending.pop(event["id"])
         if "error" in event:
+            self._catalog_focus = None
             self.statusBar().showMessage(tr("Не сохранено: {v0}").format(v0=event["error"]))
             dialog = self.owner._note_dialog
             if isinstance(purpose, tuple) and purpose[0] == "retime" and dialog and dialog.cut and dialog.cut["id"] == purpose[1]:
@@ -899,6 +932,9 @@ class MulticamWindow(QWidget):
         self.align_button.setToolTip(tr("Сдвиг камеры 2: {v0}").format(v0=clock_text(project["offset"], True)) +
             ("" if dated else " · " + tr("Проверьте совмещение вручную")))
         self.update_camera_controls()
+        focus, self._catalog_focus = getattr(self, "_catalog_focus", None), None
+        if focus:
+            self.focus_catalog_cut(focus)
 
     def update_camera_controls(self):
         """«Совместить камеры…» and «Убрать камеру 2» appear only with a second camera."""

@@ -3502,5 +3502,101 @@
   "Аудио сохранено. Нужна модель распознавания: «Настройки → Модели…»": {
     "en": "Audio saved. The speech model is needed: Settings → Models…",
     "es": "Audio guardado. Se necesita el modelo de voz: Ajustes → Modelos…"
+  },
+  "Библиотека ещё открывается": {
+    "en": "The library is still opening",
+    "es": "La biblioteca todavía se está abriendo"
+  },
+  "Загружаем каталог…": {
+    "en": "Loading the catalog…",
+    "es": "Cargando el catálogo…"
+  },
+  "Исходник недоступен": {
+    "en": "Source unavailable",
+    "es": "Fuente no disponible"
+  },
+  "Исходник недоступен: открыта сессия с заметками и миниатюрами; укажите файл через «Найти исходник…».": {
+    "en": "Source unavailable: the session opened with its notes and thumbnails; choose the file with “Locate source…”.",
+    "es": "Fuente no disponible: se abrió la sesión con sus notas y miniaturas; elija el archivo con «Localizar original…»."
+  },
+  "Каталог не загружен: {v0}": {
+    "en": "Catalog not loaded: {v0}",
+    "es": "Catálogo no cargado: {v0}"
+  },
+  "Каталог тренировок": {
+    "en": "Training catalog",
+    "es": "Catálogo de entrenamientos"
+  },
+  "Каталог тренировок…": {
+    "en": "Training catalog…",
+    "es": "Catálogo de entrenamientos…"
+  },
+  "Название": {
+    "en": "Name",
+    "es": "Nombre"
+  },
+  "Название и спот — не длиннее 200 символов": {
+    "en": "Name and spot: 200 characters at most",
+    "es": "Nombre y lugar: 200 caracteres como máximo"
+  },
+  "Название и спот…": {
+    "en": "Name and spot…",
+    "es": "Nombre y lugar…"
+  },
+  "Название тренировки": {
+    "en": "Training name",
+    "es": "Nombre del entrenamiento"
+  },
+  "Неизвестная группировка каталога": {
+    "en": "Unknown catalog grouping",
+    "es": "Agrupación del catálogo desconocida"
+  },
+  "Область просмотра ещё не открыта": {
+    "en": "The review area is not open yet",
+    "es": "El área de revisión aún no está abierta"
+  },
+  "Открыть": {
+    "en": "Open",
+    "es": "Abrir"
+  },
+  "По датам": {
+    "en": "By date",
+    "es": "Por fecha"
+  },
+  "По спотам": {
+    "en": "By spot",
+    "es": "Por lugar"
+  },
+  "По тренировкам": {
+    "en": "By training",
+    "es": "Por entrenamiento"
+  },
+  "Поиск: каякер, трюк, текст заметки, спот": {
+    "en": "Search: kayaker, trick, note text, spot",
+    "es": "Buscar: kayakista, truco, texto de la nota, lugar"
+  },
+  "Сохранённых фрагментов пока нет. Откройте запись и отметьте фрагмент.": {
+    "en": "No saved fragments yet. Open a recording and mark a fragment.",
+    "es": "Aún no hay fragmentos guardados. Abra una grabación y marque un fragmento."
+  },
+  "Спот (место тренировки)": {
+    "en": "Spot (training place)",
+    "es": "Lugar (sitio del entrenamiento)"
+  },
+  "Спот не указан": {
+    "en": "No spot",
+    "es": "Sin lugar"
+  },
+  "Спот тренировки": {
+    "en": "Training spot",
+    "es": "Lugar del entrenamiento"
+  },
+  "Фрагментов: {v0} из {v1}; тренировок: {v2}. Двойной щелчок открывает фрагмент.": {
+    "en": "Fragments: {v0} of {v1}; trainings: {v2}. Double-click opens a fragment.",
+    "es": "Fragmentos: {v0} de {v1}; entrenamientos: {v2}. Doble clic abre un fragmento."
+  },
+  "Часть файлов записи недоступна; фрагменты и заметки сохранены": {
+    "en": "Some recording files are unavailable; fragments and notes are kept",
+    "es": "Algunos archivos de la grabación no están disponibles; los fragmentos y las notas se conservan"
   }
 }

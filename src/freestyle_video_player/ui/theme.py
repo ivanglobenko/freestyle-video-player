@@ -74,6 +74,9 @@ QMenu::item:disabled {{ color: #5f6f7a; }}
 QListWidget {{ background: {PANEL}; border: 1px solid {BORDER}; }}
 QListWidget::item {{ padding: 6px; }}
 QListWidget::item:selected {{ background: #23404a; }}
+QTreeWidget {{ background: {PANEL}; border: 1px solid {BORDER}; }}
+QTreeWidget::item {{ padding: 4px; }}
+QTreeWidget::item:selected {{ background: #23404a; }}
 QStatusBar {{ background: {BACKGROUND}; color: {MUTED}; }}
 QToolTip {{ background: {BUTTON}; color: {TEXT}; border: 1px solid {BORDER}; }}
 QWidget[tourTarget="true"], QPushButton#primary[tourTarget="true"] {{ border: 2px solid {ACCENT}; border-radius: 5px; }}

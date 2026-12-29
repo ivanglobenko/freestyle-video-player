@@ -69,6 +69,90 @@ class MulticamRepository:
             self._set("last_multicam", project_id)
         return project
 
+    def library_catalog(self):
+        """Every training (session) and every saved fragment, for the catalog.
+
+        Read from the database only: no recording is opened, so fragments of
+        missing files are listed too, marked unavailable.
+        """
+        locations = self._setting("review_locations", {})
+        present = {}
+
+        def exists(path):
+            if path not in present:
+                present[path] = Path(path).is_file()
+            return present[path]
+
+        def thumbnail(value):
+            try:
+                return str(self._asset_path(value, "assets/thumbnails")) if value else None
+            except ValueError:
+                return None
+
+        def note_values(row):
+            fields = json.loads(row["fields_json"]) if row["fields_json"] else {}
+            return {key: str(fields.get(key) or "") for key in ("athlete", "trick", "direction", "rating", "description")} | {
+                "text": row["edited_text"] or ""}
+
+        trainings = []
+        for row in self.connection.execute("SELECT id,name,config_json,created_at FROM multicam_projects ORDER BY created_at, rowid"):
+            project = self._review_timeline(json.loads(row["config_json"]), locations)
+            parts = [part for track in project["tracks"] for part in track["parts"]]
+            recorded = project["tracks"][0].get("recorded_at")
+            trainings.append({"id": row["id"], "name": row["name"], "spot": str(project.get("spot") or ""),
+                              "recorded_at": recorded, "created_at": row["created_at"], "cameras": len(project["tracks"]),
+                              "available": all(exists(part["path"]) for part in parts)})
+        clip_columns = ("c.id AS clip_id, c.created_at, a.final_path AS thumbnail, n.fields_json, n.edited_text "
+                        "FROM clips c LEFT JOIN clip_thumbnails t ON t.clip_id=c.id AND t.revision=c.current_revision "
+                        "LEFT JOIN artifacts a ON a.id=t.artifact_id AND a.state='ready' "
+                        "LEFT JOIN notes n ON n.id=(SELECT id FROM notes WHERE clip_id=c.id ORDER BY created_at DESC LIMIT 1) ")
+        cards = []
+        for row in self.connection.execute(
+                "SELECT m.id AS cut_id, m.project_id, m.begin_json, m.spans_json, " + clip_columns +
+                "JOIN multicam_cuts m ON m.clip_id=c.id WHERE c.deleted_at IS NULL"):
+            paths = [locations.get(self._location_key(span["part"]), span["part"])["path"]
+                     for camera in json.loads(row["spans_json"]) for span in camera]
+            cards.append({"clip_id": row["clip_id"], "cut_id": row["cut_id"], "project_id": row["project_id"], "legacy": None,
+                          "begin": float(seconds(json.loads(row["begin_json"]))), "created_at": row["created_at"],
+                          "thumbnail_path": thumbnail(row["thumbnail"]), "available": all(exists(path) for path in paths),
+                          **note_values(row)})
+        legacy = {}
+        for row in self.connection.execute(
+                "SELECT s.path, s.source_revision_id, r.observed_json, " + clip_columns +
+                "JOIN sessions s ON s.id=c.session_id JOIN clip_revisions r ON r.clip_id=c.id AND r.revision=c.current_revision "
+                "WHERE c.deleted_at IS NULL AND NOT EXISTS (SELECT 1 FROM multicam_cuts m WHERE m.clip_id=c.id)"):
+            key = row["source_revision_id"]
+            if key not in legacy:
+                legacy[key] = {"id": "legacy:" + key, "name": Path(row["path"]).name, "spot": "", "recorded_at": None,
+                               "created_at": row["created_at"], "cameras": 1, "available": exists(row["path"]),
+                               "legacy": {"path": row["path"], "id": key}}
+                trainings.append(legacy[key])
+            legacy[key]["created_at"] = min(legacy[key]["created_at"], row["created_at"])
+            cards.append({"clip_id": row["clip_id"], "cut_id": None, "project_id": legacy[key]["id"],
+                          "legacy": legacy[key]["legacy"], "begin": float(observed_range(json.loads(row["observed_json"]))[0]),
+                          "created_at": row["created_at"], "thumbnail_path": thumbnail(row["thumbnail"]),
+                          "available": exists(row["path"]), **note_values(row)})
+        return {"trainings": trainings, "cards": cards}
+
+    def save_training_details(self, project_id, name, spot):
+        """Rename a training and set its spot; the catalog groups by them."""
+        from freestyle_video_player.adapters.library import now
+        name, spot = str(name).strip(), str(spot).strip()
+        if len(name) > 200 or len(spot) > 200:
+            raise ValueError(tr("Название и спот — не длиннее 200 символов"))
+        row = self.connection.execute("SELECT config_json FROM multicam_projects WHERE id=?", (project_id,)).fetchone()
+        if row is None:
+            raise ValueError(tr("Сессия не найдена"))
+        project = json.loads(row[0])
+        project["spot"] = spot
+        if name:
+            project["name"] = name
+        project = validate_project(project)
+        with self.transaction():
+            self.connection.execute("UPDATE multicam_projects SET name=?,config_json=?,updated_at=? WHERE id=?",
+                                    (project["name"], pack(project), now(), project_id))
+        return {"id": project_id, "name": project["name"], "spot": project["spot"], "catalog": self.library_catalog()}
+
     def open_single_camera(self, recording):
         """Open one recording as a one-camera session, reusing an existing one.
 
@@ -193,6 +277,10 @@ class MulticamRepository:
         project = validate_project(value)
         project.pop("cuts", None)
         project["id"] = str(project.get("id") or uuid4().hex)
+        if "spot" not in project:
+            row = self.connection.execute("SELECT config_json FROM multicam_projects WHERE id=?", (project["id"],)).fetchone()
+            if row and json.loads(row[0]).get("spot"):
+                project["spot"] = json.loads(row[0])["spot"]
         project["position"] = rational(seconds(project.get("position", [0, 1])))
         if project.get("draft") is not None:
             project["draft"] = rational(seconds(project["draft"]))

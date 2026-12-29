@@ -5,6 +5,7 @@ from pathlib import Path
 import shutil
 
 import pytest
+from PySide6.QtCore import Qt
 
 from conftest import FakePlayer
 from test_clip_ui import finish, pump
@@ -338,3 +339,88 @@ def test_missing_model_is_offered_for_download_when_a_feature_needs_it(qapp, uni
     assert owner.need_model("yolo11s-seg")
     assert saved == [("model_path", str(folder))]
     assert model_store.download_size("yolo11s-seg") > 0
+
+
+def saved_fragment(qapp, owner, review, begin, end):
+    settle(review.controller, review.ports)
+    review.seek(begin)
+    settle(review.controller, review.ports)
+    review.mark_in()
+    pump(qapp, owner, lambda: not review.pending)
+    review.seek(end)
+    settle(review.controller, review.ports)
+    count = len(review.project["cuts"])
+    review.mark_out()
+    pump(qapp, owner, lambda: len(review.project["cuts"]) == count + 1 and not review.pending)
+
+
+def catalog_cards(dialog):
+    return [(dialog.tree.topLevelItem(group).text(0), dialog.value(dialog.tree.topLevelItem(group).child(index)))
+            for group in range(dialog.tree.topLevelItemCount()) for index in range(dialog.tree.topLevelItem(group).childCount())]
+
+
+@pytest.mark.qt
+def test_catalog_lists_fragments_of_every_training_and_opens_one(qapp, unified, authored_media, tmp_path, monkeypatch):
+    from PySide6.QtWidgets import QInputDialog
+    owner, review, _ = unified
+    first, second = tmp_path / "morning.mkv", tmp_path / "evening.mkv"
+    for path in (first, second):
+        shutil.copyfile(authored_media / "cfr25_lossless.mkv", path)
+    owner.open_videos([first])
+    pump(qapp, owner, lambda: opened(review) and review.project["name"] == "morning.mkv")
+    saved_fragment(qapp, owner, review, .4, 1.0)
+    morning = review.project["id"]
+    owner.open_videos([second])
+    pump(qapp, owner, lambda: opened(review) and review.project["name"] == "evening.mkv")
+    saved_fragment(qapp, owner, review, .2, .8)
+    saved_fragment(qapp, owner, review, 1.0, 1.6)
+    pump(qapp, owner, lambda: all(cut["clip"]["thumbnail_path"] for cut in review.project["cuts"]))
+
+    action = next(action for action in owner.file_menu.actions() if action.text() == "Каталог тренировок…")
+    action.trigger()
+    dialog = owner._catalog_dialog
+    pump(qapp, owner, lambda: dialog.catalog is not None)
+    cards = catalog_cards(dialog)
+    assert len(cards) == 3 and {card["project_id"] for _, card in cards} == {morning, review.project["id"]}
+    assert sum(title.startswith("morning.mkv") for title, _ in cards) == 1
+    pump(qapp, owner, lambda: sum(not dialog.tree.topLevelItem(g).child(i).icon(0).isNull()
+                                  for g in range(dialog.tree.topLevelItemCount())
+                                  for i in range(dialog.tree.topLevelItem(g).childCount())) >= 2)
+
+    # Opening a card of another training loads it and selects that fragment.
+    item = next(dialog.tree.topLevelItem(g).child(0) for g in range(dialog.tree.topLevelItemCount())
+                if dialog.tree.topLevelItem(g).text(0).startswith("morning.mkv"))
+    dialog.tree.setCurrentItem(item)
+    dialog.open_button.click()
+    pump(qapp, owner, lambda: opened(review) and review.project["id"] == morning)
+    assert review.selected_cut()["id"] == dialog.value(item)["cut_id"]
+
+    # Spot and name are set in the catalog and group the cards.
+    answers = iter([("Утренняя", True)])
+    monkeypatch.setattr(QInputDialog, "getText", lambda *args, **kwargs: next(answers))
+    monkeypatch.setattr(QInputDialog, "getItem", lambda *args, **kwargs: ("Гончарка", True))
+    dialog.edit_details()
+    pump(qapp, owner, lambda: dialog.saving is None and any(t["spot"] == "Гончарка" for t in dialog.catalog["trainings"]))
+    pump(qapp, owner, lambda: review.project["name"] == "Утренняя" and not review.pending)
+    dialog.grouping.setCurrentIndex(dialog.grouping.findData("spot"))
+    titles = [dialog.tree.topLevelItem(g).text(0) for g in range(dialog.tree.topLevelItemCount())]
+    assert titles == ["Гончарка  (1)", "Спот не указан  (2)"]
+    dialog.search.setText("утренняя")
+    pump(qapp, owner, lambda: len(catalog_cards(dialog)) == 1)  # after a pause in typing
+    dialog.search.setText("")
+    review.save_state()
+    pump(qapp, owner, lambda: not review.pending)
+    service = owner.clip_feature.repository
+    assert service.executor.submit(lambda: service.library.multicam_project(morning)).result(5)["spot"] == "Гончарка"
+
+    # A missing recording does not hide its fragments.
+    owner.open_videos([second])
+    pump(qapp, owner, lambda: opened(review) and review.project["name"] == "evening.mkv")
+    first.unlink()
+    dialog.refresh()
+    pump(qapp, owner, lambda: dialog.request is None)
+    morning_cards = [card for _, card in catalog_cards(dialog) if card["project_id"] == morning]
+    assert len(morning_cards) == 1 and not morning_cards[0]["available"]
+    assert all(card["available"] for _, card in catalog_cards(dialog) if card["project_id"] != morning)
+    dialog.close()
+    pump(qapp, owner, lambda: owner._catalog_dialog is None)

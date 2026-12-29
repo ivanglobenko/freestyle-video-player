@@ -26,6 +26,7 @@ from freestyle_video_player.ui.processing_window import ProcessingWindowMixin
 from freestyle_video_player.ui.fullscreen import FullscreenWindowMixin
 from freestyle_video_player.ui.onboarding import OnboardingWindowMixin
 from freestyle_video_player.ui.models_window import ModelsWindowMixin
+from freestyle_video_player.ui.catalog import CatalogWindowMixin
 from freestyle_video_player.application.i18n import LANGUAGES, language, load_language, save_language, set_language
 from freestyle_video_player.ui.localized_widgets import bind_menu_bar, translate_qt, translate_widgets, QStatusBar
 from freestyle_video_player.ui.video_surface import make_video_surface
@@ -143,7 +144,7 @@ class ShortcutDialog(QDialog):
 
 
 
-class PlayerWindow(ModelsWindowMixin, OnboardingWindowMixin, FullscreenWindowMixin, ProcessingWindowMixin, VoiceWindowMixin, PlaylistWindowMixin, ClipWindowMixin, QMainWindow):
+class PlayerWindow(CatalogWindowMixin, ModelsWindowMixin, OnboardingWindowMixin, FullscreenWindowMixin, ProcessingWindowMixin, VoiceWindowMixin, PlaylistWindowMixin, ClipWindowMixin, QMainWindow):
     def __init__(self, settings_dir: Path, library=None, hwdec="auto", backend_factory=MpvPlayer,
                  enable_clips=True, restore_session=True, capture_factory=None, show_onboarding=True,
                  unified=True):
@@ -736,6 +737,8 @@ class PlayerWindow(ModelsWindowMixin, OnboardingWindowMixin, FullscreenWindowMix
             return
         self.timer.stop()
         self.close_models()
+        if getattr(self, "_catalog_dialog", None):
+            self._catalog_dialog.close()
         QApplication.instance().removeEventFilter(self)
         if self.backend:
             self.backend.close()

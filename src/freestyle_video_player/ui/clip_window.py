@@ -176,6 +176,8 @@ class ClipWindowMixin:
             return
         for event in events:
             kind = event["kind"]
+            if self.catalog_consume(event):
+                continue
             if getattr(self, "_multicam_window", None) and self._multicam_window.consume(event):
                 continue
             if self.onboarding_consume(event):
