@@ -82,7 +82,7 @@ def test_model_prepared_after_startup_is_found_on_retry(tmp_path):
     coordinator.configure(config())
     coordinator.retry("existing-note")
     events = coordinator.poll()
-    assert not clips.calls and any("Заметки" in event.get("message", "") for event in events)
+    assert not clips.calls and any(event.get("model") == "whisper-small" for event in events)
     folder = tmp_path / "models/whisper-small"
     model_marker(folder)
     coordinator.retry("existing-note")

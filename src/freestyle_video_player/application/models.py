@@ -2,6 +2,7 @@
 
 from collections import deque
 from pathlib import Path
+import shutil
 import sys
 import threading
 
@@ -30,9 +31,11 @@ def model_path(current, name, data_root):
 
 
 class ModelDownloads:
-    def __init__(self, root, install=model_store.install):
+    def __init__(self, root, install=model_store.install, adopt=model_store.adopt):
         self.root = root
         self._install = install
+        self._adopt = adopt
+        self.copying = False
         self._events = deque()
         self._cancel = threading.Event()
         self._thread = None
@@ -45,35 +48,52 @@ class ModelDownloads:
     def missing(self):
         return [name for name in model_store.catalog() if not self.installed(name)]
 
-    def start(self, names):
+    def start(self, names, sources=None):
+        """Download the named models; with ``sources`` (name → folder) copy them from there instead."""
         if self.active:
             raise ValueError(tr("Загрузка моделей уже идёт"))
         names = [name for name in names if not self.installed(name)]
         if not names:
             return
         self._cancel.clear()
-        self.active = names[0]
-        self._thread = threading.Thread(target=self._run, args=(names,), daemon=True, name="fvp-model-download")
+        self.active, self.copying = names[0], bool(sources)
+        self._thread = threading.Thread(target=self._run, args=(names, sources), daemon=True, name="fvp-model-download")
         self._thread.start()
+
+    def adopt(self, sources):
+        """Copy models shipped with the application into the data folder, in the background."""
+        names = [name for name in sources if not self.installed(name)]
+        folder = Path(self.root)
+        while not folder.exists() and folder.parent != folder:
+            folder = folder.parent
+        try:
+            free = shutil.disk_usage(folder).free
+        except OSError:
+            return
+        if names and free > sum(model_store.download_size(name) for name in names) + 500_000_000:
+            self.start(names, sources)
 
     def cancel(self):
         self._cancel.set()
 
-    def _run(self, names):
+    def _run(self, names, sources=None):
         for name in names:
             self.active = name
+            progress = lambda done, total, name=name: self._progress(name, done, total)  # noqa: E731
             try:
-                path = self._install(name, self.root, progress=lambda done, total, name=name: self._progress(name, done, total),
-                                     cancelled=self._cancel.is_set)
+                if sources:
+                    path = self._adopt(name, sources[name], self.root, progress=progress, cancelled=self._cancel.is_set)
+                else:
+                    path = self._install(name, self.root, progress=progress, cancelled=self._cancel.is_set)
             except model_store.DownloadCancelled:
                 self._events.append({"kind": "model_cancelled", "name": name})
                 break
             except Exception as error:  # Reported to the user; the partial file is kept for resume.
                 self._events.append({"kind": "model_error", "name": name, "message": str(error)})
                 break
-            self._events.append({"kind": "model_installed", "name": name, "path": str(path)})
-        self.active = None
-        self._events.append({"kind": "models_idle"})
+            self._events.append({"kind": "model_installed", "name": name, "path": str(path), "copied": bool(sources)})
+        self.active, self.copying = None, False
+        self._events.append({"kind": "models_idle", "copied": bool(sources)})
 
     def _progress(self, name, done, total):
         self.progress = (done, total)

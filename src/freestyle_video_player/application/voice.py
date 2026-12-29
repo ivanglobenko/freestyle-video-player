@@ -285,7 +285,8 @@ class VoiceCoordinator:
                 self.job = {"note_id": note_id, "id": "preparing"}
                 self._submit("queue", "queue_stt", note_id, self.config["model_path"])
             else:
-                self.events.append({"kind": "voice_message", "message": tr("Аудио сохранено. Нужна модель: «Заметки → Выбрать модель речи…»")})
+                self.events.append({"kind": "voice_message", "model": "whisper-small",
+                                    "message": tr("Аудио сохранено. Нужна модель распознавания: «Настройки → Модели…»")})
         media = self.clips.media
         suspended = bool(self.busy or self.job)
         state = (id(media), suspended)

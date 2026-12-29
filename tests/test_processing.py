@@ -374,3 +374,53 @@ def test_packet_check_matches_a_full_decode_and_catches_a_missing_frame(library,
     assert verify_mp4(video, resolved, lambda: None)["video_frames"] == len(decoded)
     with pytest.raises(ValueError):
         verify_mp4(video, {**resolved, "pts": frames["pts"][:-1]}, lambda: None)
+
+
+class _Frames:
+    """Stands in for a PyAV container whose decoder hands out frames at the given times."""
+
+    def __init__(self, times):
+        from types import SimpleNamespace
+        self.times, self.start_time = times, 0
+        self.streams = SimpleNamespace(video=[SimpleNamespace(codec_context=SimpleNamespace(), time_base=Fraction(1, 1000),
+                                                              sample_aspect_ratio=None)])
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+    def frames(self):
+        from types import SimpleNamespace
+        for t in self.times:
+            yield SimpleNamespace(pts=round(t * 1000), time_base=Fraction(1, 1000)), False
+
+
+def analyzed(monkeypatch, times):
+    from freestyle_video_player.adapters import detection
+    container = _Frames(times)
+    monkeypatch.setattr(detection.av, "open", lambda path: container)
+    monkeypatch.setattr(detection, "checked_video", lambda c, s: c.frames())
+    monkeypatch.setattr(detection, "keyframes_suffice", lambda *args: True)
+    monkeypatch.setattr(detection, "assert_identity", lambda *args: None)
+    monkeypatch.setattr(detection, "display_image", lambda frame, stream: frame)
+    chunks = []
+    detector = type("Detector", (), {"score": lambda self, image, roi: 0.5})()
+    detection.analyze({"path": "x.MTS", "identity": None}, None, {}, 0, lambda: None,
+                      lambda samples, until, state: chunks.append((samples, until, state)), detector)
+    return chunks
+
+
+def test_a_keyframe_released_late_does_not_stop_the_analysis(monkeypatch):
+    """AVCHD .MTS with keyframes only: the decoder gives the 0.54 s keyframe before the 0 s one."""
+    times = [0.54, 0.0] + [0.48 * index + 0.54 for index in range(1, 30)]
+    chunks = analyzed(monkeypatch, times)
+    assert chunks[-1][2] == "complete" and chunks[-1][1] == pytest.approx(times[-1])
+    samples = [sample["time"] for samples, _, _ in chunks for sample in samples]
+    assert samples == sorted(samples) and 0.0 not in samples
+
+
+def test_a_real_jump_back_in_time_still_stops_the_analysis(monkeypatch):
+    with pytest.raises(ValueError, match="Разрыв времени"):
+        analyzed(monkeypatch, [0.0, 2.0, 4.0, 6.0, 8.0, 1.0])

@@ -12,6 +12,7 @@ from freestyle_video_player.application.worker_service import WorkerService
 from freestyle_video_player.workers.multicam import multicam_probe_main
 from freestyle_video_player.application.player import Phase
 from freestyle_video_player.application.processing import ProcessingCoordinator
+from freestyle_video_player.application.models import usable_model
 from freestyle_video_player.domain.processing import analysis_config, next_activity
 from freestyle_video_player.ui.clip_panel import duration_text, timestamp
 from freestyle_video_player.ui.export_status import ExportStatusPanel
@@ -311,6 +312,9 @@ class ProcessingWindowMixin:
         try:
             dialog = self._analysis_dialog
             config = dialog.values()
+            if not usable_model(self.processing.settings.get("model_path")) and not self.need_model("yolo11s-seg"):
+                self.processing_label.setText(tr("Нужна модель поиска каякера: «Настройки → Модели…»"))
+                return
             self.processing.analyze(config, dialog.start.currentData())
             self.processing.submit("config", "save_analysis_config", self.clip_feature.token, config)
             self.processing_label.setText(tr("Проверяем модель и начинаем анализ…"))

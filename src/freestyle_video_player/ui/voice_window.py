@@ -381,6 +381,8 @@ class VoiceWindowMixin:
             if kind == "dictionary_saved":
                 self.voice_label.setText(event["message"])
             if kind in ("voice_state", "voice_message", "voice_error"):
+                if event.get("model"):
+                    self.need_model(event["model"], again=False)
                 if kind == 'voice_error':
                     pending = self._note_open_requests.pop(event.get('request_id'), None)
                     if pending:

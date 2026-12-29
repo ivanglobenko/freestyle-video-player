@@ -302,3 +302,39 @@ def test_note_settings_dialog_offers_dictation_language(qapp, unified):
     settings.save()
     pump(qapp, owner, lambda: owner._note_settings_dialog is None)
     assert owner.voice.note_settings["language"] == "en"
+
+
+@pytest.mark.qt
+def test_missing_model_is_offered_for_download_when_a_feature_needs_it(qapp, unified, monkeypatch, tmp_path):
+    owner, review, _ = unified
+    from freestyle_video_player.adapters import model_store
+    started = []
+    monkeypatch.setattr(owner.models, "start", lambda names, sources=None: started.append(names))
+    monkeypatch.setattr(owner.models, "installed", lambda name: False)
+    owner.processing.settings["model_path"] = ""
+    review.start_camera_analysis(0, None)
+    box = owner._model_offer
+    assert box is not None and "YOLO11" in box.text()
+    download = next(button for button in box.buttons() if button.text() == "Скачать")
+    download.click()
+    pump(qapp, owner, lambda: owner._models_dialog is not None)
+    assert started == [["yolo11s-seg"]]
+    owner._models_dialog.close()
+    # Voice asks once a session; later notes only show the message.
+    owner._models_offered.clear()
+    assert not owner.need_model("whisper-small", again=False) and owner._model_offer is not None
+    owner._model_offer.done(0)
+    pump(qapp, owner, lambda: owner._model_offer is None)
+    assert not owner.need_model("whisper-small", again=False) and owner._model_offer is None
+    # A model already in the data folder is used without asking.
+    folder = tmp_path / "data-models" / "yolo11s-seg"
+    folder.mkdir(parents=True)
+    (folder / "manifest.json").write_text("{}")
+    monkeypatch.setattr(owner.models, "installed", lambda name: True)
+    monkeypatch.setattr(owner.models, "root", folder.parent)
+    owner.processing.settings["model_path"] = ""
+    saved = []
+    monkeypatch.setattr(owner, "save_processing_setting", lambda key, value: saved.append((key, value)))
+    assert owner.need_model("yolo11s-seg")
+    assert saved == [("model_path", str(folder))]
+    assert model_store.download_size("yolo11s-seg") > 0

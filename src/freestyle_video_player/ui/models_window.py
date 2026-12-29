@@ -24,9 +24,14 @@ def megabytes(value):
     return tr("{v0} МБ").format(v0=max(1, round(value / 1e6)))
 
 
-def bundled(name):
+def bundled_folder(name):
     base = getattr(sys, "_MEIPASS", None)
-    return bool(base) and (Path(base) / "models" / name / "manifest.json").is_file()
+    folder = Path(base) / "models" / name if base else None
+    return folder if folder and (folder / "manifest.json").is_file() else None
+
+
+def bundled(name):
+    return bundled_folder(name) is not None
 
 
 class ModelsDialog(QDialog):
@@ -71,7 +76,7 @@ class ModelsDialog(QDialog):
         models = self.window.models
         for name, label in self.states.items():
             if models.active == name:
-                label.setText(tr("загружается…"))
+                label.setText(tr("копируется в папку данных…") if models.copying else tr("загружается…"))
             elif models.installed(name):
                 label.setText(tr("установлена"))
             elif bundled(name):
@@ -95,8 +100,14 @@ class ModelsWindowMixin:
         # Ask only in installed builds; running from source keeps the menu entry.
         self._models_prompt = bool(enabled and automatic and getattr(sys, "frozen", False)
                                    and self.missing_models() and not self._models_prompt_dismissed())
+        self._model_offer, self._models_offered = None, set()
         if enabled:
             self.settings_menu.addAction(tr("Модели…"), self.show_models)
+        if enabled and getattr(sys, "frozen", False):
+            # An offline installer keeps its models inside the application folder,
+            # which the next installer replaces: keep a copy in the data folder.
+            sources = {name: bundled_folder(name) for name in model_store.catalog() if bundled(name)}
+            self.models.adopt({name: folder for name, folder in sources.items() if not self.models.installed(name)})
 
     def missing_models(self):
         return [name for name in self.models.missing() if not bundled(name)]
@@ -152,6 +163,42 @@ class ModelsWindowMixin:
         box.buttonClicked.connect(answered)
         box.open()
 
+    def need_model(self, name, again=True):
+        """A feature needs a model that is not set: use one already on disk, else offer to download it.
+
+        Returns True when a model was found and set, so the caller may retry.
+        ``again=False`` asks at most once a session (automatic needs, such as each new voice note).
+        """
+        if self.models.installed(name) or bundled(name):
+            self.use_downloaded_model(name, str(bundled_folder(name) or Path(self.models.root) / name))
+            return True
+        if not again and name in self._models_offered:
+            return False
+        self._models_offered.add(name)
+        if self.models.active or self._model_offer:
+            self.show_models()
+            return False
+        box = self._model_offer = QMessageBox(self)
+        box.setWindowTitle(tr("Модели"))
+        box.setText(tr("Нужна модель: {v0} ({v1}). Скачать её сейчас?").format(
+            v0=model_title(name), v1=megabytes(model_store.download_size(name))))
+        box.setInformativeText(tr("Модель загружается один раз и работает без сети. Записи и заметки уже сохранены."))
+        now = box.addButton(tr("Скачать"), QMessageBox.ButtonRole.AcceptRole)
+        box.addButton(tr("Позже"), QMessageBox.ButtonRole.RejectRole)
+        box.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        box.destroyed.connect(lambda: setattr(self, "_model_offer", None))
+
+        def answered(button):
+            if button is now:
+                try:
+                    self.models.start([name])
+                except ValueError as error:
+                    self.statusBar().showMessage(str(error))
+                self.show_models()
+        box.buttonClicked.connect(answered)
+        box.open()
+        return False
+
     def use_downloaded_model(self, name, path):
         """Point the feature at the new model unless the user chose a valid one."""
         if name == "whisper-small" and getattr(self, "voice", None):
@@ -168,7 +215,8 @@ class ModelsWindowMixin:
         for event in self.models.poll():
             if event["kind"] == "model_installed":
                 self.use_downloaded_model(event["name"], event["path"])
-                message = tr("Модель установлена: {v0}").format(v0=model_title(event["name"]))
+                if not event.get("copied"):
+                    message = tr("Модель установлена: {v0}").format(v0=model_title(event["name"]))
             elif event["kind"] == "model_error":
                 message = model_title(event["name"]) + ": " + event["message"]
             elif event["kind"] == "model_cancelled":

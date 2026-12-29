@@ -171,10 +171,6 @@
     "en": "Audio saved",
     "es": "Audio guardado"
   },
-  "Аудио сохранено. Нужна модель: «Заметки → Выбрать модель речи…»": {
-    "en": "Audio saved. Select a model: Notes → Select speech model…",
-    "es": "Audio guardado. Seleccione un modelo: Notas → Seleccionar modelo de voz…"
-  },
   "Аудио сохранено; для распознавания нужна локальная модель": {
     "en": "Audio saved; a local model is needed for transcription",
     "es": "Audio guardado; se necesita un modelo local para transcribirlo"
@@ -3478,5 +3474,33 @@
   "Популярное имя": {
     "en": "Popular name",
     "es": "Nombre popular"
+  },
+  "Нужна модель: {v0} ({v1}). Скачать её сейчас?": {
+    "en": "A model is needed: {v0} ({v1}). Download it now?",
+    "es": "Se necesita un modelo: {v0} ({v1}). ¿Descargarlo ahora?"
+  },
+  "Встроенная модель неполная: {v0}": {
+    "en": "The bundled model is incomplete: {v0}",
+    "es": "El modelo incluido está incompleto: {v0}"
+  },
+  "Модель загружается один раз и работает без сети. Записи и заметки уже сохранены.": {
+    "en": "The model is downloaded once and works offline. Recordings and notes are already saved.",
+    "es": "El modelo se descarga una vez y funciona sin conexión. Las grabaciones y notas ya están guardadas."
+  },
+  "копируется в папку данных…": {
+    "en": "copying to the data folder…",
+    "es": "copiando a la carpeta de datos…"
+  },
+  "Нужна модель поиска каякера: «Настройки → Модели…»": {
+    "en": "The kayaker detection model is needed: Settings → Models…",
+    "es": "Se necesita el modelo de detección del kayakista: Ajustes → Modelos…"
+  },
+  "Не удалось скопировать модель: {v0}": {
+    "en": "Could not copy the model: {v0}",
+    "es": "No se pudo copiar el modelo: {v0}"
+  },
+  "Аудио сохранено. Нужна модель распознавания: «Настройки → Модели…»": {
+    "en": "Audio saved. The speech model is needed: Settings → Models…",
+    "es": "Audio guardado. Se necesita el modelo de voz: Ajustes → Modelos…"
   }
 }
