@@ -3598,5 +3598,61 @@
   "Часть файлов записи недоступна; фрагменты и заметки сохранены": {
     "en": "Some recording files are unavailable; fragments and notes are kept",
     "es": "Algunos archivos de la grabación no están disponibles; los fragmentos y las notas se conservan"
+  },
+  "Для анализа": {
+    "en": "For analysis",
+    "es": "Para análisis"
+  },
+  "Дата": {
+    "en": "Date",
+    "es": "Fecha"
+  },
+  "Не указана": {
+    "en": "Not set",
+    "es": "Sin indicar"
+  },
+  "Любая": {
+    "en": "Any",
+    "es": "Cualquiera"
+  },
+  "Любой": {
+    "en": "Any",
+    "es": "Cualquiera"
+  },
+  "★ Только избранное": {
+    "en": "★ Favorites only",
+    "es": "★ Solo favoritos"
+  },
+  "Только «Для анализа»": {
+    "en": "“For analysis” only",
+    "es": "Solo «Para análisis»"
+  },
+  "Сбросить фильтры": {
+    "en": "Reset filters",
+    "es": "Restablecer filtros"
+  },
+  "Показать ещё": {
+    "en": "Show more",
+    "es": "Mostrar más"
+  },
+  "★ Избранное": {
+    "en": "★ Favorite",
+    "es": "★ Favorito"
+  },
+  "Отметить выбранный фрагмент; отметка сохраняется в библиотеке": {
+    "en": "Mark the selected fragment; the mark is saved in the library",
+    "es": "Marcar el fragmento seleccionado; la marca se guarda en la biblioteca"
+  },
+  "Показаны первые {v0}.": {
+    "en": "Showing the first {v0}.",
+    "es": "Se muestran los primeros {v0}."
+  },
+  "Неизвестный фильтр каталога": {
+    "en": "Unknown catalog filter",
+    "es": "Filtro de catálogo desconocido"
+  },
+  "Неизвестная отметка фрагмента": {
+    "en": "Unknown fragment mark",
+    "es": "Marca de fragmento desconocida"
   }
 }

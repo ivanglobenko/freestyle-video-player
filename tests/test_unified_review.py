@@ -413,6 +413,30 @@ def test_catalog_lists_fragments_of_every_training_and_opens_one(qapp, unified, 
     service = owner.clip_feature.repository
     assert service.executor.submit(lambda: service.library.multicam_project(morning)).result(5)["spot"] == "Гончарка"
 
+    # Marks are saved in the library; filters and paging narrow the list.
+    from freestyle_video_player.ui import catalog as catalog_ui
+    item = next(dialog.tree.topLevelItem(g).child(0) for g in range(dialog.tree.topLevelItemCount())
+                if dialog.tree.topLevelItem(g).childCount())
+    marked = dialog.value(item)["clip_id"]
+    dialog.tree.setCurrentItem(item)
+    dialog.mark_buttons["favorite"].click()
+    pump(qapp, owner, lambda: not dialog.marking)
+    assert dialog.mark_buttons["favorite"].isChecked() and item.text(0).startswith("★ ")
+    dialog.only["favorite"].setChecked(True)
+    assert [card["clip_id"] for _, card in catalog_cards(dialog)] == [marked]
+    dialog.refresh()
+    pump(qapp, owner, lambda: dialog.request is None)
+    assert [card["clip_id"] for _, card in catalog_cards(dialog)] == [marked]  # read back from the database
+    dialog.reset_filters()
+    dialog.filters["rating"].setCurrentIndex(dialog.filters["rating"].findData("good"))
+    assert catalog_cards(dialog) == []
+    dialog.reset_filters()
+    monkeypatch.setattr(catalog_ui, "PAGE", 2)
+    dialog.restart()
+    assert len(catalog_cards(dialog)) == 2 and dialog.more.isVisibleTo(dialog)
+    dialog.more.click()
+    assert len(catalog_cards(dialog)) == 3 and not dialog.more.isVisibleTo(dialog)
+
     # A missing recording does not hide its fragments.
     owner.open_videos([second])
     pump(qapp, owner, lambda: opened(review) and review.project["name"] == "evening.mkv")

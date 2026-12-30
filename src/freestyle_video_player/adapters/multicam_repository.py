@@ -10,6 +10,7 @@ from uuid import uuid4
 
 from freestyle_video_player.application.i18n import tr
 from freestyle_video_player.adapters.files import SourceChanged, assert_identity, signature
+from freestyle_video_player.domain.catalog import MARKS
 from freestyle_video_player.domain.clips import FrameRef, observed_range, rational
 from freestyle_video_player.domain.multicam import anchor_span, validate_project, cut_spans, recorded_cameras, seconds, track_from_recordings
 from freestyle_video_player.domain.notes import apply_note_defaults, validate_required_fields
@@ -76,6 +77,7 @@ class MulticamRepository:
         missing files are listed too, marked unavailable.
         """
         locations = self._setting("review_locations", {})
+        marks = self._setting("clip_marks", {})
         present = {}
 
         def exists(path):
@@ -91,8 +93,9 @@ class MulticamRepository:
 
         def note_values(row):
             fields = json.loads(row["fields_json"]) if row["fields_json"] else {}
+            chosen = marks.get(row["clip_id"], ())
             return {key: str(fields.get(key) or "") for key in ("athlete", "trick", "direction", "rating", "description")} | {
-                "text": row["edited_text"] or ""}
+                "text": row["edited_text"] or ""} | {mark: mark in chosen for mark in MARKS}
 
         trainings = []
         for row in self.connection.execute("SELECT id,name,config_json,created_at FROM multicam_projects ORDER BY created_at, rowid"):
@@ -133,6 +136,22 @@ class MulticamRepository:
                           "created_at": row["created_at"], "thumbnail_path": thumbnail(row["thumbnail"]),
                           "available": exists(row["path"]), **note_values(row)})
         return {"trainings": trainings, "cards": cards}
+
+    def set_clip_mark(self, clip_id, mark, value):
+        """Mark a fragment «Избранное» or «Для анализа»; kept with the settings, the schema stays."""
+        if mark not in MARKS:
+            raise ValueError(tr("Неизвестная отметка фрагмента"))
+        if self.connection.execute("SELECT 1 FROM clips WHERE id=? AND deleted_at IS NULL", (clip_id,)).fetchone() is None:
+            raise ValueError(tr("Фрагмент не найден"))
+        with self.transaction():
+            marks = self._setting("clip_marks", {})
+            chosen = [item for item in marks.get(clip_id, []) if item != mark] + ([mark] if value else [])
+            if chosen:
+                marks[clip_id] = sorted(chosen)
+            else:
+                marks.pop(clip_id, None)
+            self._set("clip_marks", marks)
+        return {"clip_id": clip_id} | {item: item in chosen for item in MARKS}
 
     def save_training_details(self, project_id, name, spot):
         """Rename a training and set its spot; the catalog groups by them."""

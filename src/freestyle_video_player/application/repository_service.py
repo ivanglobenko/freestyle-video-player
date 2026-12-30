@@ -61,7 +61,7 @@ class RepositoryService:
                     "save_note_settings", "save_onboarding", "save_processing_settings", "save_analysis_config", "prepare_export", "export_result", "analysis_chunk", "end_analysis"}
         critical.update({"save_multicam_project", "save_multicam_state", "create_multicam_cut", "delete_multicam_cut", "retime_multicam_cut", "prepare_multicam_export", "start_multicam_analysis"})
         critical.update({'prepare_all_export', 'prepare_all_multicam_export'})
-        critical.update({'commit_export_paths', 'undo_multicam_action', 'open_review_queue', 'select_review_project', 'relink_review_source', 'save_training_details'})
+        critical.update({'commit_export_paths', 'undo_multicam_action', 'open_review_queue', 'select_review_project', 'relink_review_source', 'save_training_details', 'set_clip_mark'})
         before_close = [self.futures[key] for key, value in self.pending.items() if value[0] in critical]
 
         def finish():

@@ -1,20 +1,23 @@
 """Файл → Каталог тренировок…: every training and fragment without opening the recordings."""
 
 from collections import deque
+from datetime import datetime
 import time
 
 from PySide6.QtCore import QEvent, QSize, Qt, QTimer
 from PySide6.QtGui import QColor, QFont, QIcon, QPixmap
-from PySide6.QtWidgets import QAbstractItemView, QHBoxLayout, QInputDialog, QTreeWidget, QTreeWidgetItem, QVBoxLayout
+from PySide6.QtWidgets import (QAbstractItemView, QGridLayout, QHBoxLayout, QInputDialog, QTreeWidget, QTreeWidgetItem,
+                               QVBoxLayout)
 
 from freestyle_video_player.application.i18n import tr
-from freestyle_video_player.domain.catalog import group_cards
+from freestyle_video_player.domain.catalog import NONE, day_text, filter_choices, group_cards
 from freestyle_video_player.ui import theme
-from freestyle_video_player.ui.localized_widgets import QComboBox, QDialog, QLabel, QLineEdit, QPushButton
+from freestyle_video_player.ui.localized_widgets import QCheckBox, QComboBox, QDialog, QLabel, QLineEdit, QPushButton
 
 CARD = Qt.ItemDataRole.UserRole
 THUMB = QSize(112, 63)
 LOADING = 6  # thumbnails read at once
+PAGE = 200  # cards built at once: a large library shows its first page quickly
 
 
 def time_text(value):
@@ -28,10 +31,17 @@ def card_lines(card, default_athlete=""):
     athlete = card.get("athlete") or default_athlete
     trick = card.get("trick") or str(tr("Без трюка"))
     first = " — ".join(value for value in (athlete, trick) if value)
+    if card.get("favorite"):
+        first = "★ " + first
     second = [time_text(card["begin"])]
+    side = {"left": tr("Левый"), "right": tr("Правый")}.get(card.get("direction"))
+    if side:
+        second.append(str(side))
     grade = {"good": tr("Удачно"), "bad": tr("Неудачно")}.get(card.get("rating"))
     if grade:
         second.append(str(grade))
+    if card.get("analysis"):
+        second.append(str(tr("Для анализа")))
     if not card.get("available"):
         second.append(str(tr("Исходник недоступен")))
     return first, " · ".join(second)
@@ -43,8 +53,9 @@ class CatalogDialog(QDialog):
         self.window = window
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.setWindowTitle(tr("Каталог тренировок"))
-        self.resize(760, 640)
+        self.resize(860, 680)
         self.catalog, self.request, self.saving, self.loaded_at = None, None, None, 0.
+        self.marking, self.limit = {}, PAGE
         self.icons, self.queue, self.loading, self.values = {}, deque(), set(), []
         layout = QVBoxLayout(self)
         row = QHBoxLayout()
@@ -59,9 +70,36 @@ class CatalogDialog(QDialog):
         self.grouping = QComboBox()
         for title, value in ((tr("По тренировкам"), "training"), (tr("По датам"), "date"), (tr("По спотам"), "spot")):
             self.grouping.addItem(title, value)
-        self.grouping.currentIndexChanged.connect(self.fill)
+        self.grouping.currentIndexChanged.connect(self.restart)
         row.addWidget(self.grouping)
         layout.addLayout(row)
+        filters = QGridLayout()
+        self.filters = {}
+        for column, (key, title) in enumerate((("athlete", tr("Каякер")), ("trick", tr("Трюк")), ("direction", tr("Сторона")),
+                                               ("rating", tr("Оценка")), ("day", tr("Дата")))):
+            label = QLabel(title)
+            label.setObjectName("muted")
+            combo = self.filters[key] = QComboBox()
+            combo.currentIndexChanged.connect(self.restart)
+            filters.addWidget(label, 0, column)
+            filters.addWidget(combo, 1, column)
+        for key, values in (("direction", ((tr("Левый"), "left"), (tr("Правый"), "right"), (tr("Не указана"), NONE))),
+                            ("rating", ((tr("Удачно"), "good"), (tr("Неудачно"), "bad"), (tr("Без оценки"), NONE)))):
+            self.filters[key].addItem(tr("Любая"), "")
+            for title, value in values:
+                self.filters[key].addItem(title, value)
+        marks = QHBoxLayout()
+        self.only = {}
+        for key, title in (("favorite", tr("★ Только избранное")), ("analysis", tr("Только «Для анализа»"))):
+            box = self.only[key] = QCheckBox(title)
+            box.toggled.connect(self.restart)
+            marks.addWidget(box)
+        marks.addStretch()
+        self.reset = QPushButton(tr("Сбросить фильтры"))
+        self.reset.clicked.connect(self.reset_filters)
+        marks.addWidget(self.reset)
+        layout.addLayout(filters)
+        layout.addLayout(marks)
         self.tree = QTreeWidget()
         self.tree.setHeaderHidden(True)
         self.tree.setIconSize(THUMB)
@@ -70,18 +108,32 @@ class CatalogDialog(QDialog):
         self.tree.itemActivated.connect(self.open_item)
         self.tree.currentItemChanged.connect(lambda *args: self.update_buttons())
         layout.addWidget(self.tree, 1)
+        status = QHBoxLayout()
         self.status = QLabel(tr("Загружаем каталог…"))
         self.status.setObjectName("muted")
         self.status.setWordWrap(True)
-        layout.addWidget(self.status)
+        status.addWidget(self.status, 1)
+        self.more = QPushButton(tr("Показать ещё"))
+        self.more.clicked.connect(self.show_more)
+        self.more.hide()
+        status.addWidget(self.more)
+        layout.addLayout(status)
         buttons = QHBoxLayout()
         self.details = QPushButton(tr("Название и спот…"))
         self.details.clicked.connect(self.edit_details)
+        self.mark_buttons = {}
+        for key, title in (("favorite", tr("★ Избранное")), ("analysis", tr("Для анализа"))):
+            button = self.mark_buttons[key] = QPushButton(title)
+            button.setCheckable(True)
+            button.setToolTip(tr("Отметить выбранный фрагмент; отметка сохраняется в библиотеке"))
+            button.clicked.connect(lambda checked, key=key: self.set_mark(key, checked))
         self.open_button = QPushButton(tr("Открыть"))
         self.open_button.clicked.connect(lambda: self.open_item(self.tree.currentItem()))
         close = QPushButton(tr("Закрыть"))
         close.clicked.connect(self.close)
         buttons.addWidget(self.details)
+        buttons.addWidget(self.mark_buttons["favorite"])
+        buttons.addWidget(self.mark_buttons["analysis"])
         buttons.addStretch()
         buttons.addWidget(self.open_button)
         buttons.addWidget(close)
@@ -112,6 +164,9 @@ class CatalogDialog(QDialog):
             self.status.setText(str(error))
 
     def consume(self, event):
+        if event.get("kind") == "repository" and event.get("id") in self.marking:
+            self.marked(event, self.marking.pop(event["id"]))
+            return True
         if event.get("kind") != "repository" or event.get("id") not in (self.request, self.saving):
             return False
         saving = event["id"] == self.saving
@@ -132,6 +187,50 @@ class CatalogDialog(QDialog):
 
     def apply(self, catalog):
         self.catalog = catalog
+        self.update_choices()
+        self.fill()
+
+    def default_athlete(self):
+        settings = getattr(self.window.voice, "note_settings", None) or {}
+        return settings.get("default_athlete", "")
+
+    def update_choices(self):
+        """Kayakers, tricks and days of the saved fragments; the chosen value stays."""
+        choices = filter_choices(self.catalog, self.default_athlete())
+        for key, empty in (("athlete", tr("Любой")), ("trick", tr("Любой")), ("day", tr("Любая"))):
+            combo = self.filters[key]
+            chosen = combo.currentData()
+            combo.blockSignals(True)
+            combo.clear()
+            combo.addItem(empty, "")
+            for value in choices[key]:
+                combo.addItem(day_text(datetime.fromisoformat(value)) if key == "day" else value, value)
+            if chosen and combo.findData(chosen) < 0:
+                combo.addItem(day_text(datetime.fromisoformat(chosen)) if key == "day" else chosen, chosen)
+            combo.setCurrentIndex(max(0, combo.findData(chosen)))
+            combo.blockSignals(False)
+
+    def chosen_filters(self):
+        return {key: combo.currentData() for key, combo in self.filters.items()} | {
+            key: box.isChecked() for key, box in self.only.items()}
+
+    def reset_filters(self):
+        for widget in (*self.filters.values(), *self.only.values()):
+            widget.blockSignals(True)
+            if isinstance(widget, QCheckBox):
+                widget.setChecked(False)
+            else:
+                widget.setCurrentIndex(0)
+            widget.blockSignals(False)
+        self.restart()
+
+    def restart(self):
+        """A new search or filter starts from the first page."""
+        self.limit = PAGE
+        self.fill()
+
+    def show_more(self):
+        self.limit += PAGE
         self.fill()
 
     def value(self, item):
@@ -151,9 +250,8 @@ class CatalogDialog(QDialog):
             return
         current = self.selected()
         current_key = (current or {}).get("clip_id") or (current or {}).get("training_id")
-        groups = group_cards(self.catalog, self.grouping.currentData(), self.search.text())
-        settings = getattr(self.window.voice, "note_settings", None) or {}
-        default = settings.get("default_athlete", "")
+        default = self.default_athlete()
+        groups = group_cards(self.catalog, self.grouping.currentData(), self.search.text(), self.chosen_filters(), default)
         trainings = {training["id"]: training for training in self.catalog["trainings"]}
         self.search_timer.stop()
         self.tree.setUpdatesEnabled(False)
@@ -162,8 +260,10 @@ class CatalogDialog(QDialog):
         self.queue.clear()
         bold = QFont(self.tree.font())
         bold.setBold(True)
-        restore = None
+        restore, built = None, 0
         for group in groups:
+            if built >= self.limit:
+                break
             header = QTreeWidgetItem([f'{group["title"]}  ({len(group["cards"])})'])
             header.setFont(0, bold)
             header.setFlags(header.flags() & ~Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsEnabled)
@@ -177,7 +277,7 @@ class CatalogDialog(QDialog):
                     restore = header
             self.tree.addTopLevelItem(header)
             children = []
-            for card in group["cards"]:
+            for card in group["cards"][:self.limit - built]:
                 first, second = card_lines(card, default)
                 if group["training"] is None:
                     second = " · ".join((trainings[card["project_id"]]["name"], second))
@@ -194,16 +294,21 @@ class CatalogDialog(QDialog):
                 children.append(item)
                 if current_key == card["clip_id"]:
                     restore = item
+            built += len(children)
             header.addChildren(children)
             header.setExpanded(True)
         self.tree.setUpdatesEnabled(True)
         if restore:
             self.tree.setCurrentItem(restore)
         cards = len(self.catalog["cards"])
-        shown = sum(len(group["cards"]) for group in groups)
-        self.status.setText(tr("Фрагментов: {v0} из {v1}; тренировок: {v2}. Двойной щелчок открывает фрагмент.").format(
-            v0=shown, v1=cards, v2=len(self.catalog["trainings"])) if cards else
-            tr("Сохранённых фрагментов пока нет. Откройте запись и отметьте фрагмент."))
+        found = sum(len(group["cards"]) for group in groups)
+        self.more.setVisible(found > built)
+        text = tr("Фрагментов: {v0} из {v1}; тренировок: {v2}. Двойной щелчок открывает фрагмент.").format(
+            v0=found, v1=cards, v2=len(self.catalog["trainings"])) if cards else \
+            tr("Сохранённых фрагментов пока нет. Откройте запись и отметьте фрагмент.")
+        if found > built:
+            text = f'{text} {tr("Показаны первые {v0}.").format(v0=built)}'
+        self.status.setText(text)
         self.update_buttons()
         self.load_next()
 
@@ -249,6 +354,50 @@ class CatalogDialog(QDialog):
         training = self.training_of(value)
         self.details.setEnabled(bool(training) and not training.get("legacy") and self.saving is None)
         self.open_button.setEnabled(bool(value))
+        card = value if value and value.get("clip_id") else None
+        for key, button in self.mark_buttons.items():
+            button.setEnabled(card is not None and card["clip_id"] not in self.marking.values())
+            button.setChecked(bool(card and card.get(key)))
+
+    def set_mark(self, key, value):
+        card = self.selected()
+        if not card or not card.get("clip_id"):
+            return
+        try:
+            request = self.window.clip_feature.external("set_clip_mark", card["clip_id"], key, value)
+        except RuntimeError as error:
+            self.status.setText(str(error))
+            self.update_buttons()
+            return
+        self.marking[request] = card["clip_id"]
+        self.update_buttons()
+
+    def marked(self, event, clip_id):
+        if "error" in event:
+            self.status.setText(tr("Не сохранено: {v0}").format(v0=event["error"]))
+        elif self.catalog is not None:
+            for card in self.catalog["cards"]:
+                if card["clip_id"] == clip_id:
+                    card.update({key: value for key, value in event["result"].items() if key != "clip_id"})
+            self.refresh_card_texts(clip_id)
+            if any(self.only[key].isChecked() for key in self.only):
+                self.fill()  # the card may leave or join the filtered list
+        self.update_buttons()
+
+    def refresh_card_texts(self, clip_id):
+        default = self.default_athlete()
+        trainings = {training["id"]: training for training in self.catalog["trainings"]}
+        for index in range(self.tree.topLevelItemCount()):
+            header = self.tree.topLevelItem(index)
+            plain = self.value(header) is None  # date and spot groups name the training on each card
+            for child in range(header.childCount()):
+                item = header.child(child)
+                card = self.value(item)
+                if card.get("clip_id") == clip_id:
+                    first, second = card_lines(card, default)
+                    if plain:
+                        second = " · ".join((trainings[card["project_id"]]["name"], second))
+                    item.setText(0, f"{first}\n{second}")
 
     def edit_details(self):
         training = self.training_of(self.selected())
